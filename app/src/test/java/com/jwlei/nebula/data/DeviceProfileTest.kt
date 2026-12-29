@@ -25,7 +25,7 @@ class DeviceProfileTest {
 
     @Test
     fun aProfileSetsTheGridDockAndEveryIconSize() {
-        val prefs = DeviceProfile.MEDIUM.applyTo(LauncherPrefs(showLabels = false))
+        val prefs = DeviceProfile.MEDIUM.applyTo(LauncherPrefs(labels = LabelPrefs(showLabels = false)))
         assertEquals(6, prefs.home.gridCols)
         assertEquals(5, prefs.home.gridRows)
         assertEquals(6, prefs.dock.dockCount)
@@ -35,7 +35,7 @@ class DeviceProfileTest {
             assertEquals(1.2f, it)
         }
         // Nothing else.
-        assertEquals(false, prefs.showLabels)
+        assertEquals(false, prefs.labels.showLabels)
     }
 
     @Test

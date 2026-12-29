@@ -1763,7 +1763,7 @@ class LiveDragController(
         }
         val pad = context.dp(ICON_ITEM_PADDING_DP)
         val gap = context.resources.getDimensionPixelSize(R.dimen.icon_label_gap)
-        val labelHeight = if (prefs.showLabels) gap + context.dp(LABEL_LINE_DP) else 0
+        val labelHeight = if (prefs.labels.showLabels) gap + context.dp(LABEL_LINE_DP) else 0
         val content = max(box, host.desktopIconBasePx())
         return ItemFrame(content + pad * 2, box + labelHeight + pad * 2, pad + (content - box) / 2, pad)
     }

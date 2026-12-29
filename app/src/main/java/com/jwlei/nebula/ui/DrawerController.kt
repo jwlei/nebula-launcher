@@ -3898,7 +3898,7 @@ class DrawerController(
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
             // On the dock's colours, with the Label color over them as on the drawer's.
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
-            label.setTextColor(labelColorOn(surface.text, surface.textPicked, prefs.labelColor))
+            label.setTextColor(labelColorOn(surface.text, surface.textPicked, prefs.labels.labelColor))
             if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
             label.visibility = if (prefs.drawer.drawerLabels && dock.labels) View.VISIBLE else View.GONE
         }
@@ -4372,10 +4372,10 @@ class DrawerController(
     // recents row.
     private fun styleKey(prefs: LauncherPrefs): String =
         listOf(
-            prefs.styleConfig, prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
-            prefs.labelShadowColor, prefs.labelShadowStrength,
-            prefs.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
-            prefs.labelConfig, prefs.drawer.drawerLabels,
+            prefs.styleConfig, prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelShadow,
+            prefs.labels.labelFont, prefs.labels.labelShadowColor, prefs.labels.labelShadowStrength,
+            prefs.labels.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
+            prefs.labels.labelConfig, prefs.drawer.drawerLabels,
             prefs.badges, prefs.badgeStyle, prefs.badgeApps,
             prefs.badgeColor, prefs.badgePosition, prefs.badgeScale, prefs.badgeTextColor,
             prefs.badgeCornerRadius, prefs.badgeOutline, prefs.badgeOnCorner

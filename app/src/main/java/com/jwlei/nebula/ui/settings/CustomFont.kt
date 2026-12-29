@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelContext
@@ -60,15 +61,19 @@ internal object CustomFont {
     // each surface's own labels, the A-Z list's.
     fun withoutOwn(prefs: LauncherPrefs): LauncherPrefs {
         val own = LabelFont.OWN.name
-        val labels = LabelConfig.decode(prefs.labelConfig)
+        val labels = LabelConfig.decode(prefs.labels.labelConfig)
         val cleared = labels.withoutOwn()
         val screens = HomeScreens.decode(prefs.home.homeScreens)
         val list = screens.list.takeIf { it.font.equals(own, ignoreCase = true) }?.copy(font = "") ?: screens.list
         return prefs
-            .copy(
-                labelFont = if (prefs.labelFont == LabelFont.OWN) LabelFont.DEFAULT else prefs.labelFont,
-                labelConfig = if (cleared == labels) prefs.labelConfig else cleared.encode()
-            )
+            .withLabels {
+                copy(
+                    labelFont = if (
+                        prefs.labels.labelFont == LabelFont.OWN
+                    ) LabelFont.DEFAULT else prefs.labels.labelFont,
+                    labelConfig = if (cleared == labels) prefs.labels.labelConfig else cleared.encode()
+                )
+            }
             .withHome {
                 copy(
                     homeScreens = if (
@@ -87,8 +92,10 @@ internal object CustomFont {
     fun resetWrites(prefs: LauncherPrefs): List<PrefWrite<*>> {
         val reset = withoutOwn(prefs)
         return listOfNotNull(
-            PrefWrite(Pref.labelFont, reset.labelFont).takeIf { reset.labelFont != prefs.labelFont },
-            PartWrite.labels(prefs) { withoutOwn() }.takeIf { reset.labelConfig != prefs.labelConfig },
+            PrefWrite(Pref.labelFont, reset.labels.labelFont).takeIf {
+                reset.labels.labelFont != prefs.labels.labelFont
+            },
+            PartWrite.labels(prefs) { withoutOwn() }.takeIf { reset.labels.labelConfig != prefs.labels.labelConfig },
             PrefWrite(Pref.homeScreens, reset.home.homeScreens).takeIf {
                 reset.home.homeScreens != prefs.home.homeScreens
             }

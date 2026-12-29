@@ -56,10 +56,10 @@ object OverrideStart {
                     // The results of a search were the app drawer's so far.
                     val was = if (context == LabelContext.SEARCH) of(LabelContext.DRAWER) else LabelOverride()
                     val inherited = LabelOverride(
-                        was.size ?: prefs.labelSize, was.font ?: prefs.labelFont.name,
-                        was.shadow ?: prefs.labelShadow, was.singleLine ?: prefs.labelSingleLine,
-                        was.shadowColor ?: prefs.labelShadowColor, was.shadowStrength ?: prefs.labelShadowStrength,
-                        was.evenRows
+                        was.size ?: prefs.labels.labelSize, was.font ?: prefs.labels.labelFont.name,
+                        was.shadow ?: prefs.labels.labelShadow, was.singleLine ?: prefs.labels.labelSingleLine,
+                        was.shadowColor ?: prefs.labels.labelShadowColor,
+                        was.shadowStrength ?: prefs.labels.labelShadowStrength, was.evenRows
                     )
                     val kept = stored(context)
                     with(context, if (kept.isEmpty()) inherited else kept.copy(off = false))

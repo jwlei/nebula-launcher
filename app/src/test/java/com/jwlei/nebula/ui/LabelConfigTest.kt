@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,15 +32,17 @@ class LabelConfigTest {
     @Test
     fun theHomeScreenCanHaveItsOwn() {
         val own = LauncherPrefs(
-            labelSize = 12,
-            labelConfig = LabelConfig().with(LabelContext.DESKTOP, LabelOverride(size = 18)).encode()
+            labels = LabelPrefs(
+                labelSize = 12,
+                labelConfig = LabelConfig().with(LabelContext.DESKTOP, LabelOverride(size = 18)).encode()
+            )
         )
-        val config = LabelConfig.decode(own.labelConfig)
+        val config = LabelConfig.decode(own.labels.labelConfig)
         assertEquals(18, config.of(LabelContext.DESKTOP).size)
         // The others stay on the default.
         assertTrue(config.of(LabelContext.DOCK).isEmpty())
         // Icons and labels' preview shows the default it sets.
-        assertEquals("", LabelConfig.defaultsOnHome(own).labelConfig)
+        assertEquals("", LabelConfig.defaultsOnHome(own).labels.labelConfig)
     }
 
     @Test

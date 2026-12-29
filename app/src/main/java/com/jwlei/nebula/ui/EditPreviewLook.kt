@@ -75,7 +75,7 @@ object EditPreviewLook {
         if (drawer) binding.previewCard.wash = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).surface
         // With the Label color over them, as the dock itself has it (DrawerController).
         val dockText = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
-            .let { labelColorOn(it.text, it.textPicked, prefs.labelColor) }
+            .let { labelColorOn(it.text, it.textPicked, prefs.labels.labelColor) }
         val named = EditNotes.labelsShown(prefs, place, EditNotes.folderLook(viewModel, place))
         fun style(name: TextView) {
             LabelStyler.apply(name, prefs, onWallpaper = !plated && !drawer, context = place.labels)

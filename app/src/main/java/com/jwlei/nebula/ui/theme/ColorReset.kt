@@ -43,9 +43,9 @@ object ColorReset {
         PrefWrite(Pref.iconGlassTint, plain.icons.iconGlassTint),
         // The themed icons' colours; whether they sit on a plate stays.
         PrefWrite(Pref.themedIconLook, IconColors().on(ThemedIconLook.of(prefs)).encode()),
-        PrefWrite(Pref.labelColor, plain.labelColor),
-        PrefWrite(Pref.labelShadowColor, plain.labelShadowColor),
-        PrefWrite(Pref.labelShadowStrength, plain.labelShadowStrength),
+        PrefWrite(Pref.labelColor, plain.labels.labelColor),
+        PrefWrite(Pref.labelShadowColor, plain.labels.labelShadowColor),
+        PrefWrite(Pref.labelShadowStrength, plain.labels.labelShadowStrength),
         PrefWrite(Pref.badgeColor, plain.badgeColor),
         PrefWrite(Pref.badgeTextColor, plain.badgeTextColor),
         PrefWrite(Pref.pageIndicatorColor, plain.home.pageIndicatorColor),
@@ -66,7 +66,7 @@ object ColorReset {
     // there are any: the pref holds their labels' sizes and fonts too, which
     // are no part of a theme (ThemeFile takes what is written here).
     private fun labelShadows(prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val labels = LabelConfig.decode(prefs.labelConfig)
+        val labels = LabelConfig.decode(prefs.labels.labelConfig)
         val plain = labels.withoutShadowLooks() == labels
         return if (plain) emptyList() else listOf(PartWrite.labels(prefs) { withoutShadowLooks() })
     }

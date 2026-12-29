@@ -660,7 +660,7 @@ class SearchController(
         }
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns,
+            prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.labels.labelConfig, columns,
             // The drawer's text turns to the wallpaper's below a third opaque.
             prefs.drawer.drawerBgOpacity
         )
@@ -950,7 +950,7 @@ class SearchController(
         val key = listOf(
             prefs.searchBarConfig, prefs.icons.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
+            prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.searchWindowMode,
             prefs.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
         )
         if (key == appliedStyle) return

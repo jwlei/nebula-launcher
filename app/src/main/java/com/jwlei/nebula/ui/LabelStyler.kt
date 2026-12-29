@@ -47,7 +47,9 @@ object LabelStyler {
     // The font a surface's labels are in (its own, else the desktop's).
     fun typeface(prefs: LauncherPrefs, context: LabelContext): Typeface =
         typefaceFor(
-            LabelConfig.decode(prefs.labelConfig).drawn(context).font?.let(LabelFont::fromName) ?: prefs.labelFont
+            LabelConfig.decode(
+                prefs.labels.labelConfig
+            ).drawn(context).font?.let(LabelFont::fromName) ?: prefs.labels.labelFont
         )
 
     // Labels drawn over the wallpaper stay light in both themes; labels on an
@@ -67,7 +69,7 @@ object LabelStyler {
         // A tile in a grid of rows (drawer, folder), not a list row.
         inGrid: Boolean = true
     ) {
-        val override = LabelConfig.decode(prefs.labelConfig).drawn(context)
+        val override = LabelConfig.decode(prefs.labels.labelConfig).drawn(context)
         val surface = when (context) {
             LabelContext.DRAWER, LabelContext.SEARCH -> SurfaceId.DRAWER
             LabelContext.FOLDER -> SurfaceId.FOLDER
@@ -85,17 +87,17 @@ object LabelStyler {
             onWallpaper -> WallpaperLabels.color(view.context.getColor(R.color.onWallpaper), dark)
             else -> view.context.getColor(R.color.textPrimary)
         }
-        val size = (override.size ?: prefs.labelSize).coerceIn(9, 18)
+        val size = (override.size ?: prefs.labels.labelSize).coerceIn(9, 18)
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
         // A text color picked for the surface is the more particular choice:
         // with Label color first, the Text tab never reached the labels (#416).
-        view.setTextColor(labelColorOn(fallback, look?.textPicked == true, prefs.labelColor))
+        view.setTextColor(labelColorOn(fallback, look?.textPicked == true, prefs.labels.labelColor))
         view.typeface = typeface(prefs, context)
         applyLines(view, prefs, context, inGrid)
         // Nebula: dp-sized, and automatic for light labels on a light
         // wallpaper while the pref is off (LabelShadow).
         LabelShadow.follow(prefs)
-        LabelShadow.apply(view, override, prefs, bare, dark && prefs.labelColor.isEmpty())
+        LabelShadow.apply(view, override, prefs, bare, dark && prefs.labels.labelColor.isEmpty())
     }
 
     private fun applyLines(view: TextView, prefs: LauncherPrefs, context: LabelContext, inGrid: Boolean) {
@@ -117,8 +119,8 @@ object LabelStyler {
     // switch away. Settings reads the same function, so the toggle it shows is
     // the value the dock actually renders with.
     fun singleLineFor(context: LabelContext, prefs: LauncherPrefs): Boolean =
-        LabelConfig.decode(prefs.labelConfig).drawn(context).singleLine
-            ?: (context == LabelContext.DOCK || prefs.labelSingleLine)
+        LabelConfig.decode(prefs.labels.labelConfig).drawn(context).singleLine
+            ?: (context == LabelContext.DOCK || prefs.labels.labelSingleLine)
 
     // Whether a surface's grid rows keep room for every label line it allows
     // (#347): rows of short names otherwise sit closer together than rows
@@ -130,7 +132,7 @@ object LabelStyler {
     // (EvenRowsMove).
     fun evenRows(context: LabelContext, prefs: LauncherPrefs): Boolean = when (context) {
         LabelContext.DESKTOP, LabelContext.DOCK -> false
-        else -> LabelConfig.decode(prefs.labelConfig).drawn(context).evenRows ?: prefs.labelEvenRows
+        else -> LabelConfig.decode(prefs.labels.labelConfig).drawn(context).evenRows ?: prefs.labels.labelEvenRows
     }
 
     // Holds a label at `lines` lines tall, 0 for its text's own height. A

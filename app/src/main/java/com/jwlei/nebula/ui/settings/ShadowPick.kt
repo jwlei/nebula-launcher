@@ -21,12 +21,12 @@ internal data class ShadowPick(val on: Boolean, val color: String, val strength:
 
     companion object {
         fun shared(prefs: LauncherPrefs) =
-            ShadowPick(prefs.labelShadow, prefs.labelShadowColor, prefs.labelShadowStrength)
+            ShadowPick(prefs.labels.labelShadow, prefs.labels.labelShadowColor, prefs.labels.labelShadowStrength)
 
         // A place's own, what it has none of from the default.
         fun of(own: LabelOverride, prefs: LauncherPrefs): ShadowPick = ShadowPick(
-            own.shadow ?: prefs.labelShadow, own.shadowColor ?: prefs.labelShadowColor,
-            own.shadowStrength ?: prefs.labelShadowStrength
+            own.shadow ?: prefs.labels.labelShadow, own.shadowColor ?: prefs.labels.labelShadowColor,
+            own.shadowStrength ?: prefs.labels.labelShadowStrength
         )
     }
 }

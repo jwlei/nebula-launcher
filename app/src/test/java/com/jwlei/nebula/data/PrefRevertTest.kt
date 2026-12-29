@@ -16,7 +16,7 @@ class PrefRevertTest {
 
     private val look = listOf(
         PrefWrite(Pref.dockCount, 4),
-        PrefWrite(Pref.showLabels, !before.showLabels),
+        PrefWrite(Pref.showLabels, !before.labels.showLabels),
         PrefWrite(Pref.animationSpeed, AnimationSpeed.RELAXED)
     )
 

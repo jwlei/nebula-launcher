@@ -564,7 +564,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             return
         }
         statusBand?.show(prefs)
-        styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
+        styleLabels(prefs, visible = prefs.labels.showLabels, onWallpaper = true)
         fitHomeIcons(prefs)
     }
 
@@ -617,7 +617,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (kind != PreviewKind.HOME || w == oldw) return
         // Not mid-layout: the fit resizes the icons.
         post {
-            styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
+            styleLabels(prefs, visible = prefs.labels.showLabels, onWallpaper = true)
             fitHomeIcons(prefs)
         }
     }
@@ -788,7 +788,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val sets = kind == PreviewKind.ICONS
         styleLabels(
             if (sets) com.jwlei.nebula.ui.LabelConfig.defaultsOnHome(prefs) else prefs,
-            visible = sets || prefs.showLabels, onWallpaper = true
+            visible = sets || prefs.labels.showLabels, onWallpaper = true
         )
     }
 
@@ -1367,7 +1367,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             indicator.configure(
                 prefs.home.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
                 LabelStyler.parseColor(
-                    prefs.home.pageIndicatorColor.ifEmpty { prefs.labelColor },
+                    prefs.home.pageIndicatorColor.ifEmpty { prefs.labels.labelColor },
                     context.getColor(R.color.onWallpaper)
                 ),
                 0f

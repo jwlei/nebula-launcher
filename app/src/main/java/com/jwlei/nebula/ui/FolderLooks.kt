@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
@@ -80,7 +81,6 @@ object FolderLooks {
     private fun applied(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
         val styled = iconPrefs(FolderOwnStyle.prefs(prefs, look), look)
         return styled
-            .copy(labelConfig = labels(prefs, look.labelStyle))
             .withFolders {
                 copy(
                     folderIconScale = look.iconScale ?: prefs.folders.folderIconScale,
@@ -93,12 +93,13 @@ object FolderLooks {
                     folderColumns = look.columnsSet ?: prefs.folders.folderColumns
                 )
             }
+            .withLabels { copy(labelConfig = labels(prefs, look.labelStyle)) }
     }
 
     // The Folders page's label style with the folder's own values over it.
     private fun labels(prefs: LauncherPrefs, own: LabelOverride?): String {
-        if (own == null || own.isEmpty()) return prefs.labelConfig
-        val config = LabelConfig.decode(prefs.labelConfig)
+        if (own == null || own.isEmpty()) return prefs.labels.labelConfig
+        val config = LabelConfig.decode(prefs.labels.labelConfig)
         val page = config.stored(LabelContext.FOLDER)
         val merged = LabelOverride(
             size = own.size ?: page.size,

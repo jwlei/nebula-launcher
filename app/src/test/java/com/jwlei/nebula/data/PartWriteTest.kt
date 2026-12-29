@@ -53,7 +53,7 @@ class PartWriteTest {
             assertTrue("$what changed nothing", after != before)
             assertEquals(what, false, DrawerExtras.of(after).menuArrow)
             assertEquals(what, listOf("app:0/a/a"), DrawerExtras.of(after).dock.entriesFor(null))
-            assertEquals(what, 9, LabelConfig.decode(after.labelConfig).stored(LabelContext.DOCK).size)
+            assertEquals(what, 9, LabelConfig.decode(after.labels.labelConfig).stored(LabelContext.DOCK).size)
         }
     }
 

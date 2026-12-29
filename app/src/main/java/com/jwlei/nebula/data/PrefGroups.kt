@@ -19,6 +19,7 @@ import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderPreviewStyle
 import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.IndicatorStyle
+import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.ScrollEffect
 import kotlinx.serialization.Serializable
 
@@ -376,6 +377,35 @@ data class IconPrefs(
     val themedIconLook: String = ""
 )
 
+// The names under icons; the dock, the drawer and folders have their own switch.
+@Serializable
+data class LabelPrefs(
+    val showLabels: Boolean = true,
+    val labelSize: Int = 12,
+    // Per-context (dock/drawer/folder) label overrides as one JSON document
+    // (see ui/LabelConfig); "" = every context inherits the desktop labels.
+    val labelConfig: String = "",
+    // "" = default white; else #AARRGGBB.
+    val labelColor: String = "",
+    val labelShadow: Boolean = false,
+    // Nebula: the shadow under text drawn on the wallpaper (LabelShadow):
+    // its colour, "" for each place's own dark one, and how strong, 50 as
+    // it always was.
+    val labelShadowColor: String = "",
+    val labelShadowStrength: Int = 50,
+    val labelFont: LabelFont = LabelFont.DEFAULT,
+    // One line everywhere by default: a wrapped name reads as a
+    // broken word ("OpenWeathe" over "r"). Per-surface overrides in
+    // labelConfig can still allow two lines.
+    val labelSingleLine: Boolean = true,
+    // With two-line labels, drawer and folder rows keep room for a second
+    // line even when none of their labels wraps, so every row of icons is
+    // spaced the same (#347). Off by default. labelEvenRows is v0.2.9's one
+    // switch for both, read as both until either page's switch is used
+    // (LabelStyler.evenRowsWrites).
+    val labelEvenRows: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -391,3 +421,5 @@ inline fun LauncherPrefs.withFolders(change: FolderPrefs.() -> FolderPrefs): Lau
     copy(folders = folders.change())
 
 inline fun LauncherPrefs.withIcons(change: IconPrefs.() -> IconPrefs): LauncherPrefs = copy(icons = icons.change())
+
+inline fun LauncherPrefs.withLabels(change: LabelPrefs.() -> LabelPrefs): LauncherPrefs = copy(labels = labels.change())

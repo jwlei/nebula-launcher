@@ -84,6 +84,13 @@ class BackupRoundTripTest {
             themedIconLook = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#3366CC", plate = false).encode(),
             reshapeLegacy = "ON"
         ),
+        labels = LabelPrefs(
+            showLabels = false,
+            labelFont = LabelFont.SERIF,
+            labelConfig = """{"dock":{"size":10},"folder":{"shadow":true}}""",
+            labelSingleLine = false,
+            labelEvenRows = true
+        ),
         drawer = DrawerPrefs(
             drawerGroups = setOf("Games|0/com.a/com.a.Main"),
             drawerRows = 4,
@@ -148,7 +155,6 @@ class BackupRoundTripTest {
             folderMatchDesktop = true,
             folderShowName = false
         ),
-        showLabels = false,
         widgetPrecision = 4,
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
@@ -162,10 +168,6 @@ class BackupRoundTripTest {
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
         widgetCornerRadius = 8,
-        labelFont = LabelFont.SERIF,
-        labelConfig = """{"dock":{"size":10},"folder":{"shadow":true}}""",
-        labelSingleLine = false,
-        labelEvenRows = true,
         searchWeb = false,
         searchWebProvider = WebProvider.DUCKDUCKGO,
         searchContacts = true,

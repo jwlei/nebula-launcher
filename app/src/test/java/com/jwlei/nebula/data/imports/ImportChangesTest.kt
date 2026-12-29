@@ -60,7 +60,7 @@ class ImportChangesTest {
     fun iconSizesLabelsAndTheIconPackAreNamedApart() {
         val sized = look(ForeignCells(scale = before.icons.iconScale + 0.1f)).appliedTo(before)
         assertEquals(setOf(ImportChange.ICON_SIZES), changes(sized))
-        val unlabelled = look(ForeignCells(labels = !before.showLabels)).appliedTo(before)
+        val unlabelled = look(ForeignCells(labels = !before.labels.showLabels)).appliedTo(before)
         assertEquals(setOf(ImportChange.LABELS), changes(unlabelled))
         assertEquals(setOf(ImportChange.ICON_PACK), changes(ForeignIconLook(iconPack = "com.pack").appliedTo(before)))
     }
@@ -106,7 +106,7 @@ class ImportChangesTest {
             ),
             folderWindow = ForeignFolderWindow(cornerDp = 3),
             iconLook = ForeignIconLook(
-                desktop = ForeignCells(scale = before.icons.iconScale + 0.1f, labels = !before.showLabels),
+                desktop = ForeignCells(scale = before.icons.iconScale + 0.1f, labels = !before.labels.showLabels),
                 iconPack = "com.pack"
             ),
             searchPlacement = SearchBarPlacement.DOCK_ABOVE,

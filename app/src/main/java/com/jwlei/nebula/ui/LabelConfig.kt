@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LastRead
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -103,9 +104,9 @@ data class LabelConfig(
         // Nebula: with the home screen on the default labels, for the preview
         // of the page that sets those.
         fun defaultsOnHome(prefs: LauncherPrefs): LauncherPrefs {
-            val config = decode(prefs.labelConfig)
+            val config = decode(prefs.labels.labelConfig)
             if (!config.home.active()) return prefs
-            return prefs.copy(labelConfig = config.copy(home = LabelOverride()).encode())
+            return prefs.withLabels { copy(labelConfig = config.copy(home = LabelOverride()).encode()) }
         }
 
         private val json = Json {

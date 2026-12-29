@@ -5,6 +5,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelContext
 import com.jwlei.nebula.ui.LabelShadow
@@ -30,7 +31,9 @@ internal class LabelShadowRows(
 
     fun default(): List<SettingItem> {
         val place = Place(ShadowPick::shared, ::editShared) { prefs, shadow ->
-            prefs.copy(labelShadow = shadow.on, labelShadowColor = shadow.color, labelShadowStrength = shadow.strength)
+            prefs.withLabels {
+                copy(labelShadow = shadow.on, labelShadowColor = shadow.color, labelShadowStrength = shadow.strength)
+            }
         }
         return listOf(
             // Which pages it leaves out, once one has labels of its own.
@@ -56,14 +59,14 @@ internal class LabelShadowRows(
 
     fun own(at: LabelContext): List<SettingItem> {
         val place = Place(
-            of = { ShadowPick.of(LabelConfig.decode(it.labelConfig).stored(at), it) },
+            of = { ShadowPick.of(LabelConfig.decode(it.labels.labelConfig).stored(at), it) },
             edit = { change ->
                 val prefs = viewModel.state.value.prefs
                 viewModel.updateLabelOverride(at) { it.wearing(ShadowPick.of(it, prefs).change()) }
             },
             with = { prefs, shadow ->
-                val config = LabelConfig.decode(prefs.labelConfig)
-                prefs.copy(labelConfig = config.with(at, config.stored(at).wearing(shadow)).encode())
+                val config = LabelConfig.decode(prefs.labels.labelConfig)
+                prefs.withLabels { copy(labelConfig = config.with(at, config.stored(at).wearing(shadow)).encode()) }
             }
         )
         val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { needsOn(R.string.label_shadow, !place.of(it).shown) }

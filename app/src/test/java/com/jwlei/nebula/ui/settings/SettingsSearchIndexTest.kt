@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -517,13 +518,13 @@ class SettingsSearchIndexTest {
     // Nebula: the Changed settings list, what a search with nothing typed shows.
     @Test
     fun theChangedListHoldsEachRowOffItsDefaultOnce() {
-        val labels = SettingItem.Toggle(4, get = { it.showLabels }, set = {})
+        val labels = SettingItem.Toggle(4, get = { it.labels.showLabels }, set = {})
         val count = SettingItem.Slider(5, min = 3, max = 8, get = { it.dock.dockCount }, set = {}, display = { "$it" })
         // Labels found by two names is two entries of one row.
         val index = SettingsSearchIndex(
             listOf(entry("Labels", labels), entry("Names", labels), entry("Dock icons", count))
         )
-        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+        val now = LauncherPrefs().withLabels { copy(showLabels = !LauncherPrefs().labels.showLabels) }
 
         assertEquals(listOf("Labels"), index.changed(now, LauncherPrefs()).map { it.entry.itemLabel })
         assertEquals(emptyList(), index.changed(LauncherPrefs(), LauncherPrefs()))
@@ -534,13 +535,13 @@ class SettingsSearchIndexTest {
     @Test
     fun everyChangedRowIsUnderItsPageInTheSettingsOrder() {
         fun changedOn(page: Int, label: String) = SettingsSearchIndex.Entry(
-            sectionTitleRes = page, row = SettingItem.Toggle(9, get = { it.showLabels }, set = {}),
+            sectionTitleRes = page, row = SettingItem.Toggle(9, get = { it.labels.showLabels }, set = {}),
             sectionLabel = "Page $page", itemLabel = label, haystack = label.lowercase(), description = "Says more"
         )
         val index = SettingsSearchIndex(
             listOf(changedOn(2, "Zoom"), changedOn(2, "Labels"), changedOn(1, "Page 1"), changedOn(3, "Names"))
         )
-        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+        val now = LauncherPrefs().withLabels { copy(showLabels = !LauncherPrefs().labels.showLabels) }
         val layout = SearchGroups.of(index.changed(now, LauncherPrefs()))
 
         assertEquals(

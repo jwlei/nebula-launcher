@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlinx.serialization.Serializable
@@ -39,9 +40,8 @@ data class IndexApps(
     // The prefs with these in the drawer's place, so whatever sets out or
     // draws the drawer's apps does the same for a letter's.
     fun over(prefs: LauncherPrefs): LauncherPrefs {
-        val looks = LabelConfig.decode(prefs.labelConfig)
+        val looks = LabelConfig.decode(prefs.labels.labelConfig)
         return prefs
-            .copy(labelConfig = looks.with(LabelContext.DRAWER, looks.stored(LabelContext.INDEX)).encode())
             .withDrawer {
                 copy(
                     drawerStyle = style,
@@ -54,6 +54,9 @@ data class IndexApps(
                     drawerPaddingV = paddingV.coerceIn(0, PADDING_MAX),
                     drawerLabels = labels
                 )
+            }
+            .withLabels {
+                copy(labelConfig = looks.with(LabelContext.DRAWER, looks.stored(LabelContext.INDEX)).encode())
             }
     }
 
@@ -82,9 +85,9 @@ data class IndexApps(
         // layout, or the drawer's with its labels.
         fun look(prefs: LauncherPrefs): LauncherPrefs {
             of(prefs)?.let { return it.over(prefs) }
-            val labels = LabelConfig.decode(prefs.labelConfig)
+            val labels = LabelConfig.decode(prefs.labels.labelConfig)
             val drawers = labels.with(LabelContext.INDEX, labels.stored(LabelContext.DRAWER))
-            return fromDrawer(prefs).over(prefs.copy(labelConfig = drawers.encode()))
+            return fromDrawer(prefs).over(prefs.withLabels { copy(labelConfig = drawers.encode()) })
         }
 
         fun with(prefs: LauncherPrefs, change: IndexApps.() -> IndexApps): LauncherPrefs =
@@ -96,9 +99,11 @@ data class IndexApps(
         // order picked under a letter is no part of the layout: it stays.
         fun withOwn(prefs: LauncherPrefs, on: Boolean, fresh: Boolean = false): LauncherPrefs {
             if (!on || (!fresh && hasLayout(prefs))) return with(prefs) { copy(own = on) }
-            val looks = LabelConfig.decode(prefs.labelConfig)
+            val looks = LabelConfig.decode(prefs.labels.labelConfig)
             val labels = looks.with(LabelContext.INDEX, looks.stored(LabelContext.DRAWER))
-            return with(prefs.copy(labelConfig = labels.encode())) { fromDrawer(prefs).orderedAs(stored(prefs)) }
+            return with(
+                prefs.withLabels { copy(labelConfig = labels.encode()) }
+            ) { fromDrawer(prefs).orderedAs(stored(prefs)) }
         }
 
         // With the other's order under a letter.
@@ -109,7 +114,7 @@ data class IndexApps(
         // only an order picked under a letter, stored beside it, there is not.
         private fun hasLayout(prefs: LauncherPrefs): Boolean {
             val layout = SurfaceSpacing.of(prefs, SurfaceId.INDEX).apps?.orderedAs(IndexApps())
-            val labels = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.INDEX)
+            val labels = LabelConfig.decode(prefs.labels.labelConfig).stored(LabelContext.INDEX)
             return layout != null && (layout != IndexApps() || !labels.isEmpty())
         }
 

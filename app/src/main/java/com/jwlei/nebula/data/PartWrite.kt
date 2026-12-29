@@ -24,7 +24,7 @@ class PartWrite private constructor(
             }
 
         fun labels(prefs: LauncherPrefs, change: LabelConfig.() -> LabelConfig) =
-            PartWrite(Pref.labelConfig, LabelConfig.decode(prefs.labelConfig).change().encode()) {
+            PartWrite(Pref.labelConfig, LabelConfig.decode(prefs.labels.labelConfig).change().encode()) {
                 LauncherPreferences.editLabelConfig(it, change)
             }
 

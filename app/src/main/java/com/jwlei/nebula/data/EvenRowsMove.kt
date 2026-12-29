@@ -18,8 +18,8 @@ object EvenRowsMove {
     // What each page with rows showed. Search by index set out as the drawer
     // goes by the drawer's, then as now.
     private fun shown(prefs: LauncherPrefs): Map<LabelContext, Boolean> = listOfNotNull(
-        LabelContext.DRAWER to (prefs.drawer.drawerEvenRows || prefs.labelEvenRows),
-        LabelContext.FOLDER to (prefs.folders.folderEvenRows || prefs.labelEvenRows),
+        LabelContext.DRAWER to (prefs.drawer.drawerEvenRows || prefs.labels.labelEvenRows),
+        LabelContext.FOLDER to (prefs.folders.folderEvenRows || prefs.labels.labelEvenRows),
         IndexApps.of(prefs)?.let { LabelContext.INDEX to it.evenRows }
     ).toMap()
 
@@ -35,7 +35,7 @@ object EvenRowsMove {
         if (!pending(prefs)) return null
         val shown = shown(prefs)
         val all = shown.getValue(LabelContext.DRAWER) && shown.getValue(LabelContext.FOLDER)
-        val labels = shown.entries.fold(LabelConfig.decode(prefs.labelConfig)) { config, (page, on) ->
+        val labels = shown.entries.fold(LabelConfig.decode(prefs.labels.labelConfig)) { config, (page, on) ->
             val kept = config.stored(page)
             val follows = (config.of(page).evenRows ?: all) == on
             when {
@@ -45,7 +45,7 @@ object EvenRowsMove {
             }
         }
         val plain = prefs
-            .copy(labelEvenRows = all, labelConfig = labels.encode())
+            .withLabels { copy(labelEvenRows = all, labelConfig = labels.encode()) }
             .withDrawer { copy(drawerEvenRows = false) }
             .withFolders { copy(folderEvenRows = false) }
         return IndexApps.with(plain) { copy(evenRows = false) }
@@ -62,10 +62,10 @@ object EvenRowsMove {
             val moved = of(currentData) ?: return currentData
             return currentData.toMutablePreferences().also { target ->
                 val writes = listOf(
-                    PrefWrite(Pref.labelEvenRows, moved.labelEvenRows),
+                    PrefWrite(Pref.labelEvenRows, moved.labels.labelEvenRows),
                     PrefWrite(Pref.drawerEvenRows, false),
                     PrefWrite(Pref.folderEvenRows, false),
-                    PrefWrite(Pref.labelConfig, moved.labelConfig),
+                    PrefWrite(Pref.labelConfig, moved.labels.labelConfig),
                     // Search by index's own switch, kept with its layout.
                     PrefWrite(Pref.styleConfig, moved.styleConfig)
                 )

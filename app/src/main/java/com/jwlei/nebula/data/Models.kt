@@ -3,7 +3,6 @@ package com.jwlei.nebula.data
 import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.BadgePosition
-import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.NavBarButtons
@@ -238,7 +237,7 @@ data class LauncherPrefs(
     val index: IndexPrefs = IndexPrefs(),
     val folders: FolderPrefs = FolderPrefs(),
     val icons: IconPrefs = IconPrefs(),
-    val showLabels: Boolean = true,
+    val labels: LabelPrefs = LabelPrefs(),
     val badges: Boolean = false,
     // DOTS/NUMERIC/DYNAMIC; "" is DOTS.
     val badgeStyle: String = "",
@@ -260,18 +259,6 @@ data class LauncherPrefs(
     // Expand notifications option (the gear by Swipe down): a tick as
     // a swipe down pulls the shade. On by default.
     val swipeDownHaptic: Boolean = true,
-    val labelSize: Int = 12,
-    // Per-context (dock/drawer/folder) label overrides as one JSON document
-    // (see ui/LabelConfig); "" = every context inherits the desktop labels.
-    val labelConfig: String = "",
-    // "" = default white; else #AARRGGBB.
-    val labelColor: String = "",
-    val labelShadow: Boolean = false,
-    // Nebula: the shadow under text drawn on the wallpaper (LabelShadow):
-    // its colour, "" for each place's own dark one, and how strong, 50 as
-    // it always was.
-    val labelShadowColor: String = "",
-    val labelShadowStrength: Int = 50,
     // Screen-lock mechanism: ACCESSIBILITY (default), DEVICE_ADMIN or ROOT.
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     val badgeColor: String = "",
@@ -311,17 +298,6 @@ data class LauncherPrefs(
     val styleConfig: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
-    val labelFont: LabelFont = LabelFont.DEFAULT,
-    // One line everywhere by default: a wrapped name reads as a
-    // broken word ("OpenWeathe" over "r"). Per-surface overrides in
-    // labelConfig can still allow two lines.
-    val labelSingleLine: Boolean = true,
-    // With two-line labels, drawer and folder rows keep room for a second
-    // line even when none of their labels wraps, so every row of icons is
-    // spaced the same (#347). Off by default. labelEvenRows is v0.2.9's one
-    // switch for both, read as both until either page's switch is used
-    // (LabelStyler.evenRowsWrites).
-    val labelEvenRows: Boolean = false,
     // Nebula: off, search finds only what is on the phone: no web engine,
     // no "Search with" row, and Enter never leaves for the web.
     val searchWeb: Boolean = true,

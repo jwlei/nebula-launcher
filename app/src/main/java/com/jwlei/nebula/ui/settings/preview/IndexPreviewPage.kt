@@ -42,7 +42,7 @@ class IndexPreviewPage {
     // The kept height only where rows share it out: else the preview, at one
     // height itself, shows no difference.
     private fun ofApps(prefs: LauncherPrefs): List<Any?> = listOf(
-        IndexApps.stored(prefs), prefs.labelConfig, position(prefs),
+        IndexApps.stored(prefs), prefs.labels.labelConfig, position(prefs),
         SurfaceSpacing.index(prefs).fixedSize && IndexApps.look(prefs).drawer.drawerRows > 0
     )
 

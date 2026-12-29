@@ -7,11 +7,13 @@ import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.ItemType
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withLabels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,8 +23,8 @@ import kotlin.test.assertTrue
 class EditNotesTest {
 
     private val shown = LauncherPrefs(
-        dock = DockPrefs(dockLabels = true), drawer = DrawerPrefs(drawerLabels = true),
-        folders = FolderPrefs(folderLabels = true), showLabels = true
+        labels = LabelPrefs(showLabels = true), dock = DockPrefs(dockLabels = true),
+        drawer = DrawerPrefs(drawerLabels = true), folders = FolderPrefs(folderLabels = true)
     )
 
     private fun placeIn(container: ContainerType) = EditPreviewLook.Place.of(
@@ -36,7 +38,7 @@ class EditNotesTest {
         val folder = placeIn(ContainerType.FOLDER)
 
         listOf(home, dock, folder).forEach { assertTrue(EditNotes.labelsShown(shown, it)) }
-        assertFalse(EditNotes.labelsShown(shown.copy(showLabels = false), home))
+        assertFalse(EditNotes.labelsShown(shown.withLabels { copy(showLabels = false) }, home))
         assertFalse(EditNotes.labelsShown(shown.withDock { copy(dockLabels = false) }, dock))
         assertFalse(EditNotes.labelsShown(shown.withFolders { copy(folderLabels = false) }, folder))
     }

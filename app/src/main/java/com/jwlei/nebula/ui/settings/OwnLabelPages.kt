@@ -13,11 +13,11 @@ import com.jwlei.nebula.ui.ListWords
 // neither the Icon labels card nor Label shadow on Icons and labels. Only
 // where labels show: a dock without them has none to look different.
 internal fun ownLabelPages(prefs: LauncherPrefs): List<Int> {
-    val config = LabelConfig.decode(prefs.labelConfig)
+    val config = LabelConfig.decode(prefs.labels.labelConfig)
     fun own(place: LabelContext, shown: Boolean) = shown && config.stored(place).active()
     val index = IndexApps.of(prefs)
     return listOfNotNull(
-        R.string.settings_section_home.takeIf { own(LabelContext.DESKTOP, prefs.showLabels) },
+        R.string.settings_section_home.takeIf { own(LabelContext.DESKTOP, prefs.labels.showLabels) },
         R.string.settings_section_dock.takeIf {
             own(LabelContext.DOCK, prefs.dock.dockEnabled && prefs.dock.dockLabels)
         },

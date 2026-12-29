@@ -100,7 +100,7 @@ class HomePreviewView @JvmOverloads constructor(
                 val view = if (item.itemType == ItemType.WIDGET) {
                     widgetPlate(context, prefs, dp(WIDGET_RADIUS_DP).toFloat())
                 } else {
-                    iconColumn(item, icons[item.id], prefs, cellW, cellH, prefs.showLabels, LabelContext.DESKTOP)
+                    iconColumn(item, icons[item.id], prefs, cellW, cellH, prefs.labels.showLabels, LabelContext.DESKTOP)
                 }
                 addAt(
                     view, sidePad + rect.left * cellW, gridTop + rect.top * cellH,

@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View.MeasureSpec
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ItemDrawerAppBinding
 import com.jwlei.nebula.databinding.ItemIconBinding
@@ -141,7 +142,10 @@ class IconLabelTest {
             fun iconTop(name: String): Int {
                 val tile = ItemDrawerAppBinding.inflate(LayoutInflater.from(context), parent, false)
                 tile.appLabel.text = name
-                LabelStyler.apply(tile.appLabel, LauncherPrefs(labelSingleLine = false), false, LabelContext.DRAWER)
+                LabelStyler.apply(
+                    tile.appLabel, LauncherPrefs(labels = LabelPrefs(labelSingleLine = false)), false,
+                    LabelContext.DRAWER
+                )
                 // Nebula: the grid gives every tile the same top (DrawerTileFit.topPx).
                 val fit = com.jwlei.nebula.ui.DrawerTileFit(0, false, 1f, topPx = 40)
                 com.jwlei.nebula.ui.DrawerTileFit.apply(tile, 500, 120, fit)
@@ -157,7 +161,10 @@ class IconLabelTest {
     private fun checkLabel(label: FadingTextView, surface: LabelContext) {
         label.text = "Proton VPN"
         fun measure(single: Boolean, height: Int = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)) {
-            LabelStyler.apply(label, LauncherPrefs(labelSingleLine = single), surface == LabelContext.DESKTOP, surface)
+            LabelStyler.apply(
+                label, LauncherPrefs(labels = LabelPrefs(labelSingleLine = single)), surface == LabelContext.DESKTOP,
+                surface
+            )
             val width = ceil(label.paint.measureText("Proton ")).toInt() +
                 label.compoundPaddingLeft + label.compoundPaddingRight
             label.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), height)

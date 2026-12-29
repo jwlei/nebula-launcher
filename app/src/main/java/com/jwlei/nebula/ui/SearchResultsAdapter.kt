@@ -277,7 +277,7 @@ class SearchResultsAdapter(
 
     // Nebula: an app tile's label colour, the plate's text under the Label
     // color as a drawer tile's is (labelColorOn).
-    private fun tileLabelColor(): Int = labelColorOn(textColor, textPicked, prefs?.labelColor.orEmpty())
+    private fun tileLabelColor(): Int = labelColorOn(textColor, textPicked, prefs?.labels?.labelColor.orEmpty())
 
     // Nebula: the recents row's cells as the grid under it draws its tiles, as
     // the drawer's own recents row does (DrawerController.frequentRowSizes).

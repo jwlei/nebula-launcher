@@ -139,7 +139,7 @@ class AppDrawerAdapter(
         if (surface == com.jwlei.nebula.ui.theme.SurfaceId.DRAWER) return
         // Coloured for the drawer; on another surface, as that one's text.
         val look = com.jwlei.nebula.ui.theme.Styles.resolve(label.context, prefs).of(surface)
-        label.setTextColor(labelColorOn(look.text, look.textPicked, prefs.labelColor))
+        label.setTextColor(labelColorOn(look.text, look.textPicked, prefs.labels.labelColor))
     }
 
     var displayMode: DisplayMode = DisplayMode.TILE
@@ -283,17 +283,17 @@ class AppDrawerAdapter(
     ): Boolean {
         val prefs = stored
         val labelStyleChanged = prefs != null && (
-            labelPrefs?.labelSize != prefs.labelSize ||
-                labelPrefs?.labelColor != prefs.labelColor ||
-                labelPrefs?.labelShadow != prefs.labelShadow ||
-                labelPrefs?.labelShadowColor != prefs.labelShadowColor ||
-                labelPrefs?.labelShadowStrength != prefs.labelShadowStrength ||
-                labelPrefs?.labelFont != prefs.labelFont ||
+            labelPrefs?.labels?.labelSize != prefs.labels.labelSize ||
+                labelPrefs?.labels?.labelColor != prefs.labels.labelColor ||
+                labelPrefs?.labels?.labelShadow != prefs.labels.labelShadow ||
+                labelPrefs?.labels?.labelShadowColor != prefs.labels.labelShadowColor ||
+                labelPrefs?.labels?.labelShadowStrength != prefs.labels.labelShadowStrength ||
+                labelPrefs?.labels?.labelFont != prefs.labels.labelFont ||
                 labelPrefs?.searchWeb != prefs.searchWeb ||
-                labelPrefs?.labelSingleLine != prefs.labelSingleLine ||
+                labelPrefs?.labels?.labelSingleLine != prefs.labels.labelSingleLine ||
                 labelPrefs?.let { LabelStyler.evenRows(LabelContext.DRAWER, it) } !=
                 LabelStyler.evenRows(LabelContext.DRAWER, prefs) ||
-                labelPrefs?.labelConfig != prefs.labelConfig ||
+                labelPrefs?.labels?.labelConfig != prefs.labels.labelConfig ||
                 // The drawer surface's text color, picked or with no label
                 // color set, is the labels'.
                 labelPrefs?.styleConfig != prefs.styleConfig ||

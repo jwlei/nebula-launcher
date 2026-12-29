@@ -1,6 +1,7 @@
 package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.LabelFont
 import kotlin.test.Test
@@ -13,7 +14,7 @@ class NamesTest {
 
     @Test
     fun theUsersOwnFontIsNoTileAndDoesNotFail() {
-        val prefs = LauncherPrefs(labelFont = LabelFont.OWN)
+        val prefs = LauncherPrefs(labels = LabelPrefs(labelFont = LabelFont.OWN))
         assertNull(OnboardingChoices.Names.of(prefs))
         assertNull(OnboardingChoices.Look.of(prefs, DeviceProfile.PHONE))
     }
@@ -22,8 +23,10 @@ class NamesTest {
     fun eachTilesLetteringReadsBackAsThatTile() {
         for (names in OnboardingChoices.Names.entries) {
             val prefs = LauncherPrefs(
-                showLabels = names.font != null,
-                labelFont = names.font ?: LabelFont.DEFAULT
+                labels = LabelPrefs(
+                    showLabels = names.font != null,
+                    labelFont = names.font ?: LabelFont.DEFAULT
+                )
             )
             assertEquals(names, OnboardingChoices.Names.of(prefs))
         }

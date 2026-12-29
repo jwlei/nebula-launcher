@@ -1,10 +1,12 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.IconPrefs
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
@@ -147,32 +149,31 @@ class ColorResetTest {
         val changed = worn
             .copy(
                 popupBgBlur = 40,
-                labelColor = "#FFFF0000",
-                showLabels = false,
                 styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode()
             )
+            .withLabels { copy(labelColor = "#FFFF0000", showLabels = false) }
             .withDrawer { copy(drawerLabels = false) }
         val reset = applied(changed, ColorReset.writes(changed))
 
         assertEquals(ColorPreset.BLACK_GRAPHITE, ColorPresets.of(reset))
         assertEquals(worn.styleConfig, reset.styleConfig)
         assertEquals(worn.popupBgBlur, reset.popupBgBlur)
-        assertEquals(LauncherPrefs().labelColor, reset.labelColor)
-        assertEquals(false, reset.showLabels)
+        assertEquals(LauncherPrefs().labels.labelColor, reset.labels.labelColor)
+        assertEquals(false, reset.labels.showLabels)
         assertEquals(false, reset.drawer.drawerLabels)
 
-        val plain = LauncherPrefs(popupBgBlur = 40, showLabels = false)
+        val plain = LauncherPrefs(labels = LabelPrefs(showLabels = false), popupBgBlur = 40)
         val bare = applied(plain, ColorReset.writes(plain))
         assertEquals(LauncherPrefs().popupBgBlur, bare.popupBgBlur)
-        assertEquals(false, bare.showLabels)
+        assertEquals(false, bare.labels.showLabels)
     }
 
     // The drawer's own label shadow follows the home screen's again; its size stays.
     @Test
     fun aPlacesOwnLabelShadowGoesToo() {
         val own = LabelOverride(size = 14, shadow = true, shadowColor = "#FFFF0000", shadowStrength = 90)
-        val prefs = LauncherPrefs(labelConfig = LabelConfig(drawer = own).encode())
+        val prefs = LauncherPrefs(labels = LabelPrefs(labelConfig = LabelConfig(drawer = own).encode()))
         val reset = com.jwlei.nebula.data.LauncherPreferences.applied(prefs, ColorReset.writes(prefs))
-        assertEquals(LabelOverride(size = 14, shadow = true), LabelConfig.decode(reset.labelConfig).drawer)
+        assertEquals(LabelOverride(size = 14, shadow = true), LabelConfig.decode(reset.labels.labelConfig).drawer)
     }
 }

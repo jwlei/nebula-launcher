@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrefLeaves
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.ScreenGrid
 import com.jwlei.nebula.modes.ScreenKind
@@ -70,11 +71,11 @@ class BackupKindsTest {
     // Its row reads nothing until the page has labels of its own.
     @Test
     fun aValueThatCountsOnlyWithItsSwitchIsToldByItsRow() {
-        fun own(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.DOCK)
+        fun own(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labels.labelConfig).stored(LabelContext.DOCK)
         val switch = SettingItem.Toggle(3, get = { !own(it).off }, set = {})
         val size = SettingItem.Slider(4, 9, 18, { own(it).size ?: 12 }, {}, { "$it" })
         size.reset?.let { size.resettable(it.whileOwn { prefs -> !own(prefs).off }) }
-        fun labels(own: LabelOverride) = now.copy(labelConfig = LabelConfig(dock = own).encode())
+        fun labels(own: LabelOverride) = now.withLabels { copy(labelConfig = LabelConfig(dock = own).encode()) }
 
         val off = labels(LabelOverride(size = 10, off = true))
         val on = labels(LabelOverride(size = 14))

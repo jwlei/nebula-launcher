@@ -1,8 +1,10 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withLabels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -21,7 +23,9 @@ class IndexAppsTest {
             drawerLabels = false,
             drawerSort = DrawerSort.MOST_USED
         ),
-        labelConfig = LabelConfig().with(LabelContext.DRAWER, LabelOverride(size = 15)).encode()
+        labels = LabelPrefs(
+            labelConfig = LabelConfig().with(LabelContext.DRAWER, LabelOverride(size = 15)).encode()
+        )
     )
 
     @Test
@@ -43,13 +47,15 @@ class IndexAppsTest {
     @Test
     fun theirLabelsStartFromTheDrawersAndThenGoTheirOwnWay() {
         val own = IndexApps.withOwn(drawer, true)
-        val looks = LabelConfig.decode(own.labelConfig)
-        val changed = own.copy(labelConfig = looks.with(LabelContext.INDEX, LabelOverride(size = 11)).encode())
+        val looks = LabelConfig.decode(own.labels.labelConfig)
+        val changed = own.withLabels {
+            copy(labelConfig = looks.with(LabelContext.INDEX, LabelOverride(size = 11)).encode())
+        }
 
         assertEquals(15, looks.of(LabelContext.INDEX).size)
         val drawn = assertNotNull(IndexApps.of(changed)).over(changed)
-        assertEquals(11, LabelConfig.decode(drawn.labelConfig).of(LabelContext.DRAWER).size)
-        assertEquals(15, LabelConfig.decode(changed.labelConfig).of(LabelContext.DRAWER).size)
+        assertEquals(11, LabelConfig.decode(drawn.labels.labelConfig).of(LabelContext.DRAWER).size)
+        assertEquals(15, LabelConfig.decode(changed.labels.labelConfig).of(LabelContext.DRAWER).size)
     }
 
     // As small as the drawer's own bar goes.
@@ -104,11 +110,11 @@ class IndexAppsTest {
     @Test
     fun labelsOfTheirOwnComeBackToo() {
         val own = IndexApps.withOwn(LauncherPrefs(), true)
-        val looks = LabelConfig.decode(own.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
-        val off = IndexApps.withOwn(own.copy(labelConfig = looks.encode()), false)
+        val looks = LabelConfig.decode(own.labels.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
+        val off = IndexApps.withOwn(own.withLabels { copy(labelConfig = looks.encode()) }, false)
 
         val again = IndexApps.withOwn(off, true)
-        assertEquals(11, LabelConfig.decode(again.labelConfig).of(LabelContext.INDEX).size)
+        assertEquals(11, LabelConfig.decode(again.labels.labelConfig).of(LabelContext.INDEX).size)
     }
 
     @Test
@@ -141,11 +147,11 @@ class IndexAppsTest {
     @Test
     fun followingThemTheyAreDrawnAsTheDrawersAre() {
         val kept = IndexApps.with(IndexApps.withOwn(drawer, true)) { copy(columns = 3, iconSize = 80) }
-        val labels = LabelConfig.decode(kept.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
-        val look = IndexApps.look(IndexApps.withOwn(kept.copy(labelConfig = labels.encode()), false))
+        val labels = LabelConfig.decode(kept.labels.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
+        val look = IndexApps.look(IndexApps.withOwn(kept.withLabels { copy(labelConfig = labels.encode()) }, false))
 
         assertEquals(6 to 1.3f, look.drawer.drawerColumns to look.drawer.drawerIconScale)
-        assertEquals(15, LabelConfig.decode(look.labelConfig).of(LabelContext.DRAWER).size)
+        assertEquals(15, LabelConfig.decode(look.labels.labelConfig).of(LabelContext.DRAWER).size)
     }
 
     @Test

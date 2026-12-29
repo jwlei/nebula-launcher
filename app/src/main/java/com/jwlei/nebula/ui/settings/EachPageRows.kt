@@ -45,7 +45,7 @@ internal class EachPageRows(private val context: Context, private val actions: S
         val PAGES = listOf(
             Page(
                 R.string.settings_section_home, R.drawable.ic_settings_home, R.string.home_labels,
-                { it.showLabels }, { null }
+                { it.labels.showLabels }, { null }
             ),
             Page(
                 R.string.settings_section_dock, R.drawable.ic_settings_dock, R.string.dock_labels,

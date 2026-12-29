@@ -53,7 +53,7 @@ internal object EditNotes {
         place.dock == SurfaceId.DOCK -> prefs.dock.dockLabels
         place.dock == SurfaceId.DRAWER_DOCK -> prefs.drawer.drawerLabels && DrawerExtras.of(prefs).dock.labels
         place.folderId != null -> FolderLooks.prefs(prefs, folder).folders.folderLabels
-        else -> prefs.showLabels
+        else -> prefs.labels.showLabels
     }
 
     // A drawer app's hidden label counts wherever the drawer names it: in its

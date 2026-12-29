@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.LabelPrefs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -50,7 +51,9 @@ class LabelShadowTest {
     // Nebula: the drawer's own colour, the home screen's strength under it.
     @Test
     fun aPlaceHasItsOwnShadowAndTakesTheRestFromTheHomeScreen() {
-        val prefs = com.jwlei.nebula.data.LauncherPrefs(labelShadowColor = "#FF112233", labelShadowStrength = 80)
+        val prefs = com.jwlei.nebula.data.LauncherPrefs(
+            labels = LabelPrefs(labelShadowColor = "#FF112233", labelShadowStrength = 80)
+        )
         val own = shadowLook(prefs, LabelOverride(shadowColor = "#FF445566"))
         assertEquals(0xFF445566.toInt(), own.color)
         assertEquals(80, own.strength)

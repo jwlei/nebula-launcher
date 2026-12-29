@@ -38,7 +38,7 @@ internal class PresetSampleView(
     // Nebula: where the bar is, if anywhere, as the home screen places it.
     private val barAt = SearchBarPlacement.onHome(worn, homeBar)
     private val barShown = barAt != SearchBarPlacement.NONE && barAt != SearchBarPlacement.WIDGET
-    private val labels = LabelStyler.parseColor(worn.labelColor, context.getColor(R.color.onWallpaper))
+    private val labels = LabelStyler.parseColor(worn.labels.labelColor, context.getColor(R.color.onWallpaper))
     private val dock = plate(SurfaceId.DOCK)
     private val bar = plate(SurfaceId.SEARCH_BAR, fill = barFill(styles.of(SurfaceId.SEARCH_BAR)))
     private val menu = plate(SurfaceId.POPUP, radius = MENU_RADIUS)
@@ -122,7 +122,7 @@ internal class PresetSampleView(
         page.forEachIndexed { at, app ->
             // The pressed app's name is under its menu.
             icons.icon(this, app, at)
-            if (at != PRESSED && worn.showLabels) name(this, app, labels)
+            if (at != PRESSED && worn.labels.showLabels) name(this, app, labels)
         }
         painter.plate(this, menu)
         painter.rows(this, menu, MENU_ROWS)

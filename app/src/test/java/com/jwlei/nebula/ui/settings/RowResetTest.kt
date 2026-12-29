@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.gesture.GestureDefaults
@@ -29,8 +30,8 @@ class RowResetTest {
 
     private fun toggle(title: Int = 1) = SettingItem.Toggle(
         title,
-        get = { it.showLabels },
-        set = { on -> store.value = store.value.copy(showLabels = on) }
+        get = { it.labels.showLabels },
+        set = { on -> store.value = store.value.withLabels { copy(showLabels = on) } }
     )
 
     private fun slider() = SettingItem.Slider(
@@ -113,20 +114,22 @@ class RowResetTest {
     @Test
     fun aRowNoSettingCanBringBackIsLeftAlone() {
         val hidden = SettingItem.Toggle(
-            3, get = { it.showLabels }, set = {}, visibleIf = { false }
+            3, get = { it.labels.showLabels }, set = {}, visibleIf = { false }
         )
-        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+        val now = LauncherPrefs().withLabels { copy(showLabels = !LauncherPrefs().labels.showLabels) }
         assertEquals(emptyList(), RowReset.pending(listOf(hidden), now, LauncherPrefs()))
     }
 
     @Test
     fun resettingThenUndoingWritesEachValueBack() = runTest {
-        val before = LauncherPrefs().copy(showLabels = false).withDock { copy(dockCount = 7) }
+        val before = LauncherPrefs()
+            .withLabels { copy(showLabels = false) }
+            .withDock { copy(dockCount = 7) }
         store.value = before
         val rows = listOf(toggle(), slider())
         val changed = RowReset.run(rows, LauncherPrefs(), { store.value }, store)
         assertEquals(2, changed)
-        assertEquals(LauncherPrefs().showLabels, store.value.showLabels)
+        assertEquals(LauncherPrefs().labels.showLabels, store.value.labels.showLabels)
         assertEquals(LauncherPrefs().dock.dockCount, store.value.dock.dockCount)
         // Undo is the same run, to the prefs from before.
         RowReset.run(rows, before, { store.value }, store)
@@ -149,17 +152,17 @@ class RowResetTest {
 
     // A page's Custom labels and the size under it, as the folders' are.
     private fun folderLabels(): List<SettingItem> {
-        fun stored(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.FOLDER)
+        fun stored(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labels.labelConfig).stored(LabelContext.FOLDER)
         fun own(prefs: LauncherPrefs) = stored(prefs).active()
         fun edit(change: (LabelOverride) -> LabelOverride) {
-            val config = LabelConfig.decode(store.value.labelConfig)
+            val config = LabelConfig.decode(store.value.labels.labelConfig)
             val edited = config.with(LabelContext.FOLDER, change(stored(store.value)))
-            store.value = store.value.copy(labelConfig = edited.encode())
+            store.value = store.value.withLabels { copy(labelConfig = edited.encode()) }
         }
         val switch = SettingItem.Toggle(1, get = ::own, set = { on -> edit { it.copy(off = !on) } })
         val size = SettingItem.Slider(
             2, min = 9, max = 18,
-            get = { stored(it).size ?: it.labelSize },
+            get = { stored(it).size ?: it.labels.labelSize },
             set = { v -> edit { it.copy(size = v) } },
             display = { it.toString() }
         )
@@ -169,20 +172,20 @@ class RowResetTest {
 
     @Test
     fun aSizeThePageOnlyInheritsIsNoChangeToIt() {
-        val now = LauncherPrefs().copy(labelSize = 15)
+        val now = LauncherPrefs().withLabels { copy(labelSize = 15) }
         assertEquals(emptyList(), RowReset.changed(folderLabels(), now, LauncherPrefs()))
     }
 
     @Test
     fun aPagesOwnLabelsAreBackAsTheyWereAfterAnUndo() = runTest {
         val own = LabelConfig(folder = LabelOverride(size = 14)).encode()
-        val before = LauncherPrefs().copy(labelSize = 15, labelConfig = own)
+        val before = LauncherPrefs().withLabels { copy(labelSize = 15, labelConfig = own) }
         store.value = before
         val rows = RowReset.changed(folderLabels(), before, LauncherPrefs())
         assertEquals(2, rows.size)
 
         RowReset.toDefaults(rows, LauncherPrefs(), { store.value }, store)
-        assertEquals(LabelOverride(), LabelConfig.decode(store.value.labelConfig).of(LabelContext.FOLDER))
+        assertEquals(LabelOverride(), LabelConfig.decode(store.value.labels.labelConfig).of(LabelContext.FOLDER))
 
         RowReset.run(rows, before, { store.value }, store)
         assertEquals(before, store.value)

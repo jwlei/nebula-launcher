@@ -5,8 +5,10 @@ import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.IconGlass
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.onboarding.OnboardingChoices
 import com.jwlei.nebula.onboarding.SystemColour
@@ -168,7 +170,7 @@ class ColorPresetsTest {
         for (preset in ColorPreset.entries) {
             val worn = LauncherPrefs().wearing(preset)
             assertTrue(ColorPresets.isUntouched(worn), "$preset")
-            assertFalse(ColorPresets.isUntouched(worn.copy(labelColor = "#FFFF0000")), "$preset")
+            assertFalse(ColorPresets.isUntouched(worn.withLabels { copy(labelColor = "#FFFF0000") }), "$preset")
             assertFalse(ColorPresets.isUntouched(worn.copy(badgeColor = "#FF00FF00")), "$preset")
         }
     }
@@ -313,20 +315,22 @@ class ColorPresetsTest {
             dock = DockPrefs(
                 dockBgOpacity = 0.12f
             ),
+            labels = LabelPrefs(
+                labelColor = "#FFFF0000",
+                showLabels = false
+            ),
             styleConfig = styles.encode(),
-            popupBgBlur = 40,
-            labelColor = "#FFFF0000",
-            showLabels = false
+            popupBgBlur = 40
         )
         val worn = mine.wearing(ColorPreset.BLACK_GRAPHITE)
         val plain = LauncherPrefs()
         assertEquals(plain.popupBgBlur, worn.popupBgBlur)
         assertEquals(plain.dock.dockBgOpacity, worn.dock.dockBgOpacity)
-        assertEquals(plain.labelColor, worn.labelColor)
+        assertEquals(plain.labels.labelColor, worn.labels.labelColor)
         assertEquals(false, worn.styles().isOwn(SurfaceId.DRAWER_DOCK))
         assertEquals(false, worn.styles().isOwn(SurfaceId.POPUP))
         // What is no colour stays.
-        assertEquals(false, worn.showLabels)
+        assertEquals(false, worn.labels.showLabels)
     }
 
     // The first run's colour step comes after its preset.

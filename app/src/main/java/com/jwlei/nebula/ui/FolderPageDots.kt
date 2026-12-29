@@ -23,7 +23,7 @@ class FolderPageDots(
             fun of(context: Context, prefs: LauncherPrefs): Look {
                 val folder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
                 return Look(
-                    prefs.home.pageIndicatorStyle, labelColorOn(folder.text, folder.textPicked, prefs.labelColor)
+                    prefs.home.pageIndicatorStyle, labelColorOn(folder.text, folder.textPicked, prefs.labels.labelColor)
                 )
             }
         }

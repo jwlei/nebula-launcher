@@ -48,10 +48,10 @@ object LabelShadow {
     private var followed: Pair<String, Int>? = null
 
     fun follow(prefs: com.jwlei.nebula.data.LauncherPrefs) {
-        val key = prefs.labelShadowColor to prefs.labelShadowStrength
+        val key = prefs.labels.labelShadowColor to prefs.labels.labelShadowStrength
         if (key == followed) return
         followed = key
-        look = lookOf(prefs.labelShadowColor, prefs.labelShadowStrength)
+        look = lookOf(prefs.labels.labelShadowColor, prefs.labels.labelShadowStrength)
     }
 
     internal fun lookOf(color: String, strength: Int) =
@@ -83,7 +83,7 @@ object LabelShadow {
         darkOnWallpaper: Boolean = false
     ) {
         val lightText = ContrastRatio.isLight(view.currentTextColor)
-        if (shows(own.shadow, prefs.labelShadow, onWallpaper, lightText) { lightWallpaper(view.context) }) {
+        if (shows(own.shadow, prefs.labels.labelShadow, onWallpaper, lightText) { lightWallpaper(view.context) }) {
             shadowLook(prefs, own)
                 .cast(view, view.dp(RADIUS_DP), view.dp(DROP_DP), shadowColor(darkOnWallpaper))
         } else {
@@ -134,5 +134,7 @@ internal fun shadowLook(prefs: com.jwlei.nebula.data.LauncherPrefs, own: LabelOv
     if (own.shadowColor == null && own.shadowStrength == null) {
         LabelShadow.look
     } else {
-        LabelShadow.lookOf(own.shadowColor ?: prefs.labelShadowColor, own.shadowStrength ?: prefs.labelShadowStrength)
+        LabelShadow.lookOf(
+            own.shadowColor ?: prefs.labels.labelShadowColor, own.shadowStrength ?: prefs.labels.labelShadowStrength
+        )
     }

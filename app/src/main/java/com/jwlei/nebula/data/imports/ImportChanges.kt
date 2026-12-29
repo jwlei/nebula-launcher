@@ -53,7 +53,7 @@ internal object ImportChanges {
                 { if (it.folders.folderMatchDesktop) it.icons.iconScale else it.folders.folderIconScale }
             ),
             ImportChange.LABELS to was.differs(
-                now, LauncherPrefs::showLabels, { it.dock.dockLabels },
+                now, { it.labels.showLabels }, { it.dock.dockLabels },
                 { it.drawer.drawerLabels }, { it.folders.folderLabels }
             ),
             ImportChange.ICON_PACK to was.differs(now, { it.icons.iconPack }),

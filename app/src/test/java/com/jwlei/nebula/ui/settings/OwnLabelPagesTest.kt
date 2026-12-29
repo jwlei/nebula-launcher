@@ -4,9 +4,11 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderPrefs
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
@@ -20,6 +22,9 @@ class OwnLabelPagesTest {
 
     private val own = LabelOverride(size = 14)
     private val shown = LauncherPrefs(
+        labels = LabelPrefs(
+            showLabels = true
+        ),
         dock = DockPrefs(
             dockEnabled = true,
             dockLabels = true
@@ -29,11 +34,10 @@ class OwnLabelPagesTest {
         ),
         folders = FolderPrefs(
             folderLabels = true
-        ),
-        showLabels = true
+        )
     )
 
-    private fun LauncherPrefs.with(config: LabelConfig) = copy(labelConfig = config.encode())
+    private fun LauncherPrefs.with(config: LabelConfig) = withLabels { copy(labelConfig = config.encode()) }
 
     @Test
     fun noneWhileAllFollow() {
@@ -68,7 +72,7 @@ class OwnLabelPagesTest {
 
         assertEquals(
             emptyList(), ownLabelPages(all
-                .copy(showLabels = false)
+                .withLabels { copy(showLabels = false) }
                 .withDock { copy(dockEnabled = false) }
                 .withFolders { copy(folderLabels = false) })
         )

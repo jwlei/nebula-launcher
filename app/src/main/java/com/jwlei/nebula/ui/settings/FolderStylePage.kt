@@ -126,25 +126,26 @@ internal class FolderStylePage(
     )
 
     private fun labels(): List<SettingItem> {
-        fun page(prefs: LauncherPrefs): LabelOverride = LabelConfig.decode(prefs.labelConfig).of(LabelContext.FOLDER)
+        fun page(prefs: LauncherPrefs): LabelOverride =
+            LabelConfig.decode(prefs.labels.labelConfig).of(LabelContext.FOLDER)
         val labelsOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
             needsOn(R.string.folder_labels, !(rows.look().labels ?: it.folders.folderLabels))
         }
         val fontName: (LabelFont) -> String = { CustomFont.label(context, it) }
         return listOf(
             rows.slider(R.string.label_size, LABEL_SIZES, label({ it.size }) { o, v -> o.copy(size = v) }, {
-                page(it).size ?: it.labelSize
+                page(it).size ?: it.labels.labelSize
             }) { context.getString(R.string.label_size_value, it) },
             rows.choice(
                 R.string.label_font, CustomFont.offered, fontName,
                 label({ o -> o.font?.let(LabelFont::fromName) }) { o, v -> o.copy(font = v?.name) }
                     .gated { chosen, current, set -> CustomFont.pick(context, actions, chosen, current, set) }
-            ) { fontName(page(it).font?.let(LabelFont::fromName) ?: it.labelFont) },
+            ) { fontName(page(it).font?.let(LabelFont::fromName) ?: it.labels.labelFont) },
             rows.toggle(R.string.label_shadow, label({ it.shadow }) { o, v -> o.copy(shadow = v) }) {
-                page(it).shadow ?: it.labelShadow
+                page(it).shadow ?: it.labels.labelShadow
             },
             rows.toggle(R.string.label_single_line, label({ it.singleLine }) { o, v -> o.copy(singleLine = v) }) {
-                page(it).singleLine ?: it.labelSingleLine
+                page(it).singleLine ?: it.labels.labelSingleLine
             }
         ).onEach { it.hiddenWhen(labelsOff).nested() }
     }

@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.LabelOverride
 import com.jwlei.nebula.ui.LabelShadow
@@ -12,7 +13,7 @@ import kotlin.test.assertTrue
 // something else than what the labels show.
 class ShadowPickTest {
 
-    private val none = LauncherPrefs(labelShadow = true, labelShadowStrength = 0)
+    private val none = LauncherPrefs(labels = LabelPrefs(labelShadow = true, labelShadowStrength = 0))
 
     @Test
     fun aStrengthOfNoneReadsAsOffAndTurnedOnThereIsAShadow() {
@@ -42,7 +43,9 @@ class ShadowPickTest {
 
     @Test
     fun aPlaceHasWhatItSetsAndTheRestFromTheDefault() {
-        val prefs = LauncherPrefs(labelShadow = true, labelShadowColor = "#FF000011", labelShadowStrength = 30)
+        val prefs = LauncherPrefs(
+            labels = LabelPrefs(labelShadow = true, labelShadowColor = "#FF000011", labelShadowStrength = 30)
+        )
         val own = LabelOverride(shadow = false, shadowStrength = 70)
         assertEquals(ShadowPick(false, "#FF000011", 70), ShadowPick.of(own, prefs))
         assertEquals(ShadowPick.of(own, prefs), ShadowPick.of(own.wearing(ShadowPick.of(own, prefs)), LauncherPrefs()))

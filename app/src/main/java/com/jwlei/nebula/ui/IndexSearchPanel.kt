@@ -117,7 +117,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                         prefs.index.indexTileSize, prefs.index.indexColumns, prefs.index.indexRows,
                         prefs.index.indexTitle
                     ),
-                    IndexApps.of(prefs)?.to(prefs.labelConfig),
+                    IndexApps.of(prefs)?.to(prefs.labels.labelConfig),
                     room, host.bottomInset(), width - room.side * 2
                 )
             }

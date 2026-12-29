@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.IconPrefs
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
@@ -107,16 +108,18 @@ class OverrideStartTest {
 
     @Test
     fun labelsNeverSetStartAsTheOnesTheyInherit() {
-        val prefs = LauncherPrefs(labelSize = 12)
+        val prefs = LauncherPrefs(labels = LabelPrefs(labelSize = 12))
         val start = OverrideStart.labels(prefs, LabelContext.DOCK)
-        assertEquals(12, LabelConfig.decode(on(prefs, start).labelConfig).of(LabelContext.DOCK).size)
+        assertEquals(12, LabelConfig.decode(on(prefs, start).labels.labelConfig).of(LabelContext.DOCK).size)
     }
 
     // Nebula: from there on the home screen's shadow changes without it.
     @Test
     fun labelsOfTheirOwnKeepTheShadowTheyStartedWith() {
-        val prefs = LauncherPrefs(labelShadow = true, labelShadowColor = "#FF112233", labelShadowStrength = 80)
-        val own = LabelConfig.decode(on(prefs, OverrideStart.labels(prefs, LabelContext.DRAWER)).labelConfig)
+        val prefs = LauncherPrefs(
+            labels = LabelPrefs(labelShadow = true, labelShadowColor = "#FF112233", labelShadowStrength = 80)
+        )
+        val own = LabelConfig.decode(on(prefs, OverrideStart.labels(prefs, LabelContext.DRAWER)).labels.labelConfig)
             .of(LabelContext.DRAWER)
         assertEquals(listOf<Any?>(true, "#FF112233", 80), listOf(own.shadow, own.shadowColor, own.shadowStrength))
     }
@@ -125,13 +128,15 @@ class OverrideStartTest {
     fun labelsComeBackAsTheyWere() {
         val kept = LabelOverride(size = 16, shadow = true, off = true)
         val prefs = LauncherPrefs(
-            labelSize = 12,
-            labelConfig = LabelConfig().with(LabelContext.DOCK, kept).encode()
+            labels = LabelPrefs(
+                labelSize = 12,
+                labelConfig = LabelConfig().with(LabelContext.DOCK, kept).encode()
+            )
         )
         val start = OverrideStart.labels(prefs, LabelContext.DOCK)
         val switched = on(prefs, start)
 
-        assertEquals(kept.copy(off = false), LabelConfig.decode(switched.labelConfig).of(LabelContext.DOCK))
+        assertEquals(kept.copy(off = false), LabelConfig.decode(switched.labels.labelConfig).of(LabelContext.DOCK))
     }
 
     @Test

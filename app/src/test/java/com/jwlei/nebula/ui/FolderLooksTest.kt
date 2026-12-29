@@ -11,6 +11,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.ui.settings.BorderCopy
 import com.jwlei.nebula.ui.settings.FolderOpenRows
 import com.jwlei.nebula.ui.settings.FolderStyleLenses
@@ -69,9 +70,9 @@ class FolderLooksTest {
     @Test
     fun itsOwnLabelValuesGoOverThePagesOwnLabels() {
         val config = LabelConfig().with(LabelContext.FOLDER, LabelOverride(size = 11, shadow = true))
-        val prefs = page.copy(labelConfig = config.encode())
+        val prefs = page.withLabels { copy(labelConfig = config.encode()) }
         val drawn = FolderLooks.prefs(prefs, FolderLook(labelStyle = LabelOverride(size = 15)))
-        val labels = LabelConfig.decode(drawn.labelConfig).of(LabelContext.FOLDER)
+        val labels = LabelConfig.decode(drawn.labels.labelConfig).of(LabelContext.FOLDER)
         assertEquals(15, labels.size)
         assertEquals(true, labels.shadow)
     }

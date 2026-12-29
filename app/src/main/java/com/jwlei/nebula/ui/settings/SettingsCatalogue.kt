@@ -24,6 +24,7 @@ import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.data.withIcons
 import com.jwlei.nebula.data.withIndex
+import com.jwlei.nebula.data.withLabels
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.BadgeStyle
@@ -671,11 +672,11 @@ object SettingsCatalogue {
                 // and folders have them.
                 SettingItem.Toggle(
                     R.string.home_labels,
-                    get = { it.showLabels },
+                    get = { it.labels.showLabels },
                     set = { viewModel.set(Pref.showLabels, it) }
                 )
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.DESKTOP) {
-                needsOn(R.string.home_labels, !it.showLabels)
+                needsOn(R.string.home_labels, !it.labels.showLabels)
             } + listOfNotNull(
                 // Nebula: over the wallpaper's effects, the same choices as edit
                 // mode's Wallpapers (WallpaperSources).
@@ -1893,33 +1894,35 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.label_size,
                     min = 9, max = 18,
-                    get = { it.labelSize },
+                    get = { it.labels.labelSize },
                     set = { viewModel.set(Pref.labelSize, it) },
                     display = { context.getString(R.string.label_size_value, it) },
-                    preview = { p, v -> p.copy(labelSize = v) }
+                    preview = { p, v -> p.withLabels { copy(labelSize = v) } }
                 ),
                 SettingItem.Row(
                     R.string.label_font,
-                    subtitle = { CustomFont.label(context, it.labelFont) },
+                    subtitle = { CustomFont.label(context, it.labels.labelFont) },
                     onClick = {
-                        rows.fontPick(viewModel.state.value.prefs.labelFont) { viewModel.set(Pref.labelFont, it) }
+                        rows.fontPick(
+                            viewModel.state.value.prefs.labels.labelFont
+                        ) { viewModel.set(Pref.labelFont, it) }
                     }
-                ).resettable(RowReset.of({ it.labelFont }) { viewModel.set(Pref.labelFont, it) }),
-                rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
+                ).resettable(RowReset.of({ it.labels.labelFont }) { viewModel.set(Pref.labelFont, it) }),
+                rows.color(R.string.label_color, { it.labels.labelColor }) { viewModel.set(Pref.labelColor, it) }
             ) + LabelShadowRows(context, viewModel, rows).default() + listOf(
                 SettingItem.Toggle(
                     R.string.label_single_line,
-                    get = { it.labelSingleLine },
+                    get = { it.labels.labelSingleLine },
                     set = { viewModel.set(Pref.labelSingleLine, it) }
                 ),
                 // Nebula: for every page with rows, as Single-line labels is
                 // for every page; a page's Custom labels can set it otherwise.
                 SettingItem.Toggle(
                     R.string.label_even_rows,
-                    get = { it.labelEvenRows },
+                    get = { it.labels.labelEvenRows },
                     set = { viewModel.set(Pref.labelEvenRows, it) },
                     subtitle = R.string.label_even_rows_all_summary
-                ).waitsOn(R.string.label_single_line) { it.labelSingleLine },
+                ).waitsOn(R.string.label_single_line) { it.labels.labelSingleLine },
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
                     R.string.reset_hidden_labels,
@@ -2519,7 +2522,7 @@ object SettingsCatalogue {
         sectionHidden: (LauncherPrefs) -> SettingItem.HiddenBy?
     ): List<SettingItem> {
         fun override(prefs: LauncherPrefs): LabelOverride =
-            LabelConfig.decode(prefs.labelConfig).stored(labelContext)
+            LabelConfig.decode(prefs.labels.labelConfig).stored(labelContext)
 
         fun customized(prefs: LauncherPrefs): Boolean = override(prefs).active()
         val rows = Rows(context, viewModel, actions)
@@ -2546,23 +2549,27 @@ object SettingsCatalogue {
             SettingItem.Slider(
                 R.string.label_size,
                 min = 9, max = 18,
-                get = { override(it).size ?: it.labelSize },
+                get = { override(it).size ?: it.labels.labelSize },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(size = v) } },
                 display = { context.getString(R.string.label_size_value, it) },
                 // Nebula: the page's preview follows the bar as it moves.
                 preview = { p, v ->
-                    val config = LabelConfig.decode(p.labelConfig)
-                    p.copy(labelConfig = config.with(labelContext, config.stored(labelContext).copy(size = v)).encode())
+                    val config = LabelConfig.decode(p.labels.labelConfig)
+                    p.withLabels {
+                        copy(
+                            labelConfig = config.with(labelContext, config.stored(labelContext).copy(size = v)).encode()
+                        )
+                    }
                 }
             ).ofOwnLabels(),
             SettingItem.Row(
                 R.string.label_font,
                 subtitle = {
-                    CustomFont.label(context, override(it).font?.let(LabelFont::fromName) ?: it.labelFont)
+                    CustomFont.label(context, override(it).font?.let(LabelFont::fromName) ?: it.labels.labelFont)
                 },
                 onClick = {
                     val prefs = viewModel.state.value.prefs
-                    rows.fontPick(override(prefs).font?.let(LabelFont::fromName) ?: prefs.labelFont) { font ->
+                    rows.fontPick(override(prefs).font?.let(LabelFont::fromName) ?: prefs.labels.labelFont) { font ->
                         viewModel.updateLabelOverride(labelContext) { it.copy(font = font.name) }
                     }
                 }

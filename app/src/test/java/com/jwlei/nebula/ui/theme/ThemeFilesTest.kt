@@ -7,12 +7,14 @@ import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.IconPrefs
+import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.Favorite
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.DockBgStyle
@@ -45,7 +47,7 @@ class ThemeFilesTest {
             copy(letters = letters.copy(color = "#FF112233"))
         }
         return listed
-            .copy(labelColor = "#FF445566")
+            .withLabels { copy(labelColor = "#FF445566") }
             .withDock { copy(dockBgOpacity = 0.55f, dockBgStyle = DockBgStyle.ROUNDED) }
     }
 
@@ -99,7 +101,7 @@ class ThemeFilesTest {
         assertEquals(listOf(Favorite(app = "com.bank/Main")), list.favorites)
         assertEquals(30, list.marginSide)
         assertEquals("#FF112233", list.letters.color)
-        assertEquals("#FF445566", after.labelColor)
+        assertEquals("#FF445566", after.labels.labelColor)
         assertEquals(
             SearchBarConfig.decode(mine.searchBarConfig).desktop.placement,
             SearchBarConfig.decode(after.searchBarConfig).desktop.placement
@@ -209,7 +211,8 @@ class ThemeFilesTest {
     @Test
     fun aFilesBadValuesAreLeftOut() {
         val mine = LauncherPrefs(
-            home = HomePrefs(gridCols = 7), dock = DockPrefs(dockBgOpacity = 0.55f), labelColor = "#FF445566"
+            home = HomePrefs(gridCols = 7), labels = LabelPrefs(labelColor = "#FF445566"),
+            dock = DockPrefs(dockBgOpacity = 0.55f)
         )
         val theme = ThemeFile(
             nebulaTheme = 1,
@@ -224,7 +227,7 @@ class ThemeFilesTest {
         val after = worn(mine, theme)
 
         assertEquals(7, after.home.gridCols)
-        assertEquals("#FF445566", after.labelColor)
+        assertEquals("#FF445566", after.labels.labelColor)
         assertEquals(0.55f, after.dock.dockBgOpacity)
         assertEquals(mine.dock.dockBgStyle, after.dock.dockBgStyle)
         assertEquals(mine.badgeColor, after.badgeColor)

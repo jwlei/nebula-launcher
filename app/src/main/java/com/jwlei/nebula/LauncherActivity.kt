@@ -1750,7 +1750,7 @@ class LauncherActivity :
             workspaceAdapter.realPageCount,
             prefs.home.pageIndicatorAutoHide,
             com.jwlei.nebula.ui.WallpaperLabels.ink(
-                this, prefs, prefs.home.pageIndicatorColor.ifEmpty { prefs.labelColor }
+                this, prefs, prefs.home.pageIndicatorColor.ifEmpty { prefs.labels.labelColor }
             ),
             Animations.factor(prefs)
         )
@@ -3974,7 +3974,7 @@ class LauncherActivity :
             prefs.dock.dockBgBehindNav,
             // What a landscape dock's width is worked out from.
             prefs.dock.dockCount, prefs.icons.iconScale, prefs.dock.dockIconScale, prefs.dock.dockMatchDesktop,
-            swipeArrowWanted(prefs), prefs.labelColor,
+            swipeArrowWanted(prefs), prefs.labels.labelColor,
             prefs.home.pageIndicatorStyle != IndicatorStyle.NONE, prefs.home.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
             // The corners a behind-nav dock takes, and the icons it keeps clear of them.
@@ -8005,7 +8005,7 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         val override = viewModel.overrideFor(item)
         val inDock = item.container == ContainerType.DOCK
-        val labelsOn = if (inDock) prefs.dock.dockLabels else prefs.showLabels
+        val labelsOn = if (inDock) prefs.dock.dockLabels else prefs.labels.showLabels
         // An item's own Hide label (a folder's, or an app or shortcut's
         // Edit) hides the text, not its place: on the home screen the label
         // is laid out unseen, so the icon stays level with its row (#630).

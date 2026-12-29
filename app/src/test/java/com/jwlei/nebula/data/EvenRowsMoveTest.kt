@@ -19,13 +19,14 @@ class EvenRowsMoveTest {
 
     private fun shown(prefs: LauncherPrefs) = pages.map { LabelStyler.evenRows(it, prefs) }
 
-    private fun own(prefs: LauncherPrefs, page: LabelContext) = LabelConfig.decode(prefs.labelConfig).of(page).evenRows
+    private fun own(prefs: LauncherPrefs, page: LabelContext) =
+        LabelConfig.decode(prefs.labels.labelConfig).of(page).evenRows
 
     @Test
     fun `with nothing set nothing moves`() {
         val prefs = LauncherPrefs()
         assertSame(prefs, EvenRowsMove.carried(prefs))
-        val everywhere = LauncherPrefs(labelEvenRows = true)
+        val everywhere = LauncherPrefs(labels = LabelPrefs(labelEvenRows = true))
         assertSame(everywhere, EvenRowsMove.carried(everywhere))
         assertEquals(listOf(true, true, true, true), shown(everywhere))
     }
@@ -35,16 +36,16 @@ class EvenRowsMoveTest {
         val moved = EvenRowsMove.carried(
             LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folders = FolderPrefs(folderEvenRows = true))
         )
-        assertTrue(moved.labelEvenRows)
+        assertTrue(moved.labels.labelEvenRows)
         assertFalse(moved.drawer.drawerEvenRows || moved.folders.folderEvenRows)
-        assertEquals("", moved.labelConfig)
+        assertEquals("", moved.labels.labelConfig)
         assertEquals(listOf(true, true, true, true), shown(moved))
     }
 
     @Test
     fun `on for one page stays that page's own`() {
         val moved = EvenRowsMove.carried(LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true)))
-        assertFalse(moved.labelEvenRows || moved.drawer.drawerEvenRows)
+        assertFalse(moved.labels.labelEvenRows || moved.drawer.drawerEvenRows)
         assertEquals(true, own(moved, LabelContext.DRAWER))
         // Search goes by the drawer, as it did.
         val pages = listOf(LabelContext.DRAWER, LabelContext.FOLDER, LabelContext.SEARCH)
@@ -56,12 +57,14 @@ class EvenRowsMoveTest {
     fun `a page's own labels keep their values, and ones switched off give way`() {
         val sized = LabelConfig().with(LabelContext.FOLDER, LabelOverride(size = 14)).encode()
         val kept = EvenRowsMove.carried(
-            LauncherPrefs(folders = FolderPrefs(folderEvenRows = true), labelConfig = sized)
+            LauncherPrefs(folders = FolderPrefs(folderEvenRows = true), labels = LabelPrefs(labelConfig = sized))
         )
-        assertEquals(LabelOverride(size = 14, evenRows = true), LabelConfig.decode(kept.labelConfig).folder)
+        assertEquals(LabelOverride(size = 14, evenRows = true), LabelConfig.decode(kept.labels.labelConfig).folder)
         val off = LabelConfig().with(LabelContext.FOLDER, LabelOverride(size = 14, off = true)).encode()
-        val gone = EvenRowsMove.carried(LauncherPrefs(folders = FolderPrefs(folderEvenRows = true), labelConfig = off))
-        assertEquals(LabelOverride(evenRows = true), LabelConfig.decode(gone.labelConfig).folder)
+        val gone = EvenRowsMove.carried(
+            LauncherPrefs(folders = FolderPrefs(folderEvenRows = true), labels = LabelPrefs(labelConfig = off))
+        )
+        assertEquals(LabelOverride(evenRows = true), LabelConfig.decode(gone.labels.labelConfig).folder)
     }
 
     @Test
@@ -70,10 +73,10 @@ class EvenRowsMoveTest {
             LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folders = FolderPrefs(folderEvenRows = true))
         ) { copy(own = true) }
         val apart = EvenRowsMove.carried(own)
-        assertTrue(apart.labelEvenRows)
+        assertTrue(apart.labels.labelEvenRows)
         assertEquals(false, own(apart, LabelContext.INDEX))
         val on = EvenRowsMove.carried(IndexApps.with(LauncherPrefs()) { copy(own = true, evenRows = true) })
-        assertFalse(on.labelEvenRows)
+        assertFalse(on.labels.labelEvenRows)
         assertEquals(true, own(on, LabelContext.INDEX))
         assertFalse(IndexApps.stored(on).evenRows)
         assertEquals(on, EvenRowsMove.carried(on))
@@ -82,14 +85,14 @@ class EvenRowsMoveTest {
     @Test
     fun `search results are the drawer's until Search has labels of its own`() {
         val drawer = LabelConfig().with(LabelContext.DRAWER, LabelOverride(singleLine = false, evenRows = true))
-        val follows = LauncherPrefs(labelConfig = drawer.encode())
+        val follows = LauncherPrefs(labels = LabelPrefs(labelConfig = drawer.encode()))
         assertEquals(LabelContext.DRAWER, drawer.place(LabelContext.SEARCH))
         assertTrue(LabelStyler.evenRows(LabelContext.SEARCH, follows))
         assertFalse(LabelStyler.singleLineFor(LabelContext.SEARCH, follows))
-        val apart = follows.copy(
-            labelConfig = drawer.with(LabelContext.SEARCH, LabelOverride(evenRows = false)).encode()
-        )
-        assertEquals(LabelContext.SEARCH, LabelConfig.decode(apart.labelConfig).place(LabelContext.SEARCH))
+        val apart = follows.withLabels {
+            copy(labelConfig = drawer.with(LabelContext.SEARCH, LabelOverride(evenRows = false)).encode())
+        }
+        assertEquals(LabelContext.SEARCH, LabelConfig.decode(apart.labels.labelConfig).place(LabelContext.SEARCH))
         assertFalse(LabelStyler.evenRows(LabelContext.SEARCH, apart))
         // What it does not set is Icons and labels', not the drawer's.
         assertTrue(LabelStyler.singleLineFor(LabelContext.SEARCH, apart))
@@ -97,7 +100,7 @@ class EvenRowsMoveTest {
 
     @Test
     fun `the home screen and the dock have no rows to space`() {
-        val prefs = LauncherPrefs(labelEvenRows = true)
+        val prefs = LauncherPrefs(labels = LabelPrefs(labelEvenRows = true))
         assertFalse(LabelStyler.evenRows(LabelContext.DESKTOP, prefs))
         assertFalse(LabelStyler.evenRows(LabelContext.DOCK, prefs))
     }

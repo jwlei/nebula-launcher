@@ -23,7 +23,7 @@ internal class IndexAppItems(
         // What stores the layout and labels of its own that changed has. The
         // labels stand in one text with the other places', which stay as stored.
         fun writes(changed: LauncherPrefs): List<PrefWrite<*>> {
-            val labels = LabelConfig.decode(changed.labelConfig).stored(LabelContext.INDEX)
+            val labels = LabelConfig.decode(changed.labels.labelConfig).stored(LabelContext.INDEX)
             return listOf(
                 PrefWrite(Pref.styleConfig, changed.styleConfig),
                 PartWrite.labels(changed) { with(LabelContext.INDEX, labels) }

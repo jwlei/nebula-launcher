@@ -37,7 +37,7 @@ object WallpaperLabels {
     // swipe-up arrow, an icon's swipe mark, the home list's text): the colour
     // picked for it (`own`, the Label color unless it has its own), else a bare
     // label's.
-    fun ink(context: Context, prefs: LauncherPrefs, own: String = prefs.labelColor): Int =
+    fun ink(context: Context, prefs: LauncherPrefs, own: String = prefs.labels.labelColor): Int =
         LabelStyler.parseColor(
             own, color(context.getColor(com.jwlei.nebula.R.color.onWallpaper), on(context, prefs, bare = true))
         )

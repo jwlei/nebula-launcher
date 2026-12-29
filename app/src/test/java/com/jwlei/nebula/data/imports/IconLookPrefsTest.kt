@@ -30,7 +30,7 @@ class IconLookPrefsTest {
             )
         )
         assertEquals(0.8f, prefs.icons.iconScale, 0.001f)
-        assertFalse(prefs.showLabels)
+        assertFalse(prefs.labels.showLabels)
         // The dock and the folder follow the home pages' size.
         assertEquals(0.8f, prefs.dock.dockIconScale, 0.001f)
         assertTrue(prefs.dock.dockMatchDesktop)
@@ -48,7 +48,7 @@ class IconLookPrefsTest {
     fun aPercentageScaleIsAFraction() {
         val prefs = applied(mapOf("desktop_cellspecs" to "120:true"))
         assertEquals(1.2f, prefs.icons.iconScale, 0.001f)
-        assertTrue(prefs.showLabels)
+        assertTrue(prefs.labels.showLabels)
     }
 
     @Test
@@ -119,6 +119,6 @@ class IconLookPrefsTest {
         )
         val prefs = LayoutConverter.convert(layout, LauncherPrefs()).prefs
         assertEquals("com.pack.lines", prefs.icons.iconPack)
-        assertFalse(prefs.showLabels)
+        assertFalse(prefs.labels.showLabels)
     }
 }
