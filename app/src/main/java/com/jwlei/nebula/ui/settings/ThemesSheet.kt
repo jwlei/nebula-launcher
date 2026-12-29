@@ -8,7 +8,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
@@ -16,6 +15,7 @@ import com.jwlei.nebula.ui.DialogField
 import com.jwlei.nebula.ui.PickSheet
 import com.jwlei.nebula.ui.PickerLook
 import com.jwlei.nebula.ui.destructive
+import com.jwlei.nebula.ui.outlinedDialog
 import com.jwlei.nebula.ui.theme.ColorPresets
 import com.jwlei.nebula.ui.theme.PresetSampleView
 import com.jwlei.nebula.ui.theme.SavedThemes
@@ -94,7 +94,7 @@ class ThemesSheet(
 
     // A theme replaces every colour picked, as a preset does: asked first.
     private fun confirm(name: String, onYes: () -> Unit) {
-        MaterialAlertDialogBuilder(activity)
+        outlinedDialog(activity)
             .setTitle(activity.getString(R.string.theme_set_q, name))
             .setMessage(R.string.theme_set_message)
             .setPositiveButton(R.string.theme_set) { _, _ -> onYes() }
@@ -119,7 +119,7 @@ class ThemesSheet(
     // backup leaves the question open to come back to, and Replace waits for
     // it: the backup has to be written with the theme's old look in it.
     private fun confirmUpdate(shown: ThemeNames.Named) {
-        val dialog = MaterialAlertDialogBuilder(activity)
+        val dialog = outlinedDialog(activity)
             .setTitle(activity.getString(R.string.theme_update_q, shown.name))
             .setMessage(R.string.theme_update_message)
             .setPositiveButton(R.string.theme_update_yes) { _, _ -> update(shown.theme) }
@@ -157,7 +157,7 @@ class ThemesSheet(
     }
 
     private fun confirmDelete(shown: ThemeNames.Named) {
-        MaterialAlertDialogBuilder(activity)
+        outlinedDialog(activity)
             .setTitle(activity.getString(R.string.theme_delete_q, shown.name))
             .setMessage(R.string.theme_delete_message)
             .setPositiveButton(R.string.theme_delete) { _, _ ->
@@ -182,7 +182,7 @@ class ThemesSheet(
             setSingleLine()
             filters = arrayOf(InputFilter.LengthFilter(ThemeFiles.NAME_MAX))
         }
-        val dialog = MaterialAlertDialogBuilder(activity)
+        val dialog = outlinedDialog(activity)
             .setTitle(title)
             .setView(DialogField.wrap(input))
             .setPositiveButton(R.string.save, null)

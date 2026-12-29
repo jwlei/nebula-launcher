@@ -57,7 +57,7 @@ class DrawerDockRows(
                 val columns = drawer.dockColumns()
                 val rules = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
                 if (dock.adding(tab, key, columns, rules) == null) {
-                    Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
                 } else {
                     viewModel.addToDrawerDock(tab, key, columns, rules)
                 }

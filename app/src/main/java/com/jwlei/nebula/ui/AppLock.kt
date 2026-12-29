@@ -97,7 +97,7 @@ object AppLock {
         }
         val keyguard = activity.getSystemService(KeyguardManager::class.java)
         if (keyguard?.isDeviceSecure != true) {
-            Toast.makeText(activity, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
+            PillToast.makeText(activity, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
             asked.refused()
             return
         }

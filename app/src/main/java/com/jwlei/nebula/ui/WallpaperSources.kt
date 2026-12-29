@@ -58,7 +58,7 @@ class WallpaperSources(
         runLogged("open wallpaper crop") { activity.startActivity(intent) }.onFailure { tellFailed() }
     }
 
-    private fun tellFailed() = Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+    private fun tellFailed() = PillToast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
 
     companion object {
         // The choices as listed, each with what it opens.

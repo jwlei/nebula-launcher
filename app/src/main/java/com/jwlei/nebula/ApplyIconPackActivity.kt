@@ -1,6 +1,8 @@
 package com.jwlei.nebula
 
 import android.content.Intent
+import com.jwlei.nebula.ui.outlinedDialog
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.os.Bundle
 import android.widget.Toast
@@ -43,7 +45,7 @@ class ApplyIconPackActivity : AppCompatActivity() {
 
         val requested = requestedPack()
         if (requested == null) {
-            Toast.makeText(this, R.string.icon_pack_apply_unknown, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.icon_pack_apply_unknown, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -51,13 +53,13 @@ class ApplyIconPackActivity : AppCompatActivity() {
         // that doesn't is either not a pack or not installed, and either way
         // has no icons to apply.
         if (iconPacks.availablePacks().none { it.packageName == requested }) {
-            Toast.makeText(this, R.string.icon_pack_apply_unknown, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.icon_pack_apply_unknown, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
         val label = iconPacks.packLabel(requested)
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.icon_pack)
             .setMessage(getString(R.string.icon_pack_apply_confirm, label))
             .setPositiveButton(R.string.icon_pack_apply) { _, _ -> apply(requested, label) }
@@ -69,7 +71,7 @@ class ApplyIconPackActivity : AppCompatActivity() {
     private fun apply(packPackage: String, label: String) {
         lifecycleScope.launch {
             preferences.set(Pref.iconPack, packPackage)
-            Toast.makeText(
+            PillToast.makeText(
                 this@ApplyIconPackActivity,
                 getString(R.string.icon_pack_applied, label),
                 Toast.LENGTH_SHORT

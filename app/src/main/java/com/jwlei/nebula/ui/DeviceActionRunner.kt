@@ -77,5 +77,5 @@ object DeviceActionRunner {
     }
 
     private fun toast(activity: Activity, @StringRes text: Int) =
-        Toast.makeText(activity, text, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(activity, text, Toast.LENGTH_SHORT).show()
 }

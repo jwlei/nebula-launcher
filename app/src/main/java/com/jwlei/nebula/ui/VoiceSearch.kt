@@ -43,7 +43,7 @@ object VoiceSearch {
 
     // Nebula: nothing here listens, said as the Voice search gesture says it.
     fun unavailable(context: Context) =
-        Toast.makeText(context, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(context, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show()
 
     // What the launcher asks the recognizer for: free speech.
     fun listenIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)

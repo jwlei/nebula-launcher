@@ -54,7 +54,7 @@ class DockWidgetDrops(
                 val docks = payload !is DragPayload.ExistingItem || itemOf(payload)?.let(DockSpans::canDock) == true
                 val why = if (docks) R.string.no_room_in_dock else R.string.widget_not_in_dock
                 val told = docks && OverlapHint.tell(context, viewModel)
-                if (!told) Toast.makeText(context, why, Toast.LENGTH_SHORT).show()
+                if (!told) PillToast.makeText(context, why, Toast.LENGTH_SHORT).show()
             }
             payload is DragPayload.ExistingItem -> {
                 viewModel.moveWidgetToDock(payload.itemId, hit)

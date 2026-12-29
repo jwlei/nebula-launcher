@@ -101,7 +101,7 @@ class PrivateSpaceCard(
         cancelPending()
         val space = viewModel.privateSpace()
         if (space == null) {
-            Toast.makeText(activity, R.string.private_space_missing, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.private_space_missing, Toast.LENGTH_SHORT).show()
             return
         }
         if (!space.locked) {

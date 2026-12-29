@@ -15,6 +15,7 @@ import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LabelOverride
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.OwnFont
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.settings.FolderStyleLenses.label
 import com.jwlei.nebula.ui.settings.FolderStyleLenses.own
 import com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt
@@ -68,7 +69,7 @@ internal class FolderStylePage(
 
     private fun reset() {
         if (rows.look().isDefault) {
-            Toast.makeText(context, R.string.folder_style_reset_nothing, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.folder_style_reset_nothing, Toast.LENGTH_SHORT).show()
         } else {
             rows.write(FolderLook())
         }

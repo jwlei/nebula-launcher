@@ -123,7 +123,7 @@ class WorkspaceDrops(
             null, DropOutcome.GoesBack -> false
             is DropOutcome.Refused -> {
                 if (!OverlapHint.tell(context, viewModel)) {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
                 }
                 false
             }

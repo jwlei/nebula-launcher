@@ -26,7 +26,8 @@ class ExistingFolder(private val context: Context, private val viewModel: Launch
         PickSheet(look, context.getString(R.string.add_to_existing_folder), labels).one { index ->
             val folder = folders[index]
             viewModel.setGroupMembership(folder.id, mapOf(GroupPick.App(app) to true))
-            Toast.makeText(context, context.getString(R.string.added_to_folder, folder.name), Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, context.getString(R.string.added_to_folder, folder.name), Toast.LENGTH_SHORT)
+                .show()
         }
     }
 }

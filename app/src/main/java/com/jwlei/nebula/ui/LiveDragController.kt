@@ -1560,7 +1560,7 @@ class LiveDragController(
         val overDock = aimedAtDock(rawX.toInt(), rawY.toInt())
         if (overDock && !dockable(payload)) {
             val why = if (isWidgetPayload(payload)) R.string.widget_not_in_dock else R.string.shortcut_not_in_dock
-            android.widget.Toast.makeText(context, why, android.widget.Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, why, android.widget.Toast.LENGTH_SHORT).show()
         }
         // Nowhere to land: an item flies back to where it came from; a drawer
         // app or a picker widget has no home on screen and just fades. An app

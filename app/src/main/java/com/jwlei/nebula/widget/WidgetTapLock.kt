@@ -10,6 +10,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.runLogged
 import com.jwlei.nebula.ui.OpenDialogs
 import com.jwlei.nebula.ui.PackageLock
+import com.jwlei.nebula.ui.PillToast
 
 // Nebula: a private app's widget opens the app after the phone's lock, as
 // its icon does, in the profile the widget is from. What the widget shows
@@ -24,7 +25,7 @@ internal object WidgetTapLock {
         if (activity == null || !mayOpenScreen(sender)) return false
         val open = {
             runLogged("open a private app from its widget", start).onFailure {
-                Toast.makeText(activity, R.string.action_app_unavailable, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(activity, R.string.action_app_unavailable, Toast.LENGTH_SHORT).show()
             }
             Unit
         }

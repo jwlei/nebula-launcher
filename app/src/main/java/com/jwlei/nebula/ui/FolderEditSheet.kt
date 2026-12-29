@@ -266,7 +266,7 @@ object FolderEditSheet {
                         GalleryIconCodec.encode(context.applicationContext, uri)
                     }
                     if (encoded == null) {
-                        Toast.makeText(context, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
+                        PillToast.makeText(context, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
                         return@launch
                     }
                     icon.photo = encoded

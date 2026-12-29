@@ -12,6 +12,7 @@ import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.DrawerSortSide
 import com.jwlei.nebula.ui.IndexButtonPlace
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.editDrawerExtras
 import com.jwlei.nebula.ui.editSearchBars
 
@@ -45,7 +46,7 @@ internal object IndexPlaceRow {
             val prefs = viewModel.state.value.prefs
             pickChoice(choice(context, barOpen(prefs), of(prefs)) { place ->
                 if (place.bar && !barOpen(viewModel.state.value.prefs)) {
-                    Toast.makeText(context, R.string.index_place_needs_bar, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(context, R.string.index_place_needs_bar, Toast.LENGTH_SHORT).show()
                 } else {
                     set(place)
                 }

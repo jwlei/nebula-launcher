@@ -1,6 +1,7 @@
 package com.jwlei.nebula.onboarding
 
 import android.app.WallpaperManager
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.content.ComponentName
 import android.graphics.Color
@@ -267,7 +268,7 @@ class OnboardingActivity : AppCompatActivity() {
     // what was tapped; one short line says where the setup from before is.
     override fun finish() {
         if (OnboardingResume.tellsOfBackup(isRerun, rerunChanged, leftWithDone)) {
-            Toast.makeText(applicationContext, R.string.onboarding_rerun_backup, Toast.LENGTH_LONG).show()
+            PillToast.makeText(applicationContext, R.string.onboarding_rerun_backup, Toast.LENGTH_LONG).show()
         }
         super.finish()
     }

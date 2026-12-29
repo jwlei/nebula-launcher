@@ -3,13 +3,13 @@ package com.jwlei.nebula.modes
 import android.app.Activity
 import android.view.View
 import androidx.core.view.isVisible
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.databinding.DialogDesktopGridBinding
 import com.jwlei.nebula.ui.StepperSpeech
 import com.jwlei.nebula.ui.Steppers
 import com.jwlei.nebula.ui.TouchRoom
 import com.jwlei.nebula.ui.dialogColors
+import com.jwlei.nebula.ui.outlinedDialog
 import com.jwlei.nebula.ui.showTracked
 
 // How many rows and columns of the favorites a widget takes, on the grid
@@ -39,7 +39,7 @@ object FavoriteWidgetSize {
         Steppers.hold(binding.colsDown, { set(cols = now.cols - 1) })
         StepperSpeech.grid(binding)
         TouchRoom.grid(binding)
-        MaterialAlertDialogBuilder(colors)
+        outlinedDialog(colors)
             .setTitle(widget.label)
             .setView(binding.root)
             .setPositiveButton(R.string.save) { _, _ -> onPicked(now) }

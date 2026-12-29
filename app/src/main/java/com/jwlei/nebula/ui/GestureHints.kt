@@ -59,7 +59,7 @@ class GestureHintStore(private val context: Context) {
         store.edit { putInt(VISITS, visits) }
         hint?.let {
             remember(it)
-            Toast.makeText(context, textOf(it), Toast.LENGTH_LONG).show()
+            PillToast.makeText(context, textOf(it), Toast.LENGTH_LONG).show()
         }
     }
 

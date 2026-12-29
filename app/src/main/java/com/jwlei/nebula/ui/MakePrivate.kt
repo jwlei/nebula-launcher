@@ -1,7 +1,6 @@
 package com.jwlei.nebula.ui
 
 import android.app.Activity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.ItemChange
 import com.jwlei.nebula.data.LaunchableApp
@@ -47,7 +46,7 @@ internal object MakePrivate {
     // Closed any other way than with Remove, they stay.
     private fun askToRemove(activity: Activity, app: LaunchableApp, answered: (Boolean) -> Unit) {
         var remove = false
-        MaterialAlertDialogBuilder(activity.dialogColors())
+        outlinedDialog(activity.dialogColors())
             .setTitle(activity.getString(R.string.private_copies_title, app.label))
             .setMessage(R.string.private_copies_message)
             .setPositiveButton(R.string.remove) { _, _ -> remove = true }

@@ -11,6 +11,7 @@ import android.widget.EditText
 import android.widget.Toast
 import com.jwlei.nebula.R
 import com.jwlei.nebula.databinding.ViewColorPickerBinding
+import com.jwlei.nebula.ui.PillToast
 
 // Nebula: the picker's hex field and its copy and paste buttons. A colour
 // typed (once whole, applies) or pasted goes to onHex, which says whether it
@@ -61,7 +62,7 @@ internal class HexRow(
         clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.color_hex), field.text))
         // Android 13 and up say so themselves.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(context, R.string.color_copied, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.color_copied, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -69,7 +70,7 @@ internal class HexRow(
         val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)
         stopTyping()
         if (text == null || !onHex(text.toString(), false)) {
-            Toast.makeText(context, R.string.color_paste_none, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.color_paste_none, Toast.LENGTH_SHORT).show()
         }
     }
 

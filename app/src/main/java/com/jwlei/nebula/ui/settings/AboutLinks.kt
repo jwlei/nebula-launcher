@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.jwlei.nebula.R
 import com.jwlei.nebula.NebulaApp
+import com.jwlei.nebula.ui.PillToast
 
 // About's links and its What's new text.
 object AboutLinks {
@@ -17,7 +18,7 @@ object AboutLinks {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, R.string.about_no_browser, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.about_no_browser, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -59,7 +60,7 @@ object AboutLinks {
         val clip = android.content.ClipData.newPlainText(context.getString(R.string.app_name), deviceDetails(context))
         context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(clip)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
         }
     }
 

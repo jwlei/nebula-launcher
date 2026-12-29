@@ -28,6 +28,7 @@ import com.jwlei.nebula.databinding.ItemUpdateGuideStepBinding
 import com.jwlei.nebula.runLogged
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PermissionPrompts
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.PressScale
 import com.jwlei.nebula.ui.SpokenRole
 import com.jwlei.nebula.ui.WideScreen
@@ -170,7 +171,7 @@ class UpdateGuideActivity : AppCompatActivity() {
                 withContext(NonCancellable) { viewModel.keepUpdateGuide(kept) }
             }
             if (!done) {
-                Toast.makeText(applicationContext, R.string.update_guide_later_where, Toast.LENGTH_LONG).show()
+                PillToast.makeText(applicationContext, R.string.update_guide_later_where, Toast.LENGTH_LONG).show()
             }
             finish()
         }

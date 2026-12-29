@@ -202,7 +202,7 @@ class DrawerReorderDrag(
         }
         outline.hide()
         if (over != DrawerDragLanding.Over.FULL_DOCK) {
-            Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
         }
         return DrawerDragLanding.Over.FULL_DOCK
     }

@@ -40,7 +40,7 @@ internal object ServiceActions {
             ServiceStep.WAIT -> await(activity, act)
             ServiceStep.EXPLAIN -> PermissionPrompts.explainAccessibility(activity)
             ServiceStep.SAY_FAILED ->
-                Toast.makeText(activity, R.string.service_action_failed, Toast.LENGTH_LONG).show()
+                PillToast.makeText(activity, R.string.service_action_failed, Toast.LENGTH_LONG).show()
         }
     }
 

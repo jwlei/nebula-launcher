@@ -1,6 +1,7 @@
 package com.jwlei.nebula
 
 import android.app.WallpaperManager
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -80,7 +81,8 @@ class WallpaperCropActivity : AppCompatActivity() {
             }
             binding.progress.isVisible = false
             if (image == null) {
-                Toast.makeText(this@WallpaperCropActivity, R.string.wallpaper_load_failed, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this@WallpaperCropActivity, R.string.wallpaper_load_failed, Toast.LENGTH_SHORT)
+                    .show()
                 finish()
                 return@launch
             }
@@ -158,7 +160,7 @@ class WallpaperCropActivity : AppCompatActivity() {
             }
             binding.progress.isVisible = false
             binding.setWallpaper.isEnabled = true
-            Toast.makeText(this@WallpaperCropActivity, R.string.wallpaper_set_failed, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this@WallpaperCropActivity, R.string.wallpaper_set_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

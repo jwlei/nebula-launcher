@@ -14,6 +14,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.LockPrompt
 import com.jwlei.nebula.ui.PackageLock
 import com.jwlei.nebula.ui.PendingStarts
+import com.jwlei.nebula.ui.PillToast
 
 // Nebula: where the Clock and Calendar widgets' taps on a date or an event
 // land, to open the calendar app from there. A widget's tap is a
@@ -52,13 +53,13 @@ class WidgetTapActivity : Activity() {
 
     private fun start(open: Intent) {
         val started = runCatching { startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-        if (!started) Toast.makeText(this, R.string.action_app_unavailable, Toast.LENGTH_SHORT).show()
+        if (!started) PillToast.makeText(this, R.string.action_app_unavailable, Toast.LENGTH_SHORT).show()
     }
 
     // Another app's own tap (a player's screen, the next alarm's clock).
     private fun send(sender: PendingIntent) {
         val sent = runCatching { PendingStarts.start(this, sender.intentSender) }.isSuccess
-        if (!sent) Toast.makeText(this, R.string.action_app_unavailable, Toast.LENGTH_SHORT).show()
+        if (!sent) PillToast.makeText(this, R.string.action_app_unavailable, Toast.LENGTH_SHORT).show()
     }
 
     private fun startOf(tap: Intent): Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

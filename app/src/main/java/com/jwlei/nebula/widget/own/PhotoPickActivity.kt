@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.PillToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -40,7 +41,7 @@ class PhotoPickActivity : ComponentActivity() {
                     val kept = PhotoStore.replace(app, widgetId, picked)
                     if (kept == 0) {
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(app, R.string.widget_photo_failed, Toast.LENGTH_LONG).show()
+                            PillToast.makeText(app, R.string.widget_photo_failed, Toast.LENGTH_LONG).show()
                         }
                     }
                     OwnWidget.PHOTO.redraw(app, widgetId)

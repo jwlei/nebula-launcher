@@ -7,11 +7,12 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.NebulaApp
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ItemSettingAboutBannerBinding
+import com.jwlei.nebula.ui.outlinedDialog
+import com.jwlei.nebula.ui.PillToast
 
 // Nebula: the top of Settings > About: the app icon as a large tile, the
 // name, and the version as a chip in place of upstream's Version row. Like a
@@ -48,11 +49,11 @@ class AboutBanner : SettingItem() {
             if (left == 0) return thank(context)
             if (!AboutTaps.says(left)) return
             val text = context.resources.getQuantityString(R.plurals.about_egg_taps_left, left, left)
-            said = Toast.makeText(context, text, Toast.LENGTH_SHORT).also { it.show() }
+            said = PillToast.makeText(context, text, Toast.LENGTH_SHORT).also { it.show() }
         }
 
         private fun thank(context: Context) {
-            MaterialAlertDialogBuilder(context)
+            outlinedDialog(context)
                 .setTitle(R.string.about_egg_title)
                 .setMessage(R.string.about_egg_message)
                 .setPositiveButton(R.string.about_egg_close, null)

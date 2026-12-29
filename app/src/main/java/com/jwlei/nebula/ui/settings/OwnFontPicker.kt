@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.OwnFont
+import com.jwlei.nebula.ui.PillToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,9 +47,9 @@ class OwnFontPicker(
             if (withContext(Dispatchers.IO) { OwnFont.save(activity, uri) }) {
                 changed()
                 then().also { then = {} }
-                Toast.makeText(activity, R.string.font_custom_set, Toast.LENGTH_LONG).show()
+                PillToast.makeText(activity, R.string.font_custom_set, Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(activity, R.string.font_file_unusable, Toast.LENGTH_LONG).show()
+                PillToast.makeText(activity, R.string.font_file_unusable, Toast.LENGTH_LONG).show()
             }
         }
     }

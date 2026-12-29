@@ -21,5 +21,5 @@ internal fun EditText.setSearchImeOptions(privateKeyboard: Boolean) {
 // A calculation's answer, tapped in the results.
 internal fun Context.copyCalculation(value: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("calculation", value))
-    Toast.makeText(this, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+    PillToast.makeText(this, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
 }

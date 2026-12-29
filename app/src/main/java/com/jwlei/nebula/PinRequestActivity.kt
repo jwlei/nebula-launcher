@@ -1,6 +1,8 @@
 package com.jwlei.nebula
 
 import android.appwidget.AppWidgetHost
+import com.jwlei.nebula.ui.outlinedDialog
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
@@ -113,7 +115,7 @@ class PinRequestActivity : AppCompatActivity() {
             return
         }
         val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`).toString()
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(getString(R.string.pin_shortcut_where, label))
             .setNegativeButton(R.string.cancel) { _, _ -> finish() }
             .setPositiveButton(R.string.add_to_home_short) { _, _ -> accept(request) { addToHome(shortcut, label) } }
@@ -197,7 +199,7 @@ class PinRequestActivity : AppCompatActivity() {
         }
         val label = info.loadLabel(packageManager).orEmpty().ifBlank { getString(R.string.widget) }
 
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(getString(R.string.pin_widget_title, label))
             .setPositiveButton(R.string.add_to_home) { _, _ -> lifecycleScope.launch { bindWidget(request, info) } }
             .setNegativeButton(R.string.cancel) { _, _ -> finish() }
@@ -378,7 +380,7 @@ class PinRequestActivity : AppCompatActivity() {
     // Where the item went, or why nothing did, as the launcher's own adds
     // say it; the app context, as this screen is finishing.
     private fun say(text: String) {
-        android.widget.Toast.makeText(applicationContext, text, android.widget.Toast.LENGTH_SHORT).show()
+        PillToast.makeText(applicationContext, text, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     // This screen has no workspace to measure, so a cell is estimated from

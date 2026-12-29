@@ -275,7 +275,7 @@ object AppEditSheet {
                                 GalleryIconCodec.encode(context.applicationContext, uri)
                             }
                             if (encoded == null) {
-                                Toast.makeText(context, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
+                                PillToast.makeText(context, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
                                 return@launch
                             }
                             draft.photo = encoded
@@ -387,7 +387,7 @@ object IconPickerSheet {
                 }.distinct()
             }
             if (names.isEmpty() && matches.isEmpty()) {
-                Toast.makeText(context, R.string.no_icons_in_pack, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(context, R.string.no_icons_in_pack, Toast.LENGTH_SHORT).show()
                 return@launch
             }
             val featured = matches.takeIf { it.isNotEmpty() }?.let {

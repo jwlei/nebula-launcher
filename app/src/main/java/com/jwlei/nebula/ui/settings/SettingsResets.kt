@@ -4,7 +4,6 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
 import com.jwlei.nebula.R
@@ -13,6 +12,8 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PillBar
 import com.jwlei.nebula.ui.UndoBar
 import com.jwlei.nebula.ui.destructive
+import com.jwlei.nebula.ui.outlinedDialog
+import com.jwlei.nebula.ui.PillToast
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -38,7 +39,7 @@ class SettingsResets(
         menu(anchor, listOf(activity.getString(R.string.reset_page))) {
             val rows = RowReset.changed(section.items, prefs(), defaults)
             if (rows.isEmpty()) {
-                Toast.makeText(activity, R.string.reset_page_nothing, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(activity, R.string.reset_page_nothing, Toast.LENGTH_SHORT).show()
             } else {
                 confirm(rows.size) { reset(rows, activity.getString(R.string.reset_page_done)) }
             }
@@ -54,7 +55,7 @@ class SettingsResets(
         }
 
     private fun confirm(count: Int, onYes: () -> Unit) {
-        MaterialAlertDialogBuilder(activity)
+        outlinedDialog(activity)
             .setTitle(R.string.reset_page_q)
             .setMessage(activity.resources.getQuantityString(R.plurals.reset_page_confirm, count, count))
             .setPositiveButton(R.string.reset) { _, _ -> onYes() }

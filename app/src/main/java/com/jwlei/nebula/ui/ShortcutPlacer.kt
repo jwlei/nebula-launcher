@@ -84,7 +84,7 @@ class ShortcutPlacer(
         runLogged("open shortcut creator") { createShortcutLauncher.launch(intent) }
             .onFailure {
                 viewModel().pendingShortcutCell = null
-                Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -138,7 +138,7 @@ class ShortcutPlacer(
     // The app answered with nothing that can be placed: said, as the
     // swipe-action picker says it, rather than nothing happening.
     private fun unusable() {
-        android.widget.Toast.makeText(activity, R.string.shortcut_unusable, android.widget.Toast.LENGTH_SHORT).show()
+        PillToast.makeText(activity, R.string.shortcut_unusable, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun handleCreateShortcutResult(data: Intent, cell: DropCell?) {

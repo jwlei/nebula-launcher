@@ -1539,7 +1539,7 @@ class LauncherViewModel(
                     runLogged("release search bar widget") { host.deleteAppWidgetId(unused) }
                 }
                 if (saved.isFailure) {
-                    android.widget.Toast.makeText(
+                    PillToast.makeText(
                         context, R.string.widget_bind_failed, android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }

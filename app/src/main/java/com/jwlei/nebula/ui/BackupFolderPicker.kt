@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.BackupFolder
 import com.jwlei.nebula.runLogged
@@ -33,7 +32,7 @@ class BackupFolderPicker(
             pick()
             return
         }
-        MaterialAlertDialogBuilder(activity)
+        outlinedDialog(activity)
             .setTitle(R.string.backup_folder)
             .setMessage(activity.getString(R.string.backup_folder_message, folder.name))
             .setPositiveButton(R.string.backup_folder_other) { _, _ -> pick() }
@@ -65,7 +64,7 @@ class BackupFolderPicker(
         }
     }
 
-    private fun toast(text: Int) = Toast.makeText(activity, text, Toast.LENGTH_SHORT).show()
+    private fun toast(text: Int) = PillToast.makeText(activity, text, Toast.LENGTH_SHORT).show()
 
     companion object {
         // The row's subtitle: the folder, and whether the last copy got there.

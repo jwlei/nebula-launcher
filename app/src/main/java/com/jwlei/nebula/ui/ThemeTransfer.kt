@@ -71,7 +71,7 @@ class ThemeTransfer(
         } else {
             activity.lifecycleScope.launch {
                 val worn = viewModel().applyTheme(theme, snapshot = !kept)
-                Toast.makeText(app, if (worn) done else failed, Toast.LENGTH_LONG).show()
+                PillToast.makeText(app, if (worn) done else failed, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -133,7 +133,7 @@ class ThemeTransfer(
         }
     }
 
-    private fun toast(text: String) = Toast.makeText(activity.applicationContext, text, Toast.LENGTH_LONG).show()
+    private fun toast(text: String) = PillToast.makeText(activity.applicationContext, text, Toast.LENGTH_LONG).show()
 
     private companion object {
         // No more of a file than a theme can be: the rest is not read.

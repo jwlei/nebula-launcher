@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.ImageButton
 import androidx.core.content.edit
 import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.settings.preview.PreviewPane
 
@@ -95,7 +96,7 @@ class PreviewFold(
         val state = context.getSharedPreferences(OffSwitch.UI_STATE_PREFS, Context.MODE_PRIVATE)
         if (state.getBoolean(KEY_FOLD_HINT, false)) return
         state.edit { putBoolean(KEY_FOLD_HINT, true) }
-        android.widget.Toast.makeText(context, R.string.preview_fold_hint, android.widget.Toast.LENGTH_LONG).show()
+        PillToast.makeText(context, R.string.preview_fold_hint, android.widget.Toast.LENGTH_LONG).show()
     }
 
     // The page's own scrolling, which keeps a row in place, is under way: no

@@ -21,8 +21,8 @@ object TappedPlacement {
         if (spot != null) {
             add(spot)
             if (spot.page != page) {
-                Toast.makeText(context, context.getString(R.string.added_to_page, spot.page + 1), Toast.LENGTH_SHORT)
-                    .show()
+                val said = context.getString(R.string.added_to_page, spot.page + 1)
+                PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
             }
         }
         return spot != null
@@ -34,7 +34,7 @@ object TappedPlacement {
         val context = viewModel.getApplication<android.app.Application>()
         val locked = DesktopLock.refused(context, viewModel)
         val spot = if (locked) null else viewModel.freeSpotFrom(page, spanX, spanY)
-        if (!locked && spot == null) Toast.makeText(context, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
+        if (!locked && spot == null) PillToast.makeText(context, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
         return spot
     }
 }

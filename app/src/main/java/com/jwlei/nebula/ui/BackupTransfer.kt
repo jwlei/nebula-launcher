@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.imports.ImportPick
 import com.jwlei.nebula.data.imports.PickedBackup
@@ -72,9 +71,9 @@ class BackupTransfer(
                         app.contentResolver.openForExport(uri).bufferedWriter().use { it.write(payload) }
                     }
                 }.onSuccess {
-                    Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
                 }.onFailure {
-                    Toast.makeText(
+                    PillToast.makeText(
                         app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
                     ).show()
                 }
@@ -124,7 +123,7 @@ class BackupTransfer(
             else -> activity.getString(R.string.import_confirm_parts)
         }
         val message = listOfNotNull(name, effect, summary.ifEmpty { null }).joinToString("\n\n")
-        MaterialAlertDialogBuilder(activity)
+        outlinedDialog(activity)
             .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)
             .setMessage(message)
             .setPositiveButton(if (pick?.home == false) R.string.import_parts else R.string.restore) { _, _ ->
@@ -149,7 +148,7 @@ class BackupTransfer(
                 com.jwlei.nebula.runLogged("preview backup") { read() }
             }
             preview.onFailure {
-                Toast.makeText(
+                PillToast.makeText(
                     app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
                 ).show()
             }
@@ -167,9 +166,9 @@ class BackupTransfer(
                 runCatching {
                     viewModel().importPicked(picked, pick)
                 }.onSuccess { result ->
-                    Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
+                    PillToast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
                 }.onFailure {
-                    Toast.makeText(
+                    PillToast.makeText(
                         app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
                     ).show()
                 }

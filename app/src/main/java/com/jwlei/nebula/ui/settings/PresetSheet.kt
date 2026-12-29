@@ -1,10 +1,10 @@
 package com.jwlei.nebula.ui.settings
 
 import android.app.Activity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.PickerLook
+import com.jwlei.nebula.ui.outlinedDialog
 import com.jwlei.nebula.ui.theme.ColorPreset
 import com.jwlei.nebula.ui.theme.ColorPresets
 import com.jwlei.nebula.ui.theme.PresetSampleView
@@ -39,7 +39,7 @@ class PresetSheet(
     }
 
     private fun confirm(preset: ColorPreset, onYes: () -> Unit) {
-        MaterialAlertDialogBuilder(activity)
+        outlinedDialog(activity)
             .setTitle(activity.getString(R.string.preset_apply_q, activity.getString(preset.label)))
             .setMessage(R.string.preset_apply_message)
             .setPositiveButton(R.string.preset_apply) { _, _ -> onYes() }

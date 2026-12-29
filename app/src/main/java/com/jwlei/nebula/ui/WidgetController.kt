@@ -325,7 +325,7 @@ class WidgetController(
             // Process was recreated mid-flow: abort deterministically.
             WidgetAddTrail.fail("interrupted at the allow screen", launcherState(result.resultCode, result.data))
             deleteWidgetIdFromResult(result.data)
-            Toast.makeText(activity, R.string.widget_add_interrupted, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.widget_add_interrupted, Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         if (result.resultCode == Activity.RESULT_OK) {
@@ -333,7 +333,7 @@ class WidgetController(
             if (info == null) {
                 WidgetAddTrail.fail("provider gone after the allow screen", launcherState(result.resultCode))
                 abortPendingWidget()
-                Toast.makeText(activity, R.string.widget_provider_missing, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(activity, R.string.widget_provider_missing, Toast.LENGTH_SHORT).show()
             } else {
                 waitingPlace(pending.target)?.let(::retryRestoredBinds)
                 proceedToConfigure(info)
@@ -597,7 +597,7 @@ class WidgetController(
             searchBarWidgetWaits = id in appWidgetHost.appWidgetIds || id in WidgetHostRestore.pending(activity)
             if (searchBarWidgetWaits) return null
             viewModel.setSearchBarWidget(0, "", expectedId = id)
-            Toast.makeText(activity, R.string.search_bar_widget_gone, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.search_bar_widget_gone, Toast.LENGTH_SHORT).show()
             return null
         }
         slot.removeAllViews()
@@ -1120,11 +1120,11 @@ class WidgetController(
         when {
             // Nebula: a stack dropped on the dock, placed there the same way.
             stack && dock != null && !dock.asStack -> {
-                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
                 showPickerForCard { bind(it, dock.copy(asStack = true)) }
             }
             stack && workspace != null && !workspace.asStack -> {
-                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
                 showPickerForCard { bind(it, workspace.copy(asStack = true)) }
             }
             list && workspace != null -> placeListLauncher(info, workspace)
@@ -1136,7 +1136,7 @@ class WidgetController(
     private fun placeListLauncher(info: AppWidgetProviderInfo, target: Target.Workspace) {
         val list = com.jwlei.nebula.modes.HomePiece.LIST
         if (viewModel.state.value.model.items.any { it.homePiece == list }) {
-            Toast.makeText(activity, R.string.list_launcher_there, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.list_launcher_there, Toast.LENGTH_SHORT).show()
             return
         }
         val prefs = viewModel.state.value.prefs
@@ -1197,7 +1197,7 @@ class WidgetController(
             WidgetAddTrail.step("no allow screen: ${asked.exceptionOrNull()}")
             WidgetAddTrail.fail("allow screen would not open", launcherState())
             abortPendingWidget()
-            Toast.makeText(activity, R.string.widget_bind_failed, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.widget_bind_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1241,7 +1241,7 @@ class WidgetController(
         val rules = DrawerDockPanels.rules(activity, prefs, adding = widgetId)
         if (extras.dock.adding(target.tab, key, target.columns, rules, span) == null) {
             appWidgetHost.deleteAppWidgetId(widgetId)
-            Toast.makeText(activity, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
             return
         }
         viewModel.editDrawerDock { adding(target.tab, key, target.columns, rules, span) ?: this }
@@ -1327,7 +1327,7 @@ class WidgetController(
 
         WidgetAddTrail.fail("setup screen would not open", launcherState())
         abortPendingWidget()
-        Toast.makeText(activity, R.string.widget_configure_failed, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(activity, R.string.widget_configure_failed, Toast.LENGTH_SHORT).show()
     }
 
     // The configure screen launched with the host's token answers through the
@@ -1358,7 +1358,7 @@ class WidgetController(
                 activity, widgetId, 0, REQUEST_RECONFIGURE_WIDGET, PendingStarts.options()
             )
         }.isSuccess
-        if (!opened) Toast.makeText(activity, R.string.widget_configure_failed, Toast.LENGTH_SHORT).show()
+        if (!opened) PillToast.makeText(activity, R.string.widget_configure_failed, Toast.LENGTH_SHORT).show()
     }
 
     // Nebula: PackageLock.guard for the widget's provider, by its package
@@ -1377,7 +1377,7 @@ class WidgetController(
         if (pendingWidget == null) {
             WidgetAddTrail.fail("interrupted at the setup screen", launcherState(resultCode, data))
             deleteWidgetIdFromResult(data)
-            Toast.makeText(activity, R.string.widget_add_interrupted, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.widget_add_interrupted, Toast.LENGTH_SHORT).show()
             return
         }
         if (resultCode == Activity.RESULT_OK) {
@@ -1425,7 +1425,7 @@ class WidgetController(
         if (info == null) {
             WidgetAddTrail.fail("provider gone before placing", launcherState())
             abortPendingWidget()
-            Toast.makeText(activity, R.string.widget_provider_missing, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.widget_provider_missing, Toast.LENGTH_SHORT).show()
             return
         }
         WidgetAddTrail.step("placed")
@@ -1498,7 +1498,7 @@ class WidgetController(
         )
         viewModel.addWidgetToDock(widget, target.hit) {
             releaseId(widgetId)
-            Toast.makeText(activity, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(activity, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show()
         }
     }
 

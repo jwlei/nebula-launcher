@@ -21,6 +21,7 @@ import com.jwlei.nebula.ui.ActionPickerSheet
 import com.jwlei.nebula.ui.DrawerDockPanels
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.MoveActions
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.PressScale
 import com.jwlei.nebula.ui.addPickToDrawerDock
 import com.jwlei.nebula.ui.boundedRipple
@@ -129,7 +130,7 @@ internal class DockEntriesCard(
         // drawer, which shows what fits.
         val columns = viewModel.state.value.prefs.drawer.drawerColumns.takeIf { it > 0 } ?: Int.MAX_VALUE
         if (!viewModel.addPickToDrawerDock(context, tab, columns, pick)) {
-            Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
         }
     }
 }

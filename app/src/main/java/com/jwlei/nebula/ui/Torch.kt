@@ -36,7 +36,7 @@ object Torch {
     // False when the phone has no flash to turn on.
     fun toggle(context: Context): Boolean {
         val app = context.applicationContext
-        refused = { Toast.makeText(app, R.string.action_flashlight_busy, Toast.LENGTH_SHORT).show() }
+        refused = { PillToast.makeText(app, R.string.action_flashlight_busy, Toast.LENGTH_SHORT).show() }
         val id = cameraId ?: findFlash(context)?.also { cameraId = it }
         if (id != null) {
             if (on == null) {

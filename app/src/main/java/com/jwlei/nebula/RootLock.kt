@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import com.jwlei.nebula.ui.PillToast
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -37,7 +38,7 @@ object RootLock {
     fun lock(context: Context) {
         val app = context.applicationContext
         shell.runAsync(LOCK_COMMAND, worker) { result ->
-            main.post { message(result)?.let { Toast.makeText(app, it, Toast.LENGTH_SHORT).show() } }
+            main.post { message(result)?.let { PillToast.makeText(app, it, Toast.LENGTH_SHORT).show() } }
         }
     }
 

@@ -12,6 +12,7 @@ import com.jwlei.nebula.data.PrefRevert
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PillBar
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.UndoBar
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -41,7 +42,7 @@ class LookUndo(
                 offer(done, back)
             } else {
                 hold(false)
-                Toast.makeText(activity.applicationContext, failed, Toast.LENGTH_LONG).show()
+                PillToast.makeText(activity.applicationContext, failed, Toast.LENGTH_LONG).show()
             }
         }
     }

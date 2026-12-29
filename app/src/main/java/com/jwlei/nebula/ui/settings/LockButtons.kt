@@ -9,6 +9,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ItemSettingLockButtonsBinding
 import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.editDrawerExtras
 
 // Nebula: the two buttons at the top of Settings' main list: the home
@@ -48,7 +49,7 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
 
         private fun say(text: Int) {
             said?.cancel()
-            said = Toast.makeText(binding.root.context, text, Toast.LENGTH_SHORT).also { it.show() }
+            said = PillToast.makeText(binding.root.context, text, Toast.LENGTH_SHORT).also { it.show() }
         }
 
         private fun show(button: TextView, locked: Boolean, unlock: Int, lock: Int) {

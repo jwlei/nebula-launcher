@@ -151,7 +151,7 @@ class SearchController(
             if (runLogged("open ${action.id}") { context.startActivity(action.intent) }.isSuccess) {
                 dismiss()
             } else {
-                Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             }
         }
 

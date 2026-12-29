@@ -107,7 +107,7 @@ class ActionRunner(
             GestureAction.QUICK_SETTINGS -> globalAction { NebulaAccessibilityService.showQuickSettings() }
             GestureAction.ASSISTANT -> {
                 if (!AssistantLaunch.start(activity)) {
-                    Toast.makeText(activity, R.string.assistant_unavailable, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(activity, R.string.assistant_unavailable, Toast.LENGTH_SHORT).show()
                 }
                 true
             }
@@ -149,7 +149,7 @@ class ActionRunner(
                 if (viewModel.state.value.prefs.feed.feedEnabled) {
                     host.openFeed()
                 } else {
-                    Toast.makeText(activity, R.string.feed_disabled_hint, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(activity, R.string.feed_disabled_hint, Toast.LENGTH_SHORT).show()
                 }
                 true
             }
@@ -209,7 +209,7 @@ class ActionRunner(
             }.isSuccess
             if (ok) return
         }
-        Toast.makeText(activity, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(activity, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show()
     }
 
     // Recents and quick settings both need the accessibility service, same as

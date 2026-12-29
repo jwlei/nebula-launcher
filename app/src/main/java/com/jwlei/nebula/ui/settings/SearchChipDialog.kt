@@ -6,10 +6,10 @@ import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.search.CustomSearchChip
 import com.jwlei.nebula.ui.DialogField
+import com.jwlei.nebula.ui.outlinedDialog
 
 // The name and address of one of the user's own "Search with" providers.
 internal object SearchChipDialog {
@@ -33,7 +33,7 @@ internal object SearchChipDialog {
             addView(DialogField.wrap(name))
             addView(DialogField.wrap(url))
         }
-        val builder = MaterialAlertDialogBuilder(context)
+        val builder = outlinedDialog(context)
             .setTitle(R.string.search_web_custom_title)
             .setMessage(R.string.search_web_custom_message)
             .setView(ScrollView(context).apply { addView(fields) })

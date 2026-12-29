@@ -18,6 +18,7 @@ import com.jwlei.nebula.ui.AppChecklist
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.MoveActions
 import com.jwlei.nebula.ui.PickerLook
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.SettingsContext
 import com.jwlei.nebula.ui.Sheets
 
@@ -50,7 +51,7 @@ class FavoritesSheet(
         val sheet = Sheets.open(colors)
         binding.favoritesWidget.setOnClickListener {
             if (addWidget == null) {
-                Toast.makeText(activity, R.string.list_widget_where, Toast.LENGTH_LONG).show()
+                PillToast.makeText(activity, R.string.list_widget_where, Toast.LENGTH_LONG).show()
             } else {
                 sheet.dismiss()
                 addWidget()
