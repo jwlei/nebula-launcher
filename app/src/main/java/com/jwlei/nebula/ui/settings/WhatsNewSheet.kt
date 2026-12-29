@@ -41,7 +41,9 @@ internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs)
         page.parts.forEachIndexed { index, part -> views.whatsNewParts.addView(card(part, first = index == 0)) }
         views.whatsNewClosing.isVisible = page.closing != null
         views.whatsNewClosing.text = page.closing
-        views.whatsNewChangelog.setOnClickListener { AboutLinks.open(context, AboutLinks.changelogUrl(context)) }
+        views.whatsNewChangelog.setOnClickListener {
+            AboutLinks.open(context, AboutLinks.changelogUrl(context, release))
+        }
 
         val dialog = Sheets.open(colors)
         dialog.setContentView(views.root)

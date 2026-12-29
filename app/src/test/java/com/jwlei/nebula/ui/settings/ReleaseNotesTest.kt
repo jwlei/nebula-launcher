@@ -44,6 +44,19 @@ class ReleaseNotesTest {
         assertEquals(ReleaseNotes.Release(4911L, "Added:\n- A dock", since = "0.3.6.1"), build)
     }
 
+    // As release.py writes them (app_notes).
+    @Test
+    fun aTestBuildShowsItsOwnChangesThenTheHighlightsAndLinksToTheRest() {
+        val page = ReleaseNotes.page(
+            "New in this build:\n- A dock\n\nHighlights:\n- A drawer\n\nThe rest is on its page."
+        )
+        assertEquals(listOf("New in this build", "Highlights"), page.parts.map { it.name })
+        assertEquals("The rest is on its page.", page.closing)
+        val build = ReleaseNotes.testBuild("0.3.6.1", "", 4911L)
+        assertEquals("/releases/tag/nebula-dev", ReleaseNotes.fullListPath(build))
+        assertEquals("/blob/main/CHANGELOG.md", ReleaseNotes.fullListPath(ReleaseNotes.Release(4912L, "")))
+    }
+
     // Each build has news again: test builds, the release they lead to and a
     // fix, and all of them after what a phone has kept as read from a test
     // build of 0.3.6.2, whose number was added to the code it shared.

@@ -5,8 +5,9 @@ package com.jwlei.nebula.ui.settings
 // in up to four parts: the Highlights, for someone who reads no further, then
 // what it Added, Fixed and Adjusted. Earlier releases are in the full
 // changelog, which the page links to under it (WhatsNewSheet).
-// A test build carries what is new since the last public release instead
-// (since-0.x.x.y.txt, -PnebulaNotes in app/build.gradle.kts).
+// A test build carries what that build changed instead, over the Highlights
+// since the last public release (since-0.x.x.y.txt, -PnebulaNotes in
+// app/build.gradle.kts); the whole list is on the test build's page.
 // Pure, for tests: AboutLinks.releaseNotes reads the files.
 object ReleaseNotes {
 
@@ -14,8 +15,8 @@ object ReleaseNotes {
     private const val NEBULA_CODES = 100L
 
     // A note file's parts, each a line of its own over its "- " lines, in
-    // the order they are shown.
-    val SECTIONS = listOf("Highlights:", "Added:", "Fixed:", "Adjusted:")
+    // the order they are shown. The first is a test build's only.
+    val SECTIONS = listOf("New in this build:", "Highlights:", "Added:", "Fixed:", "Adjusted:")
 
     // A note file's last line when the release changed more than it lists.
     const val MINOR = "Smaller improvements and fixes."
@@ -62,6 +63,10 @@ object ReleaseNotes {
         val shown = code.takeIf { it in from } ?: from.keys.maxOrNull() ?: return null
         return Release(shown, from.getValue(shown).trim())
     }
+
+    // Where the full list is, under the repo's address.
+    fun fullListPath(release: Release?): String =
+        if (release?.since != null) "/releases/tag/nebula-dev" else "/blob/main/CHANGELOG.md"
 
     // The version as people know it, without a dev build's number.
     fun versionOf(versionName: String): String = versionName.substringBefore("-")

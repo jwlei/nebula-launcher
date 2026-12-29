@@ -92,9 +92,10 @@ object AboutLinks {
         return context.getString(R.string.about_whats_new_title, ReleaseNotes.versionOf(version))
     }
 
-    // Every release's notes, one after another.
-    fun changelogUrl(context: Context): String =
-        context.getString(R.string.about_source_url) + "/blob/main/CHANGELOG.md"
+    // Every release's notes, one after another; for a test build, which is
+    // not in there, the page that lists all it has.
+    fun changelogUrl(context: Context, release: ReleaseNotes.Release?): String =
+        context.getString(R.string.about_source_url) + ReleaseNotes.fullListPath(release)
 
     private val NOTES = Regex("""(\d+)\.txt""")
 }
