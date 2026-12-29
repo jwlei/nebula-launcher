@@ -41,7 +41,8 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         get = { SearchBarGap.top(SearchBarPrefs.desktopBar(it)) },
         set = { v -> rows.editDesktopBar { SearchBarGap.withTop(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } }
+        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } },
+        measure = Measure.BAR_TOP
     ).hiddenWhen { gapHidden(it, SearchBarPlacement.TOP) }.searchableBy(R.string.search_bar_gap_keywords)
 
     // How tall each bar is drawn (SearchBarHeight).

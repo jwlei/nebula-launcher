@@ -31,11 +31,12 @@ internal class HomeChromeRows(
         get = SearchBarGap::dock,
         set = { dp -> rows.prefs.let { now -> rows.editDesktopBar { SearchBarGap.withDock(it, now, dp) } } },
         display = ::inDp,
-        preview = { p, dp -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withDock(it, p, dp) } }
+        preview = { p, dp -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withDock(it, p, dp) } },
+        measure = Measure.DOCK_TO_BAR
     ).apply { maxBy = SearchBarGap::dockMax }
         .resettable(
-            RowReset.of({ SearchBarPrefs.desktopBar(it).dockGap }) { stored ->
-                rows.editDesktopBar { it.copy(dockGap = stored) }
+            RowReset.of(SearchBarGap::stored) { stored ->
+                rows.prefs.let { now -> rows.editDesktopBar { SearchBarGap.withStored(it, now, stored) } }
             }
         )
         .hiddenWhen(::notStacked)
@@ -51,7 +52,8 @@ internal class HomeChromeRows(
         get = { SearchBarFoot.of(SearchBarPrefs.desktopBar(it)) },
         set = { dp -> rows.editDesktopBar { SearchBarFoot.with(it, dp) } },
         display = ::inDp,
-        preview = { p, dp -> SearchBarPrefs.withDesktopBar(p) { SearchBarFoot.with(it, dp) } }
+        preview = { p, dp -> SearchBarPrefs.withDesktopBar(p) { SearchBarFoot.with(it, dp) } },
+        measure = Measure.BOTTOM_EDGE
     ).hiddenWhen(::barNotLowest)
         .shownFor(LauncherMode.GRID)
         .searchableBy(R.string.search_bar_gap_keywords)

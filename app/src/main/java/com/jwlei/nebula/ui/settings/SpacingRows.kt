@@ -38,7 +38,8 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     // background leaves an edge to keep clear (HomeChromeRows).
     fun dockBottomMargin(): SettingItem = row(
         R.string.home_room_below_dock, 0..SurfaceSpacing.MARGIN_MAX,
-        SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) })
+        SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) }),
+        measure = Measure.BOTTOM_EDGE
     )
 
     // The background's own room, apart from the icons' (DockFrame): its gap
@@ -83,13 +84,14 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         range: IntRange,
         get: (LauncherPrefs) -> Int,
         with: (LauncherPrefs, Int) -> LauncherPrefs,
-        display: (Int) -> String = ::inDp
+        measure: Measure? = null
     ): SettingItem = SettingItem.Slider(
         title, min = range.first, max = range.last,
         get = get,
         set = { dp -> write(with(viewModel.state.value.prefs, dp)) },
-        display = display,
-        preview = with
+        display = ::inDp,
+        preview = with,
+        measure = measure
     )
 
     private fun write(next: LauncherPrefs) = viewModel.setAll(

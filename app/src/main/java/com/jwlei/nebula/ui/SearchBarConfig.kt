@@ -93,16 +93,18 @@ data class DesktopSearchBarConfig(
     val glassFrost: Int = 0,
     // The colour over the glass as ARGB hex, its opacity in it; "" = none.
     val glassTint: String = "",
-    // Nebula: its distance in dp from the dock it is stacked with, over it or
-    // under it, and from the status bar (TOP); null is where it always stood
-    // (SearchBarGap).
+    // Nebula: its distance in dp from the dock under it and from the status
+    // bar (TOP); null is where it always stood (SearchBarGap).
     val dockGap: Int? = null,
     val topGap: Int? = null,
     // Nebula: how tall it is in dp; null is the 56 it always was (SearchBarHeight).
     val height: Int? = null,
     // Nebula: its distance in dp from the navigation bar while it is the
     // lowest thing on the home screen; null is where it always stood.
-    val bottomGap: Int? = null
+    val bottomGap: Int? = null,
+    // Nebula: its distance in dp from the dock over it, apart from dockGap:
+    // a gap picked with the bar on top is not brought under the dock.
+    val dockGapUnder: Int? = null
 ) {
     // Its Glass setting, as PaneGlass reads and edits it.
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)

@@ -45,6 +45,22 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     fun onTick(item: SettingItem.Slider, value: Int) {
         item.tick?.invoke(value)
         onTick(item.preview, value)
+        measuring(item, value)
+    }
+
+    // Nebula: the stretch of the screen a spacing bar sets (Measure) is lit in
+    // the preview at value, as the row reads it, for as long as the bar is
+    // held. A step or a screen reader's change has no hold: it shows a moment.
+    fun measuring(item: SettingItem.Slider, value: Int) {
+        val measure = item.measure ?: return
+        val prefs = shown(latestPrefs).let { item.preview?.invoke(it, value) ?: it }
+        attached?.measuring(measure, item.display(value), prefs)
+        if (!isTracking) measured()
+    }
+
+    // The bar is let go: the mark fades.
+    fun measured() {
+        attached?.measured(latestPrefs)
     }
 
     // For a bar that isn't a Slider row of its own (the Label card's size).

@@ -3145,6 +3145,7 @@ class LauncherActivity :
             val height = bottom - top
             if (height > 0 && height != dockHeightPx) {
                 dockHeightPx = height
+                com.jwlei.nebula.ui.HomeEnds.dockHeightPx = height
                 dockChromePending = true
                 val observer = binding.root.viewTreeObserver
                 observer.removeOnPreDrawListener(dockChromeWatch)
@@ -4125,7 +4126,7 @@ class LauncherActivity :
                 dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
                 barHeight = barHeight,
-                barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
+                barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density, under = true),
                 dockIconFoot = padBottom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
                 barFoot = com.jwlei.nebula.ui.SearchBarFoot.px(barConfig, density)
             )

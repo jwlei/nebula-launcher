@@ -1,7 +1,6 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: how far the home search bar stands from what it is placed by: the
@@ -34,7 +33,7 @@ internal object SearchBarGap {
     // reaches its own way under them changes the gap to it (the frame's lift,
     // in dp at a density of 1).
     fun dockUnset(prefs: LauncherPrefs): Int {
-        val under = SearchBarFoot.slot(prefs) == BarSlot.BELOW_DOCK
+        val under = SearchBarFoot.isUnderDock(prefs)
         val padding = if (under) SurfaceSpacing.dockBottomPadding(prefs) else prefs.dock.dockPaddingV
         return when {
             prefs.dock.dockBgStyle == DockBgStyle.NONE ->
@@ -48,21 +47,28 @@ internal object SearchBarGap {
     // The dock slider's top: a bar can always go back to where it began.
     fun dockMax(prefs: LauncherPrefs): Int = maxOf(MAX_DP, dockUnset(prefs))
 
-    fun dock(prefs: LauncherPrefs): Int = dockStored(barOf(prefs)) ?: dockUnset(prefs)
+    fun dock(prefs: LauncherPrefs): Int = stored(prefs)?.coerceIn(0, STORED_MAX_DP) ?: dockUnset(prefs)
+
+    // What is stored for the side of the dock the bar is at; null while unset.
+    fun stored(prefs: LauncherPrefs): Int? =
+        barOf(prefs).let { if (SearchBarFoot.isUnderDock(prefs)) it.dockGapUnder else it.dockGap }
+
+    fun withStored(bar: DesktopSearchBarConfig, prefs: LauncherPrefs, dp: Int?) =
+        if (SearchBarFoot.isUnderDock(prefs)) bar.copy(dockGapUnder = dp) else bar.copy(dockGap = dp)
 
     fun top(bar: DesktopSearchBarConfig): Int = (bar.topGap ?: TOP_DP).coerceIn(0, MAX_DP)
 
     // Null while unset: the layout then spaces the bar as it always has.
-    fun dockPx(bar: DesktopSearchBarConfig, density: Float): Int? = dockStored(bar)?.let { (it * density).toInt() }
+    // under: the gap of a bar under the dock, which it keeps apart.
+    fun dockPx(bar: DesktopSearchBarConfig, density: Float, under: Boolean = false): Int? =
+        (if (under) bar.dockGapUnder else bar.dockGap)?.coerceIn(0, STORED_MAX_DP)?.let { (it * density).toInt() }
 
     // The default is written as unset, which keeps the old layout in
     // landscape too, where the gap is smaller.
     fun withDock(bar: DesktopSearchBarConfig, prefs: LauncherPrefs, dp: Int) =
-        bar.copy(dockGap = dp.takeUnless { it == dockUnset(prefs) })
+        withStored(bar, prefs, dp.takeUnless { it == dockUnset(prefs) })
 
     fun withTop(bar: DesktopSearchBarConfig, dp: Int) = bar.copy(topGap = dp.takeUnless { it == TOP_DP })
-
-    private fun dockStored(bar: DesktopSearchBarConfig): Int? = bar.dockGap?.coerceIn(0, STORED_MAX_DP)
 
     private fun barOf(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
 }

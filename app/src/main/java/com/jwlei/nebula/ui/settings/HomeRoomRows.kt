@@ -32,7 +32,8 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
         get = { it.home.desktopPaddingH },
         set = { viewModel.set(Pref.desktopPaddingH, it) },
         display = ::inDp,
-        preview = { p, v -> p.withHome { copy(desktopPaddingH = v) } }
+        preview = { p, v -> p.withHome { copy(desktopPaddingH = v) } },
+        measure = Measure.GRID_SIDES
     )
 
     private val top = SettingItem.Slider(
@@ -40,7 +41,8 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
         get = { it.home.desktopPaddingV },
         set = { write(GridRoom.withTop(viewModel.state.value.prefs, it)) },
         display = ::inDp,
-        preview = GridRoom::withTop
+        preview = GridRoom::withTop,
+        measure = Measure.GRID_TOP
     )
 
     // Reset by what is stored: unset, its number goes with the search bar.
@@ -50,7 +52,8 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
         set = { write(GridRoom.withBottom(viewModel.state.value.prefs, it)) },
         display = ::inDp,
         preview = GridRoom::withBottom,
-        note = { context.getString(R.string.home_room_bottom_note) }
+        note = { context.getString(R.string.home_room_bottom_note) },
+        measure = Measure.GRID_BOTTOM
     ).apply { maxBy = GridRoom::bottomMax }
         .resettable(
             RowReset.of({ it.home.desktopPaddingBottom }) { viewModel.set(Pref.desktopPaddingBottom, it) }

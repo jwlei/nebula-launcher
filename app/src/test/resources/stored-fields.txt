@@ -374,6 +374,7 @@ DesktopSearchBarConfig.dockGap Int? = null
 DesktopSearchBarConfig.topGap Int? = null
 DesktopSearchBarConfig.height Int? = null
 DesktopSearchBarConfig.bottomGap Int? = null
+DesktopSearchBarConfig.dockGapUnder Int? = null
 
 DrawerSearchBarConfig.enabled Boolean = true
 DrawerSearchBarConfig.placement String = ""

@@ -49,7 +49,7 @@ class ChromeGapsTest {
                 slot = SearchBarFoot.slot(prefs), arrowWanted = false, arrowHeight = 0, indicatorOn = false,
                 pagePadding = 12, dockLift = frame.lift,
                 barGap = SearchBarGap.dockPx(prefs.bar(), 1f),
-                barGapUnder = SearchBarGap.dockPx(prefs.bar(), 1f),
+                barGapUnder = SearchBarGap.dockPx(prefs.bar(), 1f, under = true),
                 dockIconFoot = frame.padBottom + ICON_ROOM,
                 barFoot = SearchBarFoot.px(prefs.bar(), 1f)
             )
@@ -136,12 +136,15 @@ class ChromeGapsTest {
         val set = under.withFoot(40).withGap(8)
         assertEquals(SurfaceSpacing.dockBottomMargin(under), SurfaceSpacing.dockBottomMargin(set))
         assertEquals(40, set.bar().bottomGap)
-        assertEquals(8, set.bar().dockGap)
+        assertEquals(8, set.bar().dockGapUnder)
+        assertNull(set.bar().dockGap)
         assertNull(set.bar().topGap)
         // With the bar over the dock the dock is the lowest, on its margin.
         val over = set.withBar { it.copy(placement = SearchBarPlacement.DOCK_ABOVE.name) }
         assertEquals(SurfaceSpacing.dockBottomMargin(over), chrome(over).dockBottom - NAV)
-        assertEquals(8, between(over))
+        // And the gap picked under the dock is not brought over it.
+        assertEquals(SearchBarGap.dock(over), between(over))
+        assertEquals(chrome(over.withBar { it.copy(dockGapUnder = null) }).barBottom, chrome(over).barBottom)
     }
 
     @Test

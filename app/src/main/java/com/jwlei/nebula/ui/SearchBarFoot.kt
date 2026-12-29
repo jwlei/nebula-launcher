@@ -30,6 +30,8 @@ internal object SearchBarFoot {
         return DockShape.slot(DockShape.barPlacement(prefs, bar), prefs.dock.dockEnabled)
     }
 
+    fun isUnderDock(prefs: LauncherPrefs): Boolean = slot(prefs) == BarSlot.BELOW_DOCK
+
     // Whether the bar is the lowest thing: then the distance is the bar's.
     fun isLowest(prefs: LauncherPrefs): Boolean = slot(prefs).let { it == BarSlot.BELOW_DOCK || it == BarSlot.BOTTOM }
 

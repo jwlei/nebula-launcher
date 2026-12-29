@@ -35,6 +35,7 @@ import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchBarView
 import com.jwlei.nebula.ui.cellSize
 import com.jwlei.nebula.ui.dp
+import com.jwlei.nebula.ui.settings.Measure
 import com.jwlei.nebula.ui.settings.PreviewKind
 import com.jwlei.nebula.ui.backdrop.BackdropDrawable.StageMap
 import com.jwlei.nebula.ui.textSizeOf
@@ -565,6 +566,98 @@ class SettingsPreviewView @JvmOverloads constructor(
             room.bottomMargin = dp(BarStage.footMarginDp(gap, height))
         }
         bar.layoutParams = room
+    }
+
+    // Nebula: the stretch of the screen a spacing bar sets, lit over the
+    // picture while the bar moves, at the value the row reads (MeasureMark).
+    // prefs: what the preview shows now, the bar's value in them.
+    private var measureMark: MeasureMark? = null
+    private var measurePrefs: LauncherPrefs? = null
+
+    fun measuring(measure: Measure, value: String, prefs: LauncherPrefs) {
+        measurePrefs = prefs
+        (measureMark ?: MeasureMark(this).also { measureMark = it }).show(measure, value)
+        placeMeasure()
+    }
+
+    // The bar is let go: the mark stays a moment and fades, at once with
+    // animations off.
+    fun measured(prefs: LauncherPrefs) {
+        measureMark?.fade(com.jwlei.nebula.ui.Animations.duration(prefs, com.jwlei.nebula.ui.Motion.MEDIUM_MS))
+    }
+
+    // On the picture where that has the stretch, else on the end of the home
+    // screen that has it, drawn over the picture.
+    private fun placeMeasure() {
+        val mark = measureMark
+        val measure = mark?.measure
+        val prefs = measurePrefs
+        if (mark == null || measure == null || prefs == null) return
+        mark.place(measureInPicture(measure) ?: measureAtEnd(measure, prefs), layoutDirection == LAYOUT_DIRECTION_RTL)
+    }
+
+    // The Home strip has the room at its row's sides, at the strip's scale of
+    // the screen (fitHomeIcons); the search bar's page the bar's distance
+    // from the status bar.
+    private fun measureInPicture(measure: Measure): MeasureScene? {
+        val sides = kind == PreviewKind.HOME && measure == Measure.GRID_SIDES
+        val barTop = barByEdge && barStage == BarStage.STATUS_BAR &&
+            measure == Measure.BAR_TOP
+        val strip = homeRow?.parent as? View
+        val band = statusBand
+        val bar = searchBar
+        return when {
+            sides && strip != null -> MeasureScene.Picture(
+                BandPlace.sides(
+                    strip.left.toFloat(), strip.right.toFloat(), (homeRow?.paddingLeft ?: 0).toFloat(),
+                    strip.top.toFloat(), strip.bottom.toFloat()
+                )
+            )
+            barTop && band != null && bar != null && bar.visibility == VISIBLE -> MeasureScene.Picture(
+                listOf(BandPlace.across(width.toFloat(), band.bottom.toFloat(), bar.top.toFloat()))
+            )
+            else -> null
+        }
+    }
+
+    // The insets are this window's, the dock's height the home screen's own.
+    private fun measureAtEnd(measure: Measure, prefs: LauncherPrefs): MeasureScene? {
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        val status = androidx.core.view.ViewCompat.getRootWindowInsets(this)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top?.takeIf { it > 0 }
+            ?: dp(StatusBand.HEIGHT_DP)
+        val seen = com.jwlei.nebula.ui.HomeEnds.Seen(
+            density = resources.displayMetrics.density,
+            navInset = navBarInset(),
+            statusInset = status,
+            dockHeight = com.jwlei.nebula.ui.HomeEnds.dockHeightPx.takeIf { it > 0 }
+                ?: dp(com.jwlei.nebula.ui.HomeEnds.DOCK_UNSEEN_DP),
+            barHeightDp = com.jwlei.nebula.ui.SearchBarHeight.of(context, bar)
+        )
+        return MeasureBands.scene(
+            measure,
+            foot = {
+                val spec = com.jwlei.nebula.ui.HomeEnds.spec(prefs, seen)
+                MeasureBands.foot(spec, com.jwlei.nebula.ui.BottomChrome.layout(spec))
+            },
+            head = { com.jwlei.nebula.ui.HomeEnds.head(prefs, seen) }
+        )
+    }
+
+    // The mark follows the picture as a tick lays it out anew.
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        placeMeasure()
+    }
+
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        super.dispatchDraw(canvas)
+        measureMark?.draw(canvas)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        measureMark?.drop()
     }
 
     // The Home strip, or the Widgets page's grid, on the home screen's
@@ -1676,7 +1769,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
                 barHeight = barHeight,
-                barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
+                barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density, under = true),
                 dockIconFoot = frame.padBottom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
                 barFoot = com.jwlei.nebula.ui.SearchBarFoot.px(searchConfig, density)
             )

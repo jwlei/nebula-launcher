@@ -231,7 +231,9 @@ sealed class SettingItem {
         // The max while Labs' Big grid size options is on; null = max.
         val bigGridMax: Int? = null,
         // A note under the bar; null = none.
-        val note: ((LauncherPrefs) -> CharSequence?)? = null
+        val note: ((LauncherPrefs) -> CharSequence?)? = null,
+        // Nebula: the stretch of the screen it sets, lit in the preview while it moves; null = none.
+        val measure: Measure? = null
     ) : SettingItem() {
         // Nebula: each step of a drag, for a value kept outside the prefs
         // that the preview reads where it is kept (a widget's look).

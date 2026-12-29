@@ -813,6 +813,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     previews.isTracking = true
                     binding.settingBarHeader.held = true
                     showPreview()
+                    previews.measuring(item, item.min + seekBar.progress)
                 }
 
                 // Committing on release keeps a drag from writing a value (and
@@ -820,6 +821,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 override fun onStopTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = false
                     binding.settingBarHeader.held = false
+                    previews.measured()
                     item.set(item.min + seekBar.progress)
                 }
             })
