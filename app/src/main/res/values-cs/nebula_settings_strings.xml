@@ -43,9 +43,14 @@
     <string name="preview_at_normal">Náhled běžnou rychlostí. Klepnutím přepnete na vaši rychlost.</string>
     <string name="needs_bar_off_dock_bottom">Nelze, když je vyhledávací pole dole, viz stránka Vyhledávací pole na ploše</string>
     <string name="backdrop_warning_title">Rozostření nemůže zobrazit vaši tapetu</string>
-    <string name="backdrop_warning_service">Zapněte službu zpřístupnění Nebula, která pořídí snímek tapety pro rozostření. Klepnutím zobrazíte postup.</string>
+    <string name="backdrop_warning_service">Rozostření potřebuje snímek vaší tapety. Pořídíte ho zapnutím služby zpřístupnění Nebula. Potom ji můžete zase vypnout. Klepnutím zobrazíte postup.</string>
     <string name="backdrop_warning_missing">Snímek vaší tapety zatím neexistuje. Klepnutím ho pořídíte.</string>
     <string name="backdrop_warning_outdated">Rozostření zobrazuje vaši dřívější tapetu. Klepnutím pořídíte nový snímek.</string>
+    <string name="capture_method">Způsob snímání</string>
+    <string name="capture_method_screen">Záznam obrazovky</string>
+    <string name="capture_method_summary">Čím se pořizuje snímek tapety pro rozostření</string>
+    <string name="screen_capture_title">Pořídit snímek tapety?</string>
+    <string name="screen_capture_message">Nebula pořídí snímek tapety pro rozostření a uloží ho interně. Android se nejdřív zeptá na sdílení obrazovky.\n\nSlužba zpřístupnění to umí automaticky.</string>
     <string name="palette_one_color">Jedna barva</string>
     <string name="palette_from_preset">Z předvolby</string>
     <string name="palette_phone">Barvy telefonu (Material You)</string>
@@ -196,7 +201,7 @@
     <string name="preset_apply">Použít předvolbu</string>
     <string name="preset_apply_q">Použít předvolbu %1$s?</string>
     <string name="preset_apply_message">Barvy, neprůhlednost, rozostření, ohraničení, rohy a pozadí doků se změní podle této předvolby a každý Vlastní styl se vypne. Světlý/tmavý režim, rozvržení a aplikace zůstanou. Hned poté to můžete vzít zpět.</string>
-    <string name="presets_blur_note">Rozostření za dokem, nabídkami a vyhledávacími poli vyžaduje službu zpřístupnění Nebula. V Nastavení najdete, jak ji zapnout.</string>
+    <string name="presets_blur_note">Rozostření za dokem, nabídkami a vyhledávacími poli potřebuje snímek vaší tapety. V Nastavení najdete, jak ho pořídit.</string>
     <string name="presets_no_blur_note">Tato verze Androidu neumí rozostřit, co je za dokem, nabídkami a vyhledávacími poli. Předvolby s rozostřením se zde zobrazují bez něj.</string>
     <string name="preset_applied">Předvolba %1$s je použita. Zde můžete kteroukoli její část změnit.</string>
     <string name="preset_failed">Nic se nezměnilo: váš vzhled se předem nepodařilo uložit</string>
@@ -1327,7 +1332,7 @@
     <string name="nebula_reset_to_default_message">Plocha se vrátí do stavu po nové instalaci a obnoví se všechna výchozí nastavení. Předtím se do Automatických záloh uloží záloha, takže vše můžete obnovit.</string>
     <string name="sample_wallpaper_label">Ukázková tapeta</string>
     <string name="sample_wallpaper_title">Toto je ukázková tapeta</string>
-    <string name="sample_wallpaper_message">Nebula nemá snímek vaší tapety, proto náhled zobrazuje ukázkovou. Snímek pořizuje Nebula pro rozostření pomocí své služby zpřístupnění. Když službu zapnete, náhled zobrazí vaši vlastní tapetu.</string>
+    <string name="sample_wallpaper_message">Nebula nemá snímek vaší tapety, proto náhled zobrazuje ukázkovou. Pořiďte snímek, který využívá i rozostření, a náhled zobrazí vaši vlastní tapetu.</string>
     <string name="sample_wallpaper_use_mine">Použít moji</string>
     <string name="folder_opens_on_row">Přes ikonu</string>
     <string name="folder_opens_row_away">Nad ikonou nebo pod ní</string>

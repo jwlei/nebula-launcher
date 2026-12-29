@@ -59,7 +59,10 @@ class LabsPermissionTest {
             Manifest.permission.SET_WALLPAPER,
             Manifest.permission.REQUEST_DELETE_PACKAGES,
             Manifest.permission.USE_BIOMETRIC,
-            Manifest.permission.SET_ALARM
+            Manifest.permission.SET_ALARM,
+            // The screen capture's service; Android asks before each capture itself.
+            Manifest.permission.FOREGROUND_SERVICE,
+            Manifest.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION
         )
     }
 }

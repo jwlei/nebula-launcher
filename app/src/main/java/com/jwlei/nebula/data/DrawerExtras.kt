@@ -136,6 +136,9 @@ data class DrawerExtras(
     // Home screen's Darken screen edges: which, while showScrims is on
     // (ui/EdgeShade). Both, as that switch had them.
     val edgeShade: com.jwlei.nebula.ui.EdgeShade = com.jwlei.nebula.ui.EdgeShade.BOTH,
+    // Home screen's Capture method (ui/backdrop/CaptureMethod). Unpicked, the
+    // accessibility service for as long as it is on, as it always was.
+    val captureMethod: com.jwlei.nebula.ui.backdrop.CaptureMethod = com.jwlei.nebula.ui.backdrop.CaptureMethod.UNPICKED,
     // The shortcuts in the drawer's list, beside the apps (DrawerShortcuts).
     val shortcuts: List<DrawerShortcut> = emptyList()
 ) {

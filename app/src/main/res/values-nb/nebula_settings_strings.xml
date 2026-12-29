@@ -48,9 +48,14 @@
     <string name="preview_at_normal">Forhåndsvisning med normal hastighet. Trykk for din hastighet.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er nederst, under Søkefelt på startskjermen</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
-    <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>
+    <string name="backdrop_warning_service">Uskarphet trenger et bilde av bakgrunnen din. Slå på tilgjengelighetstjenesten til Nebula for å ta det. Du kan slå den av igjen etterpå. Trykk for å se hvordan.</string>
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>
     <string name="backdrop_warning_outdated">Uskarpheten viser den forrige bakgrunnen din. Trykk for å ta et nytt bilde.</string>
+    <string name="capture_method">Opptaksmetode</string>
+    <string name="capture_method_screen">Skjermopptak</string>
+    <string name="capture_method_summary">Hva som tar bildet av bakgrunnen din til uskarphet</string>
+    <string name="screen_capture_title">Ta et bilde av bakgrunnen din?</string>
+    <string name="screen_capture_message">Nebula tar et bilde av bakgrunnen til uskarphet og lagrer det internt. Android spør først om å dele skjermen.\n\nTilgjengelighetstjenesten kan gjøre dette automatisk.</string>
     <string name="palette_one_color">Én farge</string>
     <string name="palette_from_preset">Forhåndsvalg</string>
     <string name="palette_phone">Telefonens farger (Material You)</string>
@@ -203,7 +208,7 @@
     <string name="preset_apply">Bruk forhåndsvalg</string>
     <string name="preset_apply_q">Bruke %1$s?</string>
     <string name="preset_apply_message">Farger, opasitet, uskarphet, kantlinjer, hjørner og bakgrunnen på dokkene endres til dette forhåndsvalgets, og hver Egendefinert stil slås av. Lys/mørk modus, oppsettet og appene dine blir som de er. Du kan angre rett etterpå.</string>
-    <string name="presets_blur_note">Uskarphet bak dokken, menyer og søkefelt trenger tilgjengelighetstjenesten til Nebula. Innstillinger viser hvordan du slår den på.</string>
+    <string name="presets_blur_note">Uskarphet bak dokken, menyer og søkefelt trenger et bilde av bakgrunnen din. Innstillinger viser hvordan du tar det.</string>
     <string name="presets_no_blur_note">Denne Android-versjonen kan ikke gjøre det som ligger bak dokken, menyer og søkefelt uskarpt. Forhåndsvalg med uskarphet vises uten her.</string>
     <string name="preset_applied">%1$s er på. Du kan endre alt ved det her.</string>
     <string name="preset_failed">Ingenting ble endret: utseendet ditt kunne ikke lagres først</string>
@@ -1317,7 +1322,7 @@
     <string name="nebula_reset_to_default_message">Dette setter startskjermen tilbake slik en ny installasjon har den, og tilbakestiller alle innstillinger. Et øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="sample_wallpaper_label">Eksempelbakgrunn</string>
     <string name="sample_wallpaper_title">Dette er en eksempelbakgrunn</string>
-    <string name="sample_wallpaper_message">Nebula har ikke noe bilde av bakgrunnen din, så forhåndsvisningen viser et eksempel. Nebula tar det bildet for uskarphet, gjennom tilgjengelighetstjenesten sin. Slå på tjenesten, så viser forhåndsvisningen din egen bakgrunn.</string>
+    <string name="sample_wallpaper_message">Nebula har ikke noe bilde av bakgrunnen din, så forhåndsvisningen viser et eksempel. Ta bildet, som uskarphet også bruker, så viser forhåndsvisningen din egen bakgrunn.</string>
     <string name="sample_wallpaper_use_mine">Bruk min</string>
     <!-- Decisions of 18 December: settings, folders and first run -->
     <string name="folder_opens_on_row">Oppå ikonet</string>

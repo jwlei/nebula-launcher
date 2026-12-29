@@ -41,9 +41,14 @@
     <string name="preview_at_normal">Előnézet normál sebességgel. Koppintson a saját sebességhez.</string>
     <string name="needs_bar_off_dock_bottom">Nem használható, amíg a keresősáv alul van a Kezdőképernyő keresősávja oldalon</string>
     <string name="backdrop_warning_title">Az elmosás nem tudja megjeleníteni a háttérképet</string>
-    <string name="backdrop_warning_service">Kapcsolja be a Nebula kisegítő szolgáltatását, amely képet készít a háttérképről az elmosáshoz. Koppintson a részletekért.</string>
+    <string name="backdrop_warning_service">Az elmosáshoz kép kell a háttérképről. Az elkészítéséhez kapcsolja be a Nebula kisegítő szolgáltatását. Utána újra kikapcsolhatja. Koppintson a részletekért.</string>
     <string name="backdrop_warning_missing">Még nincs kép a háttérképről. Koppintson az elkészítéséhez.</string>
     <string name="backdrop_warning_outdated">Az elmosás a korábbi háttérképet mutatja. Koppintson új kép készítéséhez.</string>
+    <string name="capture_method">Felvétel módja</string>
+    <string name="capture_method_screen">Képernyőfelvétel</string>
+    <string name="capture_method_summary">Mi készíti a képet a háttérképről az elmosáshoz</string>
+    <string name="screen_capture_title">Készüljön kép a háttérképről?</string>
+    <string name="screen_capture_message">A Nebula képet készít a háttérképről az elmosáshoz, és belsőleg menti. Az Android előbb engedélyt kér a képernyő megosztására.\n\nA kisegítő szolgáltatás ezt automatikusan is elvégzi.</string>
     <string name="palette_one_color">Egy szín</string>
     <string name="palette_from_preset">A sablonból</string>
     <string name="palette_phone">A telefon színei (Material You)</string>
@@ -192,7 +197,7 @@
     <string name="preset_apply">Sablon alkalmazása</string>
     <string name="preset_apply_q">Alkalmazza ezt: %1$s?</string>
     <string name="preset_apply_message">A színek, a fedettség, az elmosás, a szegélyek, a sarkok és a dokkolók háttere a sablon szerint módosul, és minden Egyéni stílus kikapcsol. A világos/sötét mód, az elrendezés és az alkalmazások megmaradnak. Közvetlenül utána visszavonhatja.</string>
-    <string name="presets_blur_note">A dokkoló, a menük és a keresősávok mögötti elmosáshoz a Nebula kisegítő szolgáltatása szükséges. A Beállítások megmutatja, hogyan kapcsolható be.</string>
+    <string name="presets_blur_note">A dokkoló, a menük és a keresősávok mögötti elmosáshoz kép kell a háttérképről. A Beállítások megmutatja, hogyan készíthető el.</string>
     <string name="presets_no_blur_note">Ez az Android-verzió nem tudja elmosni a dokkoló, a menük és a keresősávok mögötti területet. Az elmosást használó sablonok itt anélkül jelennek meg.</string>
     <string name="preset_applied">%1$s bekapcsolva. Itt bármely részét módosíthatja.</string>
     <string name="preset_failed">Semmi sem változott: a jelenlegi megjelenést nem sikerült előbb menteni</string>
@@ -1295,7 +1300,7 @@
     <string name="nebula_reset_to_default_message">A kezdőképernyő az új telepítés szerinti állapotba kerül, és minden beállítás visszaáll. Előbb mentés készül az Automatikus mentések közé, így visszaállítható.</string>
     <string name="sample_wallpaper_label">Minta háttérkép</string>
     <string name="sample_wallpaper_title">Ez egy minta háttérkép</string>
-    <string name="sample_wallpaper_message">A Nebulának nincs képe az Ön háttérképéről, ezért az előnézet mintát mutat. A Nebula ezt a képet az elmosáshoz készíti el, a kisegítő szolgáltatásával. Kapcsolja be a szolgáltatást, és az előnézet a saját háttérképét mutatja.</string>
+    <string name="sample_wallpaper_message">A Nebulának nincs képe az Ön háttérképéről, ezért az előnézet mintát mutat. Készítse el a képet, amelyet az elmosás is használ, és az előnézet a saját háttérképét mutatja.</string>
     <string name="sample_wallpaper_use_mine">Saját használata</string>
     <string name="folder_opens_on_row">Az ikonra helyezve</string>
     <string name="folder_opens_row_away">Az ikon felett vagy alatt</string>

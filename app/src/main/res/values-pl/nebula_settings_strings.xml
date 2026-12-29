@@ -43,9 +43,14 @@
     <string name="preview_at_normal">Podgląd z normalną szybkością. Dotknij, aby zobaczyć swoją.</string>
     <string name="needs_bar_off_dock_bottom">Nie działa, gdy pasek wyszukiwania jest na dole (strona „Pasek wyszukiwania na pulpicie”)</string>
     <string name="backdrop_warning_title">Rozmycie nie może pokazać Twojej tapety</string>
-    <string name="backdrop_warning_service">Włącz usługę ułatwień dostępu Nebula, która robi zdjęcie tapety do rozmycia. Dotknij, aby zobaczyć, jak to zrobić.</string>
+    <string name="backdrop_warning_service">Rozmycie potrzebuje zdjęcia Twojej tapety. Włącz usługę ułatwień dostępu Nebula, aby je zrobić. Potem możesz ją znowu wyłączyć. Dotknij, aby zobaczyć, jak to zrobić.</string>
     <string name="backdrop_warning_missing">Nie ma jeszcze zdjęcia Twojej tapety. Dotknij, aby je zrobić.</string>
     <string name="backdrop_warning_outdated">Rozmycie pokazuje poprzednią tapetę. Dotknij, aby zrobić nowe zdjęcie.</string>
+    <string name="capture_method">Sposób przechwytywania</string>
+    <string name="capture_method_screen">Przechwytywanie ekranu</string>
+    <string name="capture_method_summary">Co robi zdjęcie tapety do rozmycia</string>
+    <string name="screen_capture_title">Zrobić zdjęcie tapety?</string>
+    <string name="screen_capture_message">Nebula robi zdjęcie tapety do rozmycia i zapisuje je wewnętrznie. Android najpierw zapyta o udostępnienie ekranu.\n\nUsługa ułatwień dostępu może to robić automatycznie.</string>
     <string name="palette_one_color">Jeden kolor</string>
     <string name="palette_from_preset">Z szablonu</string>
     <string name="palette_phone">Kolory telefonu (Material You)</string>
@@ -197,7 +202,7 @@
     <string name="preset_apply">Zastosuj szablon</string>
     <string name="preset_apply_q">Zastosować %1$s?</string>
     <string name="preset_apply_message">Kolory, krycie, rozmycie, obramowania, rogi i tła docków zmienią się na te z szablonu, a wszystkie opcje „Własny styl” zostaną wyłączone. Tryb jasny lub ciemny, układ i aplikacje pozostaną bez zmian. Zaraz potem możesz to cofnąć.</string>
-    <string name="presets_blur_note">Rozmycie za dockiem, menu i paskami wyszukiwania wymaga usługi ułatwień dostępu Nebula. W ustawieniach znajdziesz informację, jak ją włączyć.</string>
+    <string name="presets_blur_note">Rozmycie za dockiem, menu i paskami wyszukiwania potrzebuje zdjęcia Twojej tapety. W ustawieniach znajdziesz informację, jak je zrobić.</string>
     <string name="presets_no_blur_note">Ta wersja Androida nie może rozmywać tego, co jest za dockiem, menu i paskami wyszukiwania. Szablony z rozmyciem wyglądają tu tak, jakby go nie było.</string>
     <string name="preset_applied">Zastosowano: %1$s. Tutaj możesz zmienić każdy element.</string>
     <string name="preset_failed">Nic się nie zmieniło: nie udało się najpierw zapisać Twojego wyglądu</string>
@@ -1328,7 +1333,7 @@
     <string name="nebula_reset_to_default_message">Ekran główny wróci do stanu jak po nowej instalacji, a wszystkie ustawienia zostaną zresetowane. Najpierw bieżący stan zostanie zapisany w automatycznych kopiach zapasowych, więc można go będzie przywrócić.</string>
     <string name="sample_wallpaper_label">Przykładowa tapeta</string>
     <string name="sample_wallpaper_title">To jest przykładowa tapeta</string>
-    <string name="sample_wallpaper_message">Nebula nie ma zdjęcia Twojej tapety, więc podgląd pokazuje przykładową. Nebula robi takie zdjęcie do rozmycia za pomocą usługi ułatwień dostępu. Włącz tę usługę, a podgląd pokaże Twoją tapetę.</string>
+    <string name="sample_wallpaper_message">Nebula nie ma zdjęcia Twojej tapety, więc podgląd pokazuje przykładową. Zrób zdjęcie, z którego korzysta też rozmycie, a podgląd pokaże Twoją tapetę.</string>
     <string name="sample_wallpaper_use_mine">Użyj mojej</string>
     <string name="folder_opens_on_row">Na ikonie</string>
     <string name="folder_opens_row_away">Nad lub pod ikoną</string>

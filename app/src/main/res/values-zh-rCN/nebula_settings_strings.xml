@@ -40,9 +40,14 @@
     <string name="preview_at_normal">以正常速度预览。点按可切换为你的速度。</string>
     <string name="needs_bar_off_dock_bottom">搜索栏位于底部时不可用，可在“主屏幕搜索栏”页面中更改</string>
     <string name="backdrop_warning_title">模糊效果无法显示你的壁纸</string>
-    <string name="backdrop_warning_service">请开启 Nebula 的无障碍服务，用于截取模糊所需的壁纸图片。点按可查看方法。</string>
+    <string name="backdrop_warning_service">模糊效果需要你的壁纸图片。请开启 Nebula 的无障碍服务来截取，之后可以再将其关闭。点按可查看方法。</string>
     <string name="backdrop_warning_missing">还没有壁纸图片。点按即可截取。</string>
     <string name="backdrop_warning_outdated">模糊效果显示的是之前的壁纸。点按可重新截取图片。</string>
+    <string name="capture_method">截取方式</string>
+    <string name="capture_method_screen">屏幕截取</string>
+    <string name="capture_method_summary">用什么方式截取模糊所需的壁纸图片</string>
+    <string name="screen_capture_title">要截取你的壁纸图片吗？</string>
+    <string name="screen_capture_message">Nebula 会截取一张壁纸图片用于模糊，并保存在应用内部。Android 会先询问是否共享屏幕。\n\n无障碍服务可以自动完成此操作。</string>
     <string name="palette_one_color">单一颜色</string>
     <string name="palette_from_preset">来自预设</string>
     <string name="palette_phone">手机颜色 (Material You)</string>
@@ -191,7 +196,7 @@
     <string name="preset_apply">应用预设</string>
     <string name="preset_apply_q">要应用“%1$s”吗？</string>
     <string name="preset_apply_message">颜色、不透明度、模糊、边框、圆角和 Dock 栏背景都将更改为此预设的设置，所有“自定义样式”都会关闭。浅色/深色模式、布局和应用保持不变。应用后可立即撤销。</string>
-    <string name="presets_blur_note">Dock 栏、菜单和搜索栏后方的模糊效果需要 Nebula 的无障碍服务。“设置”中会说明如何开启。</string>
+    <string name="presets_blur_note">Dock 栏、菜单和搜索栏后方的模糊效果需要你的壁纸图片。“设置”中会说明如何截取。</string>
     <string name="presets_no_blur_note">此 Android 版本无法模糊 Dock 栏、菜单和搜索栏后方的内容。带模糊的预设在这里不显示模糊效果。</string>
     <string name="preset_applied">已启用“%1$s”。可在此更改任何部分。</string>
     <string name="preset_failed">未做任何更改：无法先保存你当前的外观</string>
@@ -1280,7 +1285,7 @@
     <string name="nebula_reset_to_default_message">主屏幕将恢复为全新安装时的状态，所有偏好设置都会重置。会先将当前状态保存到“自动备份”中，以便日后恢复。</string>
     <string name="sample_wallpaper_label">示例壁纸</string>
     <string name="sample_wallpaper_title">这是示例壁纸</string>
-    <string name="sample_wallpaper_message">Nebula 没有你的壁纸图片，因此预览显示的是示例。Nebula 通过无障碍服务截取该图片，用于模糊效果。开启此服务后，预览会显示你自己的壁纸。</string>
+    <string name="sample_wallpaper_message">Nebula 没有你的壁纸图片，因此预览显示的是示例。截取这张图片（模糊效果也会用到）后，预览会显示你自己的壁纸。</string>
     <string name="sample_wallpaper_use_mine">使用我的壁纸</string>
     <string name="folder_opens_on_row">覆盖在图标上</string>
     <string name="folder_opens_row_away">图标上方或下方</string>

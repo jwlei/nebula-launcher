@@ -15,6 +15,8 @@ import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.modes.LauncherModes
 import com.jwlei.nebula.modes.BarPieceSync.Step
 import com.jwlei.nebula.modes.homePiece
+import com.jwlei.nebula.ui.outlinedDialog
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetProviderInfo
@@ -58,7 +60,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -385,7 +386,10 @@ class LauncherActivity :
     // Nebula: the wallpaper's picture for blur (ui/backdrop), taken when it
     // is missing and the home screen is clear, or when the new-wallpaper
     // notification is tapped. It follows this activity's lifecycle.
-    private val backdropCapture = com.jwlei.nebula.ui.backdrop.BackdropCapture(this, ::clearForPicture)
+    private val backdropCapture = com.jwlei.nebula.ui.backdrop.BackdropCapture(this, ::clearForPicture, ::captureMethod)
+
+    private fun captureMethod() =
+        com.jwlei.nebula.ui.backdrop.CaptureMethod.of(this, viewModel.state.value.prefs)
 
     // Nebula: with nothing carried over it either, from the press that may lift
     // an app to its drop's landing. One dragged out of the drawer closes it, and
@@ -403,7 +407,14 @@ class LauncherActivity :
         if (own) {
             com.jwlei.nebula.ui.OpenDialogs.dismissAll(this)
             resetToHome(animate = false, keepDrawer = false, keepPage = true)
-            backdropCapture.now()
+            // Picked, and off since: why it is wanted, not a tap that does nothing.
+            if (captureMethod() == com.jwlei.nebula.ui.backdrop.CaptureMethod.SERVICE &&
+                !NebulaAccessibilityService.isEnabled(this)
+            ) {
+                com.jwlei.nebula.ui.PermissionPrompts.explainAccessibility(this)
+            } else {
+                backdropCapture.now()
+            }
         }
         return own
     }
@@ -984,7 +995,7 @@ class LauncherActivity :
             if (result.resultCode != RESULT_OK) return@registerForActivityResult
             val created = result.data?.let { com.jwlei.nebula.ui.CreatedShortcuts.read(this, it) }
             if (created == null) {
-                Toast.makeText(this, R.string.shortcut_unusable, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this, R.string.shortcut_unusable, Toast.LENGTH_SHORT).show()
                 return@registerForActivityResult
             }
             val target = when (created) {
@@ -1034,7 +1045,7 @@ class LauncherActivity :
             runLogged("delete the unwritten PNG") {
                 android.provider.DocumentsContract.deleteDocument(contentResolver, uri)
             }
-            Toast.makeText(this, R.string.export_png_lost, Toast.LENGTH_LONG).show()
+            PillToast.makeText(this, R.string.export_png_lost, Toast.LENGTH_LONG).show()
             return@registerForActivityResult
         }
         lifecycleScope.launch {
@@ -1045,9 +1056,9 @@ class LauncherActivity :
                     }
                 }
             }.onSuccess {
-                Toast.makeText(this@LauncherActivity, R.string.export_png_saved, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this@LauncherActivity, R.string.export_png_saved, Toast.LENGTH_SHORT).show()
             }.onFailure {
-                Toast.makeText(
+                PillToast.makeText(
                     this@LauncherActivity,
                     getString(R.string.export_png_failed, it.reason(this@LauncherActivity)),
                     Toast.LENGTH_LONG
@@ -1095,7 +1106,7 @@ class LauncherActivity :
                     androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
             }
-        }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
+        }.onFailure { PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
     }
 
     // Nebula: edit mode's Wallpapers, which Settings opens too.
@@ -1121,7 +1132,7 @@ class LauncherActivity :
                 pending.split -> R.string.apk_saved_base
                 else -> R.string.apk_saved
             }
-            Toast.makeText(this@LauncherActivity, message, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this@LauncherActivity, message, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -2960,7 +2971,7 @@ class LauncherActivity :
             pendingCall = null
             val intent = if (granted) call else Intent(call).setAction(Intent.ACTION_DIAL).setComponent(null)
             runLogged("launch direct dial") { startActivity(intent) }
-                .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
+                .onFailure { PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
         }
 
     // In-card grant buttons on the feed's calendar/contacts cards; a grant
@@ -3118,7 +3129,7 @@ class LauncherActivity :
             return true
         }
         val opened = open(uri) || (fallback != null && open(fallback))
-        if (!opened) Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+        if (!opened) PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
         return opened
     }
 
@@ -4683,7 +4694,7 @@ class LauncherActivity :
                 maybeAutoCloseDrawer()
                 noteFolderBehindLaunch()
             }.onFailure {
-                Toast.makeText(this, getString(R.string.unable_to_launch, app.label), Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this, getString(R.string.unable_to_launch, app.label), Toast.LENGTH_SHORT).show()
             }.isSuccess
         })
     }
@@ -4945,7 +4956,7 @@ class LauncherActivity :
                 viewModel.editDesktopBar { it.placedAt(SearchBarPlacement.WIDGET) }
                 // There is one search bar: from here on it is on this page
                 // alone, where a fixed one shows on every page.
-                Toast.makeText(this, R.string.search_bar_free_hint, Toast.LENGTH_LONG).show()
+                PillToast.makeText(this, R.string.search_bar_free_hint, Toast.LENGTH_LONG).show()
             }
         }
         menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) {
@@ -5027,16 +5038,16 @@ class LauncherActivity :
                 // can make it again.
                 if (shortcutInfo(packageName, shortcutId, userSerial) == null) {
                     val app = installedApp(packageName, userSerial)?.label ?: packageName
-                    Toast.makeText(this, getString(R.string.shortcut_gone, app), Toast.LENGTH_LONG).show()
+                    PillToast.makeText(this, getString(R.string.shortcut_gone, app), Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(this, R.string.shortcut_failed, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(this, R.string.shortcut_failed, Toast.LENGTH_SHORT).show()
                 }
             }.isSuccess
         })
     }
 
     private fun offerTurnOnWorkApps() {
-        MaterialAlertDialogBuilder(dialogColors())
+        outlinedDialog(dialogColors())
             .setTitle(R.string.work_apps_paused_title)
             .setPositiveButton(R.string.work_apps_turn_on) { _, _ -> viewModel.setWorkPaused(false) }
             .setNegativeButton(R.string.cancel, null)
@@ -5050,7 +5061,7 @@ class LauncherActivity :
     private fun launchIntentUri(uri: String, anchor: View?) {
         val intent = runLogged("read intent item") { Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) }.getOrNull()
         if (intent == null) {
-            Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             return
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -5080,7 +5091,7 @@ class LauncherActivity :
                     maybeAutoCloseDock()
                     noteFolderBehindLaunch()
                 }
-                .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
+                .onFailure { PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
                 .isSuccess
         })
     }
@@ -5420,7 +5431,7 @@ class LauncherActivity :
     // phone, which it says it can't remove.
     private fun uninstallApp(app: LaunchableApp, system: Boolean) {
         if (system) {
-            Toast.makeText(this, R.string.uninstall_system_app, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.uninstall_system_app, Toast.LENGTH_SHORT).show()
         } else {
             startActivity(viewModel.appCatalog().uninstallIntent(app.packageName, app.userSerial))
         }
@@ -5587,7 +5598,7 @@ class LauncherActivity :
         val noLock = !com.jwlei.nebula.ui.AppLock.hasScreenLock(this)
         menu.addRow(getString(R.string.lock_app), R.drawable.ic_menu_lock, dimmed = noLock) {
             if (noLock) {
-                Toast.makeText(this, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
+                PillToast.makeText(this, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
             } else {
                 source?.dismissForAction()
                 com.jwlei.nebula.ui.MakePrivate.run(this, viewModel, app, ::showMadePrivateBar)
@@ -6354,7 +6365,7 @@ class LauncherActivity :
             view.moveTabSection.isVisible = id == R.id.moveAsFolder
             view.moveTabHint.isVisible = id == R.id.moveAsTab
         }
-        MaterialAlertDialogBuilder(colors)
+        outlinedDialog(colors)
             .setTitle(R.string.move_to_drawer)
             .setView(view.root)
             .setPositiveButton(R.string.move) { _, _ ->
@@ -6583,7 +6594,7 @@ class LauncherActivity :
             getSystemService(android.app.ActivityManager::class.java)
                 ?.killBackgroundProcesses(packageName)
         }
-        if (toast) Toast.makeText(this, getString(R.string.popup_close_asked, label), Toast.LENGTH_SHORT).show()
+        if (toast) PillToast.makeText(this, getString(R.string.popup_close_asked, label), Toast.LENGTH_SHORT).show()
     }
 
     private fun relaunchApp(app: LaunchableApp) {
@@ -6594,7 +6605,7 @@ class LauncherActivity :
     private fun saveApk(packageName: String) {
         val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
         if (info == null) {
-            Toast.makeText(this, R.string.apk_save_failed, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.apk_save_failed, Toast.LENGTH_SHORT).show()
             return
         }
         pendingApk = PendingApk(info.sourceDir, !info.splitSourceDirs.isNullOrEmpty())
@@ -6692,7 +6703,7 @@ class LauncherActivity :
                     val create = Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component)
                     runLogged("open shortcut creator") { createSwipeShortcutLauncher.launch(create) }.onFailure {
                         pendingSwipeShortcut = null
-                        Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+                        PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -7758,7 +7769,7 @@ class LauncherActivity :
 
     private fun addToDrawerDock(tab: String?, columns: Int, pick: com.jwlei.nebula.ui.ActionPick) {
         if (viewModel.addPickToDrawerDock(this, tab, columns, pick)) return
-        Toast.makeText(this, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(this, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
     }
 
     // Nebula: the Private apps (AppLock), in every tab's menu and the drawer
@@ -7919,7 +7930,7 @@ class LauncherActivity :
         val moving = (payload as? DragPayload.ExistingItem)?.itemId
         val grid = com.jwlei.nebula.data.DockSpans.Grid.of(state.prefs)
         return com.jwlei.nebula.data.DockSpans.landing(state.model, rank, moving, grid)
-            ?: null.also { Toast.makeText(this, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show() }
+            ?: null.also { PillToast.makeText(this, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show() }
     }
 
     override fun handleDropToDock(payload: DragPayload, rank: Int, merge: Boolean): Boolean {
@@ -7957,7 +7968,7 @@ class LauncherActivity :
                 val model = viewModel.state.value.model
                 val occupied = !liesOver && com.jwlei.nebula.data.DockFolders.slotIcon(model, at, null) != null
                 if (occupied && (0 until model.pageCount).none { viewModel.firstFreeWorkspaceCell(it) != null }) {
-                    Toast.makeText(this, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(this, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
                     return false
                 }
                 when (payload) {

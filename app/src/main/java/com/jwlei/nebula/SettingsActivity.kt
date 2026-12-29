@@ -1,6 +1,8 @@
 package com.jwlei.nebula
 
 import androidx.core.content.edit
+import com.jwlei.nebula.ui.outlinedDialog
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.content.Intent
 import android.os.Bundle
@@ -31,7 +33,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.data.CornerCut
 import com.jwlei.nebula.data.CustomIcons
 import com.jwlei.nebula.data.CustomShapeSpec
@@ -230,9 +231,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Nebula: the wallpaper's picture for blur, taken here only when asked
-    // (Permissions, a blur slider's note, the Style sheet): this window
+    // (Home screen's Wallpaper, the blur warning): this window
     // shows the wallpaper, so hidden it leaves only that on screen.
-    private val backdropCapture = com.jwlei.nebula.ui.backdrop.BackdropCapture(this, { true }, auto = false)
+    private val backdropCapture = com.jwlei.nebula.ui.backdrop.BackdropCapture(this, { true }, ::captureMethod, auto = false)
         .also { it.onTaken = { render() } }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
@@ -309,7 +310,7 @@ class SettingsActivity : AppCompatActivity() {
             com.jwlei.nebula.ui.settings.LabsPermission.DEVICE_ADMIN -> if (granted) {
                 // The app can give up its own admin; asking first, since
                 // the lock method that needs it stops working.
-                MaterialAlertDialogBuilder(this)
+                outlinedDialog(this)
                     .setTitle(R.string.device_admin_off_title)
                     .setMessage(R.string.device_admin_off_message)
                     .setPositiveButton(R.string.turn_off) { _, _ ->
@@ -364,13 +365,13 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 }
             }.onSuccess { count ->
-                Toast.makeText(
+                PillToast.makeText(
                     this@SettingsActivity,
                     resources.getQuantityString(R.plurals.labs_icons_exported, count, count),
                     Toast.LENGTH_SHORT
                 ).show()
             }.onFailure {
-                Toast.makeText(
+                PillToast.makeText(
                     this@SettingsActivity,
                     getString(R.string.labs_export_icons_failed, it.reason(this@SettingsActivity)),
                     Toast.LENGTH_LONG
@@ -398,7 +399,7 @@ class SettingsActivity : AppCompatActivity() {
                 is com.jwlei.nebula.ui.CreatedShortcut.Legacy ->
                     GestureBinding(GestureAction.LAUNCH_INTENT, payload = created.intentUri, label = created.label)
                 null -> {
-                    Toast.makeText(this, R.string.shortcut_unusable, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(this, R.string.shortcut_unusable, Toast.LENGTH_SHORT).show()
                     return@registerForActivityResult
                 }
             }
@@ -412,7 +413,7 @@ class SettingsActivity : AppCompatActivity() {
             if (granted) {
                 postTestBadge()
             } else {
-                Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
+                PillToast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -420,7 +421,7 @@ class SettingsActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) {
                 viewModel.set(Pref.searchContacts, false)
-                Toast.makeText(this, R.string.contacts_permission_needed, Toast.LENGTH_LONG).show()
+                PillToast.makeText(this, R.string.contacts_permission_needed, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -430,7 +431,7 @@ class SettingsActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) {
                 viewModel.set(Pref.feedShowCalendar, false)
-                Toast.makeText(this, R.string.calendar_permission_needed, Toast.LENGTH_LONG).show()
+                PillToast.makeText(this, R.string.calendar_permission_needed, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -438,7 +439,7 @@ class SettingsActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) {
                 viewModel.set(Pref.feedShowContacts, false)
-                Toast.makeText(this, R.string.contacts_permission_feed_needed, Toast.LENGTH_LONG).show()
+                PillToast.makeText(this, R.string.contacts_permission_feed_needed, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -667,7 +668,7 @@ class SettingsActivity : AppCompatActivity() {
             managePermission = ::manageLabsPermission,
             clearIconCache = {
                 viewModel.clearIconCache()
-                Toast.makeText(this, R.string.redraw_icons_done, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this, R.string.redraw_icons_done, Toast.LENGTH_SHORT).show()
             },
             pickDesktopGrid = ::showDesktopGridDialog,
             pickWallpaper = wallpapers::show,
@@ -677,7 +678,7 @@ class SettingsActivity : AppCompatActivity() {
             postTestBadge = ::postTestBadge,
             editThemeSchedule = ::showThemeScheduleEditor,
             showLicense = {
-                MaterialAlertDialogBuilder(this)
+                outlinedDialog(this)
                     .setTitle(R.string.about_license)
                     .setMessage(getString(R.string.about_license_text) + "\n\n" + getString(R.string.about_license_lists))
                     .setPositiveButton(R.string.ok, null)
@@ -761,7 +762,7 @@ class SettingsActivity : AppCompatActivity() {
             openDefaultLauncher = ::openDefaultLauncher,
             resetPermissionAsks = {
                 com.jwlei.nebula.ui.PermissionPrompts.forgetAsked(this)
-                Toast.makeText(this, R.string.permission_asks_reset_done, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this, R.string.permission_asks_reset_done, Toast.LENGTH_SHORT).show()
             },
             showCrashLog = ::showCrashLog,
             onBadgesEnabled = {
@@ -1235,7 +1236,7 @@ class SettingsActivity : AppCompatActivity() {
                     androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
             }
-        }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
+        }.onFailure { PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
     }
 
     // A photo picked: to the sheet that asked, or, when a recreate came
@@ -1258,7 +1259,7 @@ class SettingsActivity : AppCompatActivity() {
                 com.jwlei.nebula.data.GalleryIconCodec.encode(applicationContext, uri)
             }
             if (encoded == null) {
-                Toast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
             } else {
                 viewModel.setTabIcon(tab, photo = encoded)
             }
@@ -1275,11 +1276,15 @@ class SettingsActivity : AppCompatActivity() {
             else -> null
         }
 
+    private fun captureMethod() =
+        com.jwlei.nebula.ui.backdrop.CaptureMethod.of(this, viewModel.state.value.prefs)
+
     // Takes the wallpaper's picture, with over (the dialog a link is in, the
-    // Style sheet) hidden as well. Without the accessibility service there
-    // is no picture to take: why it is wanted first, then its screen.
+    // Style sheet) hidden as well. By the accessibility service while that is
+    // off, there is none to take: why it is wanted first, then its screen.
     fun captureWallpaper(over: List<android.view.Window> = emptyList()) {
-        if (com.jwlei.nebula.NebulaAccessibilityService.isEnabled(this)) {
+        val byService = captureMethod() == com.jwlei.nebula.ui.backdrop.CaptureMethod.SERVICE
+        if (!byService || com.jwlei.nebula.NebulaAccessibilityService.isEnabled(this)) {
             backdropCapture.now(over)
         } else {
             com.jwlei.nebula.ui.PermissionPrompts.explainAccessibility(this)
@@ -2235,7 +2240,7 @@ class SettingsActivity : AppCompatActivity() {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
             setSingleLine()
         }
-        val dialog = MaterialAlertDialogBuilder(this)
+        val dialog = outlinedDialog(this)
             .setTitle(R.string.search_web_custom_title)
             .setMessage(R.string.search_web_custom_message)
             .setView(com.jwlei.nebula.ui.DialogField.wrap(input))
@@ -2308,7 +2313,7 @@ class SettingsActivity : AppCompatActivity() {
                     }.onFailure {
                         pendingShortcutPick = null
                         pendingPick = null
-                        Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+                        PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
                     return@show
                 }
@@ -2437,7 +2442,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         refresh()
 
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.custom_shape_title)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.save) { _, _ ->
@@ -2492,7 +2497,7 @@ class SettingsActivity : AppCompatActivity() {
         dialogBinding.subgridToggle.setOnClickListener { dialogBinding.subgridCheck.toggle() }
         refresh()
 
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.desktop_grid)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.save) { _, _ ->
@@ -2566,7 +2571,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         refresh()
 
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.save) { _, _ ->
@@ -2621,7 +2626,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             // Device admin's catch is said before the system screen, and the
             // method is kept only once the admin is really on.
-            MaterialAlertDialogBuilder(this)
+            outlinedDialog(this)
                 .setTitle(R.string.device_admin_confirm_title)
                 .setMessage(R.string.lock_how_device_admin_ask)
                 .setPositiveButton(R.string.continue_label) { _, _ -> launchDeviceAdminRequest() }
@@ -2634,7 +2639,7 @@ class SettingsActivity : AppCompatActivity() {
     // only when su grants, and the result is said either way (#599).
     private fun pickRootLock() {
         // The answer replaces the "asking" note rather than queueing behind it.
-        val asking = Toast.makeText(this, R.string.root_asking, Toast.LENGTH_SHORT)
+        val asking = PillToast.makeText(this, R.string.root_asking, Toast.LENGTH_SHORT)
         val asked = RootLock.test { result ->
             asking.cancel()
             if (isDestroyed) return@test
@@ -2644,7 +2649,7 @@ class SettingsActivity : AppCompatActivity() {
                 // Nebula: without root its switch goes back off (RootLockRow).
                 render()
             }
-            Toast.makeText(this, RootLock.message(result) ?: R.string.root_granted, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, RootLock.message(result) ?: R.string.root_granted, Toast.LENGTH_SHORT).show()
         }
         if (asked) asking.show()
     }
@@ -2668,7 +2673,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun showAutoBackups() {
         val backups = viewModel.autoBackups()
         if (backups.isEmpty()) {
-            Toast.makeText(this, R.string.no_auto_backups, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.no_auto_backups, Toast.LENGTH_SHORT).show()
             return
         }
         // Nebula: a card for each, with what it holds.
@@ -2693,7 +2698,7 @@ class SettingsActivity : AppCompatActivity() {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 startActivity(Intent.createChooser(send, getString(R.string.share_backup)))
             }.onFailure {
-                Toast.makeText(
+                PillToast.makeText(
                     this@SettingsActivity,
                     getString(R.string.backup_export_failed, it.reason(this@SettingsActivity)),
                     Toast.LENGTH_LONG
@@ -2711,10 +2716,10 @@ class SettingsActivity : AppCompatActivity() {
         // from (Diagnostics), which are worth sending too.
         val recovered = count == 0 && NebulaApp.crashLog(this).length() > 0
         if (count == 0 && !recovered) {
-            Toast.makeText(this, R.string.crash_log_none, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.crash_log_none, Toast.LENGTH_SHORT).show()
             return
         }
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.crash_log)
             .setMessage(
                 if (recovered) {
@@ -2752,7 +2757,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(send, getString(R.string.crash_log_share)))
         }.onFailure {
             val text = getString(R.string.crash_log_share_failed, it.reason(this@SettingsActivity))
-            Toast.makeText(this, text, Toast.LENGTH_LONG)
+            PillToast.makeText(this, text, Toast.LENGTH_LONG)
                 .show()
         }
     }
@@ -2760,7 +2765,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun confirmResetCustomIcons() {
         val count = viewModel.customIcons()
         if (count.total == 0) {
-            Toast.makeText(this, R.string.reset_custom_icons_none_toast, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.reset_custom_icons_none_toast, Toast.LENGTH_SHORT).show()
             return
         }
         // A tick per kind that has custom icons, with its count; only the
@@ -2794,7 +2799,7 @@ class SettingsActivity : AppCompatActivity() {
                 }
             })
         }
-        val dialog = MaterialAlertDialogBuilder(this)
+        val dialog = outlinedDialog(this)
             .setTitle(R.string.reset_custom_icons)
             .setMessage(R.string.reset_custom_icons_message)
             .setView(column)
@@ -2832,10 +2837,10 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun confirmResetHiddenLabels() {
         if (viewModel.hiddenLabels().total == 0) {
-            Toast.makeText(this, R.string.reset_hidden_labels_empty, Toast.LENGTH_SHORT).show()
+            PillToast.makeText(this, R.string.reset_hidden_labels_empty, Toast.LENGTH_SHORT).show()
             return
         }
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.reset_hidden_labels)
             .setMessage(R.string.reset_hidden_labels_confirm)
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetHiddenLabels() }
@@ -2860,7 +2865,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: a screen's own home screen replaced by a copy of the main one.
     private fun confirmRestartScreen(kind: com.jwlei.nebula.modes.ScreenKind) {
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.screen_restart_q)
             .setMessage(R.string.screen_restart_message)
             .setPositiveButton(R.string.screen_restart_do) { _, _ -> viewModel.restartScreen(kind) }
@@ -2872,7 +2877,7 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: Undo right after (LookUndo holds Settings from starting again
     // for the new accent meanwhile); the snapshot is the way back later.
     private fun confirmResetColors() {
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.reset_colors)
             .setMessage(R.string.reset_colors_message)
             .setPositiveButton(R.string.reset) { _, _ ->
@@ -2888,7 +2893,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun confirmResetToDefaults() {
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.reset_to_default)
             .setMessage(R.string.nebula_reset_to_default_message)
             .setPositiveButton(R.string.reset) { _, _ ->
@@ -2919,10 +2924,10 @@ class SettingsActivity : AppCompatActivity() {
                         )
                         widgetIds.forEach(host::deleteAppWidgetId)
                     }
-                    Toast.makeText(this@SettingsActivity, R.string.reset_done, Toast.LENGTH_SHORT).show()
+                    PillToast.makeText(this@SettingsActivity, R.string.reset_done, Toast.LENGTH_SHORT).show()
                 }
                 .onFailure {
-                    Toast.makeText(
+                    PillToast.makeText(
                         this@SettingsActivity,
                         getString(R.string.reset_failed, it.reason(this@SettingsActivity)),
                         Toast.LENGTH_LONG
@@ -2936,7 +2941,7 @@ class SettingsActivity : AppCompatActivity() {
     // one activity; a real restart needs a fresh process.
     // It closes Settings and the home screen at once: asked first.
     private fun confirmRestart() {
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.restart_launcher_q)
             .setMessage(R.string.restart_launcher_message)
             .setPositiveButton(R.string.restart) { _, _ -> restartLauncher() }
@@ -2992,7 +2997,7 @@ class SettingsActivity : AppCompatActivity() {
                 NebulaNotificationListener.reportNow(app) { Diagnostics.note("badge test", it) }
             }, BADGE_REPORT_DELAY_MS)
         }
-        if (!posted) Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
+        if (!posted) PillToast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
     }
 
     // "badge everything", so the dialog opens fully checked and re-checking
@@ -3156,7 +3161,7 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val packs = viewModel.availableIconPacks()
             if (packs.isEmpty()) {
-                Toast.makeText(this@SettingsActivity, R.string.icon_pack_none_installed, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(this@SettingsActivity, R.string.icon_pack_none_installed, Toast.LENGTH_SHORT).show()
                 return@launch
             }
             val packages = listOf("") + packs.map { it.packageName }
@@ -3360,7 +3365,7 @@ class SettingsActivity : AppCompatActivity() {
 
         val scroll = android.widget.ScrollView(this).apply { addView(column) }
 
-        MaterialAlertDialogBuilder(this)
+        outlinedDialog(this)
             .setTitle(R.string.popup_menu_rows)
             .setView(scroll)
             .setPositiveButton(R.string.save) { _, _ ->

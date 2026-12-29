@@ -42,9 +42,14 @@
     <string name="preview_at_normal">Aperçu à la vitesse normale. Appuyez pour votre vitesse.</string>
     <string name="needs_bar_off_dock_bottom">Pas quand la barre de recherche est en bas, sur la page Barre de recherche de l’écran d’accueil</string>
     <string name="backdrop_warning_title">Le flou ne peut pas afficher votre fond d’écran</string>
-    <string name="backdrop_warning_service">Activez le service d’accessibilité de Nebula, qui prend une image du fond d’écran pour le flou. Appuyez pour voir comment.</string>
+    <string name="backdrop_warning_service">Le flou a besoin d’une image de votre fond d’écran. Activez le service d’accessibilité de Nebula pour la prendre. Vous pourrez ensuite le désactiver. Appuyez pour voir comment.</string>
     <string name="backdrop_warning_missing">Il n’y a pas encore d’image de votre fond d’écran. Appuyez pour la prendre.</string>
     <string name="backdrop_warning_outdated">Le flou montre votre ancien fond d’écran. Appuyez pour prendre une nouvelle image.</string>
+    <string name="capture_method">Méthode de capture</string>
+    <string name="capture_method_screen">Capture d’écran</string>
+    <string name="capture_method_summary">Ce qui prend l’image de votre fond d’écran pour le flou</string>
+    <string name="screen_capture_title">Prendre une image de votre fond d’écran ?</string>
+    <string name="screen_capture_message">Nebula prend une image du fond d’écran pour le flou et l’enregistre en interne. Android demande d’abord à partager l’écran.\n\nLe service d’accessibilité peut le faire automatiquement.</string>
     <string name="palette_one_color">Une couleur</string>
     <string name="palette_from_preset">Du préréglage</string>
     <string name="palette_phone">Couleurs du téléphone (Material You)</string>
@@ -195,7 +200,7 @@
     <string name="preset_apply">Appliquer le préréglage</string>
     <string name="preset_apply_q">Appliquer %1$s ?</string>
     <string name="preset_apply_message">Les couleurs, l’opacité, le flou, les bordures, les coins et les arrière-plans des docks deviennent ceux de ce préréglage, et chaque Style personnalisé est désactivé. Le mode clair/sombre, votre disposition et vos applis ne changent pas. Vous pouvez annuler juste après.</string>
-    <string name="presets_blur_note">Le flou derrière le dock, les menus et les barres de recherche nécessite le service d’accessibilité de Nebula. Les paramètres indiquent comment l’activer.</string>
+    <string name="presets_blur_note">Le flou derrière le dock, les menus et les barres de recherche a besoin d’une image de votre fond d’écran. Les paramètres indiquent comment la prendre.</string>
     <string name="presets_no_blur_note">Cette version d’Android ne peut pas flouter ce qui se trouve derrière le dock, les menus et les barres de recherche. Les préréglages avec flou s’affichent ici sans flou.</string>
     <string name="preset_applied">%1$s est activé. Modifiez-en ici n’importe quelle partie.</string>
     <string name="preset_failed">Rien n’a été modifié : votre apparence n’a pas pu être enregistrée au préalable</string>
@@ -1312,7 +1317,7 @@
     <string name="nebula_reset_to_default_message">L’écran d’accueil redevient celui d’une nouvelle installation et toutes les préférences sont réinitialisées. Une copie est d’abord enregistrée dans Sauvegardes automatiques, afin de pouvoir la restaurer.</string>
     <string name="sample_wallpaper_label">Exemple de fond d’écran</string>
     <string name="sample_wallpaper_title">Ceci est un exemple de fond d’écran</string>
-    <string name="sample_wallpaper_message">Nebula n’a pas d’image de votre fond d’écran : l’aperçu montre donc un exemple. Nebula prend cette image pour le flou, grâce à son service d’accessibilité. Activez le service et l’aperçu montrera votre propre fond d’écran.</string>
+    <string name="sample_wallpaper_message">Nebula n’a pas d’image de votre fond d’écran : l’aperçu montre donc un exemple. Prenez cette image, qui sert aussi au flou, et l’aperçu montrera votre propre fond d’écran.</string>
     <string name="sample_wallpaper_use_mine">Utiliser le mien</string>
     <string name="folder_opens_on_row">Par-dessus l’icône</string>
     <string name="folder_opens_row_away">Au-dessus ou en dessous de l’icône</string>

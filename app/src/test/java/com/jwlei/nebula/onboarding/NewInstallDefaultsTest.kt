@@ -1,6 +1,7 @@
 package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.gesture.GestureAction
@@ -8,6 +9,7 @@ import com.jwlei.nebula.gesture.HomeButtonAction
 import com.jwlei.nebula.ui.DrawerIndexButton
 import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.IndexInBar
+import com.jwlei.nebula.ui.backdrop.CaptureMethod
 import com.jwlei.nebula.ui.settings.RowReset
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,6 +51,13 @@ class NewInstallDefaultsTest {
         assertTrue(fresh.drawer.drawerAutoKeyboard)
         assertFalse(DrawerSearchRow.hasIndex(fresh))
         assertEquals(com.jwlei.nebula.ui.FolderScroll.HORIZONTAL, fresh.folders.folderScroll)
+    }
+
+    // Whether or not the accessibility service is on for gestures.
+    @Test
+    fun blursPictureIsTakenByTheScreenCapture() {
+        assertEquals(CaptureMethod.SCREEN, DrawerExtras.of(started).captureMethod)
+        assertEquals(CaptureMethod.UNPICKED, DrawerExtras.of(fresh).captureMethod)
     }
 
     @Test

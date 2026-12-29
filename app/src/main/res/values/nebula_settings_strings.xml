@@ -66,9 +66,16 @@
     <string name="needs_bar_off_dock_bottom">Not while the search bar is at the bottom, on the Home screen search bar page</string>
     <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->
     <string name="backdrop_warning_title">Blur can\'t show your wallpaper</string>
-    <string name="backdrop_warning_service">Turn on Nebula\'s accessibility service, which takes a picture of the wallpaper for blur. Tap to see how.</string>
+    <string name="backdrop_warning_service">Blur needs a picture of your wallpaper. Turn on Nebula\'s accessibility service to take it. You can turn it off again afterwards. Tap to see how.</string>
     <string name="backdrop_warning_missing">There is no picture of your wallpaper yet. Tap to take it.</string>
     <string name="backdrop_warning_outdated">The blur shows your earlier wallpaper. Tap to take a new picture.</string>
+    <!-- Home screen settings, under Wallpaper: a choice of capture_method_screen and lock_method_accessibility. -->
+    <string name="capture_method">Capture method</string>
+    <string name="capture_method_screen">Screen capture</string>
+    <string name="capture_method_summary">What takes the picture of your wallpaper for blur</string>
+    <!-- A dialog before Android's own question, shown once; its second button is capture_method. -->
+    <string name="screen_capture_title">Take a picture of your wallpaper?</string>
+    <string name="screen_capture_message">Nebula takes a picture of the wallpaper for blur and saves it internally. Android asks to share your screen first.\n\nThe accessibility service can do this automatically.</string>
     <!-- A Color palette on the Theme page: the phone's own; and the switch for Settings, on its look page. -->
     <string name="palette_one_color">One color</string>
     <string name="palette_from_preset">From the preset</string>
@@ -244,7 +251,7 @@
     <string name="preset_apply">Apply preset</string>
     <string name="preset_apply_q">Apply %1$s?</string>
     <string name="preset_apply_message">Colors, opacity, blur, borders, corners and the docks\' backgrounds change to this preset\'s, and every Custom style is switched off. Light/dark mode, your layout and your apps stay. You can undo it right after.</string>
-    <string name="presets_blur_note">Blur behind the dock, menus and search bars needs Nebula\'s accessibility service. Settings shows how to turn it on.</string>
+    <string name="presets_blur_note">Blur behind the dock, menus and search bars needs a picture of your wallpaper. Settings shows how to take it.</string>
     <!-- In place of the note above on Android 10 and older, where Nebula cannot take the wallpaper\'s picture to blur. -->
     <string name="presets_no_blur_note">This Android version can\'t blur what is behind the dock, menus and search bars. Presets with blur show without it here.</string>
     <string name="preset_applied">%1$s is on. Change any part of it here.</string>
@@ -1691,7 +1698,7 @@
     <!-- The label on a Settings preview that stands on the bundled sample wallpaper, and what a tap on it says. -->
     <string name="sample_wallpaper_label">Sample wallpaper</string>
     <string name="sample_wallpaper_title">This is a sample wallpaper</string>
-    <string name="sample_wallpaper_message">Nebula has no picture of your wallpaper, so the preview shows a sample. Nebula takes that picture for blur, through its accessibility service. Turn the service on and the preview shows your own wallpaper.</string>
+    <string name="sample_wallpaper_message">Nebula has no picture of your wallpaper, so the preview shows a sample. Take the picture, which blur uses too, and the preview shows your own wallpaper.</string>
     <string name="sample_wallpaper_use_mine">Use mine</string>
     <!-- Decisions of 18 December: settings, folders and first run -->
     <string name="folder_opens_on_row">On top of the icon</string>

@@ -47,6 +47,6 @@ Nebula Launcher is a home screen you can shape down to the last border and blur,
 Nebula is an independent fork of Supernova by tanujnotes, an open source launcher.
 
 <b>Permissions</b>
-Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen, open recent apps, quick settings or the power menu, or take a screenshot, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.
+Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen, open recent apps, quick settings or the power menu, or take a screenshot. Blur needs one picture of your wallpaper, taken by Android's screen capture, which asks you first, or by the accessibility service. That service reads no screen content and nothing you type. All of these are off until you turn the feature on.
 
 Source, issues and the privacy policy: https://github.com/jwlei/nebula-launcher

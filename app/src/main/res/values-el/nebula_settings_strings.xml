@@ -41,9 +41,14 @@
     <string name="preview_at_normal">Προεπισκόπηση σε κανονική ταχύτητα. Πατήστε για τη δική σας ταχύτητα.</string>
     <string name="needs_bar_off_dock_bottom">Όχι όσο η γραμμή αναζήτησης είναι κάτω, στη σελίδα Γραμμή αναζήτησης αρχικής οθόνης</string>
     <string name="backdrop_warning_title">Το θόλωμα δεν μπορεί να δείξει την ταπετσαρία σας</string>
-    <string name="backdrop_warning_service">Ενεργοποιήστε την υπηρεσία προσβασιμότητας του Nebula, που λαμβάνει μια εικόνα της ταπετσαρίας για το θόλωμα. Πατήστε για να δείτε πώς.</string>
+    <string name="backdrop_warning_service">Το θόλωμα χρειάζεται μια εικόνα της ταπετσαρίας σας. Ενεργοποιήστε την υπηρεσία προσβασιμότητας του Nebula για τη λήψη της. Μετά μπορείτε να την απενεργοποιήσετε ξανά. Πατήστε για να δείτε πώς.</string>
     <string name="backdrop_warning_missing">Δεν υπάρχει ακόμα εικόνα της ταπετσαρίας σας. Πατήστε για λήψη.</string>
     <string name="backdrop_warning_outdated">Το θόλωμα δείχνει την προηγούμενη ταπετσαρία σας. Πατήστε για λήψη νέας εικόνας.</string>
+    <string name="capture_method">Μέθοδος λήψης</string>
+    <string name="capture_method_screen">Καταγραφή οθόνης</string>
+    <string name="capture_method_summary">Με τι λαμβάνεται η εικόνα της ταπετσαρίας σας για το θόλωμα</string>
+    <string name="screen_capture_title">Λήψη εικόνας της ταπετσαρίας σας;</string>
+    <string name="screen_capture_message">Το Nebula λαμβάνει μια εικόνα της ταπετσαρίας για το θόλωμα και την αποθηκεύει εσωτερικά. Το Android ρωτά πρώτα για την κοινή χρήση της οθόνης.\n\nΗ υπηρεσία προσβασιμότητας μπορεί να το κάνει αυτόματα.</string>
     <string name="palette_one_color">Ένα χρώμα</string>
     <string name="palette_from_preset">Έτοιμο στυλ</string>
     <string name="palette_phone">Χρώματα τηλεφώνου (Material You)</string>
@@ -193,7 +198,7 @@
     <string name="preset_apply">Εφαρμογή έτοιμου στυλ</string>
     <string name="preset_apply_q">Εφαρμογή του «%1$s»;</string>
     <string name="preset_apply_message">Τα χρώματα, η αδιαφάνεια, το θόλωμα, τα περιγράμματα, οι γωνίες και τα φόντα των Dock αλλάζουν σε εκείνα αυτού του έτοιμου στυλ και κάθε Προσαρμοσμένο στυλ απενεργοποιείται. Η φωτεινή/σκοτεινή λειτουργία, η διάταξη και οι εφαρμογές σας παραμένουν. Μπορείτε να το αναιρέσετε αμέσως μετά.</string>
-    <string name="presets_blur_note">Το θόλωμα πίσω από το Dock, τα μενού και τις γραμμές αναζήτησης χρειάζεται την υπηρεσία προσβασιμότητας του Nebula. Οι Ρυθμίσεις δείχνουν πώς να την ενεργοποιήσετε.</string>
+    <string name="presets_blur_note">Το θόλωμα πίσω από το Dock, τα μενού και τις γραμμές αναζήτησης χρειάζεται μια εικόνα της ταπετσαρίας σας. Οι Ρυθμίσεις δείχνουν πώς να τη λάβετε.</string>
     <string name="presets_no_blur_note">Αυτή η έκδοση του Android δεν μπορεί να θολώσει ό,τι βρίσκεται πίσω από το Dock, τα μενού και τις γραμμές αναζήτησης. Τα έτοιμα στυλ με θόλωμα εμφανίζονται εδώ χωρίς αυτό.</string>
     <string name="preset_applied">Το «%1$s» είναι ενεργό. Αλλάξτε οποιοδήποτε μέρος του εδώ.</string>
     <string name="preset_failed">Δεν άλλαξε τίποτα: δεν ήταν δυνατό να αποθηκευτεί πρώτα η εμφάνισή σας</string>
@@ -1296,7 +1301,7 @@
     <string name="nebula_reset_to_default_message">Αυτό επαναφέρει την αρχική οθόνη όπως είναι σε μια νέα εγκατάσταση και επαναφέρει κάθε προτίμηση. Πρώτα αποθηκεύεται ένα στιγμιότυπο στα Αυτόματα αντίγραφα ασφαλείας, ώστε να μπορεί να επαναφερθεί.</string>
     <string name="sample_wallpaper_label">Δείγμα ταπετσαρίας</string>
     <string name="sample_wallpaper_title">Αυτό είναι ένα δείγμα ταπετσαρίας</string>
-    <string name="sample_wallpaper_message">Το Nebula δεν έχει εικόνα της ταπετσαρίας σας, οπότε η προεπισκόπηση δείχνει ένα δείγμα. Το Nebula λαμβάνει αυτή την εικόνα για το θόλωμα, μέσω της υπηρεσίας προσβασιμότητάς του. Ενεργοποιήστε την υπηρεσία και η προεπισκόπηση θα δείχνει τη δική σας ταπετσαρία.</string>
+    <string name="sample_wallpaper_message">Το Nebula δεν έχει εικόνα της ταπετσαρίας σας, οπότε η προεπισκόπηση δείχνει ένα δείγμα. Λάβετε την εικόνα, που χρησιμοποιεί και το θόλωμα, και η προεπισκόπηση θα δείχνει τη δική σας ταπετσαρία.</string>
     <string name="sample_wallpaper_use_mine">Χρήση δικής μου</string>
     <string name="folder_opens_on_row">Επάνω στο εικονίδιο</string>
     <string name="folder_opens_row_away">Πάνω ή κάτω από το εικονίδιο</string>

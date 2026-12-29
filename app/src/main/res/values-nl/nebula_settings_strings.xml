@@ -41,9 +41,14 @@
     <string name="preview_at_normal">Voorbeeld op normale snelheid. Tik voor jouw snelheid.</string>
     <string name="needs_bar_off_dock_bottom">Niet zolang de zoekbalk onderaan staat, onder Zoekbalk op startscherm</string>
     <string name="backdrop_warning_title">Vervaging kan je achtergrond niet tonen</string>
-    <string name="backdrop_warning_service">Zet de toegankelijkheidsservice van Nebula aan, die een opname van de achtergrond maakt voor vervaging. Tik om te zien hoe.</string>
+    <string name="backdrop_warning_service">Vervaging heeft een opname van je achtergrond nodig. Zet de toegankelijkheidsservice van Nebula aan om die te maken. Daarna kun je de service weer uitzetten. Tik om te zien hoe.</string>
     <string name="backdrop_warning_missing">Er is nog geen opname van je achtergrond. Tik om die te maken.</string>
     <string name="backdrop_warning_outdated">De vervaging toont je vorige achtergrond. Tik om een nieuwe opname te maken.</string>
+    <string name="capture_method">Opnamemethode</string>
+    <string name="capture_method_screen">Schermopname</string>
+    <string name="capture_method_summary">Waarmee de opname van je achtergrond voor vervaging wordt gemaakt</string>
+    <string name="screen_capture_title">Opname van je achtergrond maken?</string>
+    <string name="screen_capture_message">Nebula maakt voor vervaging een opname van de achtergrond en bewaart die intern. Android vraagt eerst om je scherm te delen.\n\nDe toegankelijkheidsservice kan dit automatisch doen.</string>
     <string name="palette_one_color">Eén kleur</string>
     <string name="palette_from_preset">Van de preset</string>
     <string name="palette_phone">Telefoonkleuren (Material You)</string>
@@ -192,7 +197,7 @@
     <string name="preset_apply">Preset toepassen</string>
     <string name="preset_apply_q">%1$s toepassen?</string>
     <string name="preset_apply_message">Kleuren, dekking, vervaging, randen, hoeken en de achtergronden van de docks worden die van deze preset, en elke Eigen stijl wordt uitgezet. De lichte/donkere modus, je indeling en je apps blijven behouden. Je kunt dit direct daarna ongedaan maken.</string>
-    <string name="presets_blur_note">Vervaging achter het dock, menu\'s en zoekbalken vereist de toegankelijkheidsservice van Nebula. In Instellingen zie je hoe je die aanzet.</string>
+    <string name="presets_blur_note">Vervaging achter het dock, menu\'s en zoekbalken heeft een opname van je achtergrond nodig. In Instellingen zie je hoe je die maakt.</string>
     <string name="presets_no_blur_note">Deze Android-versie kan niet vervagen wat er achter het dock, menu\'s en zoekbalken ligt. Presets met vervaging worden hier zonder vervaging getoond.</string>
     <string name="preset_applied">%1$s staat aan. Je kunt hier elk onderdeel wijzigen.</string>
     <string name="preset_failed">Er is niets gewijzigd: je look kon niet eerst worden opgeslagen</string>
@@ -1295,7 +1300,7 @@
     <string name="nebula_reset_to_default_message">Dit zet het startscherm terug zoals bij een nieuwe installatie en reset elke voorkeur. Er wordt eerst een momentopname opgeslagen onder Automatische back-ups, zodat je die kunt herstellen.</string>
     <string name="sample_wallpaper_label">Voorbeeldachtergrond</string>
     <string name="sample_wallpaper_title">Dit is een voorbeeldachtergrond</string>
-    <string name="sample_wallpaper_message">Nebula heeft geen opname van je achtergrond, dus gebruikt het voorbeeld een voorbeeldachtergrond. Nebula maakt die opname voor vervaging, via de toegankelijkheidsservice. Zet de service aan en het voorbeeld toont je eigen achtergrond.</string>
+    <string name="sample_wallpaper_message">Nebula heeft geen opname van je achtergrond, dus gebruikt het voorbeeld een voorbeeldachtergrond. Maak de opname, die ook voor vervaging wordt gebruikt, en het voorbeeld toont je eigen achtergrond.</string>
     <string name="sample_wallpaper_use_mine">De mijne gebruiken</string>
     <string name="folder_opens_on_row">Boven op het icoon</string>
     <string name="folder_opens_row_away">Boven of onder het icoon</string>

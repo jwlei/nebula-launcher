@@ -630,6 +630,13 @@ object EnumLabels {
         com.jwlei.nebula.ui.MenuHintLook.CUT_ROW -> R.string.menu_hint_cut_row
     }
 
+    // Nebula: what takes the wallpaper's picture for blur (never UNPICKED).
+    @StringRes
+    fun of(method: com.jwlei.nebula.ui.backdrop.CaptureMethod): Int = when (method) {
+        com.jwlei.nebula.ui.backdrop.CaptureMethod.SERVICE -> R.string.lock_method_accessibility
+        else -> R.string.capture_method_screen
+    }
+
     // Nebula: how the long-press menu opens.
     @StringRes
     fun of(animation: com.jwlei.nebula.ui.MenuAnimation): Int = when (animation) {

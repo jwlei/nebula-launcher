@@ -41,9 +41,14 @@
     <string name="preview_at_normal">Vorschau in normalem Tempo. Für dein Tempo tippen.</string>
     <string name="needs_bar_off_dock_bottom">Nicht, solange die Suchleiste unten ist (Seite „Suchleiste auf dem Startbildschirm“)</string>
     <string name="backdrop_warning_title">Die Unschärfe kann dein Hintergrundbild nicht zeigen</string>
-    <string name="backdrop_warning_service">Aktiviere den Bedienungshilfen-Dienst von Nebula, der für die Unschärfe ein Bild des Hintergrunds aufnimmt. Tippen, um zu sehen, wie es geht.</string>
+    <string name="backdrop_warning_service">Die Unschärfe braucht ein Bild deines Hintergrunds. Aktiviere dafür den Bedienungshilfen-Dienst von Nebula. Danach kannst du ihn wieder ausschalten. Tippen, um zu sehen, wie es geht.</string>
     <string name="backdrop_warning_missing">Es gibt noch kein Bild deines Hintergrunds. Zum Aufnehmen tippen.</string>
     <string name="backdrop_warning_outdated">Die Unschärfe zeigt dein früheres Hintergrundbild. Tippen, um ein neues Bild aufzunehmen.</string>
+    <string name="capture_method">Aufnahmemethode</string>
+    <string name="capture_method_screen">Bildschirmaufnahme</string>
+    <string name="capture_method_summary">Womit das Bild deines Hintergrunds für die Unschärfe aufgenommen wird</string>
+    <string name="screen_capture_title">Bild deines Hintergrunds aufnehmen?</string>
+    <string name="screen_capture_message">Nebula nimmt für die Unschärfe den Hintergrund auf und speichert das Bild intern. Android fragt vorher, ob der Bildschirm geteilt werden darf.\n\nDer Bedienungshilfen-Dienst kann das automatisch.</string>
     <string name="palette_one_color">Eine Farbe</string>
     <string name="palette_from_preset">Aus Vorlage</string>
     <string name="palette_phone">Farben des Geräts (Material You)</string>
@@ -193,7 +198,7 @@
     <string name="preset_apply">Vorlage anwenden</string>
     <string name="preset_apply_q">%1$s anwenden?</string>
     <string name="preset_apply_message">Farben, Deckkraft, Unschärfe, Rahmen, Ecken und die Hintergründe der Docks werden durch die dieser Vorlage ersetzt, und „Eigener Stil“ wird überall ausgeschaltet. Helles/dunkles Design, dein Layout und deine Apps bleiben. Du kannst das direkt danach rückgängig machen.</string>
-    <string name="presets_blur_note">Die Unschärfe hinter Dock, Menüs und Suchleisten braucht den Bedienungshilfen-Dienst von Nebula. In den Einstellungen siehst du, wie du ihn aktivierst.</string>
+    <string name="presets_blur_note">Die Unschärfe hinter Dock, Menüs und Suchleisten braucht ein Bild deines Hintergrunds. In den Einstellungen siehst du, wie du es aufnimmst.</string>
     <string name="presets_no_blur_note">Diese Android-Version kann den Bereich hinter Dock, Menüs und Suchleisten nicht unscharf machen. Vorlagen mit Unschärfe erscheinen hier ohne sie.</string>
     <string name="preset_applied">%1$s ist aktiv. Hier kannst du alles daran ändern.</string>
     <string name="preset_failed">Nichts wurde geändert: Dein Aussehen konnte vorher nicht gespeichert werden</string>
@@ -1296,7 +1301,7 @@
     <string name="nebula_reset_to_default_message">Der Startbildschirm wird wie nach einer Neuinstallation eingerichtet und alle Einstellungen werden zurückgesetzt. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert, damit er sich wiederherstellen lässt.</string>
     <string name="sample_wallpaper_label">Beispielhintergrund</string>
     <string name="sample_wallpaper_title">Das ist ein Beispielhintergrund</string>
-    <string name="sample_wallpaper_message">Nebula hat kein Bild deines Hintergrunds, daher zeigt die Vorschau ein Beispiel. Dieses Bild nimmt Nebula für die Unschärfe über seinen Bedienungshilfen-Dienst auf. Aktiviere den Dienst, und die Vorschau zeigt dein eigenes Hintergrundbild.</string>
+    <string name="sample_wallpaper_message">Nebula hat kein Bild deines Hintergrunds, daher zeigt die Vorschau ein Beispiel. Nimm das Bild auf, das auch die Unschärfe nutzt, und die Vorschau zeigt dein eigenes Hintergrundbild.</string>
     <string name="sample_wallpaper_use_mine">Meins verwenden</string>
     <string name="folder_opens_on_row">Direkt auf dem Icon</string>
     <string name="folder_opens_row_away">Über oder unter dem Icon</string>

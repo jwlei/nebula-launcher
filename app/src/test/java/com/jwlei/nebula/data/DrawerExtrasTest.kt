@@ -73,6 +73,7 @@ class DrawerExtrasTest {
         listOf(
             "menuHintLook" to "SPARKLES",
             "folderHintScroll" to "SPARKLES",
+            "captureMethod" to "TELEPATHY",
             "menuAnimation" to "SPARKLES",
             "folderAnimation" to "ORIGAMI",
             "folderNameAt" to "MIDDLE",

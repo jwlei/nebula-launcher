@@ -42,9 +42,14 @@
     <string name="preview_at_normal">Vista previa a velocidad normal. Toca para verla a tu velocidad.</string>
     <string name="needs_bar_off_dock_bottom">No disponible con la barra de búsqueda abajo, en la página Barra de búsqueda de inicio</string>
     <string name="backdrop_warning_title">El desenfoque no puede mostrar tu fondo de pantalla</string>
-    <string name="backdrop_warning_service">Activa el servicio de accesibilidad de Nebula, que toma una imagen del fondo de pantalla para el desenfoque. Toca para ver cómo.</string>
+    <string name="backdrop_warning_service">El desenfoque necesita una imagen de tu fondo de pantalla. Activa el servicio de accesibilidad de Nebula para tomarla. Después puedes volver a desactivarlo. Toca para ver cómo.</string>
     <string name="backdrop_warning_missing">Aún no hay ninguna imagen de tu fondo de pantalla. Toca para tomarla.</string>
     <string name="backdrop_warning_outdated">El desenfoque muestra tu fondo de pantalla anterior. Toca para tomar una nueva imagen.</string>
+    <string name="capture_method">Método de captura</string>
+    <string name="capture_method_screen">Captura de pantalla</string>
+    <string name="capture_method_summary">Con qué se toma la imagen de tu fondo de pantalla para el desenfoque</string>
+    <string name="screen_capture_title">¿Tomar una imagen de tu fondo de pantalla?</string>
+    <string name="screen_capture_message">Nebula toma una imagen del fondo de pantalla para el desenfoque y la guarda internamente. Android pregunta antes si puede compartir la pantalla.\n\nEl servicio de accesibilidad puede hacerlo automáticamente.</string>
     <string name="palette_one_color">Un solo color</string>
     <string name="palette_from_preset">Del preajuste</string>
     <string name="palette_phone">Colores del teléfono (Material You)</string>
@@ -195,7 +200,7 @@
     <string name="preset_apply">Aplicar preajuste</string>
     <string name="preset_apply_q">¿Aplicar %1$s?</string>
     <string name="preset_apply_message">Los colores, la opacidad, el desenfoque, los bordes, las esquinas y los fondos de los docks pasan a ser los de este preajuste, y se desactivan todos los estilos propios. El modo claro u oscuro, el diseño y las apps no cambian. Puedes deshacerlo justo después.</string>
-    <string name="presets_blur_note">El desenfoque detrás del dock, los menús y las barras de búsqueda requiere el servicio de accesibilidad de Nebula. En Ajustes se explica cómo activarlo.</string>
+    <string name="presets_blur_note">El desenfoque detrás del dock, los menús y las barras de búsqueda necesita una imagen de tu fondo de pantalla. En Ajustes se explica cómo tomarla.</string>
     <string name="presets_no_blur_note">Esta versión de Android no puede desenfocar lo que hay detrás del dock, los menús y las barras de búsqueda. Aquí, los preajustes con desenfoque se muestran sin él.</string>
     <string name="preset_applied">%1$s está activado. Cambia aquí cualquier parte.</string>
     <string name="preset_failed">No se cambió nada: no se pudo guardar antes tu aspecto actual</string>
@@ -1312,7 +1317,7 @@
     <string name="nebula_reset_to_default_message">La pantalla de inicio vuelve a ser la de una instalación nueva y se restablecen todas las preferencias. Antes se guarda la configuración actual en Copias de seguridad automáticas, para que puedas restaurarla.</string>
     <string name="sample_wallpaper_label">Fondo de muestra</string>
     <string name="sample_wallpaper_title">Este es un fondo de pantalla de muestra</string>
-    <string name="sample_wallpaper_message">Nebula no tiene ninguna imagen de tu fondo de pantalla, así que la vista previa muestra uno de ejemplo. Nebula toma esa imagen para el desenfoque, mediante su servicio de accesibilidad. Activa el servicio y la vista previa mostrará tu propio fondo de pantalla.</string>
+    <string name="sample_wallpaper_message">Nebula no tiene ninguna imagen de tu fondo de pantalla, así que la vista previa muestra uno de ejemplo. Toma la imagen, que también usa el desenfoque, y la vista previa mostrará tu propio fondo de pantalla.</string>
     <string name="sample_wallpaper_use_mine">Usar el mío</string>
     <string name="folder_opens_on_row">Sobre el icono</string>
     <string name="folder_opens_row_away">Encima o debajo del icono</string>

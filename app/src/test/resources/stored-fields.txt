@@ -636,6 +636,7 @@ TopRowPins.place String = "TOP"
 TopRowPins.keepInList Boolean = true
 DrawerExtras.smartConfirmed List<String> = []
 DrawerExtras.edgeShade String = "BOTH"
+DrawerExtras.captureMethod String = "UNPICKED"
 DrawerExtras.shortcuts List<DrawerShortcut> = []
 DrawerShortcut.userSerial Long = 0
 DrawerShortcut.packageName String = ""

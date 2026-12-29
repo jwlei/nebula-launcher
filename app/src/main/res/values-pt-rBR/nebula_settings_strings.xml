@@ -42,9 +42,14 @@
     <string name="preview_at_normal">Prévia na velocidade normal. Toque para ver na sua velocidade.</string>
     <string name="needs_bar_off_dock_bottom">Não funciona com a barra de pesquisa embaixo, na página Barra de pesquisa da tela inicial</string>
     <string name="backdrop_warning_title">O desfoque não consegue mostrar seu papel de parede</string>
-    <string name="backdrop_warning_service">Ative o serviço de acessibilidade do Nebula, que captura uma imagem do papel de parede para o desfoque. Toque para ver como.</string>
+    <string name="backdrop_warning_service">O desfoque precisa de uma imagem do seu papel de parede. Ative o serviço de acessibilidade do Nebula para capturá-la. Depois, você pode desativá-lo. Toque para ver como.</string>
     <string name="backdrop_warning_missing">Ainda não há uma imagem do seu papel de parede. Toque para capturá-la.</string>
     <string name="backdrop_warning_outdated">O desfoque mostra o papel de parede anterior. Toque para capturar uma nova imagem.</string>
+    <string name="capture_method">Método de captura</string>
+    <string name="capture_method_screen">Captura de tela</string>
+    <string name="capture_method_summary">O que captura a imagem do seu papel de parede para o desfoque</string>
+    <string name="screen_capture_title">Capturar uma imagem do seu papel de parede?</string>
+    <string name="screen_capture_message">O Nebula captura uma imagem do papel de parede para o desfoque e a salva internamente. Antes, o Android pergunta se pode compartilhar a tela.\n\nO serviço de acessibilidade pode fazer isso automaticamente.</string>
     <string name="palette_one_color">Uma cor</string>
     <string name="palette_from_preset">Da predefinição</string>
     <string name="palette_phone">Cores do celular (Material You)</string>
@@ -195,7 +200,7 @@
     <string name="preset_apply">Aplicar predefinição</string>
     <string name="preset_apply_q">Aplicar %1$s?</string>
     <string name="preset_apply_message">Cores, opacidade, desfoque, bordas, cantos e os fundos dos docks mudam para os desta predefinição, e todo Estilo próprio é desativado. O modo claro/escuro, seu layout e seus apps são mantidos. Você pode desfazer logo em seguida.</string>
-    <string name="presets_blur_note">O desfoque atrás do dock, dos menus e das barras de pesquisa precisa do serviço de acessibilidade do Nebula. As Configurações mostram como ativá-lo.</string>
+    <string name="presets_blur_note">O desfoque atrás do dock, dos menus e das barras de pesquisa precisa de uma imagem do seu papel de parede. As Configurações mostram como capturá-la.</string>
     <string name="presets_no_blur_note">Esta versão do Android não consegue desfocar o que está atrás do dock, dos menus e das barras de pesquisa. As predefinições com desfoque aparecem sem ele aqui.</string>
     <string name="preset_applied">%1$s está em uso. Mude qualquer parte aqui.</string>
     <string name="preset_failed">Nada foi alterado: não foi possível salvar antes o seu visual</string>
@@ -1312,7 +1317,7 @@
     <string name="nebula_reset_to_default_message">A tela inicial volta a ser a de uma nova instalação, e todas as preferências são redefinidas. Antes, uma cópia é salva em Backups automáticos para que você possa restaurá-la.</string>
     <string name="sample_wallpaper_label">Papel de parede de exemplo</string>
     <string name="sample_wallpaper_title">Este é um papel de parede de exemplo</string>
-    <string name="sample_wallpaper_message">O Nebula não tem uma imagem do seu papel de parede, então a prévia mostra um exemplo. O Nebula captura essa imagem para o desfoque, com o serviço de acessibilidade. Ative o serviço, e a prévia mostrará o seu papel de parede.</string>
+    <string name="sample_wallpaper_message">O Nebula não tem uma imagem do seu papel de parede, então a prévia mostra um exemplo. Capture a imagem, que o desfoque também usa, e a prévia mostrará o seu papel de parede.</string>
     <string name="sample_wallpaper_use_mine">Usar o meu</string>
     <string name="folder_opens_on_row">Sobre o ícone</string>
     <string name="folder_opens_row_away">Acima ou abaixo do ícone</string>

@@ -6,19 +6,17 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.ui.dp
+import com.jwlei.nebula.ui.outlinedDialog
 import com.jwlei.nebula.ui.settings.PreviewKind
 
 // Nebula: the pinned preview at the top of a Settings page stands on the
 // bundled sample wallpaper (SampleWallpaper) while Nebula keeps no picture of
 // the person's own, and says so in a small label. A tap on it says what makes
-// the preview show the real wallpaper: the picture blur takes, which needs
-// the accessibility service and no new permission; its button goes there
-// (captureWallpaper: the service's explanation, or the picture itself once it
-// is on). A picture of an earlier wallpaper is the person's own, and is not
+// the preview show the real wallpaper: the picture blur takes; its button
+// takes it (captureWallpaper). A picture of an earlier wallpaper is the person's own, and is not
 // labelled (BackdropAge.outdated tells it apart, where the phone says).
 object SampleLabel {
 
@@ -113,7 +111,7 @@ object SampleLabel {
     }
 
     private fun explain(anchor: View, useMine: () -> Unit) {
-        MaterialAlertDialogBuilder(anchor.context)
+        outlinedDialog(anchor.context)
             .setTitle(R.string.sample_wallpaper_title)
             .setMessage(R.string.sample_wallpaper_message)
             .setPositiveButton(R.string.sample_wallpaper_use_mine) { _, _ -> useMine() }

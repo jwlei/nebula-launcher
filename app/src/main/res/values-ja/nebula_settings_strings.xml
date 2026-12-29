@@ -40,9 +40,14 @@
     <string name="preview_at_normal">通常の速度でのプレビュー。タップすると設定した速度になります。</string>
     <string name="needs_bar_off_dock_bottom">「ホーム画面の検索バー」ページで検索バーを下部に表示している間は使用できません</string>
     <string name="backdrop_warning_title">壁紙をぼかして表示できません</string>
-    <string name="backdrop_warning_service">ぼかし用に壁紙の画像を取得する、Nebulaのユーザー補助サービスをオンにしてください。タップすると手順を表示します。</string>
+    <string name="backdrop_warning_service">ぼかしには壁紙の画像が必要です。取得するには、Nebulaのユーザー補助サービスをオンにしてください。取得後はオフに戻せます。タップすると手順を表示します。</string>
     <string name="backdrop_warning_missing">壁紙の画像がまだありません。タップして取得します。</string>
     <string name="backdrop_warning_outdated">以前の壁紙がぼかしに使われています。タップして画像を取得し直します。</string>
+    <string name="capture_method">取得方法</string>
+    <string name="capture_method_screen">画面キャプチャ</string>
+    <string name="capture_method_summary">ぼかし用の壁紙画像を取得する方法</string>
+    <string name="screen_capture_title">壁紙の画像を取得しますか？</string>
+    <string name="screen_capture_message">ぼかし用に壁紙の画像を取得し、Nebulaの内部に保存します。先に、画面の共有についてAndroidが確認します。\n\nユーザー補助サービスを使うと自動で取得できます。</string>
     <string name="palette_one_color">単色</string>
     <string name="palette_from_preset">プリセットの色</string>
     <string name="palette_phone">端末の色（Material You）</string>
@@ -191,7 +196,7 @@
     <string name="preset_apply">プリセットを適用</string>
     <string name="preset_apply_q">「%1$s」を適用しますか？</string>
     <string name="preset_apply_message">色、不透明度、ぼかし、枠線、角、ドックの背景がこのプリセットのものに変わり、「カスタムスタイル」はすべてオフになります。ライト/ダークモード、レイアウト、アプリはそのまま残ります。直後であれば元に戻せます。</string>
-    <string name="presets_blur_note">ドック、メニュー、検索バーの背後をぼかすには、Nebulaのユーザー補助サービスが必要です。オンにする方法は設定で確認できます。</string>
+    <string name="presets_blur_note">ドック、メニュー、検索バーの背後をぼかすには、壁紙の画像が必要です。取得する方法は設定で確認できます。</string>
     <string name="presets_no_blur_note">このバージョンのAndroidでは、ドック、メニュー、検索バーの背後をぼかせません。ぼかしのあるプリセットも、ここではぼかしなしで表示されます。</string>
     <string name="preset_applied">「%1$s」を適用しました。各部分はここで変更できます。</string>
     <string name="preset_failed">現在の外観を保存できなかったため、何も変更していません</string>
@@ -1280,7 +1285,7 @@
     <string name="nebula_reset_to_default_message">ホーム画面を新規インストール時の状態に戻し、すべての設定をリセットします。現在の状態は事前に「自動バックアップ」に保存されるため、復元できます。</string>
     <string name="sample_wallpaper_label">サンプルの壁紙</string>
     <string name="sample_wallpaper_title">これはサンプルの壁紙です</string>
-    <string name="sample_wallpaper_message">Nebulaに壁紙の画像がないため、プレビューにはサンプルが表示されています。この画像は、ぼかしのためにユーザー補助サービスを使って取得するものです。サービスをオンにすると、プレビューに実際の壁紙が表示されます。</string>
+    <string name="sample_wallpaper_message">Nebulaに壁紙の画像がないため、プレビューにはサンプルが表示されています。ぼかしにも使うこの画像を取得すると、プレビューに実際の壁紙が表示されます。</string>
     <string name="sample_wallpaper_use_mine">自分の壁紙を使用</string>
     <string name="folder_opens_on_row">アイコンの上に重ねる</string>
     <string name="folder_opens_row_away">アイコンの上または下</string>

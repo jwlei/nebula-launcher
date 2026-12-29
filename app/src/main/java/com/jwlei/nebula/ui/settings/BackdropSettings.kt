@@ -7,6 +7,7 @@ import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.ui.backdrop.BackdropAge
+import com.jwlei.nebula.ui.backdrop.CaptureMethod
 import kotlin.math.roundToInt
 
 // Nebula: what a surface's blur (ui/backdrop) shows with it, set in its
@@ -14,17 +15,19 @@ import kotlin.math.roundToInt
 // with Off at 0, and the Settings home page's warning.
 object BackdropSettings {
 
-    // Nebula: why a blur set somewhere can't show the wallpaper as it is: the
-    // accessibility service is off, or the wallpaper's picture is missing or
-    // of an earlier wallpaper. Null while it can, or while nothing blurs.
+    // Nebula: why a blur set somewhere can't show the wallpaper as it is: its
+    // picture is missing or of an earlier wallpaper, and whether the
+    // accessibility service has to go on for a new one. Null while it can, or
+    // while nothing blurs. The service off is no fault by itself: a picture
+    // taken is drawn without it.
     @StringRes
     fun warning(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Int? {
         return when {
             !Backdrop.supported() || !blurs(prefs) -> null
-            !NebulaAccessibilityService.isEnabled(context) -> R.string.backdrop_warning_service
+            taken(context) -> null
+            needsService(context, prefs) -> R.string.backdrop_warning_service
             BackdropAge.missing(context) -> R.string.backdrop_warning_missing
-            BackdropAge.outdated(context) -> R.string.backdrop_warning_outdated
-            else -> null
+            else -> R.string.backdrop_warning_outdated
         }
     }
 
@@ -33,22 +36,26 @@ object BackdropSettings {
             .any { com.jwlei.nebula.ui.backdrop.BackdropStrength.picture(prefs, it) > 0 } ||
             com.jwlei.nebula.widget.BlurPanels.anyBlur
 
-    // The Permissions page's row for the wallpaper's picture, under
-    // Accessibility: whether it is taken, and a tap that takes it.
+    private fun taken(context: Context): Boolean = !BackdropAge.missing(context) && !BackdropAge.outdated(context)
+
+    private fun needsService(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Boolean =
+        CaptureMethod.of(context, prefs) == CaptureMethod.SERVICE && !NebulaAccessibilityService.isEnabled(context)
+
+    // Home screen's rows for the wallpaper's picture, under Wallpaper: whether
+    // it is taken, and a tap that takes it; under it, Capture method (rows).
     fun captureRow(context: Context, capture: () -> Unit) = SettingItem.Row(
         R.string.backdrop_capture,
-        subtitle = { context.getString(captureState(context)) },
+        subtitle = { context.getString(captureState(context, it)) },
         onClick = capture,
-        visibleIf = { Backdrop.supported() },
-        look = SettingItem.RowLook(end = 0, positive = { captureState(context) == R.string.backdrop_capture_taken })
+        look = SettingItem.RowLook(end = 0, positive = { taken(context) })
     )
 
     @StringRes
-    private fun captureState(context: Context): Int = when {
-        !NebulaAccessibilityService.isEnabled(context) -> R.string.backdrop_capture_needs_service
+    private fun captureState(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Int = when {
+        taken(context) -> R.string.backdrop_capture_taken
+        needsService(context, prefs) -> R.string.backdrop_capture_needs_service
         BackdropAge.missing(context) -> R.string.backdrop_capture_missing
-        BackdropAge.outdated(context) -> R.string.backdrop_capture_outdated
-        else -> R.string.backdrop_capture_taken
+        else -> R.string.backdrop_capture_outdated
     }
 
     // value in tenths of a dp (BlurTenths), read as a share of the widest

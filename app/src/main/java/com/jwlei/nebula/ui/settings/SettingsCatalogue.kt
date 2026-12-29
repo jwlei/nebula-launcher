@@ -3,9 +3,11 @@ package com.jwlei.nebula.ui.settings
 import androidx.core.graphics.toColorInt
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
+import com.jwlei.nebula.ui.PillToast
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.content.Context
 import com.jwlei.nebula.R
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.NebulaApp
 import android.graphics.Color
 import com.jwlei.nebula.data.IconGlass
@@ -67,6 +69,8 @@ import com.jwlei.nebula.ui.isShown
 import com.jwlei.nebula.ui.place
 import com.jwlei.nebula.ui.placedAt
 import com.jwlei.nebula.ui.withShown
+import com.jwlei.nebula.ui.backdrop.Backdrop
+import com.jwlei.nebula.ui.backdrop.CaptureMethod
 import com.jwlei.nebula.ui.theme.AccentColor
 import com.jwlei.nebula.ui.theme.HexColor
 import com.jwlei.nebula.ui.theme.MaterialSurfaces
@@ -549,7 +553,7 @@ object SettingsCatalogue {
                 // It lands on the home screen, out of sight from here.
                 if (free && !stands) {
                     val hint = R.string.search_bar_free_hint
-                    android.widget.Toast.makeText(context, hint, android.widget.Toast.LENGTH_LONG).show()
+                    PillToast.makeText(context, hint, android.widget.Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -716,6 +720,18 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.wallpaperZoom, it) }
                 ).blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) }
                     .takeIf { com.jwlei.nebula.ui.WallpaperZoom.supported },
+                // Nebula: the picture blur draws, and what takes it.
+                BackdropSettings.captureRow(context, actions.captureWallpaper).takeIf { Backdrop.supported() },
+                rows.choice(
+                    R.string.capture_method, CaptureMethod.choices,
+                    { CaptureMethod.of(context, it) }, { EnumLabels.of(it) }
+                ) { pick ->
+                    viewModel.editDrawerExtras { copy(captureMethod = pick) }
+                    // Picked while it is off: why it is wanted, then its screen.
+                    if (pick == CaptureMethod.SERVICE && !NebulaAccessibilityService.isEnabled(context)) {
+                        actions.explainAccessibility()
+                    }
+                }.describedBy(R.string.capture_method_summary).takeIf { Backdrop.supported() },
                 SettingItem.Header(R.string.group_pages),
                 OffSwitch.INDICATOR.row(context, viewModel, R.string.page_indicator) { prefs ->
                     context.getString(R.string.page_indicator_drawer_note)
@@ -2382,20 +2398,13 @@ object SettingsCatalogue {
         // grants it or opens the system screen that does.
         SettingsSection(
             R.string.permissions,
-            LabsPermission.entries.filter { it.applies }.flatMap { permission ->
-                val row = SettingItem.Row(
+            LabsPermission.entries.filter { it.applies }.map { permission ->
+                SettingItem.Row(
                     permission.title,
                     subtitle = { permission.status(context) },
                     onClick = { actions.managePermission(permission) },
                     look = SettingItem.RowLook(positive = { permission.granted(context) })
                 )
-                // The accessibility service's one use that keeps something:
-                // the wallpaper's picture, listed under it.
-                if (permission == LabsPermission.ACCESSIBILITY) {
-                    listOf(row, BackdropSettings.captureRow(context, actions.captureWallpaper))
-                } else {
-                    listOf(row)
-                }
             } +
                 // Nebula: the explanations Nebula gives before Android asks. A card
                 // of its own: it is no permission.

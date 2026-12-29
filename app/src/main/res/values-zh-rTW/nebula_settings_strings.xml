@@ -40,9 +40,14 @@
     <string name="preview_at_normal">以正常速度預覽。輕觸即可切換為你的速度。</string>
     <string name="needs_bar_off_dock_bottom">搜尋列位於底部時無法使用，請見「主畫面搜尋列」頁面</string>
     <string name="backdrop_warning_title">模糊效果無法顯示你的桌布</string>
-    <string name="backdrop_warning_service">請開啟 Nebula 的無障礙服務，以便擷取桌布圖片來製作模糊效果。輕觸即可查看做法。</string>
+    <string name="backdrop_warning_service">模糊效果需要你的桌布圖片。請開啟 Nebula 的無障礙服務來擷取，之後可以再關閉。輕觸即可查看做法。</string>
     <string name="backdrop_warning_missing">還沒有你的桌布圖片。輕觸即可擷取。</string>
     <string name="backdrop_warning_outdated">模糊效果顯示的是先前的桌布。輕觸即可擷取新圖片。</string>
+    <string name="capture_method">擷取方式</string>
+    <string name="capture_method_screen">螢幕擷取</string>
+    <string name="capture_method_summary">用什麼方式擷取模糊用的桌布圖片</string>
+    <string name="screen_capture_title">要擷取你的桌布圖片嗎？</string>
+    <string name="screen_capture_message">Nebula 會擷取一張桌布圖片用於模糊，並儲存在應用程式內部。Android 會先詢問是否分享螢幕畫面。\n\n無障礙服務可以自動完成這項操作。</string>
     <string name="palette_one_color">單一顏色</string>
     <string name="palette_from_preset">來自範本</string>
     <string name="palette_phone">手機顏色（Material You）</string>
@@ -190,7 +195,7 @@
     <string name="preset_apply">套用範本</string>
     <string name="preset_apply_q">要套用「%1$s」嗎？</string>
     <string name="preset_apply_message">顏色、透明度、模糊、邊框、圓角和各個 Dock 的背景會改為這個範本的設定，所有「自訂樣式」也會關閉。淺色／深色模式、版面配置和應用程式維持不變。套用後可立即復原。</string>
-    <string name="presets_blur_note">Dock、選單和搜尋列後方的模糊效果需要 Nebula 的無障礙服務。「設定」中會說明如何開啟。</string>
+    <string name="presets_blur_note">Dock、選單和搜尋列後方的模糊效果需要你的桌布圖片。「設定」中會說明如何擷取。</string>
     <string name="presets_no_blur_note">這個 Android 版本無法模糊化 Dock、選單和搜尋列後方的內容。含有模糊效果的範本在這裡會以無模糊的方式顯示。</string>
     <string name="preset_applied">已套用「%1$s」。你可以在這裡變更任何部分。</string>
     <string name="preset_failed">未做任何變更：無法先儲存你的外觀</string>
@@ -1279,7 +1284,7 @@
     <string name="nebula_reset_to_default_message">這會將主畫面恢復為全新安裝時的狀態，並重設所有偏好設定。目前狀態會先儲存到「自動備份」，之後可以還原。</string>
     <string name="sample_wallpaper_label">範例桌布</string>
     <string name="sample_wallpaper_title">這是範例桌布</string>
-    <string name="sample_wallpaper_message">Nebula 沒有你的桌布圖片，因此預覽會顯示範例。Nebula 會透過無障礙服務擷取桌布圖片，用來製作模糊效果。開啟這項服務後，預覽就會顯示你自己的桌布。</string>
+    <string name="sample_wallpaper_message">Nebula 沒有你的桌布圖片，因此預覽會顯示範例。擷取這張圖片（模糊效果也會用到）後，預覽就會顯示你自己的桌布。</string>
     <string name="sample_wallpaper_use_mine">使用我的桌布</string>
     <string name="folder_opens_on_row">疊在圖示上</string>
     <string name="folder_opens_row_away">圖示上方或下方</string>

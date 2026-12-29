@@ -8,7 +8,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.core.content.edit
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
 import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.runLogged
@@ -22,7 +21,7 @@ object PermissionPrompts {
 
     fun explainNotificationAccess(activity: Activity, @StringRes message: Int) {
         if (NebulaNotificationListener.isEnabled(activity)) return
-        MaterialAlertDialogBuilder(activity.dialogColors())
+        outlinedDialog(activity.dialogColors())
             .setTitle(R.string.notification_access_title)
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> openNotificationAccessWithHelp(activity) }
@@ -46,7 +45,7 @@ object PermissionPrompts {
     // Nebula: the help itself, Open settings running open. The accessibility
     // switch is restricted the same way (explainAccessibility).
     private fun restrictedHelp(activity: Activity, @StringRes title: Int, @StringRes message: Int, open: () -> Unit) {
-        MaterialAlertDialogBuilder(activity.dialogColors())
+        outlinedDialog(activity.dialogColors())
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> open() }
@@ -58,7 +57,7 @@ object PermissionPrompts {
     // Nebula: how to allow restricted access, on its own, for the guide after an
     // update (UpdateGuideActivity), which has it behind a link.
     fun explainRestricted(activity: Activity) {
-        MaterialAlertDialogBuilder(activity.dialogColors())
+        outlinedDialog(activity.dialogColors())
             .setTitle(R.string.update_guide_restricted_title)
             .setMessage(R.string.update_guide_restricted_message)
             .setPositiveButton(R.string.app_info) { _, _ -> openAppInfo(activity) }
@@ -107,7 +106,7 @@ object PermissionPrompts {
         val plain = asked.getInt(permission + PLAIN_ASKS, 0)
         val spent = asked.getBoolean(permission, false) || plain >= MAX_PLAIN_ASKS
         if (!granted && !rationale && spent) {
-            android.widget.Toast.makeText(activity, R.string.permission_in_app_info, android.widget.Toast.LENGTH_LONG)
+            PillToast.makeText(activity, R.string.permission_in_app_info, android.widget.Toast.LENGTH_LONG)
                 .show()
             openAppInfo(activity)
             return
@@ -116,7 +115,7 @@ object PermissionPrompts {
         ask()
     }
 
-    private const val ASKED_PREFS = "permission_asks"
+    internal const val ASKED_PREFS = "permission_asks"
     private const val PLAIN_ASKS = "#plain"
     private const val MAX_PLAIN_ASKS = 2
 
@@ -131,7 +130,7 @@ object PermissionPrompts {
     // the accessibility settings goes through here while the service is off.
     // Nebula: withRestrictedHelp off where the screen under it has that help.
     fun explainAccessibility(activity: Activity, withRestrictedHelp: Boolean = true) {
-        MaterialAlertDialogBuilder(activity.dialogColors())
+        outlinedDialog(activity.dialogColors())
             .setTitle(R.string.accessibility_needed_title)
             .setMessage(R.string.nebula_accessibility_disclosure)
             .setPositiveButton(R.string.accessibility_agree) { _, _ ->

@@ -42,9 +42,14 @@
     <string name="preview_at_normal">Anteprima a velocità normale. Tocca per la velocità scelta.</string>
     <string name="needs_bar_off_dock_bottom">Non disponibile se la barra di ricerca è in basso, nella pagina “Barra di ricerca della Home”</string>
     <string name="backdrop_warning_title">La sfocatura non può mostrare lo sfondo</string>
-    <string name="backdrop_warning_service">Attiva il servizio di accessibilità di Nebula, che acquisisce un’immagine dello sfondo per la sfocatura. Tocca per vedere come.</string>
+    <string name="backdrop_warning_service">La sfocatura richiede un’immagine del tuo sfondo. Attiva il servizio di accessibilità di Nebula per acquisirla. Poi puoi disattivarlo di nuovo. Tocca per vedere come.</string>
     <string name="backdrop_warning_missing">Non c’è ancora un’immagine del tuo sfondo. Tocca per acquisirla.</string>
     <string name="backdrop_warning_outdated">La sfocatura mostra lo sfondo precedente. Tocca per acquisire una nuova immagine.</string>
+    <string name="capture_method">Metodo di acquisizione</string>
+    <string name="capture_method_screen">Acquisizione schermo</string>
+    <string name="capture_method_summary">Come viene acquisita l’immagine dello sfondo per la sfocatura</string>
+    <string name="screen_capture_title">Acquisire un’immagine dello sfondo?</string>
+    <string name="screen_capture_message">Nebula acquisisce un’immagine dello sfondo per la sfocatura e la salva internamente. Prima Android chiede di condividere lo schermo.\n\nIl servizio di accessibilità può farlo automaticamente.</string>
     <string name="palette_one_color">Un solo colore</string>
     <string name="palette_from_preset">Dal preset</string>
     <string name="palette_phone">Colori del telefono (Material You)</string>
@@ -195,7 +200,7 @@
     <string name="preset_apply">Applica preset</string>
     <string name="preset_apply_q">Applicare %1$s?</string>
     <string name="preset_apply_message">Colori, opacità, sfocatura, bordi, angoli e sfondi dei dock diventano quelli di questo preset e ogni “Stile personalizzato” viene disattivato. La modalità chiara o scura, il layout e le app restano come sono. Subito dopo potrai annullare.</string>
-    <string name="presets_blur_note">La sfocatura dietro il dock, i menu e le barre di ricerca richiede il servizio di accessibilità di Nebula. Nelle Impostazioni trovi come attivarlo.</string>
+    <string name="presets_blur_note">La sfocatura dietro il dock, i menu e le barre di ricerca richiede un’immagine del tuo sfondo. Nelle Impostazioni trovi come acquisirla.</string>
     <string name="presets_no_blur_note">Questa versione di Android non può sfocare ciò che sta dietro il dock, i menu e le barre di ricerca. Qui i preset con sfocatura appaiono senza.</string>
     <string name="preset_applied">%1$s è attivo. Puoi cambiarne ogni parte qui.</string>
     <string name="preset_failed">Nessuna modifica: non è stato possibile salvare prima il look attuale</string>
@@ -1312,7 +1317,7 @@
     <string name="nebula_reset_to_default_message">La schermata Home torna com’è in una nuova installazione e tutte le preferenze vengono reimpostate. Prima viene salvata un’istantanea in “Backup automatici”, così potrai ripristinarla.</string>
     <string name="sample_wallpaper_label">Sfondo di esempio</string>
     <string name="sample_wallpaper_title">Questo è uno sfondo di esempio</string>
-    <string name="sample_wallpaper_message">Nebula non ha un’immagine del tuo sfondo, quindi l’anteprima ne mostra uno di esempio. Nebula acquisisce quell’immagine per la sfocatura, tramite il suo servizio di accessibilità. Attiva il servizio e l’anteprima mostrerà il tuo sfondo.</string>
+    <string name="sample_wallpaper_message">Nebula non ha un’immagine del tuo sfondo, quindi l’anteprima ne mostra uno di esempio. Acquisisci l’immagine, usata anche per la sfocatura, e l’anteprima mostrerà il tuo sfondo.</string>
     <string name="sample_wallpaper_use_mine">Usa il mio</string>
     <string name="folder_opens_on_row">Sopra l’icona, coprendola</string>
     <string name="folder_opens_row_away">Al di sopra o al di sotto dell’icona</string>

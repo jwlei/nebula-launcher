@@ -41,9 +41,14 @@
     <string name="preview_at_normal">Önizleme normal hızda. Sizin hızınız için dokunun.</string>
     <string name="needs_bar_off_dock_bottom">Ana ekran arama çubuğu sayfasında arama çubuğu alttayken kullanılamaz</string>
     <string name="backdrop_warning_title">Bulanıklık duvar kağıdınızı gösteremiyor</string>
-    <string name="backdrop_warning_service">Nebula\'nın bulanıklık için duvar kağıdının resmini alan erişilebilirlik hizmetini açın. Nasıl yapılacağını görmek için dokunun.</string>
+    <string name="backdrop_warning_service">Bulanıklık için duvar kağıdınızın bir resmi gerekir. Resmi almak için Nebula\'nın erişilebilirlik hizmetini açın. Sonra yeniden kapatabilirsiniz. Nasıl yapılacağını görmek için dokunun.</string>
     <string name="backdrop_warning_missing">Duvar kağıdınızın henüz resmi yok. Almak için dokunun.</string>
     <string name="backdrop_warning_outdated">Bulanıklık önceki duvar kağıdınızı gösteriyor. Yeni bir resim almak için dokunun.</string>
+    <string name="capture_method">Yakalama yöntemi</string>
+    <string name="capture_method_screen">Ekran yakalama</string>
+    <string name="capture_method_summary">Bulanıklık için duvar kağıdınızın resmini alan yöntem</string>
+    <string name="screen_capture_title">Duvar kağıdınızın resmi alınsın mı?</string>
+    <string name="screen_capture_message">Nebula, bulanıklık için duvar kağıdının resmini alır ve dahili olarak kaydeder. Android önce ekranı paylaşmak için sorar.\n\nErişilebilirlik hizmeti bunu otomatik olarak yapabilir.</string>
     <string name="palette_one_color">Tek renk</string>
     <string name="palette_from_preset">Hazır stilden</string>
     <string name="palette_phone">Telefon renkleri (Material You)</string>
@@ -193,7 +198,7 @@
     <string name="preset_apply">Hazır stili uygula</string>
     <string name="preset_apply_q">%1$s uygulansın mı?</string>
     <string name="preset_apply_message">Renkler, opaklık, bulanıklık, kenarlıklar, köşeler ve dock arka planları bu hazır stile göre değişir ve tüm Özel stil anahtarları kapatılır. Açık/koyu mod, düzeniniz ve uygulamalarınız kalır. Hemen ardından geri alabilirsiniz.</string>
-    <string name="presets_blur_note">Dock, menüler ve arama çubuklarının arkasındaki bulanıklık için Nebula\'nın erişilebilirlik hizmeti gerekir. Nasıl açılacağı Ayarlar\'da gösterilir.</string>
+    <string name="presets_blur_note">Dock, menüler ve arama çubuklarının arkasındaki bulanıklık için duvar kağıdınızın bir resmi gerekir. Nasıl alınacağı Ayarlar\'da gösterilir.</string>
     <string name="presets_no_blur_note">Bu Android sürümü dock, menüler ve arama çubuklarının arkasını bulanıklaştıramaz. Bulanık hazır stiller burada bulanıklık olmadan görünür.</string>
     <string name="preset_applied">%1$s açık. İstediğiniz bölümünü burada değiştirin.</string>
     <string name="preset_failed">Hiçbir şey değiştirilmedi: görünümünüz önce kaydedilemedi</string>
@@ -1296,7 +1301,7 @@
     <string name="nebula_reset_to_default_message">Bu işlem ana ekranı yeni kurulumdaki hâline getirir ve tüm tercihleri sıfırlar. Geri yüklenebilmesi için önce Otomatik yedekler\'e bir kopya kaydedilir.</string>
     <string name="sample_wallpaper_label">Örnek duvar kağıdı</string>
     <string name="sample_wallpaper_title">Bu bir örnek duvar kağıdı</string>
-    <string name="sample_wallpaper_message">Nebula\'da duvar kağıdınızın resmi yok, bu yüzden önizlemede bir örnek gösteriliyor. Nebula bu resmi bulanıklık için erişilebilirlik hizmeti aracılığıyla alır. Hizmeti açtığınızda önizlemede kendi duvar kağıdınız gösterilir.</string>
+    <string name="sample_wallpaper_message">Nebula\'da duvar kağıdınızın resmi yok, bu yüzden önizlemede bir örnek gösteriliyor. Bulanıklığın da kullandığı resmi aldığınızda önizlemede kendi duvar kağıdınız gösterilir.</string>
     <string name="sample_wallpaper_use_mine">Benimkini kullan</string>
     <string name="folder_opens_on_row">Simgeyi kaplayarak</string>
     <string name="folder_opens_row_away">Simgenin üstünde veya altında</string>

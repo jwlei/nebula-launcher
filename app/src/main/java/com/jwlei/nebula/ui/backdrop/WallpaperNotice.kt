@@ -69,6 +69,16 @@ object WallpaperNotice {
         askedFor = wallpaper
     }
 
+    // What Android wants on show while the screen is captured, for the second
+    // or two that takes (ScreenCaptureService).
+    fun capturing(context: Context): Notification {
+        context.getSystemService(NotificationManager::class.java)?.let { channelOn(context, it) }
+        return Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_wallpaper)
+            .setContentTitle(context.getString(R.string.backdrop_capture))
+            .build()
+    }
+
     fun cancel(context: Context) {
         context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
     }

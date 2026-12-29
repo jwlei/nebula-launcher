@@ -49,6 +49,13 @@
          clock app (search/QuickActionProvider; install-time). -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
+    <!-- Nebula: the picture of the wallpaper for blur, taken by Android's
+         screen capture after it has asked (ui/backdrop/ScreenCapture). Android
+         wants a foreground service of this kind for the second or two it
+         takes (install-time). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -172,6 +179,12 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <service
+            android:name=".ui.backdrop.ScreenCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection"
+            tools:targetApi="29" />
 
         <!-- configChanges: rotation and window resizes are handled in place
              by onConfigurationChanged. A launcher that is torn down and

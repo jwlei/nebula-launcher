@@ -43,9 +43,14 @@
     <string name="preview_at_normal">Предпросмотр с обычной скоростью. Нажмите, чтобы увидеть вашу.</string>
     <string name="needs_bar_off_dock_bottom">Недоступно, пока строка поиска внизу (страница «Строка поиска на главном экране»)</string>
     <string name="backdrop_warning_title">Размытие не может показать ваши обои</string>
-    <string name="backdrop_warning_service">Включите сервис специальных возможностей Nebula: он делает снимок обоев для размытия. Нажмите, чтобы узнать как.</string>
+    <string name="backdrop_warning_service">Для размытия нужен снимок ваших обоев. Чтобы его сделать, включите сервис специальных возможностей Nebula. Потом его можно снова выключить. Нажмите, чтобы узнать как.</string>
     <string name="backdrop_warning_missing">Снимка обоев ещё нет. Нажмите, чтобы сделать его.</string>
     <string name="backdrop_warning_outdated">В размытии видны прежние обои. Нажмите, чтобы сделать новый снимок.</string>
+    <string name="capture_method">Способ съёмки</string>
+    <string name="capture_method_screen">Захват экрана</string>
+    <string name="capture_method_summary">Чем делается снимок обоев для размытия</string>
+    <string name="screen_capture_title">Сделать снимок обоев?</string>
+    <string name="screen_capture_message">Nebula делает снимок обоев для размытия и сохраняет его внутри приложения. Сначала Android спросит о показе экрана.\n\nСервис специальных возможностей может делать это автоматически.</string>
     <string name="palette_one_color">Один цвет</string>
     <string name="palette_from_preset">Из пресета</string>
     <string name="palette_phone">Цвета телефона (Material You)</string>
@@ -197,7 +202,7 @@
     <string name="preset_apply">Применить пресет</string>
     <string name="preset_apply_q">Применить «%1$s»?</string>
     <string name="preset_apply_message">Цвета, непрозрачность, размытие, рамки, углы и фон док-панелей станут такими, как в пресете, а «Свой стиль» отключится везде. Светлая или тёмная тема, макет и приложения останутся. Это можно сразу отменить.</string>
-    <string name="presets_blur_note">Для размытия за док-панелью, меню и строками поиска нужен сервис специальных возможностей Nebula. Как его включить, показано в настройках.</string>
+    <string name="presets_blur_note">Для размытия за док-панелью, меню и строками поиска нужен снимок ваших обоев. Как его сделать, показано в настройках.</string>
     <string name="presets_no_blur_note">Эта версия Android не умеет размывать то, что за док-панелью, меню и строками поиска. Пресеты с размытием показаны здесь без него.</string>
     <string name="preset_applied">Применён «%1$s». Любую его часть можно изменить здесь.</string>
     <string name="preset_failed">Ничего не изменено: не удалось сначала сохранить текущий вид</string>
@@ -1328,7 +1333,7 @@
     <string name="nebula_reset_to_default_message">Главный экран станет таким, как после установки, а все настройки сбросятся. Сначала текущее состояние сохранится в «Автоматических копиях», чтобы его можно было восстановить.</string>
     <string name="sample_wallpaper_label">Пример обоев</string>
     <string name="sample_wallpaper_title">Это пример обоев</string>
-    <string name="sample_wallpaper_message">У Nebula нет снимка ваших обоев, поэтому в предпросмотре показан пример. Nebula делает такой снимок для размытия через свой сервис специальных возможностей. Включите сервис, и в предпросмотре появятся ваши обои.</string>
+    <string name="sample_wallpaper_message">У Nebula нет снимка ваших обоев, поэтому в предпросмотре показан пример. Сделайте снимок, который нужен и для размытия, и в предпросмотре появятся ваши обои.</string>
     <string name="sample_wallpaper_use_mine">Показать мои</string>
     <string name="folder_opens_on_row">Поверх иконки</string>
     <string name="folder_opens_row_away">Над иконкой или под ней</string>

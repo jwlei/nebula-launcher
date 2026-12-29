@@ -153,6 +153,8 @@ internal object SearchModel {
         row(R.string.status_dock_shade).describedBy(R.string.status_dock_shade_summary),
         row(R.string.wallpaper_scroll),
         toggle(R.string.wallpaper_zoom),
+        row(R.string.backdrop_capture),
+        row(R.string.capture_method).describedBy(R.string.capture_method_summary),
         label(R.string.group_pages),
         toggle(R.string.page_indicator),
         row(R.string.page_indicator_look).waitsOn(R.string.page_indicator) { false }

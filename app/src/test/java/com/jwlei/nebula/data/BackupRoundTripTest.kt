@@ -130,6 +130,7 @@ class BackupRoundTripTest {
                 folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
                 folderNameAt = HeaderAt.TOP_CENTER,
                 folderScrollHint = false,
+                captureMethod = com.jwlei.nebula.ui.backdrop.CaptureMethod.SERVICE,
                 folderHintScroll = com.jwlei.nebula.ui.FolderHint.SCROLLBAR,
                 folderHintPages = com.jwlei.nebula.ui.FolderHint.SOFT_ARROW,
                 menuScrollHint = false,
