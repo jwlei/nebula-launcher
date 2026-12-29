@@ -26,7 +26,7 @@ import com.jwlei.nebula.ui.OutsideIntent
 import com.jwlei.nebula.ui.PendingStarts
 import com.jwlei.nebula.ui.PinAnswer
 import com.jwlei.nebula.ui.WidgetPickerGroups
-import com.jwlei.nebula.widget.PinnedWidgetIds
+import com.jwlei.nebula.widget.HeldWidgetIds
 import com.jwlei.nebula.widget.WidgetFeatures
 import com.jwlei.nebula.widget.WidgetSizing
 import kotlinx.coroutines.NonCancellable
@@ -83,7 +83,7 @@ class PinRequestActivity : AppCompatActivity() {
             pendingSpanY = savedInstanceState.getInt(KEY_SPAN_Y, 2)
             // The bind dialog's or the setup screen's answer is on its way.
             if (pendingWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                PinnedWidgetIds.hold(pendingWidgetId)
+                HeldWidgetIds.hold(pendingWidgetId)
                 return
             }
         }
@@ -241,7 +241,7 @@ class PinRequestActivity : AppCompatActivity() {
         // Nebula: never one the layout has already (WidgetIdSources.newId).
         val held = WidgetIdSources.referenced(repository.modelFlow.first(), preferences.flow.first())
         val widgetId = WidgetIdSources.newId(held, widgetHost::allocateAppWidgetId, widgetHost::deleteAppWidgetId)
-        PinnedWidgetIds.hold(widgetId)
+        HeldWidgetIds.hold(widgetId)
         pendingWidgetId = widgetId
         pendingSpanX = spanX
         pendingSpanY = spanY
@@ -367,7 +367,7 @@ class PinRequestActivity : AppCompatActivity() {
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
         widgetHost.deleteAppWidgetId(widgetId)
-        PinnedWidgetIds.release(widgetId)
+        HeldWidgetIds.release(widgetId)
     }
 
     private fun giveUp(why: Int) {

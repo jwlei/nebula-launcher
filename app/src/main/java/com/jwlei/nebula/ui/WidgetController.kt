@@ -25,7 +25,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.R
-import com.jwlei.nebula.data.DockWidgetRestore
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DropOutcome
@@ -36,6 +35,7 @@ import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.feed.FeaturedType
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.StackedWidget
+import com.jwlei.nebula.data.WaitingWidget
 import com.jwlei.nebula.data.WidgetIdSources
 import com.jwlei.nebula.data.WidgetPlace
 import com.jwlei.nebula.data.WidgetScale
@@ -43,7 +43,6 @@ import com.jwlei.nebula.data.WidgetStacks
 import com.jwlei.nebula.data.WidgetUnits
 import com.jwlei.nebula.data.WorkspaceGeometry
 import com.jwlei.nebula.databinding.ActivityLauncherBinding
-import com.jwlei.nebula.modes.FavoriteStore
 import com.jwlei.nebula.modes.FavoriteWidget
 import com.jwlei.nebula.modes.FavoriteWidgets
 import com.jwlei.nebula.modes.HomePieces
@@ -157,6 +156,7 @@ class WidgetController(
     fun releaseId(id: Int?) {
         id ?: return
         appWidgetHost.deleteAppWidgetId(id)
+        com.jwlei.nebula.widget.HeldWidgetIds.release(id)
         lastReportedSizes.remove(id)
         widgetHostViews.remove(id)
         // Nebula: its look goes with it (another app's widget tells no one).
@@ -290,10 +290,6 @@ class WidgetController(
         private set
     // Items and cards rebindRestoredWidgets has seen.
     private val rebindsTried = HashSet<String>()
-    // Ids handed to the model this session (rebinds and finished adds), kept
-    // from the orphan sweep: the model write lands a moment later, and a
-    // sweep already reading the old layout would delete them.
-    private val reboundIds = HashSet<Int>()
 
     // From a press on that frame's edge to its lift. See trackResizeDrag.
     private var resizeDragActive = false
@@ -406,8 +402,8 @@ class WidgetController(
             val referenced = viewModel.persistedWidgetIds() ?: return@launch
             appWidgetHost.appWidgetIds
                 .filter {
-                    it !in referenced && it != pendingWidget?.widgetId && it !in reboundIds &&
-                        it !in com.jwlei.nebula.widget.PinnedWidgetIds &&
+                    it !in referenced && it != pendingWidget?.widgetId &&
+                        it !in com.jwlei.nebula.widget.HeldWidgetIds &&
                         !viewModel.isSearchBarWidgetCommittedHere(it)
                 }
                 // Nebula: with the looks they had (KeptLooks), unless the
@@ -1006,22 +1002,13 @@ class WidgetController(
         model.items.forEach { item ->
             WidgetStacks.of(item).forEachIndexed { index, widget ->
                 if (widget.appWidgetId == null) {
-                    rebindSilently(WidgetPlace.item(item.id, index), widget.provider, widget.userSerial) {
-                        boundAgain(item.id, index, it)
-                    }
+                    rebindSilently(WaitingWidget.OnPage(item.id, index), widget.provider, widget.userSerial)
                 }
             }
         }
         model.feedCards
             .filter { FeaturedType.fromName(it.featuredType) == FeaturedType.WIDGET && it.appWidgetId == null }
-            .forEach { card ->
-                val provider = card.widgetProvider.orEmpty()
-                val place = WidgetPlace.card(card.id)
-                rebindSilently(place, provider) {
-                    viewModel.setCardWidget(card.id, it, provider)
-                    KeptLooks.adopt(activity, place, it)
-                }
-            }
+            .forEach { card -> rebindSilently(WaitingWidget.OnCard(card.id), card.widgetProvider) }
         rebindInSettings(viewModel.state.value.prefs)
     }
 
@@ -1033,40 +1020,28 @@ class WidgetController(
     private fun rebindInSettings(prefs: LauncherPrefs) {
         if (prefs === settingsRebound) return
         settingsRebound = prefs
-        FavoriteWidgets.of(prefs).filter { it.id < 0 }.forEach { waiting ->
-            val place = WidgetPlace.favorite(waiting.id)
-            rebindSilently(place, waiting.provider) { id ->
-                FavoriteStore.edit(viewModel) { FavoriteWidgets.boundAgain(it, waiting.id, id) }
-                KeptLooks.adopt(activity, place, id)
-            }
+        FavoriteWidgets.of(prefs).filter { it.id < 0 }.forEach {
+            rebindSilently(WaitingWidget.InFavorites(it.id), it.provider)
         }
         DrawerExtras.of(prefs).dock.providers.forEach { (key, provider) ->
-            val dead = DrawerDock.widgetOf(key) ?: return@forEach
-            val place = WidgetPlace.dock(dead)
-            rebindSilently(place, provider) { id ->
-                viewModel.editDrawerDock { DockWidgetRestore.boundAgain(this, dead, id) }
-                KeptLooks.adopt(activity, place, id)
-            }
+            DrawerDock.widgetOf(key)?.let { rebindSilently(WaitingWidget.OnDrawerDock(it), provider) }
         }
     }
 
-    // Nebula: a restored widget has an id again, and with it the look its
-    // backup kept for it (KeptLooks).
-    private fun boundAgain(itemId: String, index: Int, widgetId: Int) {
-        viewModel.setWidgetId(itemId, index, widgetId)
-        KeptLooks.adopt(activity, WidgetPlace.item(itemId, index), widgetId)
-    }
-
-    private fun rebindSilently(key: String, provider: String?, userSerial: Long = 0L, onBound: (Int) -> Unit) {
+    // Nebula: with the look its backup kept for it (LauncherViewModel.bindWaiting).
+    // The home screen made again by the restore's accent or dark mode binds
+    // what the one before it is still writing: the later of the two ids goes.
+    private fun rebindSilently(waiting: WaitingWidget, provider: String?, userSerial: Long = 0L) {
+        val key = waiting.place
         val info = if (rebindsTried.add(key)) providerOrMissing(key, provider, userSerial) else null
-        if (info == null || WidgetFeatures.needsSetup(info)) return
+        if (provider == null || info == null || WidgetFeatures.needsSetup(info)) return
         val widgetId = appWidgetHost.allocateAppWidgetId()
         // Not swept away before the model has it.
-        reboundIds += widgetId
+        com.jwlei.nebula.widget.HeldWidgetIds.hold(widgetId)
         val bound = runCatching {
             appWidgetManager.bindAppWidgetIdIfAllowed(widgetId, info.profile, info.provider, null)
         }.getOrDefault(false)
-        if (bound) onBound(widgetId) else appWidgetHost.deleteAppWidgetId(widgetId)
+        if (bound) viewModel.bindWaiting(waiting, provider, widgetId) { releaseId(widgetId) } else releaseId(widgetId)
     }
 
     // Nebula: tries made while the widget's app was not installed, and the
@@ -1501,7 +1476,7 @@ class WidgetController(
             is Target.Dock -> placeOnDock(pending.widgetId, info, target)
         }
         waitingPlace(pending.target)?.let { KeptLooks.adopt(activity, it, pending.widgetId) }
-        reboundIds += pending.widgetId
+        com.jwlei.nebula.widget.HeldWidgetIds.hold(pending.widgetId)
         pendingWidget = null
         askForFolder(pending, info)
     }

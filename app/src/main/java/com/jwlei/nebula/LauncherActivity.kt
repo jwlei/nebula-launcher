@@ -3209,7 +3209,6 @@ class LauncherActivity :
                     if (!state.loaded) return@collect
                     if (awaitsScreen(state)) return@collect
                     if (awaitsMode(state)) return@collect
-                    widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
                     val accent = AccentTheme.accentKey(state.prefs, this@LauncherActivity)
                     if (accent != appliedAccent) {
@@ -3217,6 +3216,7 @@ class LauncherActivity :
                         recreate()
                         return@collect
                     }
+                    widgets.rebindRestoredWidgets(state.model)
                     // After this emission has filled the drawer.
                     if (launchDrawerAction != null) binding.root.post(::runLaunchDrawerAction)
                     pendingEditAddPage?.let { pending ->

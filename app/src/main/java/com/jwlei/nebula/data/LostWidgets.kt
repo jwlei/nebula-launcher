@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data
 
 import com.jwlei.nebula.modes.FavoriteWidgets
+import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherModes
 
 // Nebula: its own widgets whose ids Android dropped, as an update renamed the
@@ -98,4 +99,23 @@ internal object WidgetPlace {
 
     // The drawer dock's, by its dead id.
     fun dock(deadId: Int): String = item("drawer-dock", deadId)
+
+    // A widget and the id it has, null while it waits.
+    data class Placed(val place: String, val id: Int?)
+
+    fun ofItems(items: List<LauncherItem>): List<Placed> = items.flatMap { item ->
+        WidgetStacks.of(item).mapIndexed { index, widget -> Placed(item(item.id, index), widget.appWidgetId) }
+    }
+
+    // Every place a backup brings a widget back to: not the drawer dock, which
+    // loses one that is not bound here, nor the search bar. A favorite's is the
+    // one it waits in once its id is cleared (FavoriteWidgets.withStaleCleared).
+    fun all(model: LauncherModel, prefs: LauncherPrefs): List<Placed> =
+        ofItems(LauncherModes.itemsOf(model)) +
+            model.feedCards.filter { it.widgetProvider != null }.map { Placed(card(it.id), it.appWidgetId) } +
+            HomeScreens.list(prefs).favorites.orEmpty().mapIndexedNotNull { index, favorite ->
+                favorite.widget?.let {
+                    if (it.id > 0) Placed(favorite(-index - 1), it.id) else Placed(favorite(it.id), null)
+                }
+            }
 }
