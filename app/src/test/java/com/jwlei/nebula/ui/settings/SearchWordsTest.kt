@@ -89,7 +89,7 @@ class SearchWordsTest {
             R.string.drawer_sort_button, R.string.drawer_tabs_swipe, R.string.letter_first,
             R.string.letter_line, R.string.letters_room, R.string.letters_marks,
             R.string.index_apps_padding_h, R.string.index_apps_padding_v, R.string.drawer_labels,
-            R.string.drawer_work_tab
+            R.string.drawer_work_tab, R.string.drawer_home_closes
         ),
         R.string.hidden_private_apps to listOf(R.string.choose_hidden_apps, R.string.choose_private_apps),
         R.string.settings_section_search to listOf(

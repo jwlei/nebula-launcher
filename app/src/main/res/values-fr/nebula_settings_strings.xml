@@ -834,7 +834,9 @@
     <string name="drawer_closing_dock">Vers le dock</string>
     <string name="drawer_closing_fade">Fondu</string>
     <string name="drawer_close_on_launch">Fermer après le lancement</string>
-    <string name="drawer_close_on_launch_summary">Si désactivé, le tiroir est toujours ouvert quand vous revenez en arrière ou fermez l’appli. Le bouton d’accueil le ferme, sauf si un dossier y reste ouvert.</string>
+    <string name="drawer_close_on_launch_summary">Si désactivé, le tiroir est toujours ouvert quand vous revenez en arrière ou fermez l’appli.</string>
+    <string name="drawer_home_closes">Accueil ferme le tiroir</string>
+    <string name="drawer_home_closes_summary">Si désactivé, le bouton d’accueil ramène aussi au tiroir ouvert. Un dossier resté ouvert dans le tiroir le garde toujours ouvert.</string>
     <string name="folder_close_on_launch_summary">Si désactivé, le dossier est toujours ouvert quand vous revenez. Dans le tiroir, il garde aussi le tiroir ouvert.</string>
     <string name="dock_hide_on_launch">Masquer après le lancement</string>
     <string name="dock_hide_on_launch_summary">Le dock réapparaît quand vous revenez à l’écran d’accueil</string>
@@ -1476,6 +1478,7 @@
     <string name="lock_layout_keywords">empêcher les icônes de bouger, garder les icônes en place, bloquer les icônes, réorganiser, figer, stop icons moving</string>
     <string name="drawer_sort_keywords">les plus utilisées, ordre des applis, ordre des applications, most used</string>
     <string name="drawer_keyboard_keywords">empêcher le clavier de s\'ouvrir, le clavier s\'ouvre automatiquement, le clavier s\'ouvre tout seul, s\'affiche, apparaît, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">garder le tiroir ouvert, le tiroir reste ouvert, keep drawer open</string>
     <string name="default_launcher_keywords">appli d\'accueil, application d\'accueil par défaut, définir par défaut, home app</string>
     <string name="smart_folders_keywords">dossiers automatiques, dossiers auto, dossiers créés tout seuls, catégories d\'applis, automatic folders, onglets automatiques, onglets intelligents, suggérer des dossiers</string>
     <string name="home_button_keywords">bouton d\'accueil, touche accueil, bouton home, home button</string>

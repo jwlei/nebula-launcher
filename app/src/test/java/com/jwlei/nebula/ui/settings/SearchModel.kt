@@ -281,6 +281,7 @@ internal object SearchModel {
         toggle(R.string.drawer_remember_position, R.string.drawer_remember_tab_summary),
         toggle(R.string.drawer_remember_scroll, R.string.drawer_remember_scroll_summary).nested(),
         toggle(R.string.drawer_close_on_launch, R.string.drawer_close_on_launch_summary),
+        toggle(R.string.drawer_home_closes, R.string.drawer_home_closes_summary).nested(),
         toggle(R.string.drawer_auto_keyboard),
         toggle(R.string.drawer_swipe_indicator, R.string.drawer_swipe_indicator_summary),
         toggle(R.string.drawer_swipe_vibrate, R.string.drawer_swipe_haptic_summary),

@@ -842,7 +842,9 @@
     <string name="drawer_closing_dock">Do docku</string>
     <string name="drawer_closing_fade">Zanikanie</string>
     <string name="drawer_close_on_launch">Zamykaj po uruchomieniu</string>
-    <string name="drawer_close_on_launch_summary">Po wyłączeniu menu aplikacji jest nadal otwarte, gdy wracasz lub zamykasz aplikację. Przycisk ekranu głównego je zamyka, chyba że folder w nim pozostaje otwarty.</string>
+    <string name="drawer_close_on_launch_summary">Po wyłączeniu menu aplikacji jest nadal otwarte, gdy wracasz lub zamykasz aplikację.</string>
+    <string name="drawer_home_closes">Przycisk ekranu głównego zamyka menu aplikacji</string>
+    <string name="drawer_home_closes_summary">Po wyłączeniu także przycisk ekranu głównego wraca do otwartego menu aplikacji. Folder pozostawiony w nim otwarty zawsze utrzymuje je otwarte.</string>
     <string name="folder_close_on_launch_summary">Po wyłączeniu folder jest nadal otwarty, gdy wracasz. W menu aplikacji utrzymuje otwarte także menu.</string>
     <string name="dock_hide_on_launch">Ukrywaj po uruchomieniu</string>
     <string name="dock_hide_on_launch_summary">Dock pojawia się znowu po powrocie na ekran główny</string>
@@ -1492,6 +1494,7 @@
     <string name="lock_layout_keywords">blokada przesuwania ikon, zatrzymaj ikony na miejscu, nie przesuwaj ikon, przestawianie, zamroź, stop icons moving</string>
     <string name="drawer_sort_keywords">najczęściej używane, kolejność aplikacji, most used</string>
     <string name="drawer_keyboard_keywords">nie otwieraj klawiatury, klawiatura otwiera się automatycznie, klawiatura sama się otwiera, wyskakuje, wyskakująca klawiatura, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">nie zamykaj menu aplikacji, menu aplikacji pozostaje otwarte, keep drawer open</string>
     <string name="default_launcher_keywords">aplikacja ekranu głównego, domyślna aplikacja ekranu głównego, ustaw jako domyślny, home app</string>
     <string name="smart_folders_keywords">automatyczne foldery, auto foldery, foldery tworzone same, kategorie aplikacji, automatic folders, automatyczne zakładki, inteligentne zakładki, proponuj foldery</string>
     <string name="home_button_keywords">przycisk home, przycisk ekranu głównego, klawisz home, home button</string>

@@ -29,7 +29,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.viewpager2.widget.ViewPager2
 import com.jwlei.nebula.data.ItemType
-import com.jwlei.nebula.ui.FolderBehindLaunch
+import com.jwlei.nebula.ui.BehindLaunch
 import com.jwlei.nebula.ui.FolderCardFollow
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.data.DrawerExtras
@@ -355,7 +355,7 @@ class LayoutEditTest {
         assertTrue("Home closed the folder", shows("folderGrid"))
         device.waitForIdle()
         // Past the moment in which a home intent still counts for the return.
-        Thread.sleep(FolderBehindLaunch.SETTLE_MS * 2)
+        Thread.sleep(BehindLaunch.SETTLE_MS * 2)
         goHome()
         assertTrue(
             "Home on the launcher kept the folder",

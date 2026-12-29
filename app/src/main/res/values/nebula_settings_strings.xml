@@ -1067,7 +1067,9 @@
     <string name="drawer_closing_dock">Into the dock</string>
     <string name="drawer_closing_fade">Fade out</string>
     <string name="drawer_close_on_launch">Close after launching</string>
-    <string name="drawer_close_on_launch_summary">When off, the drawer is still open when you go back or close the app. The Home button closes it, unless a folder in it is kept open.</string>
+    <string name="drawer_close_on_launch_summary">When off, the drawer is still open when you go back or close the app.</string>
+    <string name="drawer_home_closes">Home closes the drawer</string>
+    <string name="drawer_home_closes_summary">When off, the Home button also comes back to the open drawer. A folder kept open in it keeps it open either way.</string>
     <string name="folder_close_on_launch_summary">When off, the folder is still open when you come back. In the app drawer, it keeps the drawer open too.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>
     <string name="dock_hide_on_launch_summary">The dock comes back when you return to the home screen</string>
@@ -1889,6 +1891,7 @@
     <string name="lock_layout_keywords">stop icons moving, keep icons in place, rearrange, freeze</string>
     <string name="drawer_sort_keywords">most used, app order, order of apps</string>
     <string name="drawer_keyboard_keywords">stop keyboard opening, keyboard opens automatically, pops up, popping up</string>
+    <string name="drawer_home_closes_keywords">keep drawer open, drawer stays open, home returns to the drawer</string>
     <string name="default_launcher_keywords">home app, default home app, set as default</string>
     <string name="smart_folders_keywords">automatic folders, auto folders, folders made by itself, app categories, automatic tabs, smart tabs, suggest folders</string>
     <string name="home_button_keywords">home button, home key</string>

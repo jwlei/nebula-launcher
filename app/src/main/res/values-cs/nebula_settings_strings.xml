@@ -841,7 +841,9 @@
     <string name="drawer_closing_dock">Do doku</string>
     <string name="drawer_closing_fade">Zmizet do ztracena</string>
     <string name="drawer_close_on_launch">Zavřít po spuštění</string>
-    <string name="drawer_close_on_launch_summary">Po vypnutí je nabídka aplikací stále otevřená, když se vrátíte zpět nebo aplikaci zavřete. Tlačítko plochy ji zavře, pokud v ní nezůstala otevřená složka.</string>
+    <string name="drawer_close_on_launch_summary">Po vypnutí je nabídka aplikací stále otevřená, když se vrátíte zpět nebo aplikaci zavřete.</string>
+    <string name="drawer_home_closes">Tlačítko plochy zavře nabídku aplikací</string>
+    <string name="drawer_home_closes_summary">Po vypnutí se i tlačítkem plochy vrátíte do otevřené nabídky aplikací. Složka, která v ní zůstala otevřená, ji nechá otevřenou vždy.</string>
     <string name="folder_close_on_launch_summary">Po vypnutí je složka po návratu stále otevřená. V nabídce aplikací nechá otevřenou i nabídku.</string>
     <string name="dock_hide_on_launch">Skrýt po spuštění</string>
     <string name="dock_hide_on_launch_summary">Dok se vrátí, když se vrátíte na plochu</string>
@@ -1491,6 +1493,7 @@
     <string name="lock_layout_keywords">zabránit přesouvání ikon, ponechat ikony na místě, přeuspořádat, zmrazit, zamknout</string>
     <string name="drawer_sort_keywords">nejpoužívanější, pořadí aplikací, seřadit aplikace</string>
     <string name="drawer_keyboard_keywords">zakázat otevírání klávesnice, klávesnice se otevírá sama, vyskakuje klávesnice</string>
+    <string name="drawer_home_closes_keywords">nechat nabídku otevřenou, nabídka aplikací zůstane otevřená</string>
     <string name="default_launcher_keywords">domovská aplikace, výchozí domovská aplikace, nastavit jako výchozí</string>
     <string name="smart_folders_keywords">automatické složky, složky se vytvoří samy, kategorie aplikací, automatické karty, chytré karty, navrhnout složky</string>
     <string name="home_button_keywords">tlačítko domů, klávesa domů, domů</string>

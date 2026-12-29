@@ -834,7 +834,9 @@
     <string name="drawer_closing_dock">Hacia el dock</string>
     <string name="drawer_closing_fade">Desvanecer</string>
     <string name="drawer_close_on_launch">Cerrar al abrir una app</string>
-    <string name="drawer_close_on_launch_summary">Si se desactiva, el cajón sigue abierto cuando vuelves atrás o cierras la app. El botón de inicio lo cierra, salvo que una carpeta suya siga abierta.</string>
+    <string name="drawer_close_on_launch_summary">Si se desactiva, el cajón sigue abierto cuando vuelves atrás o cierras la app.</string>
+    <string name="drawer_home_closes">Inicio cierra el cajón</string>
+    <string name="drawer_home_closes_summary">Si se desactiva, el botón de inicio también vuelve al cajón abierto. Una carpeta que siga abierta en él siempre lo mantiene abierto.</string>
     <string name="folder_close_on_launch_summary">Si se desactiva, la carpeta sigue abierta cuando vuelves. En el cajón, también mantiene abierto el cajón.</string>
     <string name="dock_hide_on_launch">Ocultar al abrir una app</string>
     <string name="dock_hide_on_launch_summary">El dock reaparece al volver a la pantalla de inicio</string>
@@ -1476,6 +1478,7 @@
     <string name="lock_layout_keywords">evitar que los iconos se muevan, mantener los iconos en su sitio, fijar iconos, reorganizar, congelar, stop icons moving</string>
     <string name="drawer_sort_keywords">más usadas, orden de las apps, orden de aplicaciones, most used</string>
     <string name="drawer_keyboard_keywords">evitar que se abra el teclado, el teclado se abre automáticamente, el teclado se abre solo, aparece, sale solo, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">mantener el cajón abierto, el cajón sigue abierto, keep drawer open</string>
     <string name="default_launcher_keywords">app de inicio, app de inicio predeterminada, establecer como predeterminado, home app</string>
     <string name="smart_folders_keywords">carpetas automáticas, carpetas auto, carpetas creadas solas, categorías de apps, automatic folders, pestañas automáticas, pestañas inteligentes, sugerir carpetas</string>
     <string name="home_button_keywords">botón de inicio, botón home, tecla de inicio, home button</string>

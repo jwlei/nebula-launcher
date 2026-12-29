@@ -817,7 +817,9 @@
     <string name="drawer_closing_dock">收進 Dock</string>
     <string name="drawer_closing_fade">淡出</string>
     <string name="drawer_close_on_launch">開啟應用程式後關閉</string>
-    <string name="drawer_close_on_launch_summary">關閉時，返回或關閉應用程式後，抽屜仍保持開啟。按主畫面按鈕會關閉抽屜，除非其中有資料夾保持開啟。</string>
+    <string name="drawer_close_on_launch_summary">關閉時，返回或關閉應用程式後，抽屜仍保持開啟。</string>
+    <string name="drawer_home_closes">主畫面按鈕關閉抽屜</string>
+    <string name="drawer_home_closes_summary">關閉時，按主畫面按鈕也會回到開啟的抽屜。如果其中有資料夾保持開啟，抽屜一律會保持開啟。</string>
     <string name="folder_close_on_launch_summary">關閉時，返回後資料夾仍保持開啟。如果資料夾在抽屜中，抽屜也會保持開啟。</string>
     <string name="dock_hide_on_launch">開啟應用程式後隱藏</string>
     <string name="dock_hide_on_launch_summary">返回主畫面時，Dock 會再次顯示</string>
@@ -1443,6 +1445,7 @@
     <string name="lock_layout_keywords">防止圖示移動, 固定圖示, 重新排列, 凍結</string>
     <string name="drawer_sort_keywords">最常使用, 應用程式順序, 應用程式排序</string>
     <string name="drawer_keyboard_keywords">不要開啟鍵盤, 自動開啟鍵盤, 彈出鍵盤, 鍵盤彈出</string>
+    <string name="drawer_home_closes_keywords">保持抽屜開啟, 抽屜不關閉</string>
     <string name="default_launcher_keywords">主畫面應用程式, 預設主畫面應用程式, 設為預設, 桌面</string>
     <string name="smart_folders_keywords">自動資料夾, 自動建立資料夾, 應用程式類別, 應用程式分類, 自動分頁, 智慧分頁, 建議資料夾</string>
     <string name="home_button_keywords">主畫面按鈕, 主畫面鍵, home 鍵</string>

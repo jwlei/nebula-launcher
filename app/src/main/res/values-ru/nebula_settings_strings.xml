@@ -842,7 +842,9 @@
     <string name="drawer_closing_dock">В док-панель</string>
     <string name="drawer_closing_fade">Затухание</string>
     <string name="drawer_close_on_launch">Закрывать после запуска</string>
-    <string name="drawer_close_on_launch_summary">Если отключить, меню приложений останется открытым, когда вы вернётесь назад или закроете приложение. Кнопка «Главный экран» закрывает его, если в нём не осталась открытой папка.</string>
+    <string name="drawer_close_on_launch_summary">Если отключить, меню приложений останется открытым, когда вы вернётесь назад или закроете приложение.</string>
+    <string name="drawer_home_closes">«Главный экран» закрывает меню приложений</string>
+    <string name="drawer_home_closes_summary">Если отключить, кнопка «Главный экран» тоже вернёт вас в открытое меню приложений. Папка, оставшаяся в нём открытой, всегда оставляет его открытым.</string>
     <string name="folder_close_on_launch_summary">Если отключить, папка останется открытой, когда вы вернётесь. В меню приложений открытым останется и меню.</string>
     <string name="dock_hide_on_launch">Скрывать после запуска</string>
     <string name="dock_hide_on_launch_summary">Док-панель вернётся вместе с главным экраном</string>
@@ -1492,6 +1494,7 @@
     <string name="lock_layout_keywords">запретить перемещение иконок, чтобы иконки не двигались, закрепить иконки, переставить, заморозить, stop icons moving</string>
     <string name="drawer_sort_keywords">часто используемые, самые используемые, порядок приложений, most used</string>
     <string name="drawer_keyboard_keywords">не открывать клавиатуру, клавиатура открывается автоматически, клавиатура открывается сама, всплывает, выскакивает, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">не закрывать меню приложений, меню приложений остаётся открытым, keep drawer open</string>
     <string name="default_launcher_keywords">главное приложение, главное приложение по умолчанию, приложение главного экрана, сделать по умолчанию, home app</string>
     <string name="smart_folders_keywords">автоматические папки, автопапки, папки создаются сами, категории приложений, automatic folders, автоматические вкладки, умные вкладки, предложить папки</string>
     <string name="home_button_keywords">кнопка домой, кнопка home, кнопка главного экрана, клавиша домой, home button</string>

@@ -818,7 +818,9 @@
     <string name="drawer_closing_dock">ドックに戻る</string>
     <string name="drawer_closing_fade">フェードアウト</string>
     <string name="drawer_close_on_launch">アプリの起動後に閉じる</string>
-    <string name="drawer_close_on_launch_summary">オフにすると、前の画面に戻ったときやアプリを閉じたときも、ドロワーは開いたままです。ホームボタンを押すと閉じますが、中のフォルダが開いたままの場合は閉じません。</string>
+    <string name="drawer_close_on_launch_summary">オフにすると、前の画面に戻ったときやアプリを閉じたときも、ドロワーは開いたままです。</string>
+    <string name="drawer_home_closes">ホームボタンでドロワーを閉じる</string>
+    <string name="drawer_home_closes_summary">オフにすると、ホームボタンでも開いたままのドロワーに戻ります。中のフォルダが開いたままの場合は、設定に関係なくドロワーも開いたままです。</string>
     <string name="folder_close_on_launch_summary">オフにすると、戻ったときもフォルダは開いたままです。ドロワー内のフォルダなら、ドロワーも開いたままです。</string>
     <string name="dock_hide_on_launch">アプリの起動後に隠す</string>
     <string name="dock_hide_on_launch_summary">ホーム画面に戻るとドックが再び表示されます</string>
@@ -1444,6 +1446,7 @@
     <string name="lock_layout_keywords">アイコンが動かないようにする, アイコンを固定, 並べ替え, フリーズ, stop icons moving</string>
     <string name="drawer_sort_keywords">よく使う, 使用頻度, アプリの順番, アプリの並び順, most used</string>
     <string name="drawer_keyboard_keywords">キーボードを開かない, キーボードが自動で開く, キーボードが勝手に開く, 勝手に出る, 出てくる, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">ドロワーを開いたままにする, ドロワーが閉じない, keep drawer open</string>
     <string name="default_launcher_keywords">ホームアプリ, デフォルトのホームアプリ, デフォルトに設定, 既定に設定, home app</string>
     <string name="smart_folders_keywords">自動フォルダ, フォルダを自動作成, 自動でフォルダ分け, アプリのカテゴリ, automatic folders, 自動タブ, スマートタブ, フォルダの提案</string>
     <string name="home_button_keywords">ホームボタン, ホームキー, home button</string>

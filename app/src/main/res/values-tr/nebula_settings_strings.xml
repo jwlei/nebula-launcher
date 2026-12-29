@@ -826,7 +826,9 @@
     <string name="drawer_closing_dock">Dock\'un içine</string>
     <string name="drawer_closing_fade">Solarak kaybolma</string>
     <string name="drawer_close_on_launch">Başlattıktan sonra kapat</string>
-    <string name="drawer_close_on_launch_summary">Kapalıyken, geri döndüğünüzde veya uygulamayı kapattığınızda çekmece hâlâ açıktır. İçindeki bir klasör açık kalmadıkça ana ekran düğmesi onu kapatır.</string>
+    <string name="drawer_close_on_launch_summary">Kapalıyken, geri döndüğünüzde veya uygulamayı kapattığınızda çekmece hâlâ açıktır.</string>
+    <string name="drawer_home_closes">Ana ekran düğmesi çekmeceyi kapatır</string>
+    <string name="drawer_home_closes_summary">Kapalıyken, ana ekran düğmesi de açık çekmeceye döner. İçinde açık kalan bir klasör çekmeceyi her zaman açık tutar.</string>
     <string name="folder_close_on_launch_summary">Kapalıyken, geri döndüğünüzde klasör hâlâ açıktır. Çekmecedeyse çekmeceyi de açık tutar.</string>
     <string name="dock_hide_on_launch">Başlattıktan sonra gizle</string>
     <string name="dock_hide_on_launch_summary">Ana ekrana döndüğünüzde dock geri gelir</string>
@@ -1460,6 +1462,7 @@
     <string name="lock_layout_keywords">simgelerin taşınmasını engelle, simgeleri yerinde tut, simgeleri sabitle, yeniden düzenle, dondur, stop icons moving</string>
     <string name="drawer_sort_keywords">en çok kullanılan, uygulama sırası, uygulamaların sırası, most used</string>
     <string name="drawer_keyboard_keywords">klavye açılmasın, klavye otomatik açılıyor, klavye kendiliğinden açılıyor, beliriyor, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">çekmeceyi açık tut, çekmece açık kalsın, keep drawer open</string>
     <string name="default_launcher_keywords">ana ekran uygulaması, varsayılan ana ekran uygulaması, varsayılan olarak ayarla, home app</string>
     <string name="smart_folders_keywords">otomatik klasörler, oto klasörler, kendiliğinden oluşan klasörler, uygulama kategorileri, automatic folders, otomatik sekmeler, akıllı sekmeler, klasör öner</string>
     <string name="home_button_keywords">ana ekran düğmesi, ana ekran tuşu, home tuşu, home button</string>

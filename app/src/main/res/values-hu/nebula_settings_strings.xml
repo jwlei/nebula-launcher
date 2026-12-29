@@ -825,7 +825,9 @@
     <string name="drawer_closing_dock">Vissza a dokkolóba</string>
     <string name="drawer_closing_fade">Elhalványulás</string>
     <string name="drawer_close_on_launch">Bezárás indítás után</string>
-    <string name="drawer_close_on_launch_summary">Kikapcsolva a fiók még nyitva van, amikor visszalép vagy bezárja az alkalmazást. A kezdőgomb bezárja, kivéve ha egy mappa nyitva marad benne.</string>
+    <string name="drawer_close_on_launch_summary">Kikapcsolva a fiók még nyitva van, amikor visszalép vagy bezárja az alkalmazást.</string>
+    <string name="drawer_home_closes">A kezdőgomb bezárja a fiókot</string>
+    <string name="drawer_home_closes_summary">Kikapcsolva a kezdőgomb is a nyitott fiókhoz tér vissza. A benne nyitva maradt mappa mindig nyitva tartja.</string>
     <string name="folder_close_on_launch_summary">Kikapcsolva a mappa még nyitva van, amikor visszatér. A fiókban a fiókot is nyitva tartja.</string>
     <string name="dock_hide_on_launch">Elrejtés indítás után</string>
     <string name="dock_hide_on_launch_summary">A dokkoló újra megjelenik, amikor visszatér a kezdőképernyőre</string>
@@ -1459,6 +1461,7 @@
     <string name="lock_layout_keywords">ikonok rögzítése, ikonok a helyükön, átrendezés, befagyasztás</string>
     <string name="drawer_sort_keywords">leggyakrabban használt, alkalmazások sorrendje, sorrend</string>
     <string name="drawer_keyboard_keywords">billentyűzet letiltása, billentyűzet automatikus megnyitása, felugrik, megjelenik</string>
+    <string name="drawer_home_closes_keywords">fiók nyitva tartása, a fiók nyitva marad</string>
     <string name="default_launcher_keywords">kezdőalkalmazás, alapértelmezett kezdőalkalmazás, beállítás alapértelmezettként</string>
     <string name="smart_folders_keywords">automatikus mappák, maguktól létrejövő mappák, alkalmazáskategóriák, automatikus lapok, intelligens lapok, javasolt mappák</string>
     <string name="home_button_keywords">kezdőgomb, kezdőképernyő gomb, home gomb</string>

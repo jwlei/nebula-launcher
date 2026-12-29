@@ -120,6 +120,7 @@ class BackupRoundTripTest {
             drawerSortButtons = true,
             drawerRememberPosition = true,
             drawerAutoClose = false,
+            drawerHomeCloses = false,
             drawerTransition = DrawerTransition.NONE,
             drawerFoldersFirst = false,
             smartFolders = true,

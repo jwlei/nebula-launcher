@@ -826,7 +826,9 @@
     <string name="drawer_closing_dock">Ins Dock</string>
     <string name="drawer_closing_fade">Ausblenden</string>
     <string name="drawer_close_on_launch">Nach App-Start schließen</string>
-    <string name="drawer_close_on_launch_summary">Wenn aus, ist der Drawer noch geöffnet, wenn du zurückgehst oder die App schließt. Die Home-Taste schließt ihn, außer ein Ordner darin bleibt geöffnet.</string>
+    <string name="drawer_close_on_launch_summary">Wenn aus, ist der Drawer noch geöffnet, wenn du zurückgehst oder die App schließt.</string>
+    <string name="drawer_home_closes">Home-Taste schließt den Drawer</string>
+    <string name="drawer_home_closes_summary">Wenn aus, führt auch die Home-Taste zum geöffneten Drawer zurück. Ein darin geöffnet gebliebener Ordner hält ihn immer geöffnet.</string>
     <string name="folder_close_on_launch_summary">Wenn aus, ist der Ordner noch geöffnet, wenn du zurückkommst. Im Drawer bleibt dann auch der Drawer geöffnet.</string>
     <string name="dock_hide_on_launch">Nach App-Start ausblenden</string>
     <string name="dock_hide_on_launch_summary">Das Dock erscheint wieder, wenn du zum Startbildschirm zurückkehrst</string>
@@ -1460,6 +1462,7 @@
     <string name="lock_layout_keywords">verschieben verhindern, icons nicht verschieben, icons fixieren, neu anordnen, einfrieren, stop icons moving</string>
     <string name="drawer_sort_keywords">meistgenutzt, am häufigsten genutzt, app-reihenfolge, reihenfolge der apps, most used</string>
     <string name="drawer_keyboard_keywords">tastatur nicht öffnen, tastatur öffnet sich automatisch, tastatur öffnet sich von selbst, poppt auf, aufpoppen, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">drawer offen lassen, drawer bleibt offen, keep drawer open</string>
     <string name="default_launcher_keywords">start-app, standard-start-app, als standard festlegen, home app</string>
     <string name="smart_folders_keywords">automatische ordner, auto-ordner, ordner von selbst erstellt, app-kategorien, automatic folders, automatische tabs, intelligente tabs, ordner vorschlagen</string>
     <string name="home_button_keywords">home-taste, home-button, home-knopf, home button</string>

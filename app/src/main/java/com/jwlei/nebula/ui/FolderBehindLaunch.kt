@@ -10,9 +10,9 @@ package com.jwlei.nebula.ui
 // left the folder floating over the home screen.
 //
 // W is the folder's window: only the one the launch left open is kept.
-class FolderBehindLaunch<W : Any>(private val settleMs: Long = SETTLE_MS) {
+class FolderBehindLaunch<W : Any>(settleMs: Long = BehindLaunch.SETTLE_MS) {
+    private val launch = BehindLaunch(settleMs)
     private var window: W? = null
-    private var backAt: Long? = null
     private var inDrawer: W? = null
 
     // A drawer folder was opened over the open drawer. A home folder never is.
@@ -26,23 +26,12 @@ class FolderBehindLaunch<W : Any>(private val settleMs: Long = SETTLE_MS) {
     // An app was opened, with this folder still showing, or none.
     fun launched(open: W?) {
         window = open
-        backAt = null
+        launch.launched()
     }
 
-    // The launcher is in front again: the next Home is a press on the folder.
-    fun resumed(now: Long) {
-        if (backAt == null) backAt = now
-    }
+    fun resumed(now: Long) = launch.resumed(now)
 
     // fromAnotherApp: the launcher was behind it as Home was pressed.
-    fun staysOpen(open: W?, fromAnotherApp: Boolean, now: Long): Boolean {
-        if (open == null || open !== window) return false
-        return backAt?.let { now - it <= settleMs } ?: fromAnotherApp
-    }
-
-    companion object {
-        // A swipe home from the recents sends more home intents just after the
-        // launcher has resumed (#317): not presses on the folder.
-        const val SETTLE_MS = 300L
-    }
+    fun staysOpen(open: W?, fromAnotherApp: Boolean, now: Long): Boolean =
+        open != null && open === window && launch.comesBack(fromAnotherApp, now)
 }

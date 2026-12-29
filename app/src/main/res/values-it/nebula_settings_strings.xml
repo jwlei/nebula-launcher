@@ -834,7 +834,9 @@
     <string name="drawer_closing_dock">Nel dock</string>
     <string name="drawer_closing_fade">Dissolvenza</string>
     <string name="drawer_close_on_launch">Chiudi dopo l’avvio di un’app</string>
-    <string name="drawer_close_on_launch_summary">Se è disattivata, il cassetto è ancora aperto quando torni indietro o chiudi l’app. Il pulsante Home lo chiude, a meno che una cartella al suo interno resti aperta.</string>
+    <string name="drawer_close_on_launch_summary">Se è disattivata, il cassetto è ancora aperto quando torni indietro o chiudi l’app.</string>
+    <string name="drawer_home_closes">Home chiude il cassetto</string>
+    <string name="drawer_home_closes_summary">Se è disattivata, anche il pulsante Home torna al cassetto aperto. Una cartella rimasta aperta al suo interno lo tiene sempre aperto.</string>
     <string name="folder_close_on_launch_summary">Se è disattivata, la cartella è ancora aperta quando torni. Nel cassetto, tiene aperto anche il cassetto.</string>
     <string name="dock_hide_on_launch">Nascondi dopo l’avvio di un’app</string>
     <string name="dock_hide_on_launch_summary">Il dock riappare quando torni alla schermata Home</string>
@@ -1476,6 +1478,7 @@
     <string name="lock_layout_keywords">non far spostare le icone, tieni ferme le icone, blocca icone, riordinare, congela, stop icons moving</string>
     <string name="drawer_sort_keywords">più usate, ordine delle app, ordine app, most used</string>
     <string name="drawer_keyboard_keywords">non aprire la tastiera, la tastiera si apre automaticamente, la tastiera si apre da sola, compare, spunta, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">tenere aperto il cassetto, il cassetto resta aperto, keep drawer open</string>
     <string name="default_launcher_keywords">app home, app home predefinita, imposta come predefinito, home app</string>
     <string name="smart_folders_keywords">cartelle automatiche, cartelle auto, cartelle create da sole, categorie di app, automatic folders, schede automatiche, schede intelligenti, suggerisci cartelle</string>
     <string name="home_button_keywords">pulsante home, tasto home, home button</string>

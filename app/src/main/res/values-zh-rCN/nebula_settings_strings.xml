@@ -818,7 +818,9 @@
     <string name="drawer_closing_dock">收回 Dock 栏</string>
     <string name="drawer_closing_fade">淡出</string>
     <string name="drawer_close_on_launch">打开应用后关闭</string>
-    <string name="drawer_close_on_launch_summary">关闭后，返回或关闭应用时，抽屉仍处于打开状态。按主屏幕按钮会关闭抽屉，除非其中有文件夹保持打开。</string>
+    <string name="drawer_close_on_launch_summary">关闭后，返回或关闭应用时，抽屉仍处于打开状态。</string>
+    <string name="drawer_home_closes">主屏幕按钮关闭抽屉</string>
+    <string name="drawer_home_closes_summary">关闭后，按主屏幕按钮也会回到打开的抽屉。如果其中有文件夹保持打开，抽屉始终会保持打开。</string>
     <string name="folder_close_on_launch_summary">关闭后，返回时文件夹仍处于打开状态。如果文件夹在抽屉中，抽屉也会保持打开。</string>
     <string name="dock_hide_on_launch">打开应用后隐藏</string>
     <string name="dock_hide_on_launch_summary">返回主屏幕时，Dock 栏会重新显示</string>
@@ -1444,6 +1446,7 @@
     <string name="lock_layout_keywords">防止图标移动, 固定图标, 图标不动, 重新排列, 冻结, stop icons moving</string>
     <string name="drawer_sort_keywords">最常用, 应用顺序, 应用排序, most used</string>
     <string name="drawer_keyboard_keywords">不弹出键盘, 键盘自动打开, 键盘自动弹出, 弹出, 禁止键盘弹出, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">保持抽屉打开, 抽屉不关闭, keep drawer open</string>
     <string name="default_launcher_keywords">主屏幕应用, 默认主屏幕应用, 默认桌面, 设为默认, home app</string>
     <string name="smart_folders_keywords">自动文件夹, 自动创建文件夹, 自动分类, 应用分类, automatic folders, 自动标签页, 智能标签页, 建议文件夹</string>
     <string name="home_button_keywords">主屏幕按钮, 主屏幕键, 主页键, home 键, home button</string>

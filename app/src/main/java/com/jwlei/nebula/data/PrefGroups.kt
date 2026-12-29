@@ -182,6 +182,9 @@ data class DrawerPrefs(
     // Hide the drawer when an app is launched from it, which is the default;
     // false keeps it open behind the launched app.
     val drawerAutoClose: Boolean = true,
+    // Nebula: left open so, Home pressed in the app closes it; false has Home
+    // come back to it, as Back does (DrawerBehindLaunch).
+    val drawerHomeCloses: Boolean = true,
     // FOLDER-type groups render before apps in the drawer grid; false merges
     // them into the list alphabetically.
     val drawerFoldersFirst: Boolean = true,

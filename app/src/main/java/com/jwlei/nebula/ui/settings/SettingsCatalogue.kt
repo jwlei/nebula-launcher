@@ -1187,6 +1187,12 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_close_on_launch_summary
                 ),
                 SettingItem.Toggle(
+                    R.string.drawer_home_closes,
+                    get = { it.drawer.drawerHomeCloses },
+                    set = { viewModel.set(Pref.drawerHomeCloses, it) },
+                    subtitle = R.string.drawer_home_closes_summary
+                ).hiddenWhen { needsOff(R.string.drawer_close_on_launch, it.drawer.drawerAutoClose) }.nested(),
+                SettingItem.Toggle(
                     R.string.drawer_auto_keyboard,
                     get = { it.drawer.drawerAutoKeyboard },
                     set = { viewModel.set(Pref.drawerAutoKeyboard, it) }

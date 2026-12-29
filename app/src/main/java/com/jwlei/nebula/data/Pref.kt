@@ -264,6 +264,7 @@ object Pref {
     val drawerFrequentRow = bool("drawer_frequent_row")
     val drawerRememberPosition = bool("drawer_remember_position")
     val drawerAutoClose = bool("drawer_auto_close")
+    val drawerHomeCloses = bool("drawer_home_closes")
     val drawerFoldersFirst = bool("drawer_folders_first")
     val smartFolders = bool("smart_folders")
     val smartFoldersDismissed = textSet("smart_folders_dismissed")

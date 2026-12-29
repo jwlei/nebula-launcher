@@ -825,7 +825,9 @@
     <string name="drawer_closing_dock">In het dock</string>
     <string name="drawer_closing_fade">Uitfaden</string>
     <string name="drawer_close_on_launch">Sluiten na openen van app</string>
-    <string name="drawer_close_on_launch_summary">Als dit uitstaat, is de app-lade nog open wanneer je teruggaat of de app sluit. De startknop sluit de app-lade, tenzij een map erin open blijft.</string>
+    <string name="drawer_close_on_launch_summary">Als dit uitstaat, is de app-lade nog open wanneer je teruggaat of de app sluit.</string>
+    <string name="drawer_home_closes">Startknop sluit de app-lade</string>
+    <string name="drawer_home_closes_summary">Als dit uitstaat, brengt ook de startknop je terug naar de open app-lade. Een map die erin open blijft, houdt de app-lade altijd open.</string>
     <string name="folder_close_on_launch_summary">Als dit uitstaat, is de map nog open wanneer je terugkomt. In de app-lade blijft dan ook de app-lade open.</string>
     <string name="dock_hide_on_launch">Verbergen na openen van app</string>
     <string name="dock_hide_on_launch_summary">Het dock komt terug als je teruggaat naar het startscherm</string>
@@ -1459,6 +1461,7 @@
     <string name="lock_layout_keywords">iconen niet verplaatsen, iconen op hun plek houden, herschikken, vastzetten</string>
     <string name="drawer_sort_keywords">meest gebruikt, app-volgorde, volgorde van apps</string>
     <string name="drawer_keyboard_keywords">toetsenbord niet openen, toetsenbord opent automatisch, toetsenbord verschijnt</string>
+    <string name="drawer_home_closes_keywords">app-lade open houden, app-lade blijft open</string>
     <string name="default_launcher_keywords">start-app, home-app, standaard start-app, als standaard instellen</string>
     <string name="smart_folders_keywords">automatische mappen, mappen vanzelf gemaakt, app-categorieën, automatische tabbladen, slimme tabbladen, mappen voorstellen</string>
     <string name="home_button_keywords">startknop, homeknop, home-toets</string>

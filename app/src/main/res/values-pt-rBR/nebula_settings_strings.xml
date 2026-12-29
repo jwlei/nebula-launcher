@@ -834,7 +834,9 @@
     <string name="drawer_closing_dock">Voltar para o dock</string>
     <string name="drawer_closing_fade">Esmaecer</string>
     <string name="drawer_close_on_launch">Fechar ao abrir um app</string>
-    <string name="drawer_close_on_launch_summary">Quando desativado, a gaveta continua aberta quando você volta ou fecha o app. O botão Início a fecha, a menos que uma pasta nela continue aberta.</string>
+    <string name="drawer_close_on_launch_summary">Quando desativado, a gaveta continua aberta quando você volta ou fecha o app.</string>
+    <string name="drawer_home_closes">Início fecha a gaveta</string>
+    <string name="drawer_home_closes_summary">Quando desativado, o botão Início também volta para a gaveta aberta. Uma pasta que continue aberta nela sempre a mantém aberta.</string>
     <string name="folder_close_on_launch_summary">Quando desativado, a pasta continua aberta quando você volta. Na gaveta, ela também mantém a gaveta aberta.</string>
     <string name="dock_hide_on_launch">Ocultar ao abrir um app</string>
     <string name="dock_hide_on_launch_summary">O dock reaparece quando você volta à tela inicial</string>
@@ -1476,6 +1478,7 @@
     <string name="lock_layout_keywords">impedir que os ícones se movam, manter os ícones no lugar, travar ícones, reorganizar, congelar, stop icons moving</string>
     <string name="drawer_sort_keywords">mais usados, ordem dos apps, ordem dos aplicativos, most used</string>
     <string name="drawer_keyboard_keywords">impedir o teclado de abrir, teclado abre automaticamente, teclado abre sozinho, aparece, aparecendo, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">manter a gaveta aberta, a gaveta continua aberta, keep drawer open</string>
     <string name="default_launcher_keywords">app de início, app de início padrão, definir como padrão, home app</string>
     <string name="smart_folders_keywords">pastas automáticas, pastas auto, pastas criadas sozinhas, categorias de apps, automatic folders, abas automáticas, abas inteligentes, sugerir pastas</string>
     <string name="home_button_keywords">botão início, botão home, tecla home, home button</string>

@@ -73,6 +73,7 @@ drawer_tabs_loop Boolean = false
 drawer_frequent_row Boolean = true
 drawer_remember_position Boolean = false
 drawer_auto_close Boolean = true
+drawer_home_closes Boolean = true
 drawer_folders_first Boolean = true
 smart_folders Boolean = true
 smart_folders_dismissed Set = []

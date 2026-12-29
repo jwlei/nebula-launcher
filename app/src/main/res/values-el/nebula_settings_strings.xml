@@ -826,7 +826,9 @@
     <string name="drawer_closing_dock">Μέσα στο Dock</string>
     <string name="drawer_closing_fade">Σταδιακό σβήσιμο</string>
     <string name="drawer_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
-    <string name="drawer_close_on_launch_summary">Όταν είναι ανενεργό, το συρτάρι είναι ακόμα ανοιχτό όταν πηγαίνετε πίσω ή κλείνετε την εφαρμογή. Το κουμπί αρχικής το κλείνει, εκτός αν μένει ανοιχτός ένας φάκελος μέσα του.</string>
+    <string name="drawer_close_on_launch_summary">Όταν είναι ανενεργό, το συρτάρι είναι ακόμα ανοιχτό όταν πηγαίνετε πίσω ή κλείνετε την εφαρμογή.</string>
+    <string name="drawer_home_closes">Το κουμπί αρχικής κλείνει το συρτάρι</string>
+    <string name="drawer_home_closes_summary">Όταν είναι ανενεργό, και το κουμπί αρχικής επιστρέφει στο ανοιχτό συρτάρι. Ένας φάκελος που μένει ανοιχτός μέσα του το κρατά πάντα ανοιχτό.</string>
     <string name="folder_close_on_launch_summary">Όταν είναι ανενεργό, ο φάκελος είναι ακόμα ανοιχτός όταν επιστρέφετε. Στο συρτάρι, κρατά ανοιχτό και το συρτάρι.</string>
     <string name="dock_hide_on_launch">Απόκρυψη μετά την εκκίνηση</string>
     <string name="dock_hide_on_launch_summary">Το Dock επανέρχεται όταν επιστρέφετε στην αρχική οθόνη</string>
@@ -1460,6 +1462,7 @@
     <string name="lock_layout_keywords">να μην μετακινούνται τα εικονίδια, εικονίδια στη θέση τους, κλείδωμα εικονιδίων, αναδιάταξη, πάγωμα, stop icons moving</string>
     <string name="drawer_sort_keywords">πιο συχνές, πιο χρησιμοποιημένες, σειρά εφαρμογών, most used</string>
     <string name="drawer_keyboard_keywords">να μην ανοίγει το πληκτρολόγιο, το πληκτρολόγιο ανοίγει αυτόματα, το πληκτρολόγιο ανοίγει μόνο του, εμφανίζεται, πετάγεται, stop keyboard opening</string>
+    <string name="drawer_home_closes_keywords">να μένει ανοιχτό το συρτάρι, ανοιχτό συρτάρι, keep drawer open</string>
     <string name="default_launcher_keywords">εφαρμογή αρχικής οθόνης, προεπιλεγμένη εφαρμογή αρχικής οθόνης, ορισμός ως προεπιλογή, home app</string>
     <string name="smart_folders_keywords">αυτόματοι φάκελοι, αυτόματη δημιουργία φακέλων, φάκελοι που φτιάχνονται μόνοι τους, κατηγορίες εφαρμογών, automatic folders, αυτόματες καρτέλες, έξυπνες καρτέλες, πρόταση φακέλων</string>
     <string name="home_button_keywords">κουμπί αρχικής, κουμπί αρχικής οθόνης, πλήκτρο αρχικής, κουμπί home, home button</string>
