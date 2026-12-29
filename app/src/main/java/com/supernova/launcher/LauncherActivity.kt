@@ -1569,9 +1569,13 @@ class LauncherActivity :
                     return@launch
                 }
             }
+            // Nebula: after the update that renamed its classes, what is left to set up again.
+            if (updateGuide.openIfDue()) return@launch
             maybePromptDefaultHome()
         }
     }
+
+    private val updateGuide by lazy { com.supernova.launcher.onboarding.UpdateGuideEntry(this, viewModel) }
 
     // Nebula: whether this screen opened the first run, which a Home press
     // then closes: until it has finished, the press opens it again on the
@@ -4482,6 +4486,7 @@ class LauncherActivity :
             return
         }
         reopenFirstRun()
+        updateGuide.reopenAsHome()
         // Home press re-delivers MAIN/HOME to the singleTask instance: drawer
         // and menus close. cameFromBackground separates the two presses that
         // land here: one made on the home screen itself, and one made in another

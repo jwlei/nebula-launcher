@@ -167,6 +167,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: the preview scrolling away with the rows (U3).
     private lateinit var whatsNewCard: com.supernova.launcher.ui.settings.WhatsNewCard
+    private lateinit var updateGuideCard: com.supernova.launcher.ui.settings.UpdateGuideCard
     private lateinit var previewFold: com.supernova.launcher.ui.settings.PreviewFold
 
     // Nebula: what opens a folded preview: a bar in the hand, and a change on
@@ -566,6 +567,8 @@ class SettingsActivity : AppCompatActivity() {
         frame = SettingsFrame(window, binding, ::contentGutter)
         whatsNewCard = com.supernova.launcher.ui.settings
             .WhatsNewCard(this, viewModel, lifecycleScope, ::showWhatsNew, ::whatsNewChanged)
+        updateGuideCard = com.supernova.launcher.ui.settings
+            .UpdateGuideCard(this, viewModel, lifecycleScope, ::whatsNewChanged)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets.also(frame::fit) }
         // A finger drag on the list takes the keyboard down. Nebula: not on a
         // search's results while it is set to stay (ResultsKeyboard); they
@@ -1063,6 +1066,7 @@ class SettingsActivity : AppCompatActivity() {
         // The default-home row depends on role state that can change while
         // the activity is backgrounded.
         render()
+        updateGuideCard.refresh()
         itemPage?.resumed()
     }
 
@@ -1451,6 +1455,7 @@ class SettingsActivity : AppCompatActivity() {
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
+            add(updateGuideCard)
             add(whatsNewCard)
             add(com.supernova.launcher.ui.settings.LockButtons(viewModel))
             add(blurWarning())

@@ -1921,6 +1921,13 @@ class LauncherViewModel(
 
     fun setWhatsNewSeen(versionCode: Long) = persist { preferences.setWhatsNewSeen(versionCode) }
 
+    // Nebula: the "Finish updating" guide (UpdateGuideGate).
+    suspend fun updatedAcrossRename(): Boolean = preferences.updatedAcrossRename()
+
+    suspend fun updateGuide(): String? = preferences.updateGuide()
+
+    suspend fun keepUpdateGuide(kept: String) = preferences.keepUpdateGuide(kept)
+
     suspend fun editPlacedIcons(
         change: (com.supernova.launcher.data.LauncherModel) -> com.supernova.launcher.data.LauncherModel
     ): Map<String, AppOverride?> =

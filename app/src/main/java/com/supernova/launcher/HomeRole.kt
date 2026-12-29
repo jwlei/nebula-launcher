@@ -56,6 +56,15 @@ object HomeRole {
             ?.activityInfo?.packageName
     }.getOrNull()
 
+    // Nebula: held, but Home opens Android's chooser. The role is the
+    // package's and what Home opens is a class, so an update that renames the
+    // home screen's class can leave the one without the other (Android 13).
+    // Asking for a role already held does nothing: chooserIntent mends it.
+    fun isHeldButUnset(context: Context): Boolean =
+        isHeld(context) && defaultHomePackage(context) != context.packageName
+
+    fun chooserIntent(): Intent = homeIntent
+
     fun defaultHomeLabel(context: Context): CharSequence? = runCatching {
         context.packageManager
             .resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)

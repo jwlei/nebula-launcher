@@ -50,19 +50,23 @@ object PermissionPrompts {
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> open() }
-            .setNeutralButton(R.string.app_info) { _, _ ->
-                runLogged("open app info") {
-                    activity.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                            .setData(android.net.Uri.fromParts("package", activity.packageName, null)),
-                    )
-                }
-            }
+            .setNeutralButton(R.string.app_info) { _, _ -> openAppInfo(activity) }
             .setNegativeButton(R.string.not_now, null)
             .showTracked()
     }
 
-    private fun mayBeRestricted(context: Context): Boolean {
+    // Nebula: how to allow restricted access, on its own, for the guide after an
+    // update (UpdateGuideActivity), which has it behind a link.
+    fun explainRestricted(activity: Activity) {
+        MaterialAlertDialogBuilder(activity.dialogColors())
+            .setTitle(R.string.update_guide_restricted_title)
+            .setMessage(R.string.update_guide_restricted_message)
+            .setPositiveButton(R.string.app_info) { _, _ -> openAppInfo(activity) }
+            .setNegativeButton(R.string.not_now, null)
+            .showTracked()
+    }
+
+    internal fun mayBeRestricted(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         val installer = runCatching {
             context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
@@ -105,12 +109,7 @@ object PermissionPrompts {
         if (!granted && !rationale && spent) {
             android.widget.Toast.makeText(activity, R.string.permission_in_app_info, android.widget.Toast.LENGTH_LONG)
                 .show()
-            runLogged("open app info") {
-                activity.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                        .setData(android.net.Uri.fromParts("package", activity.packageName, null)),
-                )
-            }
+            openAppInfo(activity)
             return
         }
         asked.edit { if (rationale) putBoolean(permission, true) else putInt(permission + PLAIN_ASKS, plain + 1) }
@@ -130,14 +129,15 @@ object PermissionPrompts {
     // The disclosure store policy asks for before the system screen: what
     // the service does and doesn't do, and an explicit Agree. Every way into
     // the accessibility settings goes through here while the service is off.
-    fun explainAccessibility(activity: Activity) {
+    // Nebula: withRestrictedHelp off where the screen under it has that help.
+    fun explainAccessibility(activity: Activity, withRestrictedHelp: Boolean = true) {
         MaterialAlertDialogBuilder(activity.dialogColors())
             .setTitle(R.string.accessibility_needed_title)
             .setMessage(R.string.nebula_accessibility_disclosure)
             .setPositiveButton(R.string.accessibility_agree) { _, _ ->
                 // Nebula: an install from outside the Play Store gets the
                 // greyed-out switch's help first, as notification access does.
-                if (mayBeRestricted(activity)) {
+                if (withRestrictedHelp && mayBeRestricted(activity)) {
                     val help = R.string.nebula_accessibility_restricted
                     restrictedHelp(activity, R.string.permission_accessibility, help) {
                         openAccessibilitySettings(activity)
@@ -154,5 +154,14 @@ object PermissionPrompts {
         runLogged("open accessibility settings") {
             activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+    }
+}
+
+private fun openAppInfo(activity: Activity) {
+    runLogged("open app info") {
+        activity.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(android.net.Uri.fromParts("package", activity.packageName, null)),
+        )
     }
 }

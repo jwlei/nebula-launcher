@@ -38,9 +38,10 @@ class SupernovaAccessibilityService : AccessibilityService() {
                 context.contentResolver,
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
             ).orEmpty()
-            return flat.split(':').any {
-                android.content.ComponentName.unflattenFromString(it)?.packageName == context.packageName
-            }
+            // Nebula: this class, not any of the package's: Android can still
+            // list the service under a name an earlier version had.
+            val service = android.content.ComponentName(context, SupernovaAccessibilityService::class.java)
+            return flat.split(':').any { android.content.ComponentName.unflattenFromString(it) == service }
         }
 
         fun lockScreen(): Boolean = perform(GLOBAL_ACTION_LOCK_SCREEN)

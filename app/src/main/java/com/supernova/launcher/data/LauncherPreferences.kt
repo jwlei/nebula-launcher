@@ -369,6 +369,16 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
     }
 
+    // Nebula: the "Finish updating" guide (UpdateGuideGate).
+    suspend fun updatedAcrossRename(): Boolean =
+        context.supernovaUsageStore.data.first()[UsageKeys.updatedAcrossRename] == true
+
+    suspend fun updateGuide(): String? = context.supernovaUsageStore.data.first()[UsageKeys.updateGuide]
+
+    suspend fun keepUpdateGuide(kept: String) {
+        context.supernovaUsageStore.edit { it[UsageKeys.updateGuide] = kept }
+    }
+
     // Nebula: the drawer's New tab (NewApps). Empty first: the screen doesn't
     // wait for this store.
     val newAppsFlow: Flow<Set<String>> = context.supernovaUsageStore.data

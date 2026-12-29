@@ -118,6 +118,14 @@
             android:exported="false"
             android:launchMode="singleTop" />
 
+        <!-- Nebula: what is left to set up again after the update that renamed
+             its classes (UpdateGuide), over the launcher as the first run is. -->
+        <activity
+            android:name=".onboarding.UpdateGuideActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
         <!-- Backs the "Share backup" chooser; exposes only cacheDir/share. -->
         <provider
             android:name="androidx.core.content.FileProvider"
