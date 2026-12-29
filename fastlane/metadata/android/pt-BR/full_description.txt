@@ -73,7 +73,7 @@
 <li>Em dezessete idiomas</li>
 </ul>
 
-<p>O Nebula é um fork independente do Supernova by tanujnotes, o launcher de código aberto inspirado no popular Nova Launcher, e é instalado ao lado do original. Nova Launcher é uma marca registrada do seu proprietário; o Nebula não é afiliado a ele.</p>
+<p>O Nebula é um fork independente do Supernova by tanujnotes, o launcher de código aberto inspirado no popular Nova Launcher. Nova Launcher é uma marca registrada do seu proprietário; o Nebula não é afiliado a ele.</p>
 
 <p><b>Permissões</b></p>
 <p>Contatos para a pesquisa e o feed, agenda para o cartão de eventos e o widget Agenda, telefone para atalhos de discagem direta, acesso a notificações para os emblemas e o que está tocando, acesso ao uso para o widget Tempo de uso. O serviço de acessibilidade ou o administrador do dispositivo é usado para gestos que bloqueiam a tela, abrem os apps recentes, as configurações rápidas ou o menu liga/desliga ou fazem uma captura de tela, e o serviço de acessibilidade captura uma imagem do seu papel de parede para o desfoque. Ele não lê o conteúdo da tela nem nada do que você digita. Tudo isso fica desativado até você ativar o recurso.</p>

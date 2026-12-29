@@ -73,7 +73,7 @@
 <li>In zeventien talen</li>
 </ul>
 
-<p>Nebula is een onafhankelijke fork van Supernova by tanujnotes, de opensourcelauncher geïnspireerd op de populaire Nova Launcher, en wordt naast het origineel geïnstalleerd. Nova Launcher is een handelsmerk van de eigenaar; Nebula is er niet mee verbonden.</p>
+<p>Nebula is een onafhankelijke fork van Supernova by tanujnotes, de opensourcelauncher geïnspireerd op de populaire Nova Launcher. Nova Launcher is een handelsmerk van de eigenaar; Nebula is er niet mee verbonden.</p>
 
 <p><b>Rechten</b></p>
 <p>Contacten voor zoeken en de feed, agenda voor de afsprakenkaart en de widget Agenda, telefoon voor snelkoppelingen om direct te bellen, toegang tot meldingen voor badges en wat er wordt afgespeeld, toegang tot gebruiksgegevens voor de widget Schermtijd. De toegankelijkheidsservice of apparaatbeheer wordt gebruikt voor gebaren die het scherm vergrendelen, recente apps, snelle instellingen of het aan/uit-menu openen, of een screenshot maken, en de toegankelijkheidsservice maakt een opname van je achtergrond voor vervaging. Die leest geen scherminhoud en niets van wat je typt. Dit staat allemaal uit tot je de functie aanzet.</p>

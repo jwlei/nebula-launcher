@@ -73,7 +73,7 @@
 <li>Tizenhét nyelven</li>
 </ul>
 
-<p>A Nebula a Supernova by tanujnotes független forkja, amely a népszerű Nova Launcher által ihletett nyílt forráskódú indító; a Nebula az eredeti mellé települ. A Nova Launcher a tulajdonosának védjegye; a Nebula nem áll kapcsolatban vele.</p>
+<p>A Nebula a Supernova by tanujnotes független forkja, amely a népszerű Nova Launcher által ihletett nyílt forráskódú indító. A Nova Launcher a tulajdonosának védjegye; a Nebula nem áll kapcsolatban vele.</p>
 
 <p><b>Engedélyek</b></p>
 <p>Névjegyek a kereséshez és a hírfolyamhoz, naptár az eseménykártyához és a Naptár modulhoz, telefon a közvetlen tárcsázás parancsikonjaihoz, értesítési hozzáférés a jelvényekhez és az aktuális lejátszáshoz, használati hozzáférés a Képernyőidő modulhoz. A kisegítő szolgáltatást vagy az eszközadminisztrátort azok a kézmozdulatok használják, amelyek zárolják a képernyőt, megnyitják a legutóbbi alkalmazásokat, a gyorsbeállításokat vagy a bekapcsológomb menüjét, illetve képernyőképet készítenek; a kisegítő szolgáltatás emellett képet készít a háttérképről az elmosáshoz. Nem olvassa a képernyő tartalmát, sem azt, amit beír. Mindezek ki vannak kapcsolva, amíg be nem kapcsolja a funkciót.</p>

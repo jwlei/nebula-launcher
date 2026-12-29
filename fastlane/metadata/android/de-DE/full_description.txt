@@ -73,7 +73,7 @@
 <li>In siebzehn Sprachen</li>
 </ul>
 
-<p>Nebula ist ein unabhängiger Fork von Supernova by tanujnotes, dem Open-Source-Launcher, der vom beliebten Nova Launcher inspiriert ist, und wird neben dem Original installiert. Nova Launcher ist eine Marke ihres Inhabers; Nebula steht in keiner Verbindung dazu.</p>
+<p>Nebula ist ein unabhängiger Fork von Supernova by tanujnotes, dem Open-Source-Launcher, der vom beliebten Nova Launcher inspiriert ist. Nova Launcher ist eine Marke ihres Inhabers; Nebula steht in keiner Verbindung dazu.</p>
 
 <p><b>Berechtigungen</b></p>
 <p>Kontakte für die Suche und den Feed, Kalender für die Terminkarte und das Kalender-Widget, Telefon für Direktwahl-Verknüpfungen, Benachrichtigungszugriff für Badges und die laufende Wiedergabe, Nutzungsdatenzugriff für das Bildschirmzeit-Widget. Der Bedienungshilfen-Dienst oder Geräteadministrator wird für Gesten verwendet, die den Bildschirm sperren, „Letzte Apps“, die Schnelleinstellungen oder das Ein/Aus-Menü öffnen oder einen Screenshot aufnehmen, und der Bedienungshilfen-Dienst nimmt für die Unschärfe ein Bild deines Hintergrunds auf. Er liest keine Bildschirminhalte und nichts, was du eingibst. All das ist aus, bis du die Funktion einschaltest.</p>

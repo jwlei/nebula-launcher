@@ -73,7 +73,7 @@
 <li>På sytten språk</li>
 </ul>
 
-<p>Nebula er en uavhengig fork av Supernova by tanujnotes, startskjermappen med åpen kildekode som er inspirert av den populære Nova Launcher, og installeres ved siden av originalen. Nova Launcher er et varemerke som tilhører eieren; Nebula har ingen tilknytning til det.</p>
+<p>Nebula er en uavhengig fork av Supernova by tanujnotes, startskjermappen med åpen kildekode som er inspirert av den populære Nova Launcher. Nova Launcher er et varemerke som tilhører eieren; Nebula har ingen tilknytning til det.</p>
 
 <p><b>Tillatelser</b></p>
 <p>Kontakter for søk og feeden, kalender for avtalekortet og Kalender-modulen, telefon for snarveier som ringer direkte, varseltilgang for merker og det som spilles av, brukstilgang for Skjermtid-modulen. Tilgjengelighetstjenesten eller enhetsadministrator brukes til bevegelser som låser skjermen, åpner nylige apper, hurtiginnstillinger eller av/på-menyen, eller tar et skjermbilde, og tilgjengelighetstjenesten tar et bilde av bakgrunnen din til uskarphet. Den leser ikke skjerminnhold eller noe du skriver. Alt dette er av til du slår på funksjonen.</p>
