@@ -86,8 +86,8 @@ object RetiredPrefs {
             }
         },
         { p, old ->
-            if (old.on("badge_counts") && BadgeStyle.fromName(p.badgeStyle) == null) {
-                p.copy(badgeStyle = BadgeStyle.NUMERIC.name)
+            if (old.on("badge_counts") && BadgeStyle.fromName(p.badge.badgeStyle) == null) {
+                p.withBadge { copy(badgeStyle = BadgeStyle.NUMERIC.name) }
             } else {
                 p
             }

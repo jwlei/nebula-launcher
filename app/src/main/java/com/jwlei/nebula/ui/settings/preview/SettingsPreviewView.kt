@@ -1177,7 +1177,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val raw = badgeRaw
         if (raw != null) {
             badgeIcon?.setImageDrawable(
-                if (prefs.badges) {
+                if (prefs.badge.badges) {
                     val style = com.jwlei.nebula.ui.BadgeStyle.effective(prefs)
                     val face = if (style == com.jwlei.nebula.ui.BadgeStyle.DYNAMIC) {
                         BadgeLook.samplePicture(badgeLetter, SAMPLE_FACE_PX)
@@ -1788,7 +1788,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         this.folderIcon = image to folderIcon
         // Folder badges: the members' count on the folder's icon.
         image.setImageDrawable(
-            if (prefs.badges && prefs.folders.folderBadges && icons.isNotEmpty()) {
+            if (prefs.badge.badges && prefs.folders.folderBadges && icons.isNotEmpty()) {
                 BadgeLook(prefs, resources.displayMetrics.density).wrap(folderIcon, SAMPLE_COUNT)
             } else {
                 folderIcon

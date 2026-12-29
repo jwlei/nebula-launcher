@@ -3103,7 +3103,7 @@ class SettingsActivity : AppCompatActivity() {
         val apps = viewModel.appsForPicking()
         if (apps.isEmpty()) return
         val every = viewModel.state.value.apps.map(viewModel::hiddenKey).toSet()
-        val stored = viewModel.state.value.prefs.badgeApps
+        val stored = viewModel.state.value.prefs.badge.badgeApps
         val selected = (if (stored.isEmpty()) every else stored).toMutableSet()
         showAppChecklist(
             title = getString(R.string.badged_apps),

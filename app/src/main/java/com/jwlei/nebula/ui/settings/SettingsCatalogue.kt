@@ -18,6 +18,7 @@ import com.jwlei.nebula.data.OwnSettings
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.SearchWindowMode
+import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
@@ -449,7 +450,7 @@ object SettingsCatalogue {
     private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.searchWeb }
 
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
-    private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
+    private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { !OffSwitch.INDICATOR.isOn(it) }
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.hideStatusBar }
     // Nebula: the Home button's action in the style on the home screen.
@@ -1674,7 +1675,7 @@ object SettingsCatalogue {
                     R.string.folder_badges,
                     get = { it.folders.folderBadges },
                     set = { viewModel.set(Pref.folderBadges, it) }
-                ).blockedWhen { R.string.needs_badges.takeUnless { _ -> it.badges } },
+                ).blockedWhen { R.string.needs_badges.takeUnless { _ -> it.badge.badges } },
                 // How it opens first, as that decides which of the rows after
                 // it there are.
                 SettingItem.Header(R.string.group_open_folder)
@@ -1954,14 +1955,14 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_badges),
                 SettingItem.Toggle(
                     R.string.badges,
-                    get = { it.badges },
+                    get = { it.badge.badges },
                     set = { enabled ->
                         viewModel.set(Pref.badges, enabled)
                         if (enabled) actions.onBadgesEnabled()
                     },
                     subtitle = R.string.badges_new_apps
                 ),
-                rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badges }.nested(),
+                rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badge.badges }.nested(),
                 rows.choice(
                     R.string.badge_style, listOf(BadgeStyle.DYNAMIC, BadgeStyle.DOTS, BadgeStyle.NUMERIC),
                     { BadgeStyle.effective(it) }, { EnumLabels.of(it) }
@@ -1980,7 +1981,7 @@ object SettingsCatalogue {
                     R.string.badged_apps,
                     // An empty store means every app.
                     subtitle = { prefs ->
-                        val count = prefs.badgeApps.size
+                        val count = prefs.badge.badgeApps.size
                         if (count == 0) {
                             context.getString(R.string.badged_apps_all)
                         } else {
@@ -1990,14 +1991,14 @@ object SettingsCatalogue {
                     onClick = actions.editBadgedApps
                 ).waitsOn(R.string.badges, badgesOff).nested(),
                 rows.color(
-                    R.string.badge_color, { it.badgeColor },
+                    R.string.badge_color, { it.badge.badgeColor },
                     // Unset, Dots take the app icon's color.
                     subtitle = { prefs ->
-                        if (prefs.badgeColor.isBlank() && BadgeStyle.effective(prefs) == BadgeStyle.DOTS) {
+                        if (prefs.badge.badgeColor.isBlank() && BadgeStyle.effective(prefs) == BadgeStyle.DOTS) {
                             context.getString(R.string.badge_color_icon)
                         } else {
                             colorLabel(
-                                context, prefs.badgeColor, com.jwlei.nebula.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
+                                context, prefs.badge.badgeColor, com.jwlei.nebula.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
                             )
                         }
                     },
@@ -2007,42 +2008,42 @@ object SettingsCatalogue {
                 }.waitsOn(R.string.badges, badgesOff).nested(),
                 // The number's own look, laid out under the style.
                 rows.color(
-                    R.string.badge_number_color, { it.badgeTextColor }
+                    R.string.badge_number_color, { it.badge.badgeTextColor }
                 ) { viewModel.set(Pref.badgeTextColor, it) }.hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) != BadgeStyle.NUMERIC)
                 }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Slider(
                     R.string.badge_corner,
                     min = 0, max = com.jwlei.nebula.data.BadgeLimits.CORNER_ROUND,
-                    get = { it.badgeCornerRadius },
+                    get = { it.badge.badgeCornerRadius },
                     set = { viewModel.set(Pref.badgeCornerRadius, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { prefs, value -> prefs.copy(badgeCornerRadius = value) }
+                    preview = { prefs, value -> prefs.withBadge { copy(badgeCornerRadius = value) } }
                 ).hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) != BadgeStyle.NUMERIC)
                 }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Toggle(
                     R.string.badge_outline_named,
-                    get = { it.badgeOutline },
+                    get = { it.badge.badgeOutline },
                     set = { viewModel.set(Pref.badgeOutline, it) }
                 ).waitsOn(R.string.badges, badgesOff).nested(),
                 rows.choice(
                     R.string.badge_position, BadgePosition.entries,
-                    { it.badgePosition }, { EnumLabels.of(it) }
+                    { it.badge.badgePosition }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.badgePosition, it) }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Toggle(
                     R.string.badge_on_corner,
-                    get = { it.badgeOnCorner },
+                    get = { it.badge.badgeOnCorner },
                     set = { viewModel.set(Pref.badgeOnCorner, it) },
                     subtitle = R.string.badge_on_corner_summary
                 ).waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Slider(
                     R.string.badge_size,
                     min = 60, max = 160,
-                    get = { (it.badgeScale * 100f).roundToInt() },
+                    get = { (it.badge.badgeScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.badgeScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(badgeScale = v / 100f) }
+                    preview = { p, v -> p.withBadge { copy(badgeScale = v / 100f) } }
                 ).waitsOn(R.string.badges, badgesOff).nested(),
                 // Test notification badge: a badge to look at without
                 // waiting for a message.
@@ -2052,7 +2053,7 @@ object SettingsCatalogue {
                     // may leave out: it says so, or badges look broken.
                     subtitle = { prefs ->
                         val settings = OwnSettings.key(context, viewModel.appCatalog().ownSerial)
-                        val badged = com.jwlei.nebula.ui.BadgedApps.shows(prefs.badgeApps, settings)
+                        val badged = com.jwlei.nebula.ui.BadgedApps.shows(prefs.badge.badgeApps, settings)
                         context.getString(if (badged) R.string.badge_test_summary else R.string.badge_test_not_badged)
                     },
                     onClick = actions.postTestBadge

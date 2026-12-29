@@ -1,5 +1,6 @@
 package com.jwlei.nebula.onboarding
 
+import com.jwlei.nebula.data.BadgePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
@@ -45,7 +46,7 @@ class UpdateGuideTest {
 
     @Test
     fun `badges need notification access`() {
-        val badges = LauncherPrefs(badges = true)
+        val badges = LauncherPrefs(badge = BadgePrefs(badges = true))
         assertEquals(listOf(Step.HOME, Step.NOTIFICATIONS), state(badges).steps)
         assertEquals(listOf(Step.HOME), state(badges, phone = phone(Step.NOTIFICATIONS)).steps)
     }
@@ -76,7 +77,9 @@ class UpdateGuideTest {
 
     @Test
     fun `the steps come in one order, device admin after accessibility`() {
-        val all = LauncherPrefs(badges = true, homeButtonAction = "RECENTS", lockMethod = LockMethod.DEVICE_ADMIN)
+        val all = LauncherPrefs(
+            badge = BadgePrefs(badges = true), homeButtonAction = "RECENTS", lockMethod = LockMethod.DEVICE_ADMIN
+        )
         assertEquals(listOf(Step.HOME, Step.NOTIFICATIONS, Step.ACCESSIBILITY, Step.DEVICE_ADMIN), state(all).steps)
     }
 

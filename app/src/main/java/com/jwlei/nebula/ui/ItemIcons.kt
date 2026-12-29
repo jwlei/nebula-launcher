@@ -53,7 +53,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val paused = PausedIcon.of(icon, viewModel.state.value, userSerial, packageName)
         val shown = if (shortcutId == null) withLock(paused, prefs, "$userSerial/$packageName/$className") else paused
         val target = packageName
-            ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
+            ?.takeIf { prefs.badge.badges && badgeAllowed(prefs, it, className, userSerial) }
             ?.let { badgeTarget(it, userSerial, shortcutId, className) }
         // Nebula: one just gone is still drawn, on its way out (BadgePops).
         val held = BadgePops.shown(listOfNotNull(target), NebulaNotificationListener.badgeState.value)
@@ -82,7 +82,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // counts on it. Whichever Badged apps are picked: it came after them.
     fun isNew(packageName: String?, className: String?, userSerial: Long): Boolean {
         val state = viewModel.state.value
-        return state.prefs.badges && "$userSerial/$packageName/${className.orEmpty()}" in state.unopened
+        return state.prefs.badge.badges && "$userSerial/$packageName/${className.orEmpty()}" in state.unopened
     }
 
     private fun withNewDot(icon: Drawable?, packageName: String?, className: String?, userSerial: Long): Drawable? {
@@ -102,7 +102,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         packageName: String,
         className: String?,
         userSerial: Long
-    ): Boolean = BadgedApps.shows(prefs.badgeApps, "$userSerial/$packageName/${className.orEmpty()}")
+    ): Boolean = BadgedApps.shows(prefs.badge.badgeApps, "$userSerial/$packageName/${className.orEmpty()}")
 
     // className: a drawer shortcut's names it (DrawerShortcuts).
     private fun badgeTarget(
@@ -117,7 +117,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // badge allowlist; none unless folder badges are on.
     private fun folderTargets(folder: LauncherItem): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folders.folderBadges) return emptyList()
+        if (!prefs.badge.badges || !prefs.folders.folderBadges) return emptyList()
         return viewModel.folderLeaves(folder.id).mapNotNull { member ->
             member.packageName
                 ?.takeIf { badgeAllowed(prefs, it, member.className, member.userSerial) }
@@ -132,7 +132,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // what withBadge draws on them, for a screen reader to say.
     fun badgeCount(packageName: String, className: String?, userSerial: Long): Int {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !badgeAllowed(prefs, packageName, className, userSerial)) return 0
+        if (!prefs.badge.badges || !badgeAllowed(prefs, packageName, className, userSerial)) return 0
         val target = badgeTarget(packageName, userSerial, null, className)
         return NebulaNotificationListener.badgeState.value.count(target)
     }
@@ -159,7 +159,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     private fun folderTargets(members: List<LaunchableApp>): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folders.folderBadges) return emptyList()
+        if (!prefs.badge.badges || !prefs.folders.folderBadges) return emptyList()
         return members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
                 badgeTarget(app.packageName, app.userSerial, null, app.className)

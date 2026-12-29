@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.onboarding.OnboardingChoices
@@ -171,7 +172,7 @@ class ColorPresetsTest {
             val worn = LauncherPrefs().wearing(preset)
             assertTrue(ColorPresets.isUntouched(worn), "$preset")
             assertFalse(ColorPresets.isUntouched(worn.withLabels { copy(labelColor = "#FFFF0000") }), "$preset")
-            assertFalse(ColorPresets.isUntouched(worn.copy(badgeColor = "#FF00FF00")), "$preset")
+            assertFalse(ColorPresets.isUntouched(worn.withBadge { copy(badgeColor = "#FF00FF00") }), "$preset")
         }
     }
 

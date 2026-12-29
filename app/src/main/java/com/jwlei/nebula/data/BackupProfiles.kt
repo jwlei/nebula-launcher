@@ -45,10 +45,10 @@ internal class BackupProfiles(private val here: ProfileKeys) {
         .copy(
             hiddenApps = prefs.hiddenApps.mapTo(LinkedHashSet(), here::key),
             lockedApps = prefs.lockedApps.mapTo(LinkedHashSet(), here::key),
-            badgeApps = prefs.badgeApps.mapTo(LinkedHashSet(), here::key),
             gestureBindings = bindings(prefs.gestureBindings),
             homeButtonAction = here.binding(prefs.homeButtonAction)
         )
+        .withBadge { copy(badgeApps = prefs.badge.badgeApps.mapTo(LinkedHashSet(), here::key)) }
         .withDrawer {
             copy(
                 drawerGroups = prefs.drawer.drawerGroups.mapTo(LinkedHashSet(), ::group),

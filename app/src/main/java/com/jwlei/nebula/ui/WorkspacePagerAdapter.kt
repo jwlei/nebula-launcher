@@ -441,7 +441,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // A rotation changes the padding and the cell arithmetic below,
             // and nothing in the prefs announces it.
             "${host.landscape()}|" +
-            "${prefs.folders.folderPreviewStyle}|${prefs.badgeColor},${prefs.badgePosition},${prefs.badgeScale}|" +
+            "${prefs.folders.folderPreviewStyle}|${prefs.badge.badgeColor},${prefs.badge.badgePosition},${prefs.badge.badgeScale}|" +
             // Folder icon appearance: the dock's signature takes every pref,
             // and without these a page kept its old plates until a restart.
             "${prefs.folders.folderIconShape},${prefs.folders.folderIconOutline}," +
@@ -454,14 +454,14 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             "${prefs.folders.folderColumns},${prefs.folders.folderMode}," +
             "${prefs.folders.folderIconScale},${prefs.folders.folderMatchDesktop}," +
             "${prefs.styleConfig}|" +
-            "${prefs.badgeTextColor},${prefs.badgeCornerRadius},${prefs.badgeOutline},${prefs.badgeOnCorner}|" +
+            "${prefs.badge.badgeTextColor},${prefs.badge.badgeCornerRadius},${prefs.badge.badgeOutline},${prefs.badge.badgeOnCorner}|" +
             // The rest of the badge settings belong here too. They were
             // missing, and the only thing that applied them was the badge
             // collector rebuilding the world on every return to home - so
             // once that collector started diffing, a toggle flipped in
             // Settings stopped showing up at all.
-            "${prefs.badges},${BadgeStyle.effective(prefs)},${prefs.folders.folderBadges}|" +
-            "${prefs.badgeApps.sorted().joinToString(",")}|" +
+            "${prefs.badge.badges},${BadgeStyle.effective(prefs)},${prefs.folders.folderBadges}|" +
+            "${prefs.badge.badgeApps.sorted().joinToString(",")}|" +
             "${state.iconGeneration}"
     }
 

@@ -230,7 +230,7 @@ class ThemeFilesTest {
         assertEquals("#FF445566", after.labels.labelColor)
         assertEquals(0.55f, after.dock.dockBgOpacity)
         assertEquals(mine.dock.dockBgStyle, after.dock.dockBgStyle)
-        assertEquals(mine.badgeColor, after.badgeColor)
+        assertEquals(mine.badge.badgeColor, after.badge.badgeColor)
     }
 
     @Test

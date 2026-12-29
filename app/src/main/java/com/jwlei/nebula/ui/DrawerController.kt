@@ -4376,9 +4376,9 @@ class DrawerController(
             prefs.labels.labelFont, prefs.labels.labelShadowColor, prefs.labels.labelShadowStrength,
             prefs.labels.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labels.labelConfig, prefs.drawer.drawerLabels,
-            prefs.badges, prefs.badgeStyle, prefs.badgeApps,
-            prefs.badgeColor, prefs.badgePosition, prefs.badgeScale, prefs.badgeTextColor,
-            prefs.badgeCornerRadius, prefs.badgeOutline, prefs.badgeOnCorner
+            prefs.badge.badges, prefs.badge.badgeStyle, prefs.badge.badgeApps,
+            prefs.badge.badgeColor, prefs.badge.badgePosition, prefs.badge.badgeScale, prefs.badge.badgeTextColor,
+            prefs.badge.badgeCornerRadius, prefs.badge.badgeOutline, prefs.badge.badgeOnCorner
         ).joinToString("/")
 
     // A launch was recorded while open - most often from the drawer itself,
@@ -4499,7 +4499,7 @@ class DrawerController(
     // Nebula: on every state, as an app joining a tab doesn't rebuild the bar.
     private fun drawTabDots(state: LauncherUiState) {
         val tabs = binding.drawerTabs
-        val unopened = if (state.prefs.badges) state.unopened else emptySet()
+        val unopened = if (state.prefs.badge.badges) state.unopened else emptySet()
         val inFolder by lazy(LazyThreadSafetyMode.NONE) { viewModel.offMainList() }
         val dotted = TabDots.on((0 until tabs.tabCount).map { tabs.getTabAt(it)?.tag }, unopened) { tab ->
             appsForTab(tab).filterNot { tab == null && inFolder(GroupPick.App(it)) }.map(viewModel::hiddenKey)

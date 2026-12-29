@@ -394,7 +394,7 @@ internal object SearchModel {
         row(R.string.folder_own_styles_reset).searchableBy(R.string.folder_own_styles_keywords)
     )
 
-    private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
+    private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
 
     private val icons: List<SettingItem> = listOf(
         label(R.string.group_icons),

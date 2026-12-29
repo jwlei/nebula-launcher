@@ -82,13 +82,15 @@ class BackupProfilesTest {
             .withGesture(dockWork, IconGesture.UP, "com.mail/Main@10", "Mail")
         val opens = GestureBinding(GestureAction.LAUNCH_APP, "com.mail/Main@10", "Mail")
         val stored = LauncherPrefs(
+            badge = BadgePrefs(
+                badgeApps = setOf(work)
+            ),
             drawer = DrawerPrefs(
                 drawerGroups = setOf(DrawerGroup("Work", setOf(work, mine, "folder:f1")).encode()),
                 drawerExtras = DrawerExtras(dock = dock).withOrder(null, listOf(mine, work)).encode()
             ),
             hiddenApps = setOf(work, mine),
             lockedApps = setOf(work),
-            badgeApps = setOf(work),
             gestureBindings = setOf(GestureDefaults.encode(Gesture.PINCH_IN, opens), "SWIPE_UP:OPEN_SETTINGS"),
             homeButtonAction = GestureDefaults.encodeBinding(opens)
         )
@@ -98,7 +100,7 @@ class BackupProfilesTest {
         val after = moved(prefs = prefs).prefs
         val workHere = "12/com.mail/Main"
         assertEquals(setOf(workHere, mine), after.hiddenApps)
-        assertEquals(setOf(workHere) to setOf(workHere), after.lockedApps to after.badgeApps)
+        assertEquals(setOf(workHere) to setOf(workHere), after.lockedApps to after.badge.badgeApps)
         assertEquals(
             setOf(workHere, mine, "folder:f1"), DrawerGroup.decode(after.drawer.drawerGroups.single())?.members
         )

@@ -29,7 +29,7 @@ enum class BadgeStyle {
 
         // "" is DOTS; the old counts flag was carried in (RetiredPrefs).
         fun effective(prefs: com.jwlei.nebula.data.LauncherPrefs): BadgeStyle =
-            fromName(prefs.badgeStyle) ?: DOTS
+            fromName(prefs.badge.badgeStyle) ?: DOTS
     }
 }
 

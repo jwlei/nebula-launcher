@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings.preview
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.ui.MenuAnimation
 import com.jwlei.nebula.ui.MenuHintLook
 import kotlin.test.Test
@@ -53,8 +54,10 @@ class PreviewMenuHintTest {
         assertTrue(animates(rows))
         // Drawn again as it is.
         assertTrue(animates(rows))
-        assertFalse(animates(rows.copy(badges = !rows.badges)))
-        assertFalse(animates(rows.copy(badges = !rows.badges, popupActionIcons = true)))
+        assertFalse(animates(rows.withBadge { copy(badges = !rows.badge.badges) }))
+        assertFalse(animates(rows
+            .copy(popupActionIcons = true)
+            .withBadge { copy(badges = !rows.badge.badges) }))
         assertFalse(animates(null))
     }
 
@@ -67,7 +70,9 @@ class PreviewMenuHintTest {
         assertEquals(0, changedBy(bar))
         assertEquals(R.string.popup_action_icons, changedBy(bar.copy(popupActionIcons = true)))
         // What the menu does, not how it looks.
-        assertEquals(0, changedBy(bar.copy(popupActionIcons = true, badges = !bar.badges)))
+        assertEquals(0, changedBy(bar
+            .copy(popupActionIcons = true)
+            .withBadge { copy(badges = !bar.badge.badges) }))
         val rows = DrawerExtras.with(prefs) { copy(menuAnimation = MenuAnimation.ROWS) }
         assertEquals(0, changedBy(null))
         assertEquals(0, changedBy(prefs))

@@ -305,16 +305,16 @@ class AppDrawerAdapter(
         // rebind here, exactly like a label setting. Nothing did this before:
         // the badge collector's rebuild-on-every-onStart happened to cover it.
         val badgeStyleChanged = prefs != null && (
-            labelPrefs?.badges != prefs.badges ||
-                labelPrefs?.badgeStyle != prefs.badgeStyle ||
-                labelPrefs?.badgeApps != prefs.badgeApps ||
-                labelPrefs?.badgeColor != prefs.badgeColor ||
-                labelPrefs?.badgePosition != prefs.badgePosition ||
-                labelPrefs?.badgeScale != prefs.badgeScale ||
-                labelPrefs?.badgeTextColor != prefs.badgeTextColor ||
-                labelPrefs?.badgeCornerRadius != prefs.badgeCornerRadius ||
-                labelPrefs?.badgeOutline != prefs.badgeOutline ||
-                labelPrefs?.badgeOnCorner != prefs.badgeOnCorner ||
+            labelPrefs?.badge?.badges != prefs.badge.badges ||
+                labelPrefs?.badge?.badgeStyle != prefs.badge.badgeStyle ||
+                labelPrefs?.badge?.badgeApps != prefs.badge.badgeApps ||
+                labelPrefs?.badge?.badgeColor != prefs.badge.badgeColor ||
+                labelPrefs?.badge?.badgePosition != prefs.badge.badgePosition ||
+                labelPrefs?.badge?.badgeScale != prefs.badge.badgeScale ||
+                labelPrefs?.badge?.badgeTextColor != prefs.badge.badgeTextColor ||
+                labelPrefs?.badge?.badgeCornerRadius != prefs.badge.badgeCornerRadius ||
+                labelPrefs?.badge?.badgeOutline != prefs.badge.badgeOutline ||
+                labelPrefs?.badge?.badgeOnCorner != prefs.badge.badgeOnCorner ||
                 labelPrefs?.folders?.folderBadges != prefs.folders.folderBadges
             )
         if (this.iconScale == iconScale && this.showLabels == showLabels &&

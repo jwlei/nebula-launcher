@@ -14,6 +14,7 @@ import androidx.core.graphics.createBitmap
 import com.jwlei.nebula.data.BadgeLimits
 import com.jwlei.nebula.data.IconThread
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.notification.BadgeFace
 import com.jwlei.nebula.runLogged
 
@@ -28,19 +29,19 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
         val spec = BadgeSpec(
             style = style,
             color = colorFor(style, prefs, iconColor),
-            position = prefs.badgePosition,
-            scale = prefs.badgeScale,
-            textColor = LabelStyler.parseColor(prefs.badgeTextColor, BadgeDrawable.DEFAULT_TEXT_COLOR),
-            cornerFraction = prefs.badgeCornerRadius / BadgeLimits.CORNER_ROUND.toFloat(),
-            outline = prefs.badgeOutline,
-            onCorner = prefs.badgeOnCorner
+            position = prefs.badge.badgePosition,
+            scale = prefs.badge.badgeScale,
+            textColor = LabelStyler.parseColor(prefs.badge.badgeTextColor, BadgeDrawable.DEFAULT_TEXT_COLOR),
+            cornerFraction = prefs.badge.badgeCornerRadius / BadgeLimits.CORNER_ROUND.toFloat(),
+            outline = prefs.badge.badgeOutline,
+            onCorner = prefs.badge.badgeOnCorner
         )
         return BadgeDrawable(icon, count, spec, density, face)
     }
 
     // Nebula: the dot of an app not opened yet, in every style: it counts nothing.
     fun newDot(icon: Drawable, iconColor: Int? = null): BadgeDrawable =
-        BadgeLook(prefs.copy(badgeStyle = BadgeStyle.DOTS.name), density).wrap(icon, 1, iconColor)
+        BadgeLook(prefs.withBadge { copy(badgeStyle = BadgeStyle.DOTS.name) }, density).wrap(icon, 1, iconColor)
             .also { it.marksNew = true }
 
     companion object {
@@ -60,7 +61,7 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
         // A set badge color wins for Dots and Numeric; unset, Dots take the
         // icon's color as on Android 8+ and Numeric stays red.
         fun colorFor(style: BadgeStyle, prefs: LauncherPrefs, iconColor: Int?): Int {
-            val chosen = prefs.badgeColor.takeIf { it.isNotBlank() }
+            val chosen = prefs.badge.badgeColor.takeIf { it.isNotBlank() }
                 ?.let { LabelStyler.parseColor(it, BadgeDrawable.DEFAULT_BADGE_COLOR) }
             return when (style) {
                 BadgeStyle.NUMERIC -> chosen ?: BadgeDrawable.DEFAULT_BADGE_COLOR

@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.BadgePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,7 +29,7 @@ class SearchHeadsTest {
         toggle(10),
         SettingItem.Header(18),
         toggle(11).searchableBy(WORDS)
-    ) + (12..16).map { toggle(it).waitsOn(11) { !it.badges }.nested() } + toggle(17).waitsOn(11) { !it.badges }
+    ) + (12..16).map { toggle(it).waitsOn(11) { !it.badge.badges }.nested() } + toggle(17).waitsOn(11) { !it.badge.badges }
 
     // As on Dock: every row waits on the page's switch, none is nested under it.
     private val dock: List<SettingItem> = listOf(toggle(20)) +
@@ -77,8 +78,8 @@ class SearchHeadsTest {
             listOf("Badge style", "Badge color", "Badge number color", "Badge corner radius", "Badge position"),
             shown.subList(1, 6)
         )
-        assertEquals(shown.toSet(), found("badges", LauncherPrefs(badges = true)).toSet())
-        assertEquals("Notification badges", found("badges", LauncherPrefs(badges = true)).first())
+        assertEquals(shown.toSet(), found("badges", LauncherPrefs(badge = BadgePrefs(badges = true))).toSet())
+        assertEquals("Notification badges", found("badges", LauncherPrefs(badge = BadgePrefs(badges = true))).first())
     }
 
     @Test

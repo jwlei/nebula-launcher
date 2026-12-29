@@ -91,6 +91,11 @@ class BackupRoundTripTest {
             labelSingleLine = false,
             labelEvenRows = true
         ),
+        badge = BadgePrefs(
+            badges = true,
+            badgeStyle = "DYNAMIC",
+            badgeApps = setOf("0/com.a/com.a.Main")
+        ),
         drawer = DrawerPrefs(
             drawerGroups = setOf("Games|0/com.a/com.a.Main"),
             drawerRows = 4,
@@ -158,9 +163,6 @@ class BackupRoundTripTest {
         widgetPrecision = 4,
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
-        badges = true,
-        badgeStyle = "DYNAMIC",
-        badgeApps = setOf("0/com.a/com.a.Main"),
         lockMethod = LockMethod.DEVICE_ADMIN,
         hiddenApps = setOf("0/com.a/com.a.Main"),
         gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS", "DOUBLE_TAP:LOCK_SCREEN"),

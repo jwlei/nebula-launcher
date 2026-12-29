@@ -2,7 +2,6 @@ package com.jwlei.nebula.data
 
 import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
-import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.NavBarButtons
@@ -238,11 +237,7 @@ data class LauncherPrefs(
     val folders: FolderPrefs = FolderPrefs(),
     val icons: IconPrefs = IconPrefs(),
     val labels: LabelPrefs = LabelPrefs(),
-    val badges: Boolean = false,
-    // DOTS/NUMERIC/DYNAMIC; "" is DOTS.
-    val badgeStyle: String = "",
-    // Empty = badges on every app; else only these "userSerial/pkg/cls" keys.
-    val badgeApps: Set<String> = emptySet(),
+    val badge: BadgePrefs = BadgePrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
@@ -261,17 +256,6 @@ data class LauncherPrefs(
     val swipeDownHaptic: Boolean = true,
     // Screen-lock mechanism: ACCESSIBILITY (default), DEVICE_ADMIN or ROOT.
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
-    val badgeColor: String = "",
-    val badgePosition: BadgePosition = BadgePosition.TOP_RIGHT,
-    val badgeScale: Float = 1f,
-    // Numeric dots' number color; "" = white.
-    val badgeTextColor: String = "",
-    // Numeric dots' corners, 0 = square .. 100 = round (Corner radius).
-    val badgeCornerRadius: Int = BadgeLimits.CORNER_ROUND,
-    // A thin dark ring around every badge (Outline).
-    val badgeOutline: Boolean = true,
-    // The badge centred near the icon's corner, half outside it (#250).
-    val badgeOnCorner: Boolean = false,
     // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
     val popupBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind the home screen's search bar, 0 =

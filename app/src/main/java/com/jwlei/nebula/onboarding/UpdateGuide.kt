@@ -89,7 +89,7 @@ internal object UpdateGuide {
     fun stateAfterUpdate(prefs: LauncherPrefs, model: LauncherModel, phone: Phone) = UpdateGuideState(
         wasHome = Step.HOME !in phone.done && model.items.isNotEmpty(),
         hadNotificationAccess = Step.NOTIFICATIONS !in phone.done &&
-            (Step.NOTIFICATIONS in phone.listed || prefs.badges),
+            (Step.NOTIFICATIONS in phone.listed || prefs.badge.badges),
         hadAccessibility = Step.ACCESSIBILITY !in phone.done &&
             (Step.ACCESSIBILITY in phone.listed || usesService(prefs, model, phone)),
         hadDeviceAdmin = Step.DEVICE_ADMIN !in phone.done && prefs.lockMethod == LockMethod.DEVICE_ADMIN

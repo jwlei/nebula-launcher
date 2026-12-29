@@ -1426,7 +1426,7 @@ class LauncherActivity :
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Nebula: nothing is read for a home screen that shows none.
                 launch {
-                    viewModel.state.map { it.loaded && (it.prefs.badges || it.prefs.popupNotifications) }
+                    viewModel.state.map { it.loaded && (it.prefs.badge.badges || it.prefs.popupNotifications) }
                         .distinctUntilChanged().collect(NebulaNotificationListener::follow)
                 }
                 // Nebula: the first after each start came while the launcher
@@ -1448,7 +1448,7 @@ class LauncherActivity :
                     // return-home animation.
                     if (previous == badges) return@collect
                     val prefs = viewModel.state.value.prefs
-                    if (!prefs.badges) return@collect
+                    if (!prefs.badge.badges) return@collect
                     val changed = BadgeDiff.changedKeys(previous?.counts.orEmpty(), badges.counts).toMutableSet()
                     // One chat read as another gets a message: the app's
                     // count is the same, its shortcuts' aren't (#388).
@@ -1479,7 +1479,8 @@ class LauncherActivity :
         redrawApps(ChangedApps(icons = false, onFolders = prefs.folders.folderBadges) { pkg, className, userSerial ->
             // Per-app badge filter: an item excluded there never shows one,
             // so its count moving changes nothing on screen.
-            val mayShow = prefs.badgeApps.isEmpty() || "$userSerial/$pkg/${className.orEmpty()}" in prefs.badgeApps
+            val mayShow =
+                prefs.badge.badgeApps.isEmpty() || "$userSerial/$pkg/${className.orEmpty()}" in prefs.badge.badgeApps
             val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
             mayShow && "${user.hashCode()}/$pkg" in changed
         })
@@ -1875,7 +1876,7 @@ class LauncherActivity :
         if (::feed.isInitialized) feed.setInFront(true)
         // A listener with access but no connection a while after start is
         // one the system dropped: no badge would ever come (#344).
-        if (viewModel.state.value.prefs.badges) {
+        if (viewModel.state.value.prefs.badge.badges) {
             binding.root.postDelayed({
                 NebulaNotificationListener.rebindIfDropped(applicationContext)
             }, LISTENER_REBIND_CHECK_MS)
@@ -3321,7 +3322,7 @@ class LauncherActivity :
                     }
                     renderDock(state)
                     redrawChangedIcons(state)
-                    if (last != null && state.prefs.badges) redrawNewDots(last.unopened, state.unopened)
+                    if (last != null && state.prefs.badge.badges) redrawNewDots(last.unopened, state.unopened)
                     runExternalAction()
                     finePositionAsk.run()
                 }

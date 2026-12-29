@@ -3,6 +3,7 @@
 
 package com.jwlei.nebula.data
 
+import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerPageEffect
 import com.jwlei.nebula.ui.DrawerSort
@@ -406,6 +407,27 @@ data class LabelPrefs(
     val labelEvenRows: Boolean = false
 )
 
+// Notification badges.
+@Serializable
+data class BadgePrefs(
+    val badges: Boolean = false,
+    // DOTS/NUMERIC/DYNAMIC; "" is DOTS.
+    val badgeStyle: String = "",
+    // Empty = badges on every app; else only these "userSerial/pkg/cls" keys.
+    val badgeApps: Set<String> = emptySet(),
+    val badgeColor: String = "",
+    val badgePosition: BadgePosition = BadgePosition.TOP_RIGHT,
+    val badgeScale: Float = 1f,
+    // Numeric dots' number color; "" = white.
+    val badgeTextColor: String = "",
+    // Numeric dots' corners, 0 = square .. 100 = round (Corner radius).
+    val badgeCornerRadius: Int = BadgeLimits.CORNER_ROUND,
+    // A thin dark ring around every badge (Outline).
+    val badgeOutline: Boolean = true,
+    // The badge centred near the icon's corner, half outside it (#250).
+    val badgeOnCorner: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -423,3 +445,5 @@ inline fun LauncherPrefs.withFolders(change: FolderPrefs.() -> FolderPrefs): Lau
 inline fun LauncherPrefs.withIcons(change: IconPrefs.() -> IconPrefs): LauncherPrefs = copy(icons = icons.change())
 
 inline fun LauncherPrefs.withLabels(change: LabelPrefs.() -> LabelPrefs): LauncherPrefs = copy(labels = labels.change())
+
+inline fun LauncherPrefs.withBadge(change: BadgePrefs.() -> BadgePrefs): LauncherPrefs = copy(badge = badge.change())

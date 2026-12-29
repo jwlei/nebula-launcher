@@ -32,7 +32,7 @@ class GreyedRowTest {
 
     @Before
     fun turnBadgesOff() = runBlocking {
-        badges = preferences.snapshot().badges
+        badges = preferences.snapshot().badge.badges
         preferences.set(Pref.badges, false)
     }
 
