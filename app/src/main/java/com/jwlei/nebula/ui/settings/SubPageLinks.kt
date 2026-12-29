@@ -73,7 +73,9 @@ class SubPageLinks(
     fun feedBar(): SettingItem = SettingItem.SectionLink(
         R.string.feed_search_bar,
         icon = R.drawable.ic_settings_search,
-        subtitle = { if (it.feedEnabled && it.feedShowSearch) context.getString(R.string.mode_on) else off() },
+        subtitle = {
+            if (it.feed.feedEnabled && it.feed.feedShowSearch) context.getString(R.string.mode_on) else off()
+        },
         onClick = { actions.showSurface(R.string.settings_section_feed, R.string.feed_search_show) }
     )
 

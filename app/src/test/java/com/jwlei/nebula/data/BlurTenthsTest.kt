@@ -34,10 +34,12 @@ class BlurTenthsTest {
 
     @Test
     fun `a backup in percents reads as tenths, capped at the maximum`() {
-        val prefs = BlurTenths.fromPercent(LauncherPrefs(menu = MenuPrefs(popupBgBlur = 7), feedBgBlur = 400))
+        val prefs = BlurTenths.fromPercent(
+            LauncherPrefs(menu = MenuPrefs(popupBgBlur = 7), feed = FeedPrefs(feedBgBlur = 400))
+        )
 
         assertEquals(70, prefs.menu.popupBgBlur)
-        assertEquals(Pref.BG_BLUR_MAX, prefs.feedBgBlur)
+        assertEquals(Pref.BG_BLUR_MAX, prefs.feed.feedBgBlur)
     }
 
     @Test

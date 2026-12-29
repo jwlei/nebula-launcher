@@ -51,13 +51,13 @@ object ColorReset {
         PrefWrite(Pref.pageIndicatorColor, plain.home.pageIndicatorColor),
         PrefWrite(Pref.drawerScrubberColor, plain.drawer.drawerScrubberColor),
         PrefWrite(Pref.drawerAlphabetColor, plain.drawer.drawerAlphabetColor),
-        PrefWrite(Pref.feedShadeColor, plain.feedShadeColor),
+        PrefWrite(Pref.feedShadeColor, plain.feed.feedShadeColor),
         PrefWrite(Pref.dockBgOpacity, plain.dock.dockBgOpacity),
         PrefWrite(Pref.drawerBgOpacity, plain.drawer.drawerBgOpacity),
         PrefWrite(Pref.drawerBgDim, plain.drawer.drawerBgDim),
         PrefWrite(Pref.folderGlassBlur, plain.folders.folderGlassBlur),
         PrefWrite(Pref.folderBehindBlur, plain.folders.folderBehindBlur),
-        PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
+        PrefWrite(Pref.feedBgBlur, plain.feed.feedBgBlur)
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
     } + DrawerFolderBlur.writes(prefs, DrawerFolderBlur.with(prefs, null)) + labelShadows(prefs)

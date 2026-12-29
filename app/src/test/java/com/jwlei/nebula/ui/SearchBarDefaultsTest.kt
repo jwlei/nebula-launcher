@@ -24,7 +24,7 @@ class SearchBarDefaultsTest {
     fun theFeedBarStartsWithTheDateAndSettings() {
         assertEquals(
             listOf(SearchBarChip.DATE, SearchBarChip.SETTINGS),
-            SearchBarButtons.decode(LauncherPrefs().feedBarButtons)
+            SearchBarButtons.decode(LauncherPrefs().feed.feedBarButtons)
         )
     }
 

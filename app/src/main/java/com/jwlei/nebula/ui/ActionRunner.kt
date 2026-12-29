@@ -146,7 +146,7 @@ class ActionRunner(
                 true
             }
             GestureAction.OPEN_FEED -> {
-                if (viewModel.state.value.prefs.feedEnabled) {
+                if (viewModel.state.value.prefs.feed.feedEnabled) {
                     host.openFeed()
                 } else {
                     Toast.makeText(activity, R.string.feed_disabled_hint, Toast.LENGTH_SHORT).show()

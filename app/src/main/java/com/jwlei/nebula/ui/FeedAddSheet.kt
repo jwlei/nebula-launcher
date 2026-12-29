@@ -43,7 +43,7 @@ object FeedAddSheet {
             switch.setOnCheckedChangeListener { _, checked -> set(checked) }
             row.setOnClickListener { switch.toggle() }
         }
-        ready(binding.readyMedia, binding.readyMediaSwitch, prefs.feedShowMedia) {
+        ready(binding.readyMedia, binding.readyMediaSwitch, prefs.feed.feedShowMedia) {
             viewModel.set(Pref.feedShowMedia, it)
             if (it) {
                 PermissionPrompts.explainNotificationAccess(
@@ -51,11 +51,11 @@ object FeedAddSheet {
                 )
             }
         }
-        ready(binding.readyCalendar, binding.readyCalendarSwitch, prefs.feedShowCalendar) {
+        ready(binding.readyCalendar, binding.readyCalendarSwitch, prefs.feed.feedShowCalendar) {
             viewModel.set(Pref.feedShowCalendar, it)
             if (it) requestCalendar()
         }
-        ready(binding.readyContacts, binding.readyContactsSwitch, prefs.feedShowContacts) {
+        ready(binding.readyContacts, binding.readyContactsSwitch, prefs.feed.feedShowContacts) {
             viewModel.set(Pref.feedShowContacts, it)
             if (it) requestContacts()
         }

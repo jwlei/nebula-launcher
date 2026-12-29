@@ -43,7 +43,7 @@ internal object BlurredFinish {
         if (prefs.folders.folderGlass == IconGlass.CLEAR && prefs.folders.folderGlassBlur == BLUR) {
             addAll(folder(plain.folders.folderGlass, plain.folders.folderGlassBlur))
         }
-        if (prefs.feedBgBlur == BLUR) addAll(feed(plain.feedBgBlur))
+        if (prefs.feed.feedBgBlur == BLUR) addAll(feed(plain.feed.feedBgBlur))
     }
 
     private fun drawer(blur: Int, opacity: Float) =

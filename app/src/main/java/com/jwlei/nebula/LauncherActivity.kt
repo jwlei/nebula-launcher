@@ -2441,7 +2441,7 @@ class LauncherActivity :
     // first page, no wrap-around, above the dock, nothing else armed.
     private fun feedPullAllowed(x: Float, y: Float): Boolean {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.feedEnabled) return false
+        if (!prefs.feed.feedEnabled) return false
         if (prefs.home.infiniteScroll && workspaceAdapter.realPageCount > 1) return false
         if (workspaceAdapter.realPage(binding.workspacePager.currentItem) != 0) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
@@ -4496,7 +4496,7 @@ class LauncherActivity :
         // Nebula: signed by Settings (OwnIntents), as any app can start this.
         if (takeAddFeedWidget(intent)) {
             com.jwlei.nebula.ui.OpenDialogs.dismissAll(this)
-            if (viewModel.state.value.prefs.feedEnabled) feed.open()
+            if (viewModel.state.value.prefs.feed.feedEnabled) feed.open()
             cards.addWidget()
             return
         }

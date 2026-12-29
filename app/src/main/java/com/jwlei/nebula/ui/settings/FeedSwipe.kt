@@ -30,7 +30,7 @@ internal object FeedSwipe {
 
     // Whether a swipe past the first page opens the feed, as its tip says
     // (GestureHints).
-    fun opensFeed(prefs: LauncherPrefs, pages: Int): Boolean = prefs.feedEnabled && looping(prefs, pages) == null
+    fun opensFeed(prefs: LauncherPrefs, pages: Int): Boolean = prefs.feed.feedEnabled && looping(prefs, pages) == null
 
     fun taken(rtl: Boolean): Gesture = if (rtl) Gesture.SWIPE_LEFT else Gesture.SWIPE_RIGHT
 

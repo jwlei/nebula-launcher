@@ -22,32 +22,38 @@ internal object FeedBackground {
             onClick = {
                 val prefs = viewModel.state.value.prefs
                 val pick = ColorPick(
-                    R.string.feed_background, prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT, Pref.FEED_SHADE_STEP
+                    R.string.feed_background, prefs.feed.feedShadeColor, Pref.FEED_SHADE_DEFAULT, Pref.FEED_SHADE_STEP
                 ).apply {
                     val support = BlurSupport.of(context)
                     if (support.canBlur) {
-                        blur = ColorPick.Blur(prefs.feedBgBlur, support.note) { viewModel.set(Pref.feedBgBlur, it) }
+                        blur = ColorPick.Blur(prefs.feed.feedBgBlur, support.note) {
+                            viewModel.set(Pref.feedBgBlur, it)
+                        }
                     }
                 }
                 actions.pickColor(pick) { viewModel.set(Pref.feedShadeColor, it) }
             },
-            look = SettingItem.RowLook(swatch = { swatch(it.feedShadeColor) })
+            look = SettingItem.RowLook(swatch = { swatch(it.feed.feedShadeColor) })
         ).resettable(
             // Nebula: reset with the page, its colour and blur both, as the sheet sets them.
-            RowReset({ a, b -> a.feedShadeColor != b.feedShadeColor || a.feedBgBlur != b.feedBgBlur }) { then ->
+            RowReset(
+                { a, b -> a.feed.feedShadeColor != b.feed.feedShadeColor || a.feed.feedBgBlur != b.feed.feedBgBlur }
+            ) { then ->
                 viewModel.setAll(
                     listOf(
-                        PrefWrite(Pref.feedShadeColor, then.feedShadeColor),
-                        PrefWrite(Pref.feedBgBlur, then.feedBgBlur)
+                        PrefWrite(Pref.feedShadeColor, then.feed.feedShadeColor),
+                        PrefWrite(Pref.feedBgBlur, then.feed.feedBgBlur)
                     )
                 )
             }
         ).searchableBy(R.string.feed_background_keywords)
 
     private fun label(context: Context, prefs: LauncherPrefs): String {
-        val color = SettingsCatalogue.colorLabel(context, prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
-        if (prefs.feedBgBlur == 0 || !BlurSupport.of(context).canBlur) return color
-        return context.getString(R.string.style_glass_value, color, BackdropSettings.label(context, prefs.feedBgBlur))
+        val color = SettingsCatalogue.colorLabel(context, prefs.feed.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
+        if (prefs.feed.feedBgBlur == 0 || !BlurSupport.of(context).canBlur) return color
+        return context.getString(
+            R.string.style_glass_value, color, BackdropSettings.label(context, prefs.feed.feedBgBlur)
+        )
     }
 
     private fun swatch(hex: String): Int? =

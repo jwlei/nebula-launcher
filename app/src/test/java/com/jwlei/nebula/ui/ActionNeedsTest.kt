@@ -2,10 +2,12 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.FeedPrefs
 import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withFeed
 import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.gesture.GestureAction
 import org.junit.Assert.assertEquals
@@ -16,8 +18,8 @@ import org.junit.Test
 class ActionNeedsTest {
 
     private val prefs = LauncherPrefs(
-        dock = DockPrefs(dockEnabled = true), gestures = GesturePrefs(lockMethod = LockMethod.ACCESSIBILITY),
-        feedEnabled = true
+        feed = FeedPrefs(feedEnabled = true), dock = DockPrefs(dockEnabled = true),
+        gestures = GesturePrefs(lockMethod = LockMethod.ACCESSIBILITY)
     )
 
     private fun missing(action: GestureAction, prefs: LauncherPrefs = this.prefs, serviceOn: Boolean = false) =
@@ -47,7 +49,9 @@ class ActionNeedsTest {
     fun theFeedAndTheDockSayWhenTheyAreOff() {
         assertNull(missing(GestureAction.OPEN_FEED))
         assertNull(missing(GestureAction.TOGGLE_DOCK))
-        assertEquals(R.string.action_feed_is_off, missing(GestureAction.OPEN_FEED, prefs.copy(feedEnabled = false)))
+        assertEquals(R.string.action_feed_is_off, missing(GestureAction.OPEN_FEED, prefs.withFeed {
+            copy(feedEnabled = false)
+        }))
         assertEquals(R.string.action_dock_is_off, missing(GestureAction.TOGGLE_DOCK, prefs.withDock {
             copy(dockEnabled = false)
         }))

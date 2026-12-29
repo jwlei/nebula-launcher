@@ -17,9 +17,9 @@ internal class FeedSources(
     // calendar and the starred contacts for cards nobody has.
     fun run(prefs: LauncherPrefs) {
         listOf(
-            media to prefs.feedShowMedia,
-            calendar to prefs.feedShowCalendar,
-            contacts to prefs.feedShowContacts
+            media to prefs.feed.feedShowMedia,
+            calendar to prefs.feed.feedShowCalendar,
+            contacts to prefs.feed.feedShowContacts
         ).forEach { (source, on) -> if (on) source.onShown() else source.onHidden() }
     }
 

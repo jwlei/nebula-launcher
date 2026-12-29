@@ -20,7 +20,7 @@ internal class FeedCardRows(
     fun all(): List<SettingItem> {
         val cards = FeedOrder.listed(viewModel.feedOrder(), viewModel.feedCards())
             .flatMap { entry -> entry.card?.let { listOf(custom(it)) } ?: readyMade(entry.key) }
-        return (cards + add() + orderNote()).map { row -> row.waitsOn(R.string.feed_show) { !it.feedEnabled } }
+        return (cards + add() + orderNote()).map { row -> row.waitsOn(R.string.feed_show) { !it.feed.feedEnabled } }
     }
 
     // One of the user's: a tap on the row opens its editor.
@@ -43,19 +43,21 @@ internal class FeedCardRows(
     private fun media(): SettingItem = SettingItem.Toggle(
         R.string.cards_media_title,
         subtitle = R.string.feed_show_media,
-        get = { it.feedShowMedia },
+        get = { it.feed.feedShowMedia },
         set = { viewModel.set(Pref.feedShowMedia, it) }
     )
 
     // Honest note when the media card can't work: notification access gates
     // getActiveSessions, same as badges.
     private fun mediaAccess(): SettingItem =
-        rows.needsNotificationAccess(R.string.feed_media_needs_access_summary) { it.feedEnabled && it.feedShowMedia }
+        rows.needsNotificationAccess(R.string.feed_media_needs_access_summary) {
+            it.feed.feedEnabled && it.feed.feedShowMedia
+        }
 
     private fun calendar(): SettingItem = SettingItem.Toggle(
         R.string.feed_calendar_title,
         subtitle = R.string.feed_show_calendar,
-        get = { it.feedShowCalendar },
+        get = { it.feed.feedShowCalendar },
         set = { enabled ->
             viewModel.set(Pref.feedShowCalendar, enabled)
             if (enabled) actions.onFeedCalendarEnabled()
@@ -65,7 +67,7 @@ internal class FeedCardRows(
     private fun contacts(): SettingItem = SettingItem.Toggle(
         R.string.feed_contacts_title,
         subtitle = R.string.feed_show_contacts,
-        get = { it.feedShowContacts },
+        get = { it.feed.feedShowContacts },
         set = { enabled ->
             viewModel.set(Pref.feedShowContacts, enabled)
             if (enabled) actions.onFeedContactsEnabled()
@@ -87,5 +89,5 @@ internal class FeedCardRows(
 
 // Nebula: gone with the feed's bar; greyed with the feed.
 internal fun SettingItem.underFeedBar(): SettingItem =
-    hiddenWhen { needsOn(R.string.feed_search_show, !it.feedShowSearch) }
-        .waitsOn(R.string.feed_show) { !it.feedEnabled }
+    hiddenWhen { needsOn(R.string.feed_search_show, !it.feed.feedShowSearch) }
+        .waitsOn(R.string.feed_show) { !it.feed.feedEnabled }

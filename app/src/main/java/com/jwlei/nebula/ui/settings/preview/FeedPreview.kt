@@ -140,11 +140,11 @@ internal class FeedPreview(
 
     // As FeedController.applyStyle styles the feed.
     fun show(prefs: LauncherPrefs) {
-        alpha = if (dims && !prefs.feedEnabled) OFF_ALPHA else 1f
+        alpha = if (dims && !prefs.feed.feedEnabled) OFF_ALPHA else 1f
         setBackgroundColor(feedShade(prefs))
         val styles = Styles.resolve(context, prefs)
-        bar.visibility = if (prefs.feedShowSearch) VISIBLE else GONE
-        val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
+        bar.visibility = if (prefs.feed.feedShowSearch) VISIBLE else GONE
+        val buttons = SearchBarButtons.decode(prefs.feed.feedBarButtons).map { it.name }
         val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.copy(chips = buttons)
         val cast = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
         bar.apply(config, styles.of(SurfaceId.SEARCH_BAR), cast)

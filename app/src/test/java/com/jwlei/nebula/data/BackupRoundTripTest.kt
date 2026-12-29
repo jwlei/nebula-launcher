@@ -214,16 +214,18 @@ class BackupRoundTripTest {
             transparentNav = false,
             homeOrientation = "LANDSCAPE"
         ),
+        feed = FeedPrefs(
+            feedBarButtons = "VOICE",
+            feedEnabled = true,
+            feedEdgeSwipe = false,
+            feedShowSearch = false,
+            feedShowMedia = false,
+            feedShowCalendar = true,
+            feedShowContacts = true
+        ),
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
         hiddenApps = setOf("0/com.a/com.a.Main"),
-        feedBarButtons = "VOICE",
-        feedEnabled = true,
-        feedEdgeSwipe = false,
-        feedShowSearch = false,
-        feedShowMedia = false,
-        feedShowCalendar = true,
-        feedShowContacts = true,
         labsShowComponent = true,
         labsExportPng = true,
         labsBigGrid = true

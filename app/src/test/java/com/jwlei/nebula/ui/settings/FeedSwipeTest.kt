@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.FeedPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withHome
@@ -15,8 +16,8 @@ import org.junit.Test
 // says so; the other swipe, and both with the feed off, stay as they are.
 class FeedSwipeTest {
 
-    private val on = LauncherPrefs(feedEnabled = true)
-    private val off = LauncherPrefs(feedEnabled = false)
+    private val on = LauncherPrefs(feed = FeedPrefs(feedEnabled = true))
+    private val off = LauncherPrefs(feed = FeedPrefs(feedEnabled = false))
 
     @Test
     fun theSwipeThatOpensTheFeedRunsItsActionOnTheOpenFeed() {

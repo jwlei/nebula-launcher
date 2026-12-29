@@ -2,6 +2,7 @@ package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.FeedPrefs
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPreferences
@@ -95,7 +96,7 @@ class WizardMaterialsTest {
         assertEquals(BlurredFinish.BLUR, prefs.drawer.drawerBgBlur)
         assertEquals(BlurredFinish.DRAWER_OPACITY, prefs.drawer.drawerBgOpacity)
         assertEquals(BlurredFinish.BLUR, GlassPrefs.folderBlur(prefs))
-        assertEquals(BlurredFinish.BLUR, prefs.feedBgBlur)
+        assertEquals(BlurredFinish.BLUR, prefs.feed.feedBgBlur)
     }
 
     @Test
@@ -110,17 +111,19 @@ class WizardMaterialsTest {
         assertEquals(0, original.drawer.drawerBgBlur)
         assertEquals(1f, original.drawer.drawerBgOpacity)
         assertNull(GlassPrefs.folder(original))
-        assertEquals(0, original.feedBgBlur)
+        assertEquals(0, original.feed.feedBgBlur)
     }
 
     @Test
     fun blurSetInSettingsStays() {
-        val own = LauncherPrefs(drawer = DrawerPrefs(drawerBgBlur = 100, drawerBgOpacity = 0.5f), feedBgBlur = 50)
+        val own = LauncherPrefs(
+            drawer = DrawerPrefs(drawerBgBlur = 100, drawerBgOpacity = 0.5f), feed = FeedPrefs(feedBgBlur = 50)
+        )
             .withFolders { copy(folderGlass = IconGlass.CLEAR, folderGlassBlur = 160) }
         val after = own.with(Finish.ORIGINAL.writes(own, night = false))
         assertEquals(100, after.drawer.drawerBgBlur)
         assertEquals(0.5f, after.drawer.drawerBgOpacity)
-        assertEquals(50, after.feedBgBlur)
+        assertEquals(50, after.feed.feedBgBlur)
         assertEquals(160, GlassPrefs.folderBlur(after))
     }
 

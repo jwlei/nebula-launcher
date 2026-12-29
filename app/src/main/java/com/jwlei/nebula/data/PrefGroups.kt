@@ -600,6 +600,29 @@ data class ScreenPrefs(
     val homeOrientation: String = ""
 )
 
+// The feed page.
+@Serializable
+data class FeedPrefs(
+    // Feed page (Phase 7): master toggle, the left-edge-swipe open path, and
+    // which built-in sections/cards render. Calendar/contacts stay off by
+    // default because they are permission-gated. The page itself starts on.
+    val feedEnabled: Boolean = true,
+    val feedEdgeSwipe: Boolean = true,
+    val feedShowSearch: Boolean = true,
+    // The wallpaper's blur behind the feed page, as drawerBgBlur is the
+    // drawer's; 0 is off, the default.
+    val feedBgBlur: Int = 0,
+    // The shade over the wallpaper behind the feed, an ARGB string;
+    // "" is the default, half-opaque black (Pref.FEED_SHADE_DEFAULT).
+    val feedShadeColor: String = "",
+    // The buttons at the feed bar's right end, as drawerActionButtons; the
+    // date and Settings (the Feed page) until changed.
+    val feedBarButtons: String = "DATE,SETTINGS",
+    val feedShowMedia: Boolean = true,
+    val feedShowCalendar: Boolean = false,
+    val feedShowContacts: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -635,3 +658,5 @@ inline fun LauncherPrefs.withColors(change: ColorPrefs.() -> ColorPrefs): Launch
 
 inline fun LauncherPrefs.withScreen(change: ScreenPrefs.() -> ScreenPrefs): LauncherPrefs =
     copy(screen = screen.change())
+
+inline fun LauncherPrefs.withFeed(change: FeedPrefs.() -> FeedPrefs): LauncherPrefs = copy(feed = feed.change())

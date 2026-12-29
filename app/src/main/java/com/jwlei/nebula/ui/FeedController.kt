@@ -304,11 +304,11 @@ class FeedController(
                 closeTracking = false
                 dragging = false
                 val prefs = viewModel.state.value.prefs
-                if (!prefs.feedEnabled) return TouchResult.PASS
+                if (!prefs.feed.feedEnabled) return TouchResult.PASS
                 if (isOpen) {
                     closeTracking = true
                 } else {
-                    edgeTracking = prefs.feedEdgeSwipe &&
+                    edgeTracking = prefs.feed.feedEdgeSwipe &&
                         FeedSide.inEdge(ev.x, binding.root.width, context.dp(EDGE_GUTTER_DP), side < 0f)
                     pullTracking = !edgeTracking && canPullFromWorkspace(ev.x, ev.y)
                 }
@@ -574,11 +574,11 @@ class FeedController(
         val prefs = viewModel.state.value.prefs
         // The built-in cards with something to show, by their order key.
         val builtIns = HashMap<String, FeedAdapter.Row>()
-        if (prefs.feedShowMedia) {
+        if (prefs.feed.feedShowMedia) {
             (mediaSource.state.value as? MediaCardSource.MediaState.Playing)
                 ?.let { builtIns[FeedOrder.MEDIA] = FeedAdapter.Row.Media(it) }
         }
-        if (prefs.feedShowCalendar) {
+        if (prefs.feed.feedShowCalendar) {
             when (val state = calendarSource.state.value) {
                 CalendarCardSource.CalendarState.NeedsPermission ->
                     builtIns[FeedOrder.CALENDAR] = FeedAdapter.Row.CalendarRow(state)
@@ -588,7 +588,7 @@ class FeedController(
                 null -> Unit
             }
         }
-        if (prefs.feedShowContacts) {
+        if (prefs.feed.feedShowContacts) {
             when (val state = contactsSource.state.value) {
                 ContactsCardSource.ContactsState.NeedsPermission ->
                     builtIns[FeedOrder.CONTACTS] = FeedAdapter.Row.Contacts(state)
@@ -725,16 +725,16 @@ class FeedController(
     // styling; turned off, an open pane could no longer be swiped shut.
     fun onPrefs(prefs: LauncherPrefs) {
         if (!shown) return
-        if (!prefs.feedEnabled) {
+        if (!prefs.feed.feedEnabled) {
             close()
             return
         }
         applyStyle()
-        if (prefs.feedShowSearch != appliedHeader) {
-            appliedHeader = prefs.feedShowSearch
+        if (prefs.feed.feedShowSearch != appliedHeader) {
+            appliedHeader = prefs.feed.feedShowSearch
             configureHeader()
         }
-        val rows = listOf(prefs.feedShowMedia, prefs.feedShowCalendar, prefs.feedShowContacts)
+        val rows = listOf(prefs.feed.feedShowMedia, prefs.feed.feedShowCalendar, prefs.feed.feedShowContacts)
         if (rows != appliedRows) {
             appliedRows = rows
             sources.run(prefs)
@@ -747,13 +747,13 @@ class FeedController(
 
     private fun applyStyle() {
         val prefs = viewModel.state.value.prefs
-        wallpaperBlur?.setStrength(prefs.feedBgBlur)
+        wallpaperBlur?.setStrength(prefs.feed.feedBgBlur)
         // The feed's bar wears the desktop bar's styling, so that is part of
         // the key: restyling the search bar never reached the feed's.
         val key = listOf(
             prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.colors.accentColor,
             prefs.colors.accentCustom, prefs.search.searchBarConfig,
-            prefs.feedBarButtons, prefs.icons.themedIcons, prefs.feedShadeColor,
+            prefs.feed.feedBarButtons, prefs.icons.themedIcons, prefs.feed.feedShadeColor,
             // Its text is the drawer's, which turns to the wallpaper's below
             // a third opaque.
             prefs.drawer.drawerBgOpacity
@@ -775,7 +775,7 @@ class FeedController(
         // The feed bar borrows the desktop bar's styling (radius, wireframe,
         // glass) - placement is this pane's own business, and so are its
         // buttons (feedBarButtons).
-        val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
+        val buttons = SearchBarButtons.decode(prefs.feed.feedBarButtons).map { it.name }
         pane.feedSearchBar.apply(
             SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.copy(chips = buttons),
             resolved.of(SurfaceId.SEARCH_BAR),
@@ -811,7 +811,7 @@ class FeedController(
     // The header is the search pill alone; with it off there is none.
     private fun configureHeader() {
         val pane = ui ?: return
-        pane.feedHeaderRow.visibility = if (viewModel.state.value.prefs.feedShowSearch) View.VISIBLE else View.GONE
+        pane.feedHeaderRow.visibility = if (viewModel.state.value.prefs.feed.feedShowSearch) View.VISIBLE else View.GONE
         applyPaneInsets()
     }
 
@@ -923,7 +923,7 @@ class FeedController(
 // Nebula: the feed's shade over the wallpaper, also the Feed page's
 // preview's (FeedPreview).
 internal fun feedShade(prefs: LauncherPrefs): Int =
-    LabelStyler.parseColor(prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
+    LabelStyler.parseColor(prefs.feed.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
 
 // Nebula: what the feed's cards are drawn from besides their own settings: the
 // icons, the apps, whose names they have, and whether the private ones are
@@ -947,14 +947,14 @@ internal fun emptyFeed(
     val asksForMedia = media == MediaCardSource.MediaState.NeedsAccess
     return FeedAdapter.Row.Empty(
         readyMade = listOfNotNull(
-            FeedOrder.MEDIA.takeIf { !prefs.feedShowMedia || asksForMedia },
-            FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
-            FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
+            FeedOrder.MEDIA.takeIf { !prefs.feed.feedShowMedia || asksForMedia },
+            FeedOrder.CALENDAR.takeUnless { prefs.feed.feedShowCalendar },
+            FeedOrder.CONTACTS.takeUnless { prefs.feed.feedShowContacts }
         ),
         quiet = listOfNotNull(
-            FeedOrder.MEDIA.takeIf { prefs.feedShowMedia && !asksForMedia },
-            FeedOrder.CALENDAR.takeIf { prefs.feedShowCalendar && calendar != null },
-            FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts && contacts != null }
+            FeedOrder.MEDIA.takeIf { prefs.feed.feedShowMedia && !asksForMedia },
+            FeedOrder.CALENDAR.takeIf { prefs.feed.feedShowCalendar && calendar != null },
+            FeedOrder.CONTACTS.takeIf { prefs.feed.feedShowContacts && contacts != null }
         )
     )
 }

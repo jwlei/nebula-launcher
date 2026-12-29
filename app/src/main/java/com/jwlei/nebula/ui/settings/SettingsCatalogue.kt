@@ -456,7 +456,7 @@ object SettingsCatalogue {
     // The engine and its chips matter while search reaches the web.
     private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.search.searchWeb }
 
-    private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
+    private val feedOff: (LauncherPrefs) -> Boolean = { !it.feed.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { !OffSwitch.INDICATOR.isOn(it) }
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.screen.hideStatusBar }
@@ -1584,14 +1584,14 @@ object SettingsCatalogue {
                     SettingItem.Toggle(
                         R.string.feed_show,
                         subtitle = R.string.feed_show_summary,
-                        get = { it.feedEnabled },
+                        get = { it.feed.feedEnabled },
                         set = { viewModel.set(Pref.feedEnabled, it) }
                     )
                 )
                 add(
                     SettingItem.Toggle(
                         R.string.feed_open_every_page,
-                        get = { it.feedEdgeSwipe },
+                        get = { it.feed.feedEdgeSwipe },
                         set = { viewModel.set(Pref.feedEdgeSwipe, it) },
                         subtitle = R.string.feed_edge_swipe_summary
                     ).waitsOn(R.string.feed_show, feedOff)
@@ -1600,7 +1600,7 @@ object SettingsCatalogue {
                     SettingItem.Toggle(
                         R.string.feed_search_show,
                         subtitle = R.string.feed_search_show_summary,
-                        get = { it.feedShowSearch },
+                        get = { it.feed.feedShowSearch },
                         set = { viewModel.set(Pref.feedShowSearch, it) }
                     ).waitsOn(R.string.feed_show, feedOff)
                 )
@@ -2667,9 +2667,9 @@ private fun SettingItem.waitsOnDesktopBar() = waitsOn(R.string.search_bar_show, 
 // the home bar, turning one on adds it after the others.
 private fun feedBarButton(viewModel: LauncherViewModel, button: SearchBarChip) = SettingItem.Toggle(
     SearchBarButtons.label(button),
-    get = { button in SearchBarButtons.decode(it.feedBarButtons) },
+    get = { button in SearchBarButtons.decode(it.feed.feedBarButtons) },
     set = { on ->
-        val now = SearchBarButtons.decode(viewModel.state.value.prefs.feedBarButtons)
+        val now = SearchBarButtons.decode(viewModel.state.value.prefs.feed.feedBarButtons)
         viewModel.set(Pref.feedBarButtons, SearchBarButtons.encode(SearchBarButtons.toggled(now, button, on)))
     },
 ).foundByOldName(button)

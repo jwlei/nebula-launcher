@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.FeedPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.feed.CalendarCardSource.CalendarState
 import com.jwlei.nebula.feed.FeedOrder
@@ -13,7 +14,9 @@ import org.junit.Test
 // and has nothing to show.
 class EmptyFeedTest {
 
-    private val allOn = LauncherPrefs(feedShowMedia = true, feedShowCalendar = true, feedShowContacts = true)
+    private val allOn = LauncherPrefs(
+        feed = FeedPrefs(feedShowMedia = true, feedShowCalendar = true, feedShowContacts = true)
+    )
 
     @Test
     fun mediaWithoutAccessHasItsButtonThoughItIsOn() =
@@ -32,7 +35,9 @@ class EmptyFeedTest {
 
     @Test
     fun theCardsThatAreOffHaveTheirButtons() {
-        val allOff = LauncherPrefs(feedShowMedia = false, feedShowCalendar = false, feedShowContacts = false)
+        val allOff = LauncherPrefs(
+            feed = FeedPrefs(feedShowMedia = false, feedShowCalendar = false, feedShowContacts = false)
+        )
 
         assertEquals(
             Row.Empty(listOf(FeedOrder.MEDIA, FeedOrder.CALENDAR, FeedOrder.CONTACTS), quiet = emptyList()),

@@ -21,9 +21,9 @@ internal object FeedPreviewCards {
         FeedOrder.layout(order, PrivateCards.shown(prefs, cards), switchedOn(prefs)).take(SHOWN)
 
     private fun switchedOn(prefs: LauncherPrefs): Set<String> = setOfNotNull(
-        FeedOrder.MEDIA.takeIf { prefs.feedShowMedia },
-        FeedOrder.CALENDAR.takeIf { prefs.feedShowCalendar },
-        FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts }
+        FeedOrder.MEDIA.takeIf { prefs.feed.feedShowMedia },
+        FeedOrder.CALENDAR.takeIf { prefs.feed.feedShowCalendar },
+        FeedOrder.CONTACTS.takeIf { prefs.feed.feedShowContacts }
     )
 
     // Their names, as the page's rows have them; with no card on, sample
