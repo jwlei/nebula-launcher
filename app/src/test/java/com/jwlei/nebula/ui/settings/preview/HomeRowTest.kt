@@ -25,6 +25,14 @@ class HomeRowTest {
         assertEquals(listOf("a", null, "b", null), HomeRow.firstRow(page, 4).map { it?.id })
     }
 
+    // At the home screen's foot it is the bottom row with icons.
+    @Test
+    fun theLastRowIsTheBottomOneWithIcons() {
+        val page = listOf(item("a", 0, 1), item("c", 1, 3), item("w", 0, 4, ItemType.WIDGET))
+        assertEquals(listOf(null, "c"), HomeRow.lastRow(page, 2).map { it?.id })
+        assertTrue(HomeRow.lastRow(emptyList(), 2).isEmpty())
+    }
+
     @Test
     fun aPageWithoutIconsHasNoRow() {
         assertTrue(HomeRow.firstRow(listOf(item("w", 0, 0, ItemType.WIDGET)), 4).isEmpty())

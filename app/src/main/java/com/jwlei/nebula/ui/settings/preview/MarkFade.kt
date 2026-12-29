@@ -9,12 +9,16 @@ import android.view.View
 // while it is held, and once let go a moment more, then less until it is gone.
 // The moment is by the clock, so it is as long with the system's animations
 // off; the fade is as long as it is told, which is 0 with the app's off.
-// onGone: nothing of it is left.
-internal class MarkFade(private val host: View, private val onGone: () -> Unit) {
+// onShown: how much shows now, at each change; 0 when nothing of it is left.
+internal class MarkFade(private val host: View, private val onShown: (Float) -> Unit) {
 
     // 0 to 1.
     var shown = 0f
-        private set
+        private set(value) {
+            field = value
+            onShown(value)
+            host.invalidate()
+        }
 
     private var fadeMs = 0L
     private var fading: ValueAnimator? = null
@@ -23,7 +27,6 @@ internal class MarkFade(private val host: View, private val onGone: () -> Unit) 
     fun show() {
         halt()
         shown = 1f
-        host.invalidate()
     }
 
     fun leave(ms: Long) {
@@ -48,7 +51,6 @@ internal class MarkFade(private val host: View, private val onGone: () -> Unit) 
         val fade = ValueAnimator.ofFloat(1f, 0f).setDuration(fadeMs)
         fade.addUpdateListener {
             shown = it.animatedValue as Float
-            host.invalidate()
         }
         fade.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
@@ -62,8 +64,6 @@ internal class MarkFade(private val host: View, private val onGone: () -> Unit) 
     private fun gone() {
         fading = null
         shown = 0f
-        onGone()
-        host.invalidate()
     }
 
     private companion object {

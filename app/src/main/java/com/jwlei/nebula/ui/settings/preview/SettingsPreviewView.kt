@@ -75,7 +75,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // wallpaper's picture, edge to edge, and is what stands for the screen;
     // null while the preview is on its own (a colour sheet's).
     var pane: PreviewPane? = null
-    private val screen: View get() = dockColumn?.takeIf { inPart } ?: pane ?: this
+    private val screen: View get() = strip?.screen ?: dockColumn?.takeIf { inPart } ?: pane ?: this
 
     // Nebula: the screen it shows is narrower than its card (ScreenPart): the
     // wallpaper and the blurs then stand on what is laid out as wide as the
@@ -322,6 +322,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
+        restageEnd()
     }
 
     // prefs: what the menu is to draw, null for another page's preview.
@@ -570,13 +571,17 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: the stretch of the screen a spacing bar sets, lit over the
     // picture while the bar moves, at the value the row reads (MeasureMark).
+    // The Home strip has only the room at its row's sides: for a stretch at
+    // the top or the foot of the home screen it shows that end in its place
+    // for as long as the mark does (endStage).
     // prefs: what the preview shows now, the bar's value in them.
     private var measureMark: MeasureMark? = null
     private var measurePrefs: LauncherPrefs? = null
 
     fun measuring(measure: Measure, value: String, prefs: LauncherPrefs) {
         measurePrefs = prefs
-        (measureMark ?: MeasureMark(this).also { measureMark = it }).show(measure, value)
+        (measureMark ?: MeasureMark(this, ::fadeEnd).also { measureMark = it }).show(measure, value)
+        stageEnd(measure, prefs)
         placeMeasure()
     }
 
@@ -586,67 +591,287 @@ class SettingsPreviewView @JvmOverloads constructor(
         measureMark?.fade(com.jwlei.nebula.ui.Animations.duration(prefs, com.jwlei.nebula.ui.Motion.MEDIUM_MS))
     }
 
-    // On the picture where that has the stretch, else on the end of the home
-    // screen that has it, drawn over the picture.
+    // On this preview's own picture where that has the stretch, else on the
+    // end of the home screen shown over it. Nothing where neither has it.
     private fun placeMeasure() {
         val mark = measureMark
         val measure = mark?.measure
         val prefs = measurePrefs
         if (mark == null || measure == null || prefs == null) return
-        mark.place(measureInPicture(measure) ?: measureAtEnd(measure, prefs), layoutDirection == LAYOUT_DIRECTION_RTL)
+        val lit = measureInPicture(measure) ?: endStage?.let { endBand(measure, it, prefs) }?.let(::listOf)
+        mark.place(lit.orEmpty(), layoutDirection == LAYOUT_DIRECTION_RTL)
     }
 
     // The Home strip has the room at its row's sides, at the strip's scale of
     // the screen (fitHomeIcons); the search bar's page the bar's distance
-    // from the status bar.
-    private fun measureInPicture(measure: Measure): MeasureScene? {
+    // from the status bar; a page with the dock what is by the dock.
+    private fun measureInPicture(measure: Measure): List<Band>? {
         val sides = kind == PreviewKind.HOME && measure == Measure.GRID_SIDES
-        val barTop = barByEdge && barStage == BarStage.STATUS_BAR &&
-            measure == Measure.BAR_TOP
+        val barTop = barByEdge && barStage == BarStage.STATUS_BAR && measure == Measure.BAR_TOP
         val strip = homeRow?.parent as? View
         val band = statusBand
         val bar = searchBar
         return when {
-            sides && strip != null -> MeasureScene.Picture(
-                BandPlace.sides(
-                    strip.left.toFloat(), strip.right.toFloat(), (homeRow?.paddingLeft ?: 0).toFloat(),
-                    strip.top.toFloat(), strip.bottom.toFloat()
-                )
+            sides && strip != null -> BandPlace.sides(
+                strip.left.toFloat(), strip.right.toFloat(), (homeRow?.paddingLeft ?: 0).toFloat(),
+                strip.top.toFloat(), strip.bottom.toFloat()
             )
-            barTop && band != null && bar != null && bar.visibility == VISIBLE -> MeasureScene.Picture(
-                listOf(BandPlace.across(width.toFloat(), band.bottom.toFloat(), bar.top.toFloat()))
-            )
+            barTop && band != null && bar != null && bar.visibility == VISIBLE ->
+                listOf(BandPlace.across(0f, width.toFloat(), band.bottom.toFloat(), bar.top.toFloat()))
+            // No grid stands over the dock of a page of its own.
+            measure != Measure.GRID_BOTTOM -> footBand(measure, this)?.let(::listOf)
             else -> null
         }
     }
 
-    // The insets are this window's, the dock's height the home screen's own.
-    private fun measureAtEnd(measure: Measure, prefs: LauncherPrefs): MeasureScene? {
+    private fun endStretch(measure: Measure, frame: EndFrame, prefs: LauncherPrefs): Stretch? =
+        if (frame.end == HomeEnd.FOOT) {
+            frame.picture.footNow()?.let { MeasureBands.atFoot(measure, it) }
+        } else {
+            MeasureBands.atHead(measure, frame.picture.headNow(prefs))
+        }
+
+    private fun endBand(measure: Measure, frame: EndFrame, prefs: LauncherPrefs): Band? =
+        if (frame.end == HomeEnd.FOOT) footBand(measure, frame.picture) else headBand(measure, frame.picture, prefs)
+
+    // A stretch at the foot of a picture that placeDock laid out, from the
+    // numbers it laid it out with: of is this preview or the end over it.
+    // They are heights over the screen's bottom, which the dock's column
+    // ends on.
+    private fun footBand(measure: Measure, of: SettingsPreviewView): Band? {
+        val column = of.dockColumn
+        val stretch = of.footNow()?.let { MeasureBands.atFoot(measure, it) }
+        if (column == null || stretch == null) return null
+        val upper = drawnAt(column, 0f, (column.height - stretch.to).toFloat())
+        val lower = drawnAt(column, column.width.toFloat(), (column.height - stretch.from).toFloat())
+        return Band(upper.x, upper.y, lower.x, lower.y)
+    }
+
+    // And one at the top of the end over this preview (placeHead).
+    private fun headBand(measure: Measure, of: SettingsPreviewView, prefs: LauncherPrefs): Band? =
+        MeasureBands.atHead(measure, of.headNow(prefs))?.let { stretch ->
+            val upper = drawnAt(of, 0f, stretch.from.toFloat())
+            val lower = drawnAt(of, of.width.toFloat(), stretch.to.toFloat())
+            Band(upper.x, upper.y, lower.x, lower.y)
+        }
+
+    // Nebula: the end of the home screen the Home strip shows in its place
+    // for a measure there: a preview of its own, drawn by what draws the
+    // dock's and the search bar's pages (showEnd), fitted into the strip's
+    // size so the card keeps its height (EndFrame).
+    private var endStage: EndFrame? = null
+
+    // Made for the end that has measure, or moved on to prefs.
+    private fun stageEnd(measure: Measure, prefs: LauncherPrefs) {
+        val wanted = HomeEnd.of(measure).takeIf { kind == PreviewKind.HOME }
+        val viewModel = bound?.second
+        if (wanted == null || viewModel == null) return unstageEnd()
+        val staged = endStage?.takeIf { it.end == wanted }
+        if (staged != null) {
+            staged.picture.tickEnd(prefs)
+        } else {
+            unstageEnd()
+            val frame = EndFrame(context, wanted, SettingsPreviewView(context))
+            endStage = frame
+            reachCardEdge(true)
+            addView(frame, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            frame.picture.showEnd(wanted, prefs, viewModel, strip = this)
+        }
+        endStage?.let { it.hold(endStretch(measure, it, prefs)?.length ?: 0, it.picture.endCut) }
+        fadeEnd(1f)
+    }
+
+    // A bind takes every view out and builds the strip anew: the end goes
+    // back over it.
+    private fun restageEnd() {
+        val frame = endStage ?: return
+        if (kind != PreviewKind.HOME) return unstageEnd()
+        if (frame.parent == null) addView(frame, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        fadeEnd(frame.alpha)
+    }
+
+    // shown: how much of the mark shows, 0 to 1. The end shows as much, the
+    // strip under it the rest, and with the mark gone the strip is back.
+    private fun fadeEnd(shown: Float) {
+        val frame = endStage ?: return
+        if (shown <= 0f) return unstageEnd()
+        frame.alpha = shown
+        children.forEach { if (it !== frame) it.alpha = 1f - shown }
+    }
+
+    private fun unstageEnd() {
+        val frame = endStage ?: return
+        endStage = null
+        reachCardEdge(false)
+        removeView(frame)
+        children.forEach { it.alpha = 1f }
+    }
+
+    // Whether what is shown may run into the card's padding, up to its edge.
+    private fun reachCardEdge(reaches: Boolean) {
+        val card = pane ?: return
+        clipChildren = !reaches
+        card.clipChildren = !reaches
+    }
+
+    // Nebula: this preview as an end of the home screen, for a strip to show
+    // (endStage): null for a preview of a kind. The foot is the Dock page's
+    // picture with the home screen's own dock switch and navigation bar,
+    // the top the search bar page's under the status bar, and each has the
+    // grid's row at that end (endRow), as far from the rest as the home
+    // screen keeps it.
+    private var end: HomeEnd? = null
+
+    // The preview it lies over, whose card stands for the screen here too.
+    private var strip: SettingsPreviewView? = null
+    private var endRow: View? = null
+
+    // How much of that row may be past the card's edge: half its icons.
+    private var endCut = 0
+
+    // The layout's numbers the foot was last placed with, at a dock so tall.
+    private var footSpec: ((Int) -> com.jwlei.nebula.ui.BottomChrome.Spec)? = null
+
+    // strip's random apps are its own too, on a home page with none.
+    internal fun showEnd(
+        end: HomeEnd,
+        prefs: LauncherPrefs,
+        viewModel: LauncherViewModel,
+        strip: SettingsPreviewView
+    ) {
+        this.end = end
+        this.strip = strip
+        kind = if (end == HomeEnd.FOOT) PreviewKind.DOCK else PreviewKind.SEARCH_BAR
+        bound = prefs to viewModel
+        removeAllViews()
+        forget()
+        homeSeed = strip.homeSeed
+        val row = endRow(prefs, viewModel).also { endRow = it }
+        if (end == HomeEnd.FOOT) {
+            buildDock(prefs, viewModel)
+            dockColumn?.addView(row, 0, matchWidth())
+        } else {
+            buildHead(prefs, viewModel)
+            addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.TOP))
+        }
+        (parent as? EndFrame)?.background = endGround(end, prefs)
+        tickEnd(prefs)
+    }
+
+    // The home screen's wallpaper as that end has it, over the whole card and
+    // under what stands there, whose blurs are of the same part of it.
+    private fun endGround(end: HomeEnd, prefs: LauncherPrefs): Drawable {
+        val map = if (end == HomeEnd.FOOT) StageMap.BOTTOM else StageMap.TOP
+        val ground = com.jwlei.nebula.ui.backdrop.BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true)
+        ground.setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
+        blurs += ground to SurfaceId.HOME
+        stageMap = map
+        blurs.forEach { (drawable, _) ->
+            drawable.stage = screen
+            drawable.stageMap = map
+        }
+        return ground
+    }
+
+    internal fun tickEnd(prefs: LauncherPrefs) {
+        tick(prefs)
+        if (end == HomeEnd.HEAD) placeHead(prefs)
+    }
+
+    // The home page's icons nearest this end in a row, at the size the home
+    // screen draws them and its room at the sides. Without their labels: the
+    // row is there for where the grid ends.
+    private fun endRow(prefs: LauncherPrefs, viewModel: LauncherViewModel): View {
+        val row = newRow()
+        val box = (dp(ICON_BASE_DP) * prefs.icons.iconScale * desktopDrawnFit(prefs)).toInt()
+        endCut = box / 2
+        homeRowSamples(viewModel, homeColumns(prefs), last = end == HomeEnd.FOOT).forEach { sample ->
+            val icon = ImageView(context).apply { setImageDrawable(sample?.second) }
+            row.addView(icon, LinearLayout.LayoutParams(0, box, 1f))
+        }
+        val side = dp(prefs.home.desktopPaddingH)
+        row.setPadding(side, 0, side, 0)
+        return row
+    }
+
+    // The top of the home screen: the status bar, and under it the search
+    // bar where the home screen has it there (buildSearchBar).
+    private fun buildHead(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
+        if (com.jwlei.nebula.ui.HomeEnds.barAtTop(prefs)) return buildSearchBar(prefs, viewModel)
+        statusBand = StatusBand(context).also {
+            addView(it, LayoutParams(LayoutParams.MATCH_PARENT, dp(StatusBand.HEIGHT_DP), Gravity.TOP))
+        }
+    }
+
+    private fun headNow(prefs: LauncherPrefs): com.jwlei.nebula.ui.HomeEnds.Head {
         val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
-        val status = androidx.core.view.ViewCompat.getRootWindowInsets(this)
-            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top?.takeIf { it > 0 }
-            ?: dp(StatusBand.HEIGHT_DP)
-        val seen = com.jwlei.nebula.ui.HomeEnds.Seen(
-            density = resources.displayMetrics.density,
-            navInset = navBarInset(),
-            statusInset = status,
-            dockHeight = com.jwlei.nebula.ui.HomeEnds.dockHeightPx.takeIf { it > 0 }
-                ?: dp(com.jwlei.nebula.ui.HomeEnds.DOCK_UNSEEN_DP),
-            barHeightDp = com.jwlei.nebula.ui.SearchBarHeight.of(context, bar)
-        )
-        return MeasureBands.scene(
-            measure,
-            foot = {
-                val spec = com.jwlei.nebula.ui.HomeEnds.spec(prefs, seen)
-                MeasureBands.foot(spec, com.jwlei.nebula.ui.BottomChrome.layout(spec))
-            },
-            head = { com.jwlei.nebula.ui.HomeEnds.head(prefs, seen) }
+        return com.jwlei.nebula.ui.HomeEnds.head(
+            prefs, resources.displayMetrics.density, dp(StatusBand.HEIGHT_DP),
+            com.jwlei.nebula.ui.SearchBarHeight.of(context, bar)
         )
     }
 
-    // The mark follows the picture as a tick lays it out anew.
+    // The bar and the grid's first row where the home screen's layout has
+    // them under the status bar, with none of the room the bar's own page
+    // keeps under it.
+    private fun placeHead(prefs: LauncherPrefs) {
+        val head = headNow(prefs)
+        statusBand?.show(prefs)
+        searchBar?.let { bar ->
+            val room = bar.layoutParams as? LayoutParams ?: return@let
+            room.topMargin = head.bar?.first ?: room.topMargin
+            room.bottomMargin = 0
+            bar.layoutParams = room
+        }
+        endRow?.let { row ->
+            val room = row.layoutParams as? LayoutParams ?: return@let
+            room.topMargin = head.grid
+            row.layoutParams = room
+        }
+    }
+
+    // The foot as it is laid out now, the dock as tall as it stands.
+    private fun footNow(): MeasureBands.Foot? {
+        val dockTall = dockBar?.takeIf { it.visibility != GONE }?.height ?: 0
+        return footSpec?.invoke(dockTall)?.let { MeasureBands.foot(it, com.jwlei.nebula.ui.BottomChrome.layout(it)) }
+    }
+
+    // At an end the foot is the home screen's whole one: no dock where that
+    // is off, a bar alone at the bottom, nothing over the two but the grid's
+    // last row, and that as far over them as the layout has it (under them
+    // where the grid runs behind the dock).
+    private fun placeFoot(bar: View, slot: com.jwlei.nebula.ui.BottomChrome.BarSlot?) {
+        val foot = footNow() ?: return
+        bar.visibility = if (foot.dock != null) VISIBLE else GONE
+        (bar.layoutParams as? MarginLayoutParams)?.topMargin = 0
+        searchBar?.let { search ->
+            val room = search.layoutParams as? MarginLayoutParams ?: return@let
+            room.topMargin = 0
+            if (slot == com.jwlei.nebula.ui.BottomChrome.BarSlot.BOTTOM) {
+                search.visibility = VISIBLE
+                room.bottomMargin = foot.bar?.from ?: 0
+            }
+            search.layoutParams = room
+        }
+        endRow?.let { row ->
+            val room = row.layoutParams as? MarginLayoutParams ?: return@let
+            room.bottomMargin = foot.grid - maxOf(foot.dock?.to ?: 0, foot.bar?.to ?: 0)
+            row.layoutParams = room
+        }
+        bar.requestLayout()
+    }
+
+    // The mark follows the picture as a tick lays it out anew. An end over
+    // the strip covers the card, its picture where the strip is.
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        endStage?.let { frame ->
+            val card = pane ?: this
+            val x = if (card === this) 0 else left
+            val y = if (card === this) 0 else top
+            frame.strip.set(x, y, x + right - left, y + bottom - top)
+            frame.layout(-x, -y, card.width - x, card.height - y)
+        }
         placeMeasure()
     }
 
@@ -1363,7 +1588,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: on its page with the dock or the status bar it stands by
     // (BarStage), the dock's as the Dock page has it.
     private fun buildSearchBar(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
-        barStage = BarStage.of(prefs, onPage = pane != null)
+        barStage = BarStage.of(prefs, onPage = pane != null || end != null)
         if (barStage == BarStage.DOCK) return buildDock(prefs, viewModel)
         if (barStage == BarStage.STATUS_BAR) {
             statusBand = StatusBand(context).also {
@@ -1618,10 +1843,14 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var homeSeed: Long? = null
     private var statusBand: StatusBand? = null
 
-    private fun homeRowSamples(viewModel: LauncherViewModel, columns: Int): List<Pair<String, Drawable?>?> {
+    private fun homeRowSamples(
+        viewModel: LauncherViewModel,
+        columns: Int,
+        last: Boolean = false
+    ): List<Pair<String, Drawable?>?> {
         val samples = ItemSamples(context, viewModel)
         val home = viewModel.workspaceItems(viewModel.state.value.model.defaultPage)
-        val row = HomeRow.firstRow(home, columns)
+        val row = if (last) HomeRow.lastRow(home, columns) else HomeRow.firstRow(home, columns)
         if (row.isNotEmpty()) return row.map { item -> item?.let(samples::of) }
         val seed = homeSeed ?: kotlin.random.Random.nextLong().also { homeSeed = it }
         val picked = HomeRow.random(viewModel.visibleApps(), HomeRow.RANDOM_APPS, seed).map(samples::of)
@@ -1709,9 +1938,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun dockBarSlot(prefs: LauncherPrefs): com.jwlei.nebula.ui.BottomChrome.BarSlot? {
         val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         return com.jwlei.nebula.ui.DockShape.slot(
-            com.jwlei.nebula.ui.DockShape.barPlacement(prefs, bar), dockEnabled = true
+            com.jwlei.nebula.ui.DockShape.barPlacement(prefs, bar), dockEnabled = dockShown(prefs)
         )
     }
+
+    // Nebula: a page's dock is there to look at whatever its switch says; an
+    // end of the home screen has it as the home screen does.
+    private fun dockShown(prefs: LauncherPrefs): Boolean = end == null || prefs.dock.dockEnabled
 
     // The dock's margins and padding as the home screen works them out
     // (LauncherActivity.dockFrame), on build and as a bar moves.
@@ -1756,24 +1989,30 @@ class SettingsPreviewView @JvmOverloads constructor(
         val iconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         val padBottom = frame.padBottom + if (behindNav) nav else 0
         bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
-        val chrome = com.jwlei.nebula.ui.BottomChrome.layout(
+        // Nebula: what stands over the foot counts only at an end of the home
+        // screen (showEnd); a page's own picture has nothing there.
+        val page = com.jwlei.nebula.ui.HomeEnds.page(prefs, density).takeIf { end != null }
+        fun spec(dockHeight: Int) =
             com.jwlei.nebula.ui.BottomChrome.Spec(
-                density = density, landscape = false, navInset = nav, dockEnabled = true, dockOverlay = false,
+                density = density, landscape = false, navInset = nav, dockEnabled = dockShown(prefs),
+                dockOverlay = page?.dockOverlay == true,
                 dockBehindNav = behindNav, dockFullBleed = edges.fullBleed,
                 dockMargin = dp(spacing.dockBottomMargin(prefs)),
-                // Nothing stands on the dock here, so its height is left out:
-                // the bar above it is placed from its top.
-                dockHeight = 0,
+                dockHeight = dockHeight,
                 dockIconInset = iconInset,
                 dockBare = !bg, slot = slot,
-                arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift,
+                arrowWanted = page?.arrowWanted == true, arrowHeight = 0, indicatorOn = page?.indicatorOn == true,
+                pagePadding = page?.padding ?: 0, pageRoomSet = page?.roomSet == true, dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
                 barHeight = barHeight,
                 barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density, under = true),
                 dockIconFoot = frame.padBottom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
                 barFoot = com.jwlei.nebula.ui.SearchBarFoot.px(searchConfig, density)
             )
-        )
+        // Nothing stands on the dock here, so its height is left out: the bar
+        // above it is placed from its top. The mark has it at its height.
+        val chrome = com.jwlei.nebula.ui.BottomChrome.layout(spec(0))
+        footSpec = ::spec
         (bar.layoutParams as? MarginLayoutParams)?.let { params ->
             params.leftMargin = frame.margin
             params.rightMargin = frame.margin
@@ -1782,6 +2021,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val gap = chrome.barBottom - chrome.dockBottom + if (bg) 0 else iconInset
         placeDockSearch(bar, slot, chrome, spareOver(prefs, slot, gap, barHeight))
         roundDock(prefs, edges)
+        if (end != null) placeFoot(bar, slot)
     }
 
     // On the bar's own page what its height and, over the dock, its gap (in

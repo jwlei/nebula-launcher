@@ -3145,7 +3145,6 @@ class LauncherActivity :
             val height = bottom - top
             if (height > 0 && height != dockHeightPx) {
                 dockHeightPx = height
-                com.jwlei.nebula.ui.HomeEnds.dockHeightPx = height
                 dockChromePending = true
                 val observer = binding.root.viewTreeObserver
                 observer.removeOnPreDrawListener(dockChromeWatch)

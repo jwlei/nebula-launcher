@@ -14,10 +14,18 @@ internal object HomeRow {
 
     // The page's top row that holds icons (widgets left out), by column:
     // null for an empty cell; none when the page has no icons.
-    fun firstRow(page: List<LauncherItem>, columns: Int): List<LauncherItem?> {
+    fun firstRow(page: List<LauncherItem>, columns: Int): List<LauncherItem?> =
+        row(page, columns) { rows -> rows.min() }
+
+    // And its bottom one, for the strip at the home screen's foot (HomeEnd).
+    fun lastRow(page: List<LauncherItem>, columns: Int): List<LauncherItem?> =
+        row(page, columns) { rows -> rows.max() }
+
+    private fun row(page: List<LauncherItem>, columns: Int, pick: (List<Int>) -> Int): List<LauncherItem?> {
         val icons = page.filter { it.itemType != ItemType.WIDGET && it.cellX in 0 until columns }
-        val top = icons.minOfOrNull { it.cellY } ?: return emptyList()
-        val row = icons.filter { it.cellY == top }.associateBy { it.cellX }
+        if (icons.isEmpty()) return emptyList()
+        val at = pick(icons.map { it.cellY })
+        val row = icons.filter { it.cellY == at }.associateBy { it.cellX }
         return List(columns) { row[it] }
     }
 

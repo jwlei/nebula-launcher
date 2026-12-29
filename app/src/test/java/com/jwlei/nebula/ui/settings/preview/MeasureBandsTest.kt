@@ -14,7 +14,6 @@ import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.settings.Measure
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 // The band a spacing bar lights in its preview has the home screen's own
@@ -194,8 +193,7 @@ class MeasureBandsTest {
         assertNull(MeasureBands.bottomEdge(foot(spec(dock = Dock(on = false)))))
     }
 
-    private val seen =
-        HomeEnds.Seen(density = 1f, navInset = NAV, statusInset = STATUS, dockHeight = DOCK, barHeightDp = 56)
+    private fun head(prefs: LauncherPrefs) = HomeEnds.head(prefs, 1f, STATUS, 56)
 
     private fun prefs(place: SearchBarPlacement, top: Int = 12, topGap: Int? = null) = LauncherPrefs(
         home = HomePrefs(desktopPaddingV = top),
@@ -209,58 +207,90 @@ class MeasureBandsTest {
 
     @Test
     fun overTheGridItRunsFromTheStatusBar() {
-        val room = MeasureBands.gridTop(HomeEnds.head(prefs(SearchBarPlacement.NONE, top = 20), seen))
+        val room = MeasureBands.gridTop(head(prefs(SearchBarPlacement.NONE, top = 20)))
         assertEquals(STATUS, room.from)
         assertEquals(20, room.length)
     }
 
     @Test
     fun overTheGridAtNoRoomItIsALineUnderTheStatusBar() {
-        val room = MeasureBands.gridTop(HomeEnds.head(prefs(SearchBarPlacement.NONE, top = 0), seen))
+        val room = MeasureBands.gridTop(head(prefs(SearchBarPlacement.NONE, top = 0)))
         assertEquals(Stretch(STATUS, STATUS), room)
     }
 
     @Test
     fun overTheGridItRunsFromABarAtTheTop() {
         val top = BottomChrome.topBar(1f, STATUS, 10, 56)
-        val room = MeasureBands.gridTop(HomeEnds.head(prefs(SearchBarPlacement.TOP, top = 20, topGap = 10), seen))
+        val room = MeasureBands.gridTop(head(prefs(SearchBarPlacement.TOP, top = 20, topGap = 10)))
         assertEquals(top.pagerTop, room.from)
         assertEquals(20, room.length)
     }
 
     @Test
     fun aBarAtTheTopIsItsGapFromTheStatusBar() {
-        val gap = MeasureBands.barTop(HomeEnds.head(prefs(SearchBarPlacement.TOP, topGap = 10), seen))!!
+        val gap = MeasureBands.barTop(head(prefs(SearchBarPlacement.TOP, topGap = 10)))!!
         assertEquals(STATUS, gap.from)
         assertEquals(10, gap.length)
-        val none = MeasureBands.barTop(HomeEnds.head(prefs(SearchBarPlacement.TOP, topGap = 0), seen))!!
+        val none = MeasureBands.barTop(head(prefs(SearchBarPlacement.TOP, topGap = 0)))!!
         assertEquals(0, none.length)
-        assertNull(MeasureBands.barTop(HomeEnds.head(prefs(SearchBarPlacement.DOCK_ABOVE), seen)))
+        assertNull(MeasureBands.barTop(head(prefs(SearchBarPlacement.DOCK_ABOVE))))
     }
 
-    // The prefs' own layout: the room under the grid is what GridRoom says.
+    // What stands over the foot is read from the prefs as the home screen
+    // reads it: the room under the grid is the one set.
     @Test
-    fun fromThePrefsTheRoomUnderTheGridIsTheOneSet() {
-        val prefs = GridRoom.withBottom(prefs(SearchBarPlacement.DOCK_ABOVE), 30)
-        val spec = HomeEnds.spec(prefs, seen)
-        assertEquals(30, MeasureBands.gridBottom(MeasureBands.foot(spec, BottomChrome.layout(spec))).length)
+    fun fromThePrefsThePageHasTheRoomSetUnderItsGrid() {
+        val page = HomeEnds.page(GridRoom.withBottom(prefs(SearchBarPlacement.DOCK_ABOVE), 30), 1f)
+        assertEquals(30, page.padding)
+        assertEquals(true, page.roomSet)
+        assertEquals(false, HomeEnds.page(prefs(SearchBarPlacement.DOCK_ABOVE), 1f).roomSet)
     }
 
     @Test
-    fun eachMeasureIsShownOnTheEndThatHasIt() {
-        val ends = foot(spec(slot = BarSlot.ABOVE_DOCK))
-        val head = HomeEnds.head(prefs(SearchBarPlacement.TOP), seen)
-        fun scene(measure: Measure) = MeasureBands.scene(measure, { ends }, { head })
-        assertNull(scene(Measure.GRID_SIDES))
-        assertIs<MeasureScene.Head>(scene(Measure.GRID_TOP))
-        assertIs<MeasureScene.Head>(scene(Measure.BAR_TOP))
-        assertIs<MeasureScene.Foot>(scene(Measure.GRID_BOTTOM))
-        assertIs<MeasureScene.Foot>(scene(Measure.DOCK_TO_BAR))
-        assertIs<MeasureScene.Foot>(scene(Measure.BOTTOM_EDGE))
+    fun eachMeasureIsAtTheEndThatHasIt() {
+        assertNull(HomeEnd.of(Measure.GRID_SIDES))
+        assertEquals(HomeEnd.HEAD, HomeEnd.of(Measure.GRID_TOP))
+        assertEquals(HomeEnd.HEAD, HomeEnd.of(Measure.BAR_TOP))
+        assertEquals(HomeEnd.FOOT, HomeEnd.of(Measure.GRID_BOTTOM))
+        assertEquals(HomeEnd.FOOT, HomeEnd.of(Measure.DOCK_TO_BAR))
+        assertEquals(HomeEnd.FOOT, HomeEnd.of(Measure.BOTTOM_EDGE))
+    }
+
+    @Test
+    fun anEndHasOnlyItsOwnMeasures() {
+        val ends = foot(spec(slot = BarSlot.ABOVE_DOCK, barGap = 14))
+        val top = head(prefs(SearchBarPlacement.TOP, topGap = 10))
+        assertEquals(MeasureBands.dockToBar(ends), MeasureBands.atFoot(Measure.DOCK_TO_BAR, ends))
+        assertEquals(MeasureBands.gridBottom(ends), MeasureBands.atFoot(Measure.GRID_BOTTOM, ends))
+        assertEquals(MeasureBands.bottomEdge(ends), MeasureBands.atFoot(Measure.BOTTOM_EDGE, ends))
+        assertNull(MeasureBands.atFoot(Measure.GRID_TOP, ends))
+        assertEquals(MeasureBands.gridTop(top), MeasureBands.atHead(Measure.GRID_TOP, top))
+        assertEquals(MeasureBands.barTop(top), MeasureBands.atHead(Measure.BAR_TOP, top))
+        assertNull(MeasureBands.atHead(Measure.GRID_BOTTOM, top))
+    }
+
+    // A preview lays the dock out as if it had no height and stacks the bar
+    // on the view: the same numbers at the dock's real height are the picture.
+    @Test
+    fun theGapOverTheDockIsTheSameAtAnyDockHeight() {
+        fun gap(dockHeight: Int): Stretch {
+            val at = BottomChrome.Spec(
+                density = 1f, landscape = false, navInset = NAV, dockEnabled = true, dockOverlay = false,
+                dockBehindNav = false, dockFullBleed = false, dockHeight = dockHeight, dockIconInset = ICON_INSET,
+                dockBare = false, slot = BarSlot.ABOVE_DOCK, arrowWanted = false, arrowHeight = 0,
+                indicatorOn = false, pagePadding = 12, barGap = 14, pageRoomSet = true
+            )
+            return MeasureBands.dockToBar(MeasureBands.foot(at, BottomChrome.layout(at)))!!
+        }
+        assertEquals(14, gap(0).length)
+        assertEquals(gap(0).from + DOCK, gap(DOCK).from)
+        assertEquals(gap(0).to + DOCK, gap(DOCK).to)
     }
 
     @Test
     fun atTheSidesTheBandsAreTheRowsOwnRoom() {
+        assertEquals(Band(8f, 24f, 312f, 30f), BandPlace.across(8f, 312f, upper = 24f, lower = 30f))
+        assertEquals(Band(0f, 24f, 320f, 24f), BandPlace.across(0f, 320f, upper = 24f, lower = 20f))
         val (start, end) = BandPlace.sides(left = 0f, right = 300f, inset = 24f, top = 10f, bottom = 90f)
         assertEquals(Band(0f, 10f, 24f, 90f), start)
         assertEquals(Band(276f, 10f, 300f, 90f), end)
@@ -271,26 +301,48 @@ class MeasureBandsTest {
 
     @Test
     fun aCardTallEnoughShowsAnEndAtItsRealSize() {
-        val fromBottom = EndFit(reach = 200, tall = 300, fromBottom = true)
-        assertEquals(1f, fromBottom.scale)
-        assertEquals(Band(0f, 240f, 320f, 250f), fromBottom.band(Stretch(50, 60), 320))
-        val fromTop = EndFit(reach = 200, tall = 300, fromBottom = false)
-        assertEquals(Band(0f, 50f, 320f, 60f), fromTop.band(Stretch(50, 60), 320))
+        val foot = EndFit.of(HomeEnd.FOOT, Box(320, 200), Box(320, 300))
+        assertEquals(1f, foot.scale)
+        assertEquals(0, foot.left)
+        assertEquals(100, foot.top)
+        val head = EndFit.of(HomeEnd.HEAD, Box(320, 200), Box(320, 300))
+        assertEquals(0, head.top)
     }
 
     @Test
-    fun aShorterCardShowsItAllSmaller() {
-        val fit = EndFit(reach = 400, tall = 200, fromBottom = true)
-        assertEquals(0.5f, fit.scale)
-        assertEquals(0f, fit.y(400))
-        assertEquals(Band(0f, 170f, 320f, 175f), fit.band(Stretch(50, 60), 320))
+    fun aShorterCardShowsItAllSmallerInItsMiddle() {
+        val foot = EndFit.of(HomeEnd.FOOT, Box(320, 400), Box(320, 200))
+        assertEquals(0.5f, foot.scale)
+        assertEquals(80, foot.left)
+        assertEquals(0, foot.top)
+        val head = EndFit.of(HomeEnd.HEAD, Box(320, 400), Box(320, 200))
+        assertEquals(0, head.top)
+        assertEquals(80, head.left)
+    }
+
+    // The picture is as large at a bar's one end as at its other.
+    @Test
+    fun anEndHoldsItsSizeAsItsStretchMoves() {
+        val short = EndFit.of(HomeEnd.FOOT, Box(320, 200), Box(320, 200), grows = 40)
+        val long = EndFit.of(HomeEnd.FOOT, Box(320, 240), Box(320, 200), grows = 0)
+        assertEquals(short.scale, long.scale)
+        assertEquals(0, long.top)
     }
 
     @Test
-    fun anEndIsDrawnAsFarAsItsGridAndALittleMore() {
-        val ends = foot(spec(pagePadding = 20))
-        assertEquals(1f, EndFit.of(ends, more = 28, tall = ends.grid + 28).scale)
-        assertEquals(0.5f, EndFit.of(ends, more = 28, tall = (ends.grid + 28) / 2).scale)
+    fun whatMayBeCutLeavesTheRestLargerWithTheFootStillOnTheCardsBottom() {
+        val foot = EndFit.of(HomeEnd.FOOT, Box(320, 230), Box(320, 200), cut = 30)
+        assertEquals(1f, foot.scale)
+        assertEquals(-30, foot.top)
+        assertEquals(0, EndFit.of(HomeEnd.HEAD, Box(320, 230), Box(320, 200), cut = 30).top)
+    }
+
+    @Test
+    fun theNumberIsBesideABandThatLeavesItRoom() {
+        val band = Band(60f, 30f, 260f, 40f)
+        assertEquals(6f, BandPlace.plateBeside(band, cardWide = 320f, plate = 50f, gap = 4f, rtl = false))
+        assertEquals(264f, BandPlace.plateBeside(band, cardWide = 320f, plate = 50f, gap = 4f, rtl = true))
+        assertNull(BandPlace.plateBeside(band, cardWide = 320f, plate = 56f, gap = 4f, rtl = false))
     }
 
     @Test

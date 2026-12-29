@@ -14,12 +14,12 @@ import com.jwlei.nebula.ui.settings.Measure
 // Nebula: the mark a preview draws over itself while a spacing bar moves: the
 // stretch of the screen the bar sets as a band in the accent colour, with the
 // bar's number on a plate by it, as a design tool shows a measurement. No
-// words, so it reads the same in every language. Where the preview's own
-// picture has the stretch the band lies on the picture (MeasureScene.Picture);
-// where it has not, the end of the home screen that has it is drawn in outline
-// over the picture for as long as the mark shows (MeasureOutline). Everything
-// is worked out in place(), so drawing makes nothing new.
-internal class MeasureMark(private val host: View) {
+// words, so it reads the same in every language. The band lies on the
+// preview's picture, which is what has the stretch: its own, or the end of the
+// home screen it shows for as long as the mark does (HomeEnd). Everything is
+// worked out in place(), so drawing makes nothing new.
+// onShown: how much of it shows now, 0 to 1, at each change.
+internal class MeasureMark(private val host: View, private val onShown: (Float) -> Unit) {
 
     private val density = host.resources.displayMetrics.density
 
@@ -28,8 +28,10 @@ internal class MeasureMark(private val host: View) {
         private set
     private var value = ""
 
-    private val fade = MarkFade(host) { measure = null }
-    private val outline = MeasureOutline(density)
+    private val fade = MarkFade(host) { shown ->
+        if (shown <= 0f) measure = null
+        onShown(shown)
+    }
 
     private var accent = Color.WHITE
     private var onAccent = Color.BLACK
@@ -66,21 +68,15 @@ internal class MeasureMark(private val host: View) {
     // Gone at once: its preview has left the screen.
     fun drop() = fade.drop()
 
-    // scene: where its stretch is in a host so big; null where the screen as
-    // set has none, and nothing is drawn. rtl: the number goes by the band at
-    // the start.
-    fun place(scene: MeasureScene?, rtl: Boolean) {
+    // lit: where its stretch is in the host's picture, the two sides' or one
+    // across; none where the screen as set has no such stretch, and nothing
+    // is drawn. rtl: the number goes by the band at the start.
+    fun place(lit: List<Band>, rtl: Boolean) {
         val width = host.width
         val height = host.height
         bandCount = 0
-        outline.clear()
         if (width <= 0 || height <= 0) return
-        when (scene) {
-            null -> Unit
-            is MeasureScene.Picture -> scene.bands.take(bands.size).forEach(::band)
-            is MeasureScene.Foot -> band(outline.foot(scene.foot, width, height).band(scene.stretch, width))
-            is MeasureScene.Head -> band(outline.head(scene.head, width, height, rtl).band(scene.stretch, width))
-        }
+        lit.take(bands.size).forEach(::band)
         placePlate(width, height, rtl)
         host.invalidate()
     }
@@ -90,7 +86,8 @@ internal class MeasureMark(private val host: View) {
     }
 
     // Two bands are the sides': the number stands by the one at the start, at
-    // its foot. One runs across: the number is in it, or over or under it.
+    // its foot. One runs across: the number is beside it, or with no room
+    // there in it, or over or under it.
     private fun placePlate(width: Int, height: Int, rtl: Boolean) {
         if (bandCount == 0) return
         val gap = PLATE_GAP_DP * density
@@ -102,9 +99,10 @@ internal class MeasureMark(private val host: View) {
             left = if (rtl) bands[1].left - gap - wide else bands[0].right + gap
             top = bands[0].bottom - gap - tall
         } else {
-            val across = bands[0]
-            left = (width - wide) / 2
-            top = BandPlace.plateTop(Band(across.left, across.top, across.right, across.bottom), tall, gap)
+            val across = Band(bands[0].left, bands[0].top, bands[0].right, bands[0].bottom)
+            val beside = BandPlace.plateBeside(across, width.toFloat(), wide, gap, rtl)
+            left = beside ?: ((across.left + across.right - wide) / 2)
+            top = if (beside != null) (across.top + across.bottom - tall) / 2 else BandPlace.plateTop(across, tall, gap)
         }
         val x = left.coerceIn(0f, maxOf(0f, width - wide))
         val y = top.coerceIn(0f, maxOf(0f, height - tall))
@@ -117,7 +115,6 @@ internal class MeasureMark(private val host: View) {
     fun draw(canvas: Canvas) {
         val shown = fade.shown
         if (shown <= 0f || bandCount == 0) return
-        outline.draw(canvas, shown)
         paint.color = accent
         for (at in 0 until bandCount) {
             val band = bands[at]

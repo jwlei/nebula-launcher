@@ -19,20 +19,9 @@ internal data class Stretch(val from: Int, val to: Int) {
     }
 }
 
-// What a measure is shown on.
-internal sealed interface MeasureScene {
-    // The preview's own picture has the stretch: these are its edges there.
-    class Picture(val bands: List<Band>) : MeasureScene
-
-    // The picture has not: the end of the home screen that has it is drawn
-    // over it, from the numbers the home screen lays itself out with.
-    class Foot(val foot: MeasureBands.Foot, val stretch: Stretch) : MeasureScene
-    class Head(val head: HomeEnds.Head, val stretch: Stretch) : MeasureScene
-}
-
-// Nebula: where each Measure's stretch lies, from the home screen's own
-// layout numbers (BottomChrome, HomeEnds) and nothing else, apart from any
-// view so it can be tested.
+// Nebula: where each Measure's stretch lies, from the layout numbers a
+// preview's picture of the home screen was laid out with (BottomChrome,
+// HomeEnds) and nothing else, apart from any view so it can be tested.
 internal object MeasureBands {
 
     // The bottom of the home screen, each a height over the window's bottom
@@ -106,48 +95,20 @@ internal object MeasureBands {
     // From the status bar down to the bar; null with no bar at the top.
     fun barTop(head: HomeEnds.Head): Stretch? = head.bar?.let { Stretch.of(head.status, it.first) }
 
-    // The end of the screen that has measure, with its stretch; null where
-    // the screen as set has no such stretch, or it is not at an end (the sides).
-    fun scene(measure: Measure, foot: () -> Foot, head: () -> HomeEnds.Head): MeasureScene? =
-        if (measure in AT_FOOT) atFoot(measure, foot()) else atHead(measure, head())
-
-    private fun atFoot(measure: Measure, foot: Foot): MeasureScene? = when (measure) {
+    // The measure's stretch at the foot; null where the screen as set has
+    // none, or the measure is not there.
+    fun atFoot(measure: Measure, foot: Foot): Stretch? = when (measure) {
         Measure.GRID_BOTTOM -> gridBottom(foot)
         Measure.DOCK_TO_BAR -> dockToBar(foot)
-        else -> bottomEdge(foot)
-    }?.let { MeasureScene.Foot(foot, it) }
+        Measure.BOTTOM_EDGE -> bottomEdge(foot)
+        else -> null
+    }
 
-    private fun atHead(measure: Measure, head: HomeEnds.Head): MeasureScene? = when (measure) {
+    // And at the top.
+    fun atHead(measure: Measure, head: HomeEnds.Head): Stretch? = when (measure) {
         Measure.GRID_TOP -> gridTop(head)
         Measure.BAR_TOP -> barTop(head)
         else -> null
-    }?.let { MeasureScene.Head(head, it) }
-
-    private val AT_FOOT = setOf(Measure.GRID_BOTTOM, Measure.DOCK_TO_BAR, Measure.BOTTOM_EDGE)
-}
-
-// Nebula: an end of the screen in a card tall px high: reach px of it from
-// that end, at its real size, or smaller where the card is shorter.
-internal class EndFit(reach: Int, private val tall: Int, private val fromBottom: Boolean) {
-    val scale: Float = if (reach <= tall || reach <= 0) 1f else tall.toFloat() / reach
-
-    // Where in the card a height (or depth) of the screen is.
-    fun y(at: Int): Float = if (fromBottom) tall - at * scale else at * scale
-
-    // The stretch across a card so wide.
-    fun band(stretch: Stretch, width: Int): Band {
-        val a = y(stretch.from)
-        val b = y(stretch.to)
-        return Band(0f, minOf(a, b), width.toFloat(), maxOf(a, b))
-    }
-
-    companion object {
-        // All the end has, and more px of the grid.
-        fun of(foot: MeasureBands.Foot, more: Int, tall: Int): EndFit =
-            EndFit(maxOf(foot.grid, foot.dock?.to ?: 0, foot.bar?.to ?: 0, foot.nav) + more, tall, true)
-
-        fun of(head: HomeEnds.Head, more: Int, tall: Int): EndFit =
-            EndFit(maxOf(head.grid, head.bar?.second ?: 0) + more, tall, false)
     }
 }
 
@@ -160,11 +121,22 @@ internal object BandPlace {
         Band(right - inset, top, right, bottom)
     )
 
-    // From an upper edge down to a lower one, across what is so wide.
-    fun across(width: Float, upper: Float, lower: Float): Band = Band(0f, upper, width, maxOf(upper, lower))
+    // From an upper edge down to a lower one, across what lies from left to
+    // right.
+    fun across(left: Float, right: Float, upper: Float, lower: Float): Band =
+        Band(left, upper, right, maxOf(upper, lower))
 
-    // Where the number's plate goes by a band across the card: in the band
-    // where that is tall enough, else over it, or under it at the card's top.
+    // Where the number's plate, so wide, starts beside a band that leaves room
+    // for it in the card: at the band's start, clear of what the band lies
+    // between. Null where there is no room.
+    fun plateBeside(band: Band, cardWide: Float, plate: Float, gap: Float, rtl: Boolean): Float? {
+        val room = if (rtl) cardWide - band.right else band.left
+        if (room < plate + 2 * gap) return null
+        return if (rtl) band.right + gap else band.left - gap - plate
+    }
+
+    // How far down it goes on a band as wide as the card: in the band where
+    // that is tall enough, else over it, or under it at the card's top.
     fun plateTop(band: Band, plate: Float, gap: Float): Float {
         val height = band.bottom - band.top
         return when {
