@@ -16,7 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-// The band a spacing bar lights in its preview has the home screen's own
+// The stretch a spacing bar marks in its preview has the home screen's own
 // edges: each measure runs from one thing the layout places to the next.
 class MeasureBandsTest {
 
@@ -338,18 +338,26 @@ class MeasureBandsTest {
     }
 
     @Test
-    fun theNumberIsBesideABandThatLeavesItRoom() {
-        val band = Band(60f, 30f, 260f, 40f)
-        assertEquals(6f, BandPlace.plateBeside(band, cardWide = 320f, plate = 50f, gap = 4f, rtl = false))
-        assertEquals(264f, BandPlace.plateBeside(band, cardWide = 320f, plate = 50f, gap = 4f, rtl = true))
-        assertNull(BandPlace.plateBeside(band, cardWide = 320f, plate = 56f, gap = 4f, rtl = false))
+    fun aStretchIsShownByItsTwoEdges() {
+        val across = Band(60f, 30f, 260f, 40f)
+        assertEquals(listOf(Band(60f, 30f, 260f, 30f), Band(60f, 40f, 260f, 40f)), BandPlace.edges(listOf(across)))
+        val sides = BandPlace.sides(left = 0f, right = 300f, inset = 24f, top = 10f, bottom = 90f)
+        assertEquals(listOf(0f, 24f, 276f, 300f), BandPlace.edges(sides).map { it.left })
+        assertEquals(listOf(0f, 24f, 276f, 300f), BandPlace.edges(sides).map { it.right })
+        assertEquals(emptyList(), BandPlace.edges(emptyList()))
     }
 
     @Test
-    fun theNumberIsInATallBandElseOverItOrUnderItAtTheTop() {
-        assertEquals(40f, BandPlace.plateTop(Band(0f, 30f, 100f, 70f), plate = 20f, gap = 4f))
-        assertEquals(26f, BandPlace.plateTop(Band(0f, 50f, 100f, 50f), plate = 20f, gap = 4f))
-        assertEquals(16f, BandPlace.plateTop(Band(0f, 10f, 100f, 12f), plate = 20f, gap = 4f))
+    fun aStretchOfNothingIsOneLine() =
+        assertEquals(1, BandPlace.edges(listOf(Band(60f, 30f, 260f, 30f))).size)
+
+    @Test
+    fun theDotsGoFromEndToEndAndStayInTheCard() {
+        val card = Band(2f, 2f, 98f, 48f)
+        val across = BandPlace.dots(Band(10f, 20f, 40f, 20f), step = 10f, card = card)
+        assertEquals(listOf(10f, 20f, 20f, 20f, 30f, 20f, 40f, 20f), across.toList())
+        val down = BandPlace.dots(Band(0f, 0f, 0f, 60f), step = 23f, card = card)
+        assertEquals(listOf(2f, 2f, 2f, 25f, 2f, 48f), down.toList())
     }
 
     private companion object {

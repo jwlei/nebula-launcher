@@ -569,8 +569,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         bar.layoutParams = room
     }
 
-    // Nebula: the stretch of the screen a spacing bar sets, lit over the
-    // picture while the bar moves, at the value the row reads (MeasureMark).
+    // Nebula: the stretch of the screen a spacing bar sets, marked over the
+    // picture while the bar moves (MeasureMark).
     // The Home strip has only the room at its row's sides: for a stretch at
     // the top or the foot of the home screen it shows that end in its place
     // for as long as the mark does (endStage).
@@ -578,9 +578,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var measureMark: MeasureMark? = null
     private var measurePrefs: LauncherPrefs? = null
 
-    fun measuring(measure: Measure, value: String, prefs: LauncherPrefs) {
+    fun measuring(measure: Measure, prefs: LauncherPrefs) {
         measurePrefs = prefs
-        (measureMark ?: MeasureMark(this, ::fadeEnd).also { measureMark = it }).show(measure, value)
+        (measureMark ?: MeasureMark(this, ::fadeEnd).also { measureMark = it }).show(measure)
         stageEnd(measure, prefs)
         placeMeasure()
     }
@@ -599,7 +599,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val prefs = measurePrefs
         if (mark == null || measure == null || prefs == null) return
         val lit = measureInPicture(measure) ?: endStage?.let { endBand(measure, it, prefs) }?.let(::listOf)
-        mark.place(lit.orEmpty(), layoutDirection == LAYOUT_DIRECTION_RTL)
+        mark.place(lit.orEmpty())
     }
 
     // The Home strip has the room at its row's sides, at the strip's scale of

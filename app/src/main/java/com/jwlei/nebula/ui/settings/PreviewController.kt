@@ -48,14 +48,14 @@ class PreviewController(private val viewModel: LauncherViewModel) {
         measuring(item, value)
     }
 
-    // Nebula: the stretch of the screen a spacing bar sets (Measure) is lit in
-    // the preview at value, as the row reads it, for as long as the bar is
-    // held. A step or a screen reader's change has no hold: it shows a moment.
+    // Nebula: the stretch of the screen a spacing bar sets (Measure) is
+    // marked in the preview, at value, while the bar is held. A step or
+    // a screen reader's change has no hold: it shows a moment.
     fun measuring(item: SettingItem.Slider, value: Int) {
         val measure = item.measure ?: return
         val prefs = shown(latestPrefs).let { item.preview?.invoke(it, value) ?: it }
         // Not on a preview that has left the screen: its mark would show on its return.
-        attached?.takeIf { it.isAttachedToWindow }?.measuring(measure, item.display(value), prefs)
+        attached?.takeIf { it.isAttachedToWindow }?.measuring(measure, prefs)
         if (!isTracking) measured()
     }
 

@@ -1,8 +1,8 @@
 package com.jwlei.nebula.ui.settings
 
 // Nebula: the stretch of the home screen a spacing bar sets. Its page's
-// preview lights that stretch with the bar's number in it while the bar
-// moves (MeasureMark), so nobody has to know what the bar's name means.
+// preview shows its edges as dotted lines while the bar moves (MeasureMark),
+// so nobody has to know what the bar's name means.
 enum class Measure {
     // The room at both sides of the grid.
     GRID_SIDES,

@@ -4,9 +4,10 @@ import com.jwlei.nebula.ui.BottomChrome
 import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.HomeEnds
 import com.jwlei.nebula.ui.settings.Measure
+import kotlin.math.roundToInt
 
-// Nebula: a rectangle of a preview that a measure lights, in the preview's px.
-// One with no height (or width) is a stretch of 0: it is drawn as a line.
+// Nebula: a rectangle of a preview that a measure marks, in the preview's px.
+// One with no height (or width) is a stretch of 0.
 internal data class Band(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
 // From one edge to the next along the screen's height, in px from the end of
@@ -67,7 +68,7 @@ internal object MeasureBands {
     }
 
     // The room under the grid's last row, as long as its row reads: what the
-    // page indicator or the swipe arrow keep under it besides is not lit.
+    // page indicator or the swipe arrow keep under it besides is left out.
     fun gridBottom(foot: Foot): Stretch = Stretch(foot.grid - foot.gridRoom, foot.grid)
 
     // Between the dock and the bar, from the upper edge of the lower one;
@@ -112,7 +113,7 @@ internal object MeasureBands {
     }
 }
 
-// Nebula: bands on a preview's own picture, and where a band's number goes.
+// Nebula: bands on a preview's own picture, and the dotted lines that show them.
 internal object BandPlace {
 
     // The room at both sides of what lies from left to right, inset wide.
@@ -126,23 +127,30 @@ internal object BandPlace {
     fun across(left: Float, right: Float, upper: Float, lower: Float): Band =
         Band(left, upper, right, maxOf(upper, lower))
 
-    // Where the number's plate, so wide, starts beside a band that leaves room
-    // for it in the card: at the band's start, clear of what the band lies
-    // between. Null where there is no room.
-    fun plateBeside(band: Band, cardWide: Float, plate: Float, gap: Float, rtl: Boolean): Float? {
-        val room = if (rtl) cardWide - band.right else band.left
-        if (room < plate + 2 * gap) return null
-        return if (rtl) band.right + gap else band.left - gap - plate
-    }
+    // The edges a stretch is shown by, each a band of no width or height: the
+    // left and right one of the two sides, the upper and lower one of a band
+    // across. One for a stretch of 0, whose edges are the same.
+    fun edges(lit: List<Band>): List<Band> = lit.flatMap {
+        if (lit.size == 2) {
+            listOf(it.copy(right = it.left), it.copy(left = it.right))
+        } else {
+            listOf(it.copy(bottom = it.top), it.copy(top = it.bottom))
+        }
+    }.distinct()
 
-    // How far down it goes on a band as wide as the card: in the band where
-    // that is tall enough, else over it, or under it at the card's top.
-    fun plateTop(band: Band, plate: Float, gap: Float): Float {
-        val height = band.bottom - band.top
-        return when {
-            height >= plate + 2 * gap -> band.top + (height - plate) / 2
-            band.top - gap - plate >= 0f -> band.top - gap - plate
-            else -> band.bottom + gap
+    // x and y of the dots along an edge, one at each end and the rest evenly
+    // between, about a step apart; none outside the card.
+    fun dots(edge: Band, step: Float, card: Band): FloatArray {
+        val left = edge.left.within(card.left, card.right)
+        val right = edge.right.within(card.left, card.right)
+        val top = edge.top.within(card.top, card.bottom)
+        val bottom = edge.bottom.within(card.top, card.bottom)
+        val gaps = (maxOf(right - left, bottom - top) / step).roundToInt().coerceAtLeast(1)
+        return FloatArray(2 * (gaps + 1)) { at ->
+            val along = (at / 2).toFloat() / gaps
+            if (at % 2 == 0) left + (right - left) * along else top + (bottom - top) * along
         }
     }
+
+    private fun Float.within(from: Float, to: Float): Float = coerceIn(from, maxOf(from, to))
 }
