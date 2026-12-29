@@ -33,9 +33,12 @@ class CustomChipUiTest {
         val intent = Intent(context, SettingsActivity::class.java)
             .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_search)
             .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.search_with_sites)
-        fun tap(label: Int) = requireNotNull(device.wait(Until.findObject(By.text(context.getString(label))), 5000L)) {
-            context.getString(label)
-        }.click()
+        // Nebula: a sheet still growing for a new row takes a touch for itself, so the tap waits it out.
+        fun tap(label: String) {
+            device.waitForIdle()
+            requireNotNull(device.wait(Until.findObject(By.text(label)), 5000L)) { label }.click()
+        }
+        fun tap(label: Int) = tap(context.getString(label))
         val field = By.clazz("android.widget.EditText")
         try {
             store.set(Pref.searchBarConfig, SearchBarConfig.decode(before.searchBarConfig).copy(providers = emptyList()).encode())
@@ -62,7 +65,7 @@ class CustomChipUiTest {
                 assertEquals(setOf(chip.name, chip.template), device.findObjects(field).map { it.text }.toSet())
                 tap(R.string.ok)
                 // Nebula: a tap on its row in the sheet unticks it, and Save keeps it there.
-                requireNotNull(device.wait(Until.findObject(By.text(chip.name)), 5000L)).click()
+                tap(chip.name)
                 tap(R.string.save)
                 withTimeout(5000L) {
                     store.flow.map { SearchBarConfig.decode(it.searchBarConfig).providers }
