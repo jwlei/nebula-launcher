@@ -2,6 +2,7 @@ package com.jwlei.nebula.data
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.jwlei.nebula.search.CustomSearchChip
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerTabOrder
 import com.jwlei.nebula.ui.FolderBehindEffect
@@ -10,6 +11,7 @@ import com.jwlei.nebula.ui.FolderOver
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelContext
 import com.jwlei.nebula.ui.LabelOverride
+import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.settings.FolderOpenRows
 import com.jwlei.nebula.ui.settings.OverrideStart
 import com.jwlei.nebula.ui.theme.ColorPreset
@@ -55,6 +57,22 @@ class PartWriteTest {
             assertEquals(what, listOf("app:0/a/a"), DrawerExtras.of(after).dock.entriesFor(null))
             assertEquals(what, 9, LabelConfig.decode(after.labels.labelConfig).stored(LabelContext.DOCK).size)
         }
+    }
+
+    // The user's own search providers, saved just before another row of the
+    // search bars' setup is changed.
+    @Test
+    fun aSearchRowsWriteFromTheOldPrefsLeavesTheProvidersSavedSince() {
+        val books = CustomSearchChip("Books", "https://example.org/?q=%s")
+        val store = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, shown) }
+        listOf(
+            PartWrite.searchBars(shown) { copy(providers = listOf(books)) },
+            PartWrite.searchBars(shown) { copy(finds = finds.copy(topCard = false)) }
+        ).forEach { it.into(store) }
+
+        val bars = SearchBarConfig.decode(LauncherPreferences.decode(store).search.searchBarConfig)
+        assertEquals(listOf(books), bars.providers)
+        assertEquals(false, bars.finds.topCard)
     }
 
     @Test

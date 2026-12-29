@@ -1456,11 +1456,9 @@ class LauncherViewModel(
         repository.addListLauncher(piece, prefs.home.gridCols, prefs.home.gridRows, displace)
     }
 
-    // Nebula: the home search bar's settings, written back whole.
-    fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) = set(
-        Pref.searchBarConfig,
-        com.jwlei.nebula.ui.settings.SearchBarPrefs.withDesktopBar(state.value.prefs, change).search.searchBarConfig
-    )
+    // Nebula: the home search bar's settings.
+    fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) =
+        editSearchBars { copy(desktop = change(desktop)) }
 
     // The home search bar as a piece of the home screen that shows, a row
     // wide on that page, at its top or its foot (BarPieceSync).

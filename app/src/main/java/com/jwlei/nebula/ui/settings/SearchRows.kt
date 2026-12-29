@@ -2,11 +2,15 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.RecentSearches
+import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.isShown
+import com.jwlei.nebula.ui.withShown
 
 object SearchRows {
 
@@ -56,12 +60,15 @@ object SearchRows {
 
     private fun LauncherViewModel.write(prefs: LauncherPrefs) = setAll(RecentSearches.writes(prefs))
 
-    private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
-        listOf(
-            PrefWrite(Pref.searchBarConfig, row.search.searchBarConfig),
-            PrefWrite(Pref.drawerSearchShow, row.drawer.drawerSearchShow)
+    private fun LauncherViewModel.save(row: LauncherPrefs) {
+        val shown = SearchBarConfig.decode(row.search.searchBarConfig).drawer.isShown
+        setAll(
+            listOf(
+                PartWrite.searchBars(row) { copy(drawer = drawer.withShown(shown)) },
+                PrefWrite(Pref.drawerSearchShow, row.drawer.drawerSearchShow)
+            )
         )
-    )
+    }
 }
 
 // A row about the button, greyed while it is off.

@@ -61,12 +61,7 @@ object SurfaceOpacity {
         when (id) {
             SurfaceId.DOCK -> viewModel.set(Pref.dockBgOpacity, value)
             SurfaceId.DRAWER -> viewModel.set(Pref.drawerBgOpacity, value)
-            SurfaceId.SEARCH_BAR -> viewModel.set(
-                Pref.searchBarConfig,
-                SearchBarPrefs.withDesktopBar(
-                    viewModel.state.value.prefs
-                ) { it.copy(alpha = value) }.search.searchBarConfig
-            )
+            SurfaceId.SEARCH_BAR -> viewModel.editDesktopBar { it.copy(alpha = value) }
             else -> Unit
         }
     }

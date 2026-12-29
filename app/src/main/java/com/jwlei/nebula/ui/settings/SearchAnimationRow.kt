@@ -2,10 +2,10 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import com.jwlei.nebula.R
-import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.SearchWindowAnimation
 import com.jwlei.nebula.ui.SearchWindowLook
+import com.jwlei.nebula.ui.editSearchBars
 
 // Nebula: the Animations page's row for how the search window comes
 // (SearchWindowAnimation).
@@ -20,11 +20,7 @@ internal object SearchAnimationRow {
             val how = context.getString(R.string.separator) + context.getString(R.string.search_window_animation_how)
             context.getString(EnumLabels.of(now)) + how.takeIf { now == SearchWindowAnimation.BAR }.orEmpty()
         }
-    ) { picked ->
-        viewModel.set(
-            Pref.searchBarConfig, SearchWindowAnimation.with(viewModel.state.value.prefs.search.searchBarConfig, picked)
-        )
-    }
+    ) { picked -> viewModel.editSearchBars { copy(windowAnimation = picked) } }
         .describedBy(R.string.search_window_animation_how).searchableBy(R.string.search_window_animation_keywords)
         // Full screen has nothing to grow.
         .waitsOn(R.string.search_window_mode) { !SearchWindowLook.mode(it).floats }

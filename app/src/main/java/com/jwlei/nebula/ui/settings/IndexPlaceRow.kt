@@ -13,6 +13,7 @@ import com.jwlei.nebula.ui.DrawerSortSide
 import com.jwlei.nebula.ui.IndexButtonPlace
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.editDrawerExtras
+import com.jwlei.nebula.ui.editSearchBars
 
 // Nebula (H3): Search by index's one "Button placement", and the Sort
 // button's: beside the tab bar or beside the drawer's search bar, left or
@@ -22,10 +23,7 @@ internal object IndexPlaceRow {
 
     fun row(context: Context, viewModel: LauncherViewModel, pickChoice: (Choice) -> Unit): SettingItem =
         placed(context, viewModel, pickChoice, IndexButtonPlace::of) { place ->
-            viewModel.set(
-                com.jwlei.nebula.data.Pref.searchBarConfig,
-                IndexButtonPlace.with(viewModel.state.value.prefs, place).search.searchBarConfig
-            )
+            viewModel.editSearchBars { copy(drawer = drawer.copy(indexPlace = place)) }
         }.searchableBy(R.string.index_place_keywords).waitsOnIndex().nested()
 
     fun sort(context: Context, viewModel: LauncherViewModel, pickChoice: (Choice) -> Unit): SettingItem =

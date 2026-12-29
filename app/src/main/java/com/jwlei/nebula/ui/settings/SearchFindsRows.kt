@@ -3,12 +3,12 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.ListWords
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchFinds
 import com.jwlei.nebula.ui.SearchTopHit
+import com.jwlei.nebula.ui.editSearchBars
 
 // Nebula: the Search page's switches for what it added to search (SearchFinds).
 object SearchFindsRows {
@@ -59,10 +59,7 @@ object SearchFindsRows {
     ) = SettingItem.Toggle(
         title,
         get = { get(SearchBarConfig.decode(it.search.searchBarConfig).finds) },
-        set = { on ->
-            val bars = SearchBarConfig.decode(viewModel.state.value.prefs.search.searchBarConfig)
-            viewModel.set(Pref.searchBarConfig, bars.copy(finds = bars.finds.change(on)).encode())
-        },
+        set = { on -> viewModel.editSearchBars { copy(finds = finds.change(on)) } },
         subtitle = summary
     )
 }

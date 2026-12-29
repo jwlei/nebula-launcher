@@ -40,7 +40,7 @@ val Context.nebulaUsageStore by preferencesDataStore(
         listOf(UsageMigration { context.nebulaStore }, usageRenamed { OldGrants.read(context) })
     },
     corruptionHandler = usageCorruptionHandler
-)
+).whole()
 
 // Nebula: after the split above, so an install that never made it counts too.
 // Something in this store means Nebula was in use here before its classes were

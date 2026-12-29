@@ -17,6 +17,7 @@ import com.jwlei.nebula.databinding.SheetStylePickerBinding
 import com.jwlei.nebula.ui.BlurSupport
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.editSearchBars
 import com.jwlei.nebula.ui.settings.color.PickerRows
 import com.jwlei.nebula.ui.theme.PaletteFactory
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -43,11 +44,10 @@ internal class SheetGlass private constructor(
 
     private fun write(glass: PaneGlass.Stored) {
         edit.show(glass)
-        val prefs = prefs()
         when (surface) {
-            SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR ->
-                viewModel.set(Pref.searchBarConfig, edit.withGlass(prefs, glass).search.searchBarConfig)
-            else -> viewModel.setAll(edit.folderWrites(prefs, glass))
+            SurfaceId.SEARCH_BAR -> viewModel.editSearchBars { copy(desktop = desktop.withGlass(glass)) }
+            SurfaceId.DRAWER_SEARCH_BAR -> viewModel.editSearchBars { copy(drawer = drawer.withGlass(glass)) }
+            else -> viewModel.setAll(edit.folderWrites(prefs(), glass))
         }
     }
 

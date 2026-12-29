@@ -62,6 +62,7 @@ import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.NavBarButtons
 import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.editDrawerExtras
+import com.jwlei.nebula.ui.editSearchBars
 import com.jwlei.nebula.ui.isShown
 import com.jwlei.nebula.ui.place
 import com.jwlei.nebula.ui.placedAt
@@ -320,19 +321,13 @@ object SettingsCatalogue {
         }
 
         // Every row on a search bar's page edits one field of its slice of
-        // the searchBarConfig JSON (SearchBarPrefs), written back whole.
+        // the searchBarConfig JSON (SearchBarPrefs, editSearchBars).
         fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) {
-            viewModel.set(
-                Pref.searchBarConfig,
-                SearchBarPrefs.withDesktopBar(viewModel.state.value.prefs, change).search.searchBarConfig
-            )
+            viewModel.editSearchBars { copy(desktop = change(desktop)) }
         }
 
         fun editDrawerBar(change: (DrawerSearchBarConfig) -> DrawerSearchBarConfig) {
-            viewModel.set(
-                Pref.searchBarConfig,
-                SearchBarPrefs.withDrawerBar(viewModel.state.value.prefs, change).search.searchBarConfig
-            )
+            viewModel.editSearchBars { copy(drawer = change(drawer)) }
         }
 
         // A button on the bar. Turning one on adds it after the others, so
