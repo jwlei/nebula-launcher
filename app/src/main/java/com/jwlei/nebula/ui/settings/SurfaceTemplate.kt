@@ -139,7 +139,9 @@ internal class SurfaceTemplate(
     private fun corners(surface: SurfaceId): SettingItem = SettingItem.Slider(
         R.string.style_corner_radius, min = 0, max = CORNER_MAX,
         get = { corner(it, surface) ?: CORNER_DEFAULT },
-        set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, surface, v).styleConfig) },
+        set = { v ->
+            viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, surface, v).colors.styleConfig)
+        },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = { prefs, v -> withCorner(prefs, surface, v) }
     ).ownOnly(surface).unlessSameLook(surface)
@@ -174,7 +176,7 @@ internal class SurfaceTemplate(
             get = { dp(it, part) },
             set = { v ->
                 val next = SurfaceSpacing.with(viewModel.state.value.prefs, surface) { part.write(it, v) }
-                viewModel.set(Pref.styleConfig, next.styleConfig)
+                viewModel.set(Pref.styleConfig, next.colors.styleConfig)
             },
             display = { context.getString(R.string.padding_dp_value, it) },
             preview = { prefs, v -> SurfaceSpacing.with(prefs, surface) { part.write(it, v) } }
@@ -202,7 +204,7 @@ internal class SurfaceTemplate(
 
         // The surface's own corner, null while it has none set.
         fun corner(prefs: LauncherPrefs, surface: SurfaceId): Int? =
-            StyleConfig.decode(prefs.styleConfig).styleFor(surface).cornerRadii?.firstOrNull()?.toInt()
+            StyleConfig.decode(prefs.colors.styleConfig).styleFor(surface).cornerRadii?.firstOrNull()?.toInt()
 
         fun withCorner(prefs: LauncherPrefs, surface: SurfaceId, dp: Int): LauncherPrefs = prefs.withStyle {
             with(surface, styleFor(surface).copy(cornerRadii = List(CORNERS) { dp.toFloat() }))

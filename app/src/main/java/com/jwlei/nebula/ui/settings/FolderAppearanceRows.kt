@@ -154,7 +154,8 @@ internal class FolderAppearanceRows(
 
     private fun prefs(): LauncherPrefs = viewModel.state.value.prefs
 
-    private fun pageStyle(prefs: LauncherPrefs) = StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.FOLDER)
+    private fun pageStyle(prefs: LauncherPrefs) =
+        StyleConfig.decode(prefs.colors.styleConfig).effective(SurfaceId.FOLDER)
 
     private fun borderName(width: Int): String = BorderSettings.WIDTHS.indexOf(width).takeIf { it >= 0 }
         ?.let { context.getString(BorderSettings.WIDTH_LABELS[it]) } ?: context.getString(R.string.mode_off)

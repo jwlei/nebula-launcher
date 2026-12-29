@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.theme.MaterialOverrides
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -26,7 +27,7 @@ object FolderOwnStyle {
 
     fun prefs(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
         val own = look.style ?: return prefs
-        val page = StyleConfig.decode(prefs.styleConfig)
+        val page = StyleConfig.decode(prefs.colors.styleConfig)
         // Started from the style the Folders page draws with: the Windows
         // theme's while it follows that, not one it kept from before.
         val config = page.withOwn(SurfaceId.FOLDER, true, fresh = true)
@@ -41,7 +42,7 @@ object FolderOwnStyle {
         val drawn = MaterialOverrides.worn(page, SurfaceId.FOLDER)
         val day = own.borderColor ?: drawn.inMode(false).borderColor
         val night = own.borderColor ?: drawn.inMode(true).borderColor
-        return prefs.copy(styleConfig = withBorderColors(styled, day, night).encode())
+        return prefs.withColors { copy(styleConfig = withBorderColors(styled, day, night).encode()) }
     }
 
     // The folder's border colour by day and by night, where the Folder style

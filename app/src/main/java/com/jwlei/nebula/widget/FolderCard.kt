@@ -95,7 +95,7 @@ data class FolderCard(
         // Read from these prefs' own style: SurfaceGradients has only the
         // gradients of whichever prefs were resolved last.
         private fun gradient(context: Context, prefs: LauncherPrefs): GradientPick? =
-            MaterialSurfaces.drawn(StyleConfig.decode(prefs.styleConfig), prefs, ThemedColors.isNight(context))
+            MaterialSurfaces.drawn(StyleConfig.decode(prefs.colors.styleConfig), prefs, ThemedColors.isNight(context))
                 .getValue(SurfaceId.FOLDER).surface.gradientPick()
 
         // The folder's own blur, else every folder's. A folder with a style

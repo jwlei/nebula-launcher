@@ -14,7 +14,7 @@ internal object SameLook {
 
     // The surface it is drawn as, null for its own look.
     fun of(prefs: LauncherPrefs, surface: SurfaceId): SurfaceId? =
-        StyleConfig.decode(prefs.styleConfig).shownAs(surface)
+        StyleConfig.decode(prefs.colors.styleConfig).shownAs(surface)
 
     // "Same look as Dock", null for a look of its own.
     fun text(context: Context, prefs: LauncherPrefs, surface: SurfaceId): String? = of(prefs, surface)?.let {

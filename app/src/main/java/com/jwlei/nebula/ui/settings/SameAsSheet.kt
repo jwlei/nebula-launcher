@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.PickerLook
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import com.jwlei.nebula.ui.theme.StyleConfig
@@ -20,11 +21,11 @@ import com.jwlei.nebula.ui.theme.shownAs
 class SameAsSheet(private val context: Context, private val prefs: LauncherPrefs, private val surface: SurfaceId) {
 
     fun show(onPick: (SurfaceId?) -> Unit) {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val picked = config.shownAs(surface)
         val drawn = Styles.resolve(context, prefs)
         // Its own, as it is drawn with no surface picked.
-        val alone = prefs.copy(styleConfig = config.copy(sameAs = config.sameAs - surface).encode())
+        val alone = prefs.withColors { copy(styleConfig = config.copy(sameAs = config.sameAs - surface).encode()) }
         val ownView = SurfaceSampleView(
             context, surface, Styles.resolve(context, alone).of(surface), BackdropStrength.of(alone, surface)
         )

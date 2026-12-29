@@ -162,7 +162,7 @@ internal class IndexSearchViews(
                 val plate = styles.of(SurfaceId.INDEX_TILE)
                 // A colour someone picked stays as picked.
                 val picked = !MaterialOverrides.worn(
-                    StyleConfig.decode(prefs.styleConfig), SurfaceId.INDEX_TILE
+                    StyleConfig.decode(prefs.colors.styleConfig), SurfaceId.INDEX_TILE
                 ).inMode(ThemedColors.isNight(context)).surface.isDefault
                 val fill = if (picked) {
                     plate.surface

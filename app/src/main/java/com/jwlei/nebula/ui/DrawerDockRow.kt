@@ -172,7 +172,7 @@ class DrawerDockRow(private val context: Context) {
         val shadow = CastShadow.painted(view, prefs, SurfaceId.DRAWER_DOCK)?.takeIf { dock.background }
         CastShadow.on(view, SurfaceId.DRAWER_DOCK, shadow, prefs)
         casts = shadow != null
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val own = config.isOwn(SurfaceId.DRAWER_DOCK)
         // Its own blur, the wallpaper's picture behind it; the drawer's
         // shows through it until it has a style of its own. Before its

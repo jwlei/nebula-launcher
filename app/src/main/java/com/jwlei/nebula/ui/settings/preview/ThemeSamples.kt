@@ -15,6 +15,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.LabelShadow
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.WallpaperLabels
@@ -143,8 +144,8 @@ internal class ThemeSamples(
         // Each sample surface as if it followed its general style, without
         // a border of its own over it (generalOn).
         val config = SurfaceGroup.entries
-            .fold(StyleConfig.decode(prefs.styleConfig)) { c, g -> c.generalOn(g.sample) }
-        val general = prefs.copy(styleConfig = config.encode())
+            .fold(StyleConfig.decode(prefs.colors.styleConfig)) { c, g -> c.generalOn(g.sample) }
+        val general = prefs.withColors { copy(styleConfig = config.encode()) }
         // In the mode the pill shows, as the launcher draws them then.
         val night = night()
         val shown = if (night == ThemedColors.isNight(context)) context else ThemedColors.inMode(context, night)

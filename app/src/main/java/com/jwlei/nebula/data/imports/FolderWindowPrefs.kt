@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderScroll
@@ -86,14 +87,14 @@ internal fun ForeignFolderWindow.appliedTo(prefs: LauncherPrefs): LauncherPrefs 
     val painted = (color ?: nightColor)?.takeIf(WindowPalette::has)?.let { picked ->
         FolderImportStyle.painted(prefs) { WindowPalette.colored(it, picked) }
     } ?: prefs
-    val config = StyleConfig.decode(painted.styleConfig)
+    val config = StyleConfig.decode(painted.colors.styleConfig)
     val style = config.styleFor(SurfaceId.FOLDER)
     val shaped = cornerDp?.let { dp ->
         val radius = dp.coerceIn(0, WindowPalette.MAX_RADIUS_DP).toFloat()
         style.copy(cornerRadii = List(WindowPalette.CORNERS) { radius })
     } ?: style
     return painted
-        .copy(styleConfig = config.with(SurfaceId.FOLDER, shaped).encode())
+        .withColors { copy(styleConfig = config.with(SurfaceId.FOLDER, shaped).encode()) }
         .withFolders {
             copy(
                 folderMode = immersive?.let {

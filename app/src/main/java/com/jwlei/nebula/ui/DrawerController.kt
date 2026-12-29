@@ -502,7 +502,7 @@ class DrawerController(
         }
         indexShowing = show
         val prefs = viewModel.state.value.prefs
-        if (StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.INDEX)) {
+        if (StyleConfig.decode(prefs.colors.styleConfig).isOwn(SurfaceId.INDEX)) {
             paintSheet(prefs)
             paintSearchRow(prefs)
             onSurfaceChanged?.invoke()
@@ -4372,7 +4372,7 @@ class DrawerController(
     // recents row.
     private fun styleKey(prefs: LauncherPrefs): String =
         listOf(
-            prefs.styleConfig, prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelShadow,
+            prefs.colors.styleConfig, prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelShadow,
             prefs.labels.labelFont, prefs.labels.labelShadowColor, prefs.labels.labelShadowStrength,
             prefs.labels.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labels.labelConfig, prefs.drawer.drawerLabels,

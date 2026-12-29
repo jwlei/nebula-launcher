@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import com.jwlei.nebula.ui.settings.OverrideStart
 import kotlin.test.Test
@@ -19,12 +21,12 @@ class ThemeDefaultsTest {
     private fun wearing(preset: ColorPreset) =
         LauncherPreferences.applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), preset))
 
-    private fun LauncherPrefs.styles() = StyleConfig.decode(styleConfig)
+    private fun LauncherPrefs.styles() = StyleConfig.decode(colors.styleConfig)
 
     // The surface overridden: its own style, opacity, border and blur.
     private fun LauncherPrefs.overridden(id: SurfaceId): LauncherPrefs {
         val config = MaterialOverrides.withEdited(styles().withOwn(id, true), id, red)
-        return BackdropStrength.with(copy(styleConfig = config.encode()), id, 300)
+        return BackdropStrength.with(withColors { copy(styleConfig = config.encode()) }, id, 300)
     }
 
     @Test
@@ -44,7 +46,9 @@ class ThemeDefaultsTest {
         val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"), alpha = 0.6f, blur = 40)
         val worn = wearing(ColorPreset.BLACK_GRAPHITE).styles()
         val config = SurfaceGroup.entries.fold(worn) { styles, group -> styles.withGeneral(group, blue) }
-        val changed = LauncherPrefs(styleConfig = config.encode()).overridden(SurfaceId.DOCK).styles()
+        val changed = LauncherPrefs(
+            colors = ColorPrefs(styleConfig = config.encode())
+        ).overridden(SurfaceId.DOCK).styles()
 
         assertEquals(worn.effective(SurfaceId.DOCK).surface, ThemeDefaults.style(changed, SurfaceId.DOCK).surface)
         val bars = ThemeDefaults.general(changed, SurfaceGroup.BARS)
@@ -70,7 +74,7 @@ class ThemeDefaultsTest {
             val old = worn.styles().copy(preset = null)
             assertEquals(preset, ActingPreset.of(old.withOwn(SurfaceId.DOCK, true)))
             assertEquals(preset, ColorPresets.of(old))
-            assertTrue(ColorPresets.isUntouched(worn.copy(styleConfig = old.encode())))
+            assertTrue(ColorPresets.isUntouched(worn.withColors { copy(styleConfig = old.encode()) }))
         }
     }
 

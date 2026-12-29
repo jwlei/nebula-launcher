@@ -104,7 +104,7 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
 
     private fun write(next: LauncherPrefs) = viewModel.setAll(
         listOf(
-            PrefWrite(Pref.styleConfig, next.styleConfig),
+            PrefWrite(Pref.styleConfig, next.colors.styleConfig),
             PrefWrite(Pref.dockPaddingH, next.dock.dockPaddingH),
             PrefWrite(Pref.dockPaddingV, next.dock.dockPaddingV),
             PrefWrite(Pref.dockMargin, next.dock.dockMargin)
@@ -122,4 +122,4 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
 
 // Nebula: how Search by index's panel uses its room (SurfaceSpacing).
 fun LauncherViewModel.editIndexRoom(change: (Spacing) -> Spacing) =
-    set(Pref.styleConfig, SurfaceSpacing.with(state.value.prefs, SurfaceId.INDEX, change).styleConfig)
+    set(Pref.styleConfig, SurfaceSpacing.with(state.value.prefs, SurfaceId.INDEX, change).colors.styleConfig)

@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.GlassPrefs
@@ -10,6 +11,7 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.MenuPrefs
 import com.jwlei.nebula.data.withBadge
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.onboarding.OnboardingChoices
@@ -29,7 +31,7 @@ class ColorPresetsTest {
     private fun LauncherPrefs.wearing(preset: ColorPreset) =
         LauncherPreferences.applied(this, ColorPresets.writes(this, preset))
 
-    private fun LauncherPrefs.styles() = StyleConfig.decode(styleConfig)
+    private fun LauncherPrefs.styles() = StyleConfig.decode(colors.styleConfig)
 
     // Nebula sets no colours for the search bars, so what it must do is take
     // the last preset's off them: its style, its blur and its glass.
@@ -67,15 +69,17 @@ class ColorPresetsTest {
     @Test
     fun resetAllColorsKeepsNebulaPickedAndAPhoneThatNeverPickedAsItWas() {
         val picked = LauncherPrefs().wearing(ColorPreset.DEFAULT)
-        val coloured = picked.copy(
-            styleConfig = picked.styles()
-                .withGeneral(SurfaceGroup.BARS, SurfaceStyle(surface = ColorSpec(fixed = "#FF102030"))).encode()
-        )
+        val coloured = picked.withColors {
+            copy(
+                styleConfig = picked.styles()
+                    .withGeneral(SurfaceGroup.BARS, SurfaceStyle(surface = ColorSpec(fixed = "#FF102030"))).encode()
+            )
+        }
 
         val reset = LauncherPreferences.applied(coloured, ColorReset.writes(coloured))
         val never = LauncherPreferences.applied(LauncherPrefs(), ColorReset.writes(LauncherPrefs()))
 
-        assertEquals(picked.styleConfig, reset.styleConfig)
+        assertEquals(picked.colors.styleConfig, reset.colors.styleConfig)
         assertFalse(PlainLook.isPicked(never.styles()))
     }
 
@@ -121,10 +125,12 @@ class ColorPresetsTest {
         val rounded = ColorPreset.entries.filter { LauncherPrefs().wearing(it).dock.dockBgStyle == DockBgStyle.ROUNDED }
         for (preset in rounded) {
             val worn = LauncherPrefs().wearing(preset)
-            val changed = worn.copy(
-                styleConfig = worn.styles().withOwn(SurfaceId.POPUP, true)
-                    .with(SurfaceId.POPUP, SurfaceStyle(surface = ColorSpec(fixed = "#FF112233"))).encode()
-            )
+            val changed = worn.withColors {
+                copy(
+                    styleConfig = worn.styles().withOwn(SurfaceId.POPUP, true)
+                        .with(SurfaceId.POPUP, SurfaceStyle(surface = ColorSpec(fixed = "#FF112233"))).encode()
+                )
+            }
             assertEquals(
                 LauncherPrefs().dock.dockBgStyle, changed.wearing(ColorPreset.DEFAULT).dock.dockBgStyle, "$preset"
             )
@@ -159,7 +165,7 @@ class ColorPresetsTest {
         val cornered = config.with(SurfaceId.FOLDER, config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = corners))
         assertFalse(cornered.isOwn(SurfaceId.FOLDER))
 
-        val prefs = picked.copy(styleConfig = cornered.encode())
+        val prefs = picked.withColors { copy(styleConfig = cornered.encode()) }
         val reset = LauncherPreferences.applied(prefs, ColorReset.writes(prefs)).styles()
         assertFalse(reset.isOwn(SurfaceId.FOLDER))
         assertEquals(corners, reset.styleFor(SurfaceId.FOLDER).cornerRadii)
@@ -196,7 +202,7 @@ class ColorPresetsTest {
     fun theMaterialPresetsTakeTheWallpapersColours() {
         for (preset in listOf(ColorPreset.MATERIAL_SOLID, ColorPreset.MATERIAL_HAZE)) {
             val worn = LauncherPrefs().wearing(preset)
-            assertEquals(PaletteSourceMode.WALLPAPER, worn.paletteSource, "$preset")
+            assertEquals(PaletteSourceMode.WALLPAPER, worn.colors.paletteSource, "$preset")
             assertTrue(MaterialSurfaces.on(worn), "$preset")
         }
     }
@@ -212,7 +218,9 @@ class ColorPresetsTest {
             val bars = MaterialOverrides.editedGeneral(config, SurfaceGroup.BARS)
             val picked = MaterialOverrides.withEditedGeneral(config, SurfaceGroup.BARS, bars.copy(surface = red))
             assertNull(ColorPresets.of(picked), "$preset")
-            val drawn = MaterialSurfaces.drawn(picked, worn.copy(styleConfig = picked.encode()), night = false)
+            val drawn = MaterialSurfaces.drawn(
+                picked, worn.withColors { copy(styleConfig = picked.encode()) }, night = false
+            )
             assertEquals(red, drawn.getValue(SurfaceId.SEARCH_BAR).surface, "$preset")
         }
     }
@@ -221,7 +229,7 @@ class ColorPresetsTest {
     fun aPresetShowsOnSurfacesThatHadTheirOwnStyle() {
         val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF800000"))
         val own = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to red), own = setOf(SurfaceId.DOCK))
-        val prefs = LauncherPrefs(styleConfig = own.encode()).wearing(ColorPreset.BLACK_GRAPHITE)
+        val prefs = LauncherPrefs(colors = ColorPrefs(styleConfig = own.encode())).wearing(ColorPreset.BLACK_GRAPHITE)
 
         val panels = prefs.styles().generalFor(SurfaceGroup.PANELS).surface
         assertEquals(panels, prefs.styles().effective(SurfaceId.DOCK).surface)
@@ -258,11 +266,13 @@ class ColorPresetsTest {
         for (preset in ColorPreset.entries) {
             val worn = LauncherPrefs().wearing(preset)
             val config = worn.styles()
-            val cornered = worn.copy(
-                styleConfig = config.with(
-                    SurfaceId.FOLDER, config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = corners)
-                ).encode()
-            )
+            val cornered = worn.withColors {
+                copy(
+                    styleConfig = config.with(
+                        SurfaceId.FOLDER, config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = corners)
+                    ).encode()
+                )
+            }
             assertEquals(preset, ColorPresets.of(cornered), "$preset")
 
             val reset = LauncherPreferences.applied(cornered, ColorReset.writes(cornered))
@@ -293,7 +303,7 @@ class ColorPresetsTest {
     fun clearBlurFrostsItsPanesAndLeavesTheWallpaperSharp() {
         val clear = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR)
         assertEquals(0, BackdropStrength.of(clear, SurfaceId.HOME))
-        assertEquals(PaletteSourceMode.SYSTEM, clear.paletteSource)
+        assertEquals(PaletteSourceMode.SYSTEM, clear.colors.paletteSource)
         for (id in listOf(SurfaceId.DOCK, SurfaceId.SEARCH_BAR, SurfaceId.POPUP, SurfaceId.DRAWER)) {
             assertNull(clear.styles().effective(id).surface.role, "$id")
             assertTrue(BackdropStrength.of(clear, id) > 0, "$id")
@@ -302,7 +312,8 @@ class ColorPresetsTest {
         assertEquals(0, LauncherPrefs(home = HomePrefs(homeBgBlur = 50)).wearing(ColorPreset.SOFT_BLUR).home.homeBgBlur)
         // Nor does a surface overridden meanwhile leave it behind.
         val over = LauncherPrefs(
-            home = HomePrefs(homeBgBlur = 50), styleConfig = clear.styles().withOwn(SurfaceId.DOCK, true).encode()
+            home = HomePrefs(homeBgBlur = 50),
+            colors = ColorPrefs(styleConfig = clear.styles().withOwn(SurfaceId.DOCK, true).encode())
         )
         assertEquals(0, over.wearing(ColorPreset.BLACK_GRAPHITE).home.homeBgBlur)
     }
@@ -314,6 +325,9 @@ class ColorPresetsTest {
     fun aPresetLeavesNothingSetByHandStanding() {
         val styles = LauncherPrefs().styles().withOwn(SurfaceId.DRAWER_DOCK, true).withOwn(SurfaceId.POPUP, true)
         val mine = LauncherPrefs(
+            colors = ColorPrefs(
+                styleConfig = styles.encode()
+            ),
             menu = MenuPrefs(
                 popupBgBlur = 40
             ),
@@ -323,8 +337,7 @@ class ColorPresetsTest {
             labels = LabelPrefs(
                 labelColor = "#FFFF0000",
                 showLabels = false
-            ),
-            styleConfig = styles.encode()
+            )
         )
         val worn = mine.wearing(ColorPreset.BLACK_GRAPHITE)
         val plain = LauncherPrefs()

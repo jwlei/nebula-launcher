@@ -29,7 +29,7 @@ internal object PlainLook {
     // preset's is (StyleConfig.preset): isPicked.
     // corners: whether the file's corners come too (ColorPresets.writes).
     fun writes(under: LauncherPrefs, corners: Boolean): List<PrefWrite<*>> {
-        val style = StyleConfig.decode(under.styleConfig).copy(
+        val style = StyleConfig.decode(under.colors.styleConfig).copy(
             general = theme.style.general,
             // Null would make one of each surface stored, the folder whose
             // corners were set too, and Windows would stop reaching it.

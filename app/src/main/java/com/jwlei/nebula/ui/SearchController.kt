@@ -663,7 +663,8 @@ class SearchController(
             it.decorateIcon = decorateIcon
         }
         val key = listOf(
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
+            prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.colors.accentColor,
+            prefs.colors.accentCustom,
             prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.labels.labelConfig, columns,
             // The drawer's text turns to the wallpaper's below a third opaque.
             prefs.drawer.drawerBgOpacity
@@ -953,7 +954,8 @@ class SearchController(
         val prefs = viewModel.state.value.prefs
         val key = listOf(
             prefs.search.searchBarConfig, prefs.icons.themedIcons,
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
+            prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.colors.accentColor,
+            prefs.colors.accentCustom,
             prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.search.searchWindowMode,
             prefs.search.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
         )

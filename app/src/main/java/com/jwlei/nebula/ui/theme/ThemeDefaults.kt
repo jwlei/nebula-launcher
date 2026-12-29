@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 
 // Nebula: what Default means for a surface's or a kind's look: as the preset
@@ -30,11 +31,11 @@ object ThemeDefaults {
     // fresh with the surfaces as Default has them, for the rows that read a
     // style (RowReset.default).
     fun onto(now: LauncherPrefs, fresh: LauncherPrefs): LauncherPrefs =
-        fresh.copy(styleConfig = styles(StyleConfig.decode(now.styleConfig)).encode())
+        fresh.withColors { copy(styleConfig = styles(StyleConfig.decode(now.colors.styleConfig)).encode()) }
 
     private fun styles(config: StyleConfig): StyleConfig {
         val preset = ActingPreset.of(config)?.let(ColorPresets::onPlain) ?: plain
-        val styles = StyleConfig.decode(preset.styleConfig)
+        val styles = StyleConfig.decode(preset.colors.styleConfig)
         // Another accent picked over the preset isn't undone by Default.
         val colored = if (config.general.values.any(::hasAccent)) styles else ColorPresets.recolored(styles)
         return colored.copy(material = config.material)

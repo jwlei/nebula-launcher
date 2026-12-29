@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,7 +18,9 @@ class ModeColorsTest {
         editedIn(night, change(inMode(night)))
 
     private fun drawn(config: StyleConfig, night: Boolean): SurfaceStyle =
-        MaterialSurfaces.drawn(config, LauncherPrefs(styleConfig = config.encode()), night).getValue(SurfaceId.DOCK)
+        MaterialSurfaces.drawn(
+            config, LauncherPrefs(colors = ColorPrefs(styleConfig = config.encode())), night
+        ).getValue(SurfaceId.DOCK)
 
     @Test
     fun aPickInOneModeLeavesTheOtherOnTheTheme() {

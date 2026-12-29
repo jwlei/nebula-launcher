@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockBgStyle
@@ -20,7 +21,7 @@ import kotlin.test.assertNull
 class SurfaceStandingTest {
 
     private fun prefs(style: StyleConfig, dock: DockBgStyle = DockBgStyle.ROUNDED) =
-        LauncherPrefs(dock = DockPrefs(dockBgStyle = dock), styleConfig = style.encode())
+        LauncherPrefs(colors = ColorPrefs(styleConfig = style.encode()), dock = DockPrefs(dockBgStyle = dock))
 
     private val asDock = StyleConfig().withSameAs(SurfaceId.POPUP, SurfaceId.DOCK)
 

@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
@@ -7,6 +8,7 @@ import com.jwlei.nebula.data.MenuPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.ThemedIconLook
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.data.withMenu
@@ -29,7 +31,7 @@ class ColorResetTest {
     private val night = ModeColors(surface = red)
 
     private fun cleared(config: StyleConfig): StyleConfig {
-        val writes = ColorReset.writes(LauncherPrefs(styleConfig = config.encode()))
+        val writes = ColorReset.writes(LauncherPrefs(colors = ColorPrefs(styleConfig = config.encode())))
         return StyleConfig.decode(writes.single { it.spec == Pref.styleConfig }.value as String)
     }
 
@@ -150,14 +152,16 @@ class ColorResetTest {
         val applied = com.jwlei.nebula.data.LauncherPreferences::applied
         val worn = applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), ColorPreset.BLACK_GRAPHITE))
         val changed = worn
-            .copy(styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode())
             .withMenu { copy(popupBgBlur = 40) }
             .withLabels { copy(labelColor = "#FFFF0000", showLabels = false) }
             .withDrawer { copy(drawerLabels = false) }
+            .withColors {
+                copy(styleConfig = StyleConfig.decode(worn.colors.styleConfig).withOwn(SurfaceId.POPUP, true).encode())
+            }
         val reset = applied(changed, ColorReset.writes(changed))
 
         assertEquals(ColorPreset.BLACK_GRAPHITE, ColorPresets.of(reset))
-        assertEquals(worn.styleConfig, reset.styleConfig)
+        assertEquals(worn.colors.styleConfig, reset.colors.styleConfig)
         assertEquals(worn.menu.popupBgBlur, reset.menu.popupBgBlur)
         assertEquals(LauncherPrefs().labels.labelColor, reset.labels.labelColor)
         assertEquals(false, reset.labels.showLabels)

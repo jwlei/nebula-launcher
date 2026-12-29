@@ -36,7 +36,7 @@ object AccentTheme {
     // The Custom accent's colour as picked, opaque; null for the others (and
     // for a Custom with no colour stored, which reads as its default).
     fun customAccent(prefs: LauncherPrefs): Int? =
-        MaterialSurfaces.Accent(prefs.accentColor, prefs.accentCustom).color
+        MaterialSurfaces.Accent(prefs.colors.accentColor, prefs.colors.accentCustom).color
 
     // What a screen compares to know its accent changed. One taken from the
     // palette changes with it, which the prefs alone don't say. Nebula: with
@@ -45,7 +45,7 @@ object AccentTheme {
     fun accentKey(prefs: LauncherPrefs, context: Context? = null): String {
         val worn = MaterialSurfaces.accent(prefs)
         val key = worn.accent.name + (worn.color?.let { ":$it" } ?: "") +
-            if (worn.fromPalette) ":${prefs.paletteSource}:${prefs.paletteSeed}" else ""
+            if (worn.fromPalette) ":${prefs.colors.paletteSource}:${prefs.colors.paletteSeed}" else ""
         return if (context == null) key else key + "#" + color(context, prefs)
     }
 

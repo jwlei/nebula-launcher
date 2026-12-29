@@ -68,8 +68,8 @@ class SetupChangesTest {
         val preset = ColorPreset.entries.first { it != ColorPresets.of(prefs) }
         val worn = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
         listOf(
-            prefs.withIcons { copy(iconPack = "com.pack") }, prefs.copy(themeMode = ThemeMode.DARK),
-            prefs.copy(accentColor = AccentColor.RED), worn
+            prefs.withIcons { copy(iconPack = "com.pack") }, prefs.withColors { copy(themeMode = ThemeMode.DARK) },
+            prefs.withColors { copy(accentColor = AccentColor.RED) }, worn
         ).forEach { assertEquals(listOf(Part.LOOK), changes(prefs = it)) }
     }
 

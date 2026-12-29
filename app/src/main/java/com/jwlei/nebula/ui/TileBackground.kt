@@ -7,6 +7,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.isLargeIcon
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.databinding.SheetAppEditBinding
 import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.ui.backdrop.BackdropDrawable
@@ -34,21 +35,23 @@ object TileBackground {
     // as the Widgets style, as a folder's do its own (FolderOwnStyle.prefs).
     fun prefs(prefs: LauncherPrefs, own: SurfaceStyle?): LauncherPrefs {
         own ?: return prefs
-        val config = StyleConfig.decode(prefs.styleConfig).withOwn(SurfaceId.WIDGETS, true, fresh = true)
+        val config = StyleConfig.decode(prefs.colors.styleConfig).withOwn(SurfaceId.WIDGETS, true, fresh = true)
         val merged = FolderOwnStyle.withColors(config.styleFor(SurfaceId.WIDGETS), own)
-        return prefs.copy(styleConfig = MaterialOverrides.withEdited(config, SurfaceId.WIDGETS, merged).encode())
+        return prefs.withColors {
+            copy(styleConfig = MaterialOverrides.withEdited(config, SurfaceId.WIDGETS, merged).encode())
+        }
     }
 
     // What the Style sheet opens on for a plate that has its own.
     fun over(prefs: LauncherPrefs, own: SurfaceStyle): SurfaceStyle =
-        FolderOwnStyle.withColors(StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.WIDGETS), own)
+        FolderOwnStyle.withColors(StyleConfig.decode(prefs.colors.styleConfig).effective(SurfaceId.WIDGETS), own)
 
     // Only what the sheet picks is the plate's; null when that is nothing,
     // or no more than the Widgets look has (the sheet's Default leaves a
     // blur of none), which the plate then goes on following.
     fun picked(prefs: LauncherPrefs, style: SurfaceStyle): SurfaceStyle? {
         val own = FolderOwnStyle.colorsOf(style)
-        val look = FolderOwnStyle.colorsOf(StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.WIDGETS))
+        val look = FolderOwnStyle.colorsOf(StyleConfig.decode(prefs.colors.styleConfig).effective(SurfaceId.WIDGETS))
         val colors = own.copy(blur = null)
         val asLook = colors.isEmpty() || colors == look.copy(blur = null)
         val blurAsLook = own.blur == null || own.blur == BackdropStrength.of(prefs, SurfaceId.WIDGETS)

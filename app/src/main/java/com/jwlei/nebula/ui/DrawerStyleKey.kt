@@ -16,7 +16,7 @@ object DrawerStyleKey {
         prefs.drawer.drawerColumnsLand, prefs.drawer.drawerRowsLand,
         prefs.drawer.drawerBgOpacity, prefs.drawer.drawerBgBlur,
         prefs.drawer.drawerFastScroller,
-        prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.icons.themedIcons,
+        prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.icons.themedIcons,
         prefs.search.searchBarConfig, prefs.drawer.drawerTabBar, prefs.drawer.drawerTabStyle,
         prefs.drawer.drawerTabAlign, prefs.drawer.drawerScrubberColor,
         prefs.drawer.drawerActionButtons, prefs.drawer.drawerTransition,

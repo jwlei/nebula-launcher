@@ -21,7 +21,7 @@ import com.jwlei.nebula.ui.theme.withBorder
 internal object BorderLayer {
 
     fun following(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Boolean =
-        group == null && !StyleConfig.decode(prefs.styleConfig).isOwn(surface)
+        group == null && !StyleConfig.decode(prefs.colors.styleConfig).isOwn(surface)
 
     fun edit(viewModel: LauncherViewModel, surface: SurfaceId, change: StyleConfig.(OwnBorder) -> OwnBorder) =
         viewModel.editStyle { withBorder(surface, change(borderOf(surface) ?: OwnBorder.NONE)) }
@@ -71,5 +71,5 @@ internal object BorderLayer {
     }
 
     private fun partsOf(prefs: LauncherPrefs, surface: SurfaceId): OwnBorder? =
-        StyleConfig.decode(prefs.styleConfig).borderOf(surface)
+        StyleConfig.decode(prefs.colors.styleConfig).borderOf(surface)
 }

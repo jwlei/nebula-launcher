@@ -181,7 +181,7 @@ object BorderSettings {
     // The style the rows show: the one the surface is drawn with (its own,
     // or the one it follows with its own border over it), or the general one.
     internal fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         return group?.let { MaterialOverrides.editedGeneral(config, it) } ?: MaterialOverrides.worn(config, surface)
     }
 

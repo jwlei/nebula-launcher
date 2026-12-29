@@ -95,7 +95,7 @@ class PickedPlateTest {
     fun noPresetChanges() {
         for (preset in ColorPreset.entries) {
             val prefs = ColorPresets.onPlain(preset)
-            val config = StyleConfig.decode(prefs.styleConfig)
+            val config = StyleConfig.decode(prefs.colors.styleConfig)
             val looks = PickedPlate.SURFACES.flatMap { id -> listOf(true, false).map { night -> id to night } }
             for ((id, night) in looks) {
                 val default = if (id == SurfaceId.DOCK) prefs.dock.dockBgOpacity else 1f

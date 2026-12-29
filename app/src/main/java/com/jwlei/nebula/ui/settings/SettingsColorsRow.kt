@@ -20,7 +20,7 @@ object SettingsColorsRow {
         }
 
     internal fun row(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem =
-        rows.choice(R.string.settings_palette, options, { it.settingsColors }, ::label) {
+        rows.choice(R.string.settings_palette, options, { it.colors.settingsColors }, ::label) {
             viewModel.set(Pref.settingsColors, it)
         }.searchableBy(R.string.material_surfaces)
 

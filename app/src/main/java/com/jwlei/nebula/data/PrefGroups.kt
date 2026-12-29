@@ -24,6 +24,9 @@ import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.ScrollEffect
+import com.jwlei.nebula.ui.theme.AccentColor
+import com.jwlei.nebula.ui.theme.PaletteSourceMode
+import com.jwlei.nebula.ui.theme.ThemeMode
 import kotlinx.serialization.Serializable
 
 // Nebula: LauncherPrefs' groups. A setting stands in the group its name starts
@@ -543,6 +546,30 @@ data class MenuPrefs(
     val popupItemsDrawer: String = ""
 )
 
+// Light and dark, the palette and each surface's own style.
+@Serializable
+data class ColorPrefs(
+    // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
+    val cardsBgBlur: Int = 0,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    // Nebula: Settings' colours, Nebula's own by default (the row's
+    // Default), whatever the launcher's look or the wallpaper.
+    val settingsColors: com.jwlei.nebula.ui.theme.SettingsColors =
+        com.jwlei.nebula.ui.theme.SettingsColors.NEBULA,
+    // SCHEDULE mode's dark window, minutes since midnight; end < start wraps
+    // past midnight (defaults: 19:00-07:00).
+    val themeScheduleStart: Int = 1140,
+    val themeScheduleEnd: Int = 420,
+    val accentColor: AccentColor = AccentColor.BLUE,
+    val accentCustom: String = "",
+    // Style engine: where tonal palettes come from (SYSTEM/WALLPAPER/CUSTOM),
+    // the CUSTOM seed as #RRGGBB, and per-surface overrides as one JSON
+    // document (see ui/theme/StyleConfig).
+    val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
+    val paletteSeed: String = "",
+    val styleConfig: String = ""
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -573,3 +600,5 @@ inline fun LauncherPrefs.withGestures(change: GesturePrefs.() -> GesturePrefs): 
     copy(gestures = gestures.change())
 
 inline fun LauncherPrefs.withMenu(change: MenuPrefs.() -> MenuPrefs): LauncherPrefs = copy(menu = menu.change())
+
+inline fun LauncherPrefs.withColors(change: ColorPrefs.() -> ColorPrefs): LauncherPrefs = copy(colors = colors.change())

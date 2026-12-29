@@ -78,7 +78,7 @@ internal object OnboardingChoices {
                 drawer = bars.drawer.withGlass(pane(bars.drawer.glassStored))
             )
             val icons = pane(GlassPrefs.iconStored(prefs))
-            var styles = StyleConfig.decode(prefs.styleConfig)
+            var styles = StyleConfig.decode(prefs.colors.styleConfig)
             for (bar in BAR_SURFACES) {
                 // Nebula: the tint is the bar's own style, also where the
                 // config names the surfaces with one (a preset's does).
@@ -334,8 +334,8 @@ internal object OnboardingChoices {
     // of them, else null, the wallpaper (the system palette follows it too;
     // Nebula: or the system's own colours, SystemColour).
     fun colourOf(prefs: LauncherPrefs, accents: Map<AccentColor, Int>): AccentColor? {
-        if (prefs.paletteSource != PaletteSourceMode.CUSTOM) return null
-        return accents.entries.firstOrNull { hex(it.value).equals(prefs.paletteSeed, ignoreCase = true) }?.key
+        if (prefs.colors.paletteSource != PaletteSourceMode.CUSTOM) return null
+        return accents.entries.firstOrNull { hex(it.value).equals(prefs.colors.paletteSeed, ignoreCase = true) }?.key
     }
 
     // By hue, for a colourful wallpaper; a grey one keeps blue.

@@ -1,8 +1,10 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -112,22 +114,22 @@ class SurfaceShadowTest {
         val config = StyleConfig.EMPTY
             .withShadow(SurfaceId.DOCK, SurfaceShadow(on = true, color = red, strength = 80))
             .withShadow(SurfaceId.SEARCH_BAR, SurfaceShadow(color = red))
-        val prefs = LauncherPrefs(styleConfig = config.encode())
+        val prefs = LauncherPrefs(colors = ColorPrefs(styleConfig = config.encode()))
 
         assertEquals(mapOf(SurfaceId.DOCK to SurfaceShadow(on = true, strength = 80)), config.withoutColors().shadows)
         for (preset in ColorPreset.entries) {
             val worn = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
             assertEquals(
                 mapOf(SurfaceId.DOCK to SurfaceShadow(on = true, strength = 80)),
-                StyleConfig.decode(worn.styleConfig).shadows,
+                StyleConfig.decode(worn.colors.styleConfig).shadows,
                 "$preset"
             )
         }
         // A shadow doesn't make the preset worn another.
         val fresh = LauncherPrefs()
         val nebula = LauncherPreferences.applied(fresh, ColorPresets.writes(fresh, ColorPreset.DEFAULT))
-        val shaded = StyleConfig.decode(nebula.styleConfig).withShadow(SurfaceId.DOCK, SurfaceShadow(on = true))
-        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(nebula.copy(styleConfig = shaded.encode())))
+        val shaded = StyleConfig.decode(nebula.colors.styleConfig).withShadow(SurfaceId.DOCK, SurfaceShadow(on = true))
+        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(nebula.withColors { copy(styleConfig = shaded.encode()) }))
         assertTrue(Pref.styleConfig in ColorPresets.writes(prefs, ColorPreset.DEFAULT).map { it.spec })
     }
 
@@ -136,7 +138,7 @@ class SurfaceShadowTest {
         val phone = StyleConfig.EMPTY
             .withShadow(SurfaceId.DOCK, SurfaceShadow(on = true))
             .withShadow(SurfaceId.POPUP, SurfaceShadow(strength = 10))
-        val prefs = LauncherPrefs(styleConfig = phone.encode())
+        val prefs = LauncherPrefs(colors = ColorPrefs(styleConfig = phone.encode()))
         val style = StyleConfig.EMPTY.withShadow(SurfaceId.POPUP, SurfaceShadow(color = red))
         val theme = ThemeFile(nebulaTheme = 1, name = "Red", style = style)
 
@@ -144,7 +146,7 @@ class SurfaceShadowTest {
 
         assertEquals(
             mapOf(SurfaceId.DOCK to SurfaceShadow(on = true), SurfaceId.POPUP to SurfaceShadow(color = red)),
-            StyleConfig.decode(worn.styleConfig).shadows
+            StyleConfig.decode(worn.colors.styleConfig).shadows
         )
     }
 

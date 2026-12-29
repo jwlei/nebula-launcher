@@ -46,7 +46,8 @@ object PaletteRow {
         }
     ).searchableBy(R.string.material_surfaces)
 
-    fun current(prefs: LauncherPrefs): PaletteSourceMode? = prefs.paletteSource.takeIf { MaterialSurfaces.on(prefs) }
+    fun current(prefs: LauncherPrefs): PaletteSourceMode? =
+        prefs.colors.paletteSource.takeIf { MaterialSurfaces.on(prefs) }
 
     @StringRes
     fun label(choice: PaletteSourceMode?): Int = when (choice) {
@@ -70,18 +71,18 @@ object PaletteRow {
         if (choice == current(prefs)) emptyList() else writes(prefs, choice)
 
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
-        val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
+        val styles = StyleConfig.decode(prefs.colors.styleConfig).copy(material = choice != null)
         // Default is Nebula's own, as its preset gives it (its file's accent).
         val nebula = ColorPresets.onPlain(ColorPreset.DEFAULT)
         val own = listOf(
             PrefWrite(Pref.styleConfig, styles.encode()),
-            PrefWrite(Pref.paletteSource, choice ?: nebula.paletteSource)
+            PrefWrite(Pref.paletteSource, choice ?: nebula.colors.paletteSource)
         )
         if (choice != null) return own
         return own + listOf(
-            PrefWrite(Pref.paletteSeed, nebula.paletteSeed),
-            PrefWrite(Pref.accentColor, nebula.accentColor),
-            PrefWrite(Pref.accentCustom, nebula.accentCustom)
+            PrefWrite(Pref.paletteSeed, nebula.colors.paletteSeed),
+            PrefWrite(Pref.accentColor, nebula.colors.accentColor),
+            PrefWrite(Pref.accentCustom, nebula.colors.accentCustom)
         )
     }
 }

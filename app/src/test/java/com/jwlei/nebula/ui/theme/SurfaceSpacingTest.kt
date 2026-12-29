@@ -67,10 +67,10 @@ class SurfaceSpacingTest {
     @Test
     fun spacingIsNoPartOfASurfacesStyle() {
         val prefs = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.DOCK) { it.copy(marginBottom = 5) }
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         assertEquals(false, config.isOwn(SurfaceId.DOCK))
 
         // Back to nothing set, the config is as it was.
-        assertEquals("", SurfaceSpacing.with(prefs, SurfaceId.DOCK) { Spacing() }.styleConfig)
+        assertEquals("", SurfaceSpacing.with(prefs, SurfaceId.DOCK) { Spacing() }.colors.styleConfig)
     }
 }

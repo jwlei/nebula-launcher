@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -19,7 +21,7 @@ class MaterialSurfacesTest {
     private fun dress(style: SurfaceStyle, night: Boolean = true, alpha: Float = 1f) =
         MaterialSurfaces.dress(style, SurfaceGroup.PANELS, night, alpha)
 
-    private fun prefs(config: StyleConfig) = LauncherPrefs(styleConfig = config.encode())
+    private fun prefs(config: StyleConfig) = LauncherPrefs(colors = ColorPrefs(styleConfig = config.encode()))
 
     @Test
     fun aStyleTakesMaterialsTonesForItsMode() {
@@ -98,15 +100,15 @@ class MaterialSurfacesTest {
     @Test
     fun settingsInMaterialYouDropsItsOwnStyle() {
         val config = StyleConfig(surfaces = mapOf(SurfaceId.SETTINGS to picked))
-        val prefs = prefs(config).copy(settingsColors = SettingsColors.SYSTEM)
+        val prefs = prefs(config).withColors { copy(settingsColors = SettingsColors.SYSTEM) }
 
         assertTrue(MaterialSurfaces.drawn(config, prefs, night = true).getValue(SurfaceId.SETTINGS).isEmpty())
     }
 
     @Test
     fun underMaterialYouTheAccentIsThePalettesWhateverWasPicked() {
-        val own = LauncherPrefs(accentColor = AccentColor.RED)
-        val on = own.copy(styleConfig = StyleConfig(material = true).encode())
+        val own = LauncherPrefs(colors = ColorPrefs(accentColor = AccentColor.RED))
+        val on = own.withColors { copy(styleConfig = StyleConfig(material = true).encode()) }
         val fromPalette = MaterialSurfaces.Accent(AccentColor.CUSTOM, "", fromPalette = true)
 
         assertEquals(AccentColor.RED, MaterialSurfaces.accent(own, systemOffered = true).accent)
@@ -116,7 +118,7 @@ class MaterialSurfacesTest {
         // the palette the surfaces are drawn from, not the accent picked.
         assertEquals(fromPalette, MaterialSurfaces.accent(on, systemOffered = false))
         listOf(PaletteSourceMode.WALLPAPER, PaletteSourceMode.CUSTOM).forEach { source ->
-            val seeded = on.copy(paletteSource = source, paletteSeed = "#336699")
+            val seeded = on.withColors { copy(paletteSource = source, paletteSeed = "#336699") }
             assertEquals(fromPalette, MaterialSurfaces.accent(seeded, systemOffered = true))
         }
     }

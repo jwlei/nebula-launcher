@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import com.jwlei.nebula.ui.theme.ColorSpec
 import com.jwlei.nebula.ui.theme.HexColor
@@ -80,9 +81,9 @@ object StyleCopy {
             ?: context.getString(EnumLabels.of(source.surface))
 
     private fun look(context: Context, prefs: LauncherPrefs, source: Source): Look {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
             .let { if (source.group != null) it.withOwn(source.surface, false) else it }
-        val shown = prefs.copy(styleConfig = config.encode())
+        val shown = prefs.withColors { copy(styleConfig = config.encode()) }
         val worn = MaterialOverrides.worn(config, source.surface).inMode(ThemedColors.isNight(context))
         val drawn = Styles.resolve(context, shown).of(source.surface)
         return Look(

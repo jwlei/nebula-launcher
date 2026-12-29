@@ -28,7 +28,7 @@ object OverrideStart {
     // that style again, with the surface picked for it. Else from the one
     // it follows, and its blur too where that is a pref of its own.
     fun surface(prefs: LauncherPrefs, surface: SurfaceId): Switch {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val fresh = config.startedFresh(surface)
         val blur = BackdropStrength.pref(surface)
         val writes = freshWrites(prefs, surface)
@@ -43,7 +43,7 @@ object OverrideStart {
     }
 
     private fun freshWrites(prefs: LauncherPrefs, surface: SurfaceId): List<PrefWrite<*>> = listOfNotNull(
-        PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).startedFresh(surface).encode()),
+        PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.colors.styleConfig).startedFresh(surface).encode()),
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.of(prefs, surface)) }
     )
 

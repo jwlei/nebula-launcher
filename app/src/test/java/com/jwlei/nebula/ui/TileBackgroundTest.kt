@@ -40,7 +40,7 @@ class TileBackgroundTest {
     @Test
     fun aPlateWithItsOwnIsDrawnInThem() {
         val own = TileBackground.picked(prefs, blue)!!
-        val drawn = StyleConfig.decode(TileBackground.prefs(prefs, own).styleConfig).effective(SurfaceId.WIDGETS)
+        val drawn = StyleConfig.decode(TileBackground.prefs(prefs, own).colors.styleConfig).effective(SurfaceId.WIDGETS)
         assertEquals(blue.surface, drawn.surface)
         assertEquals(0.5f, drawn.alpha)
         assertEquals(prefs, TileBackground.prefs(prefs, null))

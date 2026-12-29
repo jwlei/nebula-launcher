@@ -37,9 +37,9 @@ object MaterialSurfaces {
     const val INK_MIN_ALPHA = 0.5f
     private const val MID_TONE = 50.0
 
-    fun on(prefs: LauncherPrefs): Boolean = StyleConfig.decode(prefs.styleConfig).material
+    fun on(prefs: LauncherPrefs): Boolean = StyleConfig.decode(prefs.colors.styleConfig).material
 
-    fun inSettings(prefs: LauncherPrefs): Boolean = prefs.settingsColors == SettingsColors.SYSTEM
+    fun inSettings(prefs: LauncherPrefs): Boolean = prefs.colors.settingsColors == SettingsColors.SYSTEM
 
     // What each surface is drawn with: its own style or the one it follows,
     // in Material's tones while that is on, but for the colours picked over
@@ -103,8 +103,8 @@ object MaterialSurfaces {
     // read from the palette itself. The accent picked stays stored, unread.
     fun accent(prefs: LauncherPrefs, systemOffered: Boolean = AccentColor.SYSTEM in AccentColor.offered()): Accent =
         when {
-            !on(prefs) -> Accent(prefs.accentColor, prefs.accentCustom)
-            prefs.paletteSource == PaletteSourceMode.SYSTEM && systemOffered -> Accent(AccentColor.SYSTEM, "")
+            !on(prefs) -> Accent(prefs.colors.accentColor, prefs.colors.accentCustom)
+            prefs.colors.paletteSource == PaletteSourceMode.SYSTEM && systemOffered -> Accent(AccentColor.SYSTEM, "")
             else -> Accent(AccentColor.CUSTOM, "", fromPalette = true)
         }
 

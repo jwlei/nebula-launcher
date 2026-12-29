@@ -25,7 +25,7 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         R.string.style_corner_radius,
         min = 0, max = RADIUS_MAX,
         get = { cornerOf(it) },
-        set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, v).styleConfig) },
+        set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, v).colors.styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = ::withCorner,
         // Said, not greyed: the private apps' card and an Open folder widget
@@ -75,7 +75,9 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
 
         // Unset, the stock card's corner (bg_folder), which the window draws.
         fun cornerOf(prefs: LauncherPrefs): Int =
-            StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
+            StyleConfig.decode(
+                prefs.colors.styleConfig
+            ).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
                 ?: com.jwlei.nebula.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
     }
 }

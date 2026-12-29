@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.IndexFill
@@ -55,13 +56,13 @@ object SurfaceSpacing {
     private const val BAR_SIDE = 16
 
     fun of(prefs: LauncherPrefs, surface: SurfaceId): Spacing =
-        StyleConfig.decode(prefs.styleConfig).spacing[surface] ?: Spacing()
+        StyleConfig.decode(prefs.colors.styleConfig).spacing[surface] ?: Spacing()
 
     fun with(prefs: LauncherPrefs, surface: SurfaceId, change: (Spacing) -> Spacing): LauncherPrefs {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val changed = change(of(prefs, surface))
         val spacing = if (changed == Spacing()) config.spacing - surface else config.spacing + (surface to changed)
-        return prefs.copy(styleConfig = config.copy(spacing = spacing).encode())
+        return prefs.withColors { copy(styleConfig = config.copy(spacing = spacing).encode()) }
     }
 
     // The dock's top padding and side margin are the prefs that set both

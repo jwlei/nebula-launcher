@@ -125,7 +125,7 @@ internal class SheetGlass private constructor(
 
     private fun pickTint() {
         val prefs = prefs()
-        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
+        val palette = PaletteFactory.resolve(context, prefs.colors.paletteSource, prefs.colors.paletteSeed)
         val pick = ColorPick(
             R.string.glass_tint, PaneGlass.tintText(current()), Color.TRANSPARENT,
             PaneGlass.TINT_STEP, PaneGlass.TINT_PICK_OPACITY, R.string.option_none

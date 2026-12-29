@@ -630,7 +630,7 @@ class SettingsActivity : AppCompatActivity() {
             pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.jwlei.nebula.ui.theme.PaletteFactory.resolve(
-                    this, prefs.paletteSource, prefs.paletteSeed
+                    this, prefs.colors.paletteSource, prefs.colors.paletteSeed
                 )
                 // Nebula: under the preview of the page its row is on. The Theme
                 // tab is a page without being the current section, and its
@@ -2183,7 +2183,7 @@ class SettingsActivity : AppCompatActivity() {
     // The Custom palette's own colour, in the colour picker.
     private fun promptPaletteSeed() {
         val prefs = viewModel.state.value.prefs
-        val current = com.jwlei.nebula.ui.theme.HexColor.parse(prefs.paletteSeed)
+        val current = com.jwlei.nebula.ui.theme.HexColor.parse(prefs.colors.paletteSeed)
             ?: AccentTheme.color(this, prefs)
         showSolidColor(
             com.jwlei.nebula.ui.settings.SolidColorPick(
@@ -2194,7 +2194,7 @@ class SettingsActivity : AppCompatActivity() {
                 }
             ).apply {
                 // Nebula (E3): back to the colour the sheet opened on.
-                revert = { viewModel.set(Pref.paletteSeed, prefs.paletteSeed) }
+                revert = { viewModel.set(Pref.paletteSeed, prefs.colors.paletteSeed) }
             }
         )
     }
@@ -2204,7 +2204,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun showSolidColor(pick: com.jwlei.nebula.ui.settings.SolidColorPick) {
         val prefs = viewModel.state.value.prefs
         val palette = com.jwlei.nebula.ui.theme.PaletteFactory.resolve(
-            this, prefs.paletteSource, prefs.paletteSeed
+            this, prefs.colors.paletteSource, prefs.colors.paletteSeed
         )
         colorSheetOpen = true
         com.jwlei.nebula.ui.settings.SolidColorSheet(this, palette, pick, prefs).show {
@@ -2661,7 +2661,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         dialogBinding.colorRow.setOnClickListener {
             val palette = com.jwlei.nebula.ui.theme.PaletteFactory.resolve(
-                this, prefs.paletteSource, prefs.paletteSeed
+                this, prefs.colors.paletteSource, prefs.colors.paletteSeed
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
             val preview = com.jwlei.nebula.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->
@@ -2696,7 +2696,7 @@ class SettingsActivity : AppCompatActivity() {
         val picked = com.jwlei.nebula.ui.theme.MaterialOverrides
             .withFolderIcon(viewModel.state.value.prefs, color)
         viewModel.set(Pref.folderPlateColor, picked.folders.folderPlateColor)
-        viewModel.set(Pref.styleConfig, picked.styleConfig)
+        viewModel.set(Pref.styleConfig, picked.colors.styleConfig)
     }
 
     // A curated color by name, any other by hex, and the opacity when it

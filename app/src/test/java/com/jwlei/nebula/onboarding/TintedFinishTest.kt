@@ -1,5 +1,6 @@
 package com.jwlei.nebula.onboarding
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.IconGlass
@@ -60,13 +61,13 @@ class TintedFinishTest {
             fresh, OnboardingChoices.start(fresh, null, emptyMap(), DeviceProfile.PHONE)
         )
         val tinted = applied(OnboardingChoices.Finish.TINTED, started)
-        val styles = StyleConfig.decode(tinted.styleConfig)
+        val styles = StyleConfig.decode(tinted.colors.styleConfig)
         assertTrue(styles.isOwn(SurfaceId.SEARCH_BAR))
         assertEquals(ThemedColors.bar(night = false), styles.effective(SurfaceId.SEARCH_BAR))
 
-        val original = StyleConfig.decode(applied(OnboardingChoices.Finish.ORIGINAL, tinted).styleConfig)
+        val original = StyleConfig.decode(applied(OnboardingChoices.Finish.ORIGINAL, tinted).colors.styleConfig)
         assertFalse(original.isOwn(SurfaceId.SEARCH_BAR))
-        assertEquals(StyleConfig.decode(started.styleConfig), original)
+        assertEquals(StyleConfig.decode(started.colors.styleConfig), original)
     }
 
     @Test
@@ -109,7 +110,9 @@ class TintedFinishTest {
     }
 
     private fun afterOriginal(bar: SurfaceStyle): StyleConfig {
-        val prefs = LauncherPrefs(styleConfig = StyleConfig.EMPTY.with(SurfaceId.SEARCH_BAR, bar).encode())
+        val prefs = LauncherPrefs(
+            colors = ColorPrefs(styleConfig = StyleConfig.EMPTY.with(SurfaceId.SEARCH_BAR, bar).encode())
+        )
         return styles(OnboardingChoices.Finish.ORIGINAL, prefs, night = false)
     }
 

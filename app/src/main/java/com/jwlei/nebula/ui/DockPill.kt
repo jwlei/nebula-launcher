@@ -65,7 +65,7 @@ object DockPill {
         val writes = mutableListOf<PrefWrite<*>>(
             PrefWrite(Pref.dockBgPill, roundBottom),
             PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED),
-            PrefWrite(Pref.styleConfig, withRadius(prefs, if (roundBottom) dp else FULL_DP).styleConfig)
+            PrefWrite(Pref.styleConfig, withRadius(prefs, if (roundBottom) dp else FULL_DP).colors.styleConfig)
         )
         if (!roundBottom) writes += PrefWrite(Pref.dockBgRadius, dp)
         return writes

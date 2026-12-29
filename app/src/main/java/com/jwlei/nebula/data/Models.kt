@@ -4,9 +4,6 @@ import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.NavBarButtons
 import com.jwlei.nebula.ui.StatusBarIcons
-import com.jwlei.nebula.ui.theme.AccentColor
-import com.jwlei.nebula.ui.theme.PaletteSourceMode
-import com.jwlei.nebula.ui.theme.ThemeMode
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KeepGeneratedSerializer
 import kotlinx.serialization.Serializable
@@ -240,31 +237,13 @@ data class LauncherPrefs(
     val search: SearchPrefs = SearchPrefs(),
     val gestures: GesturePrefs = GesturePrefs(),
     val menu: MenuPrefs = MenuPrefs(),
+    val colors: ColorPrefs = ColorPrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
     val privateAppsInSearch: Boolean = false,
     val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
-    // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
-    val cardsBgBlur: Int = 0,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    // Nebula: Settings' colours, Nebula's own by default (the row's
-    // Default), whatever the launcher's look or the wallpaper.
-    val settingsColors: com.jwlei.nebula.ui.theme.SettingsColors =
-        com.jwlei.nebula.ui.theme.SettingsColors.NEBULA,
-    // SCHEDULE mode's dark window, minutes since midnight; end < start wraps
-    // past midnight (defaults: 19:00-07:00).
-    val themeScheduleStart: Int = 1140,
-    val themeScheduleEnd: Int = 420,
-    val accentColor: AccentColor = AccentColor.BLUE,
-    val accentCustom: String = "",
-    // Style engine: where tonal palettes come from (SYSTEM/WALLPAPER/CUSTOM),
-    // the CUSTOM seed as #RRGGBB, and per-surface overrides as one JSON
-    // document (see ui/theme/StyleConfig).
-    val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
-    val paletteSeed: String = "",
-    val styleConfig: String = "",
     // Master animation kill switch consulted via ui/Animations.enabled.
     val disableAnimations: Boolean = false,
     // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.

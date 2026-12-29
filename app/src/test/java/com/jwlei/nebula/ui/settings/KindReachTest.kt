@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockBgStyle
@@ -17,7 +18,7 @@ class KindReachTest {
 
     private fun reach(
         style: StyleConfig, group: SurfaceGroup, dock: DockBgStyle = DockBgStyle.ROUNDED, list: Boolean = false
-    ) = KindReach.of(LauncherPrefs(dock = DockPrefs(dockBgStyle = dock), styleConfig = style.encode()), group, list)
+    ) = KindReach.of(LauncherPrefs(colors = ColorPrefs(styleConfig = style.encode()), dock = DockPrefs(dockBgStyle = dock)), group, list)
 
     @Test
     fun allFollowUntilOneHasItsOwn() {

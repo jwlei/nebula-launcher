@@ -169,6 +169,13 @@ class BackupRoundTripTest {
             folderMatchDesktop = true,
             folderShowName = false
         ),
+        colors = ColorPrefs(
+            paletteSource = PaletteSourceMode.WALLPAPER,
+            paletteSeed = "#336699",
+            styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
+            themeScheduleStart = 1200,
+            themeScheduleEnd = 360
+        ),
         search = SearchPrefs(
             searchWeb = false,
             searchWebProvider = WebProvider.DUCKDUCKGO,
@@ -200,9 +207,6 @@ class BackupRoundTripTest {
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
         hiddenApps = setOf("0/com.a/com.a.Main"),
-        paletteSource = PaletteSourceMode.WALLPAPER,
-        paletteSeed = "#336699",
-        styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
         disableAnimations = true,
         animationSpeed = AnimationSpeed.FAST,
         launchAnimation = LaunchAnimation.SLIDE_UP,
@@ -211,8 +215,6 @@ class BackupRoundTripTest {
         navBarButtons = NavBarButtons.DARK,
         transparentNav = false,
         homeOrientation = "LANDSCAPE",
-        themeScheduleStart = 1200,
-        themeScheduleEnd = 360,
         feedBarButtons = "VOICE",
         feedEnabled = true,
         feedEdgeSwipe = false,

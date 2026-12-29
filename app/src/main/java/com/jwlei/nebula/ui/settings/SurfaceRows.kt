@@ -55,7 +55,7 @@ object SurfaceRows {
     // Whose colours it has while Material You is on.
     @StringRes
     private fun materialNote(prefs: LauncherPrefs, surface: SurfaceId, night: Boolean): Int =
-        if (MaterialOverrides.has(StyleConfig.decode(prefs.styleConfig), surface, night)) {
+        if (MaterialOverrides.has(StyleConfig.decode(prefs.colors.styleConfig), surface, night)) {
             R.string.material_colors_yours
         } else {
             R.string.material_colors_row
@@ -107,7 +107,7 @@ object SurfaceRows {
     ): SettingItem = SettingItem.Row(
         title,
         subtitle = { prefs ->
-            val config = StyleConfig.decode(prefs.styleConfig)
+            val config = StyleConfig.decode(prefs.colors.styleConfig)
             // Nebula: greyed while Custom style is off, it says what is
             // followed then, as the switch over it does (A9-U10).
             val followed = followedLabel(surface)?.takeUnless { config.isOwn(surface) }
@@ -146,7 +146,8 @@ object SurfaceRows {
         else -> if (surface.follows == null) R.string.own_style_switch else R.string.surface_own_drawer
     }
 
-    fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
+    fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean =
+        StyleConfig.decode(prefs.colors.styleConfig).isOwn(surface)
 
     // Under a switch that sets a size or the labels here in place of Icons
     // and labels' own: which of the two holds, as Custom style says it. The

@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.AccentColor
 import com.jwlei.nebula.ui.theme.ColorPresets
@@ -25,9 +26,9 @@ internal fun pickAccent(viewModel: LauncherViewModel, accent: AccentColor, custo
 internal fun revertAccent(viewModel: LauncherViewModel, before: LauncherPrefs) {
     viewModel.setAll(
         listOf(
-            PrefWrite(Pref.accentCustom, before.accentCustom),
-            PrefWrite(Pref.accentColor, before.accentColor),
-            PrefWrite(Pref.styleConfig, before.styleConfig)
+            PrefWrite(Pref.accentCustom, before.colors.accentCustom),
+            PrefWrite(Pref.accentColor, before.colors.accentColor),
+            PrefWrite(Pref.styleConfig, before.colors.styleConfig)
         )
     )
 }
@@ -36,10 +37,9 @@ internal fun revertAccent(viewModel: LauncherViewModel, before: LauncherPrefs) {
 // Settings window at its top (SolidColorPick.windowPrefs).
 internal fun accentShown(now: LauncherPrefs, shown: SolidColorPick.Shown?): LauncherPrefs = when {
     shown == null -> now
-    shown.preset != null -> now.copy(accentColor = AccentColor.fromName(shown.preset))
-    shown.following -> now.copy(accentColor = AccentColor.SYSTEM)
-    else -> now.copy(
-        accentColor = AccentColor.CUSTOM,
-        accentCustom = HexColor.format(shown.color, withAlpha = false)
-    )
+    shown.preset != null -> now.withColors { copy(accentColor = AccentColor.fromName(shown.preset)) }
+    shown.following -> now.withColors { copy(accentColor = AccentColor.SYSTEM) }
+    else -> now.withColors {
+        copy(accentColor = AccentColor.CUSTOM, accentCustom = HexColor.format(shown.color, withAlpha = false))
+    }
 }

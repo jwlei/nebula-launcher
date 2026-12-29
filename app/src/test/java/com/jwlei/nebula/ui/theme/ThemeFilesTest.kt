@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
@@ -12,6 +13,7 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withLabels
@@ -42,9 +44,9 @@ class ThemeFilesTest {
     private fun styled(prefs: LauncherPrefs = LauncherPrefs()): LauncherPrefs {
         val preset = ColorPreset.entries.first { it.theme != null }
         val look = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
-        val config = StyleConfig.decode(look.styleConfig)
+        val config = StyleConfig.decode(look.colors.styleConfig)
             .with(SurfaceId.DOCK, SurfaceStyle(surface = red, alpha = 0.4f, borderWidth = 2))
-        val listed = HomeScreens.withList(look.copy(styleConfig = config.encode())) {
+        val listed = HomeScreens.withList(look.withColors { copy(styleConfig = config.encode()) }) {
             copy(letters = letters.copy(color = "#FF112233"))
         }
         return listed
@@ -89,7 +91,7 @@ class ThemeFilesTest {
         val mine = HomeScreens.withList(
             LauncherPrefs(
                 home = HomePrefs(gridCols = 7, gridRows = 4), icons = IconPrefs(iconPack = "com.pack"),
-                styleConfig = spaced.encode()
+                colors = ColorPrefs(styleConfig = spaced.encode())
             )
         ) { copy(favorites = listOf(Favorite(app = "com.bank/Main")), marginSide = 30) }
 
@@ -97,7 +99,7 @@ class ThemeFilesTest {
         val after = worn(mine, theme)
 
         assertEquals(listOf(7, 4, "com.pack"), listOf(after.home.gridCols, after.home.gridRows, after.icons.iconPack))
-        assertEquals(spaced.spacing, StyleConfig.decode(after.styleConfig).spacing)
+        assertEquals(spaced.spacing, StyleConfig.decode(after.colors.styleConfig).spacing)
         val list = HomeScreens.list(after)
         assertEquals(listOf(Favorite(app = "com.bank/Main")), list.favorites)
         assertEquals(30, list.marginSide)

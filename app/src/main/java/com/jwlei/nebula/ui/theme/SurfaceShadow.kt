@@ -159,7 +159,7 @@ object SurfaceShadows {
     }
 
     fun of(prefs: LauncherPrefs, id: SurfaceId): ShadowCast? =
-        StyleConfig.decode(prefs.styleConfig).castOf(id) { builtIn(prefs, it) }
+        StyleConfig.decode(prefs.colors.styleConfig).castOf(id) { builtIn(prefs, it) }
 
     // A shadow as painted, in px: its colour, how far it blurs and how far
     // it lies from under the shape, across and down (ShadowDirection).

@@ -33,7 +33,7 @@ class BlurPanelActivity : AppCompatActivity() {
             finish()
             return
         }
-        val palette = PaletteFactory.resolve(this, prefs.paletteSource, prefs.paletteSeed)
+        val palette = PaletteFactory.resolve(this, prefs.colors.paletteSource, prefs.colors.paletteSeed)
         BlurPanelSheet(this, id, palette, prefs).show { finish() }
     }
 }

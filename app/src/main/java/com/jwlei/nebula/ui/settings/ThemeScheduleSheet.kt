@@ -19,8 +19,8 @@ object ThemeScheduleSheet {
         val binding = SheetThemeScheduleBinding.inflate(LayoutInflater.from(context))
         val dialog = Sheets.open(context)
         val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
-        var start = viewModel.state.value.prefs.themeScheduleStart
-        var end = viewModel.state.value.prefs.themeScheduleEnd
+        var start = viewModel.state.value.prefs.colors.themeScheduleStart
+        var end = viewModel.state.value.prefs.colors.themeScheduleEnd
 
         fun render() {
             val from = label(context, start)

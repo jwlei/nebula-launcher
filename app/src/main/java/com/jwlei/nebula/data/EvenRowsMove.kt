@@ -67,7 +67,7 @@ object EvenRowsMove {
                     PrefWrite(Pref.folderEvenRows, false),
                     PrefWrite(Pref.labelConfig, moved.labels.labelConfig),
                     // Search by index's own switch, kept with its layout.
-                    PrefWrite(Pref.styleConfig, moved.styleConfig)
+                    PrefWrite(Pref.styleConfig, moved.colors.styleConfig)
                 )
                 writes.forEach { it.into(target) }
             }

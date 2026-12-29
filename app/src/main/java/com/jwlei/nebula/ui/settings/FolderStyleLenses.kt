@@ -46,7 +46,7 @@ internal object FolderStyleLenses {
             val from = if (style.borderWidth != null) {
                 style
             } else {
-                StyleConfig.decode(prefs().styleConfig).effective(SurfaceId.FOLDER)
+                StyleConfig.decode(prefs().colors.styleConfig).effective(SurfaceId.FOLDER)
             }
             val own = style.copy(
                 borderWidth = v,

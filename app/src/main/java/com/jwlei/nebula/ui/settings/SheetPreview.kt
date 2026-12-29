@@ -102,7 +102,7 @@ class SheetPreview private constructor(
         // What the preview is rebuilt for. A general style's blur isn't: it
         // only re-tints, as a surface's own does.
         private fun styleOf(prefs: LauncherPrefs): StyleConfig =
-            StyleConfig.decode(prefs.styleConfig).withoutBlurs()
+            StyleConfig.decode(prefs.colors.styleConfig).withoutBlurs()
 
         // The prefs the preview is drawn with: a surface that draws nothing as
         // it is set up gets a plain look, or the colours and the opacity

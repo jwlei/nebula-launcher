@@ -67,7 +67,7 @@ enum class SettingsColors {
             context: Context,
             prefs: LauncherPrefs,
             themed: () -> Scheme = { Styles.resolve(context, prefs).settings ?: base(context) }
-        ): Scheme = when (prefs.settingsColors) {
+        ): Scheme = when (prefs.colors.settingsColors) {
             THEME -> themed()
             NEBULA -> base(context)
             BLACK -> if (ThemedColors.isNight(context)) onBlack(base(context)) else base(context)

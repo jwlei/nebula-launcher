@@ -88,7 +88,7 @@ object Backdrop {
     // drawn. A border that fades needs one too (EdgeFade), blur or not, and the
     // home screen's plain colour, which draws the blur even while it is clear.
     fun apply(view: View, surface: SurfaceId) {
-        val fades = SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
+        val fades = SurfaceBorder.fades(surface, StyleConfig.decode(prefs.colors.styleConfig).effective(surface))
         if (!supported() || BackdropStrength.of(prefs, surface) == 0 && !fades) return
         when (val plain = view.background) {
             is BackdropDrawable -> Unit

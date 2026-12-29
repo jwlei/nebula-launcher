@@ -75,7 +75,7 @@ internal object PresetStep {
     fun pickedName(prefs: LauncherPrefs, shuffled: Boolean, rerun: Boolean): Int? {
         if (shuffled) return com.jwlei.nebula.R.string.onboarding_shuffle_short
         val preset = ColorPresets.of(prefs)
-            ?: if (rerun) null else ActingPreset.of(StyleConfig.decode(prefs.styleConfig))
+            ?: if (rerun) null else ActingPreset.of(StyleConfig.decode(prefs.colors.styleConfig))
         return preset?.label
     }
 

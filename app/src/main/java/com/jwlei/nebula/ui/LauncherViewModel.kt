@@ -953,8 +953,8 @@ class LauncherViewModel(
     // theme change re-tints monochrome icons even though no icon-shape pref moved.
     private fun themedIconSignature(prefs: com.jwlei.nebula.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
-        return "${prefs.icons.themedIcons}|${prefs.icons.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
-            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night|${prefs.icons.themedIconLook}"
+        return "${prefs.icons.themedIcons}|${prefs.icons.themedIconsAutogen}|${prefs.colors.paletteSource}|${prefs.colors.paletteSeed}|" +
+            "${AccentTheme.accentKey(prefs)}|${prefs.colors.themeMode}|$night|${prefs.icons.themedIconLook}"
     }
 
     // The launcher's own dark or light, Schedule's and Auto's windows
@@ -1022,7 +1022,7 @@ class LauncherViewModel(
         worn: com.jwlei.nebula.data.ThemedIconLook
     ): Pair<Int, Int> {
         worn.fixed()?.let { return it }
-        val theme = prefs.paletteSource to prefs.paletteSeed
+        val theme = prefs.colors.paletteSource to prefs.colors.paletteSeed
         val (mode, seed) = worn.palette(theme.first, theme.second) ?: theme
         val app = getApplication<Application>()
         val night = isNightMode(prefs)

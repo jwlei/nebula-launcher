@@ -9,6 +9,7 @@ import com.jwlei.nebula.data.FolderOpen
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withLabels
@@ -178,7 +179,7 @@ class FolderLooksTest {
     fun ownColoursAreDrawnInTheFolderStyle() {
         val own = FolderLook(style = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566")))
         val drawn = FolderLooks.prefs(page, own)
-        assertEquals("#FF445566", StyleConfig.decode(drawn.styleConfig).styleFor(SurfaceId.FOLDER).surface.fixed)
+        assertEquals("#FF445566", StyleConfig.decode(drawn.colors.styleConfig).styleFor(SurfaceId.FOLDER).surface.fixed)
     }
 
     // The Folders page's border colour picked in dark mode is kept by night
@@ -190,11 +191,11 @@ class FolderLooksTest {
     ).withOwn(SurfaceId.FOLDER, true)
 
     private fun drawnFolder(prefs: LauncherPrefs) =
-        MaterialOverrides.worn(StyleConfig.decode(prefs.styleConfig), SurfaceId.FOLDER)
+        MaterialOverrides.worn(StyleConfig.decode(prefs.colors.styleConfig), SurfaceId.FOLDER)
 
     @Test
     fun ownColoursKeepThePagesBorderColourByDayAndByNight() {
-        val prefs = page.copy(styleConfig = pageBorderByNight.encode())
+        val prefs = page.withColors { copy(styleConfig = pageBorderByNight.encode()) }
         val ownColors = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566"))
             .editedIn(true, SurfaceStyle(surface = ColorSpec(fixed = "#FF000000")))
         val drawn = drawnFolder(FolderOwnStyle.prefs(prefs, FolderLook(style = ownColors)))
@@ -211,14 +212,14 @@ class FolderLooksTest {
             config, SurfaceId.FOLDER,
             MaterialOverrides.edited(config, SurfaceId.FOLDER).copy(borderColor = "#80FF0000")
         )
-        val prefs = page.copy(styleConfig = picked.encode())
+        val prefs = page.withColors { copy(styleConfig = picked.encode()) }
         val own = FolderLook(style = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566")))
         assertEquals("#80FF0000", drawnFolder(FolderOwnStyle.prefs(prefs, own)).borderColor)
     }
 
     @Test
     fun aBorderColourOfItsOwnIsDrawnInBothModesAndClearedFollowsAgain() {
-        val prefs = page.copy(styleConfig = pageBorderByNight.encode())
+        val prefs = page.withColors { copy(styleConfig = pageBorderByNight.encode()) }
         val look = FolderStyleLenses.borderColor.put(FolderLook(), "#FF00FF00")
         val drawn = drawnFolder(FolderOwnStyle.prefs(prefs, look))
         assertEquals("#FF00FF00", drawn.inMode(false).borderColor)

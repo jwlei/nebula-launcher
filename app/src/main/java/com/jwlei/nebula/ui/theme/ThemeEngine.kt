@@ -113,11 +113,11 @@ object ThemeEngine {
     private fun modeFor(
         prefs: com.jwlei.nebula.data.LauncherPrefs,
         recheckIn: ((Long) -> Unit)?
-    ): Int = when (prefs.themeMode) {
+    ): Int = when (prefs.colors.themeMode) {
         ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
         ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-        ThemeMode.SCHEDULE -> darkWithin(prefs.themeScheduleStart, prefs.themeScheduleEnd, recheckIn)
+        ThemeMode.SCHEDULE -> darkWithin(prefs.colors.themeScheduleStart, prefs.colors.themeScheduleEnd, recheckIn)
         ThemeMode.AUTO -> when (val tonight = NightWindow.today()) {
             is NightWindow.Tonight.Window -> darkWithin(tonight.sunset, tonight.sunrise, recheckIn)
             is NightWindow.Tonight.AllDay -> {

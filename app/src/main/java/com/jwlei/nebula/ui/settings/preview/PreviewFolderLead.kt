@@ -45,7 +45,7 @@ internal class PreviewFolderLead {
         val opening = FolderStyleRows.opening(prefs, own)
         val extras = DrawerExtras.of(prefs)
         val room = FolderSpacing.of(prefs)
-        val style = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER)
+        val style = StyleConfig.decode(prefs.colors.styleConfig).styleFor(SurfaceId.FOLDER)
     }
 
     private var last: Seen? = null

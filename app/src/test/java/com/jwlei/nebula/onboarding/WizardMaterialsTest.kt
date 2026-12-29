@@ -35,8 +35,8 @@ class WizardMaterialsTest {
     @Test
     fun systemFollowsThePhoneOnEverySurface() {
         val prefs = LauncherPrefs().with(SystemColour.writes(LauncherPrefs()))
-        assertEquals(PaletteSourceMode.SYSTEM, prefs.paletteSource)
-        assertEquals(AccentColor.SYSTEM, prefs.accentColor)
+        assertEquals(PaletteSourceMode.SYSTEM, prefs.colors.paletteSource)
+        assertEquals(AccentColor.SYSTEM, prefs.colors.accentColor)
         assertTrue(MaterialSurfaces.on(prefs))
         assertTrue(SystemColour.isChosen(prefs, offered = true))
         assertFalse(SystemColour.isChosen(prefs, offered = false))
@@ -61,7 +61,7 @@ class WizardMaterialsTest {
         val writes = OnboardingChoices.shuffleWrites(
             system, DeviceProfile.PHONE, night = true, accents, Random(1), listOf(Finish.TINTED)
         )
-        val styles = StyleConfig.decode(system.with(writes).styleConfig)
+        val styles = StyleConfig.decode(system.with(writes).colors.styleConfig)
         assertFalse(styles.material)
         assertEquals(ThemedColors.bar(night = true), styles.styleFor(SurfaceId.SEARCH_BAR))
     }

@@ -13,7 +13,7 @@ object PresetName {
     data class Shown(val preset: ColorPreset?, val changed: Boolean)
 
     fun of(prefs: LauncherPrefs): Shown {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val worn = ColorPresets.of(config)
         return Shown(worn ?: ActingPreset.of(config), changed = worn == null)
     }

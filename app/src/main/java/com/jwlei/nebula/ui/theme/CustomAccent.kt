@@ -32,7 +32,9 @@ object CustomAccent {
     }
 
     private fun settingsStyle(context: Context, prefs: LauncherPrefs): SurfaceStyle =
-        MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs, ThemedColors.isNight(context))
+        MaterialSurfaces.settingsStyle(
+            StyleConfig.decode(prefs.colors.styleConfig), prefs, ThemedColors.isNight(context)
+        )
 
     // The settings pages' own text colours (settingsText, its muted
     // settingsTextSecondary, hairlines and washes) for a styled Text, else the

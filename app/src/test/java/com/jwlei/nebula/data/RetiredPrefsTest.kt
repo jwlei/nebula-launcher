@@ -126,7 +126,7 @@ class RetiredPrefsTest {
             stringPreferencesKey("drawer_bg_color") to "#FF112233",
             stringPreferencesKey("folder_bg_color") to ""
         )
-        assertEquals(mapOf(SurfaceId.DRAWER to "#FF112233"), StyleConfig.decode(prefs.styleConfig).baseColors)
+        assertEquals(mapOf(SurfaceId.DRAWER to "#FF112233"), StyleConfig.decode(prefs.colors.styleConfig).baseColors)
     }
 
     @Test
@@ -164,7 +164,7 @@ class RetiredPrefsTest {
         assertEquals(DrawerPullSearch.TYPE, prefs.drawer.drawerPullSearch)
         assertEquals(
             mapOf(SurfaceId.DRAWER to "#FF445566", SurfaceId.FOLDER to "#FF778899"),
-            StyleConfig.decode(prefs.styleConfig).baseColors
+            StyleConfig.decode(prefs.colors.styleConfig).baseColors
         )
     }
 

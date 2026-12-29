@@ -28,7 +28,7 @@ class SettingsColorsTest {
     // Settings and the pickers don't turn the wallpaper's colour.
     @Test
     fun aFreshInstallHasNebulasOwn() {
-        assertEquals(SettingsColors.NEBULA, LauncherPrefs().settingsColors)
+        assertEquals(SettingsColors.NEBULA, LauncherPrefs().colors.settingsColors)
     }
 
     // A see-through window is made solid; a dark one keeps its colour as the
@@ -81,7 +81,7 @@ class SettingsColorsTest {
     @Test
     fun everyPresetKeepsItsWindowsText() {
         for (preset in ColorPreset.entries) {
-            val config = StyleConfig.decode(ColorPresets.onPlain(preset).styleConfig)
+            val config = StyleConfig.decode(ColorPresets.onPlain(preset).colors.styleConfig)
             if (config.material) continue
             for (night in listOf(true, false)) {
                 val style = MaterialOverrides.worn(config, SurfaceId.POPUP).inMode(night)

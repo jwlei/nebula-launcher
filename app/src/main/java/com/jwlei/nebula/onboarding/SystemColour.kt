@@ -22,7 +22,8 @@ internal object SystemColour {
     fun isOffered(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.S
 
     fun isChosen(prefs: LauncherPrefs, offered: Boolean = isOffered()): Boolean =
-        offered && prefs.paletteSource == PaletteSourceMode.SYSTEM && (MaterialSurfaces.on(prefs) || wearsPreset(prefs))
+        offered && prefs.colors.paletteSource == PaletteSourceMode.SYSTEM &&
+        (MaterialSurfaces.on(prefs) || wearsPreset(prefs))
 
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.paletteSource, PaletteSourceMode.SYSTEM),
@@ -53,7 +54,7 @@ internal object SystemColour {
     // Nothing while it is already so: the style config is one stored value,
     // and writing it back would undo another change to it in the same edit.
     fun material(prefs: LauncherPrefs, on: Boolean): List<PrefWrite<*>> {
-        val styles = StyleConfig.decode(prefs.styleConfig)
+        val styles = StyleConfig.decode(prefs.colors.styleConfig)
         // A preset says itself whether the palette is on its surfaces: the
         // colour picked after it is its accent.
         val next = if (wearsPreset(prefs)) ColorPresets.recolored(styles) else styles.copy(material = on)

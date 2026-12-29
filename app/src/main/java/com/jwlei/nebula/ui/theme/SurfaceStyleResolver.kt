@@ -129,8 +129,8 @@ object Styles {
         companion object {
             fun of(context: Context, prefs: LauncherPrefs, night: Boolean) =
                 Key(
-                    prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-                    prefs.settingsColors.name,
+                    prefs.colors.styleConfig, prefs.colors.paletteSource.name, prefs.colors.paletteSeed, night,
+                    prefs.colors.settingsColors.name,
                     AccentTheme.accentKey(prefs), prefs.drawer.drawerBgOpacity,
                     prefs.dock.dockBgOpacity, prefs.icons.themedIcons, prefs.search.searchBarConfig,
                     wallpaperGeneration, SystemColors.sample(context),
@@ -198,7 +198,7 @@ object Styles {
         // general one (StyleConfig.effective).
         // Nebula: through SurfaceGradients, which notes the surfaces whose
         // colour is a wallpaper gradient, in the mode showing, for their drawables.
-        val config = SurfaceGradients.follow(context, prefs.styleConfig)
+        val config = SurfaceGradients.follow(context, prefs.colors.styleConfig)
         val drawn = MaterialSurfaces.drawn(config, prefs, night)
         val styles = SurfaceGradients.noted(withThemedBars(drawn, prefs, night, !PlainLook.isPicked(config)))
         val accent = AccentTheme.color(context, prefs)
@@ -391,7 +391,7 @@ object Styles {
             themedIcons = false, bars = "", blurFloors = emptySet()
         )
         cachedPalette?.let { if (paletteKey == cachedPaletteKey) return it }
-        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
+        val palette = PaletteFactory.resolve(context, prefs.colors.paletteSource, prefs.colors.paletteSeed)
         cachedPaletteKey = paletteKey
         cachedPalette = palette
         return palette

@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.backdrop
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
@@ -51,7 +52,9 @@ object BackdropStrength {
             Held(Pref.searchBarBgBlur, { it.search.searchBarBgBlur }) { prefs, to -> prefs.withSearch {
                 copy(searchBarBgBlur = to)
             } },
-        SurfaceId.CARDS to Held(Pref.cardsBgBlur, { it.cardsBgBlur }) { prefs, to -> prefs.copy(cardsBgBlur = to) },
+        SurfaceId.CARDS to Held(Pref.cardsBgBlur, { it.colors.cardsBgBlur }) { prefs, to -> prefs.withColors {
+            copy(cardsBgBlur = to)
+        } },
         SurfaceId.DRAWER_SEARCH_BAR to Held(
             Pref.drawerSearchBarBgBlur, { it.drawer.drawerSearchBarBgBlur }
         ) { prefs, to ->
@@ -66,7 +69,7 @@ object BackdropStrength {
     // How strongly the surface draws the picture itself: none for the
     // drawer dock while it is the drawer's, whose blur is the window's.
     fun picture(prefs: LauncherPrefs, surface: SurfaceId): Int {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val follows = surface == SurfaceId.DRAWER_DOCK && !config.isOwn(surface)
         return if (follows) 0 else of(prefs, surface)
     }
@@ -74,7 +77,7 @@ object BackdropStrength {
     // What the surface is drawn with: the general style's blur while the
     // surface follows it and it sets one, else the surface's own.
     fun of(prefs: LauncherPrefs, surface: SurfaceId): Int {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         // Drawn as another surface (Same look as), or following one, that one's.
         val from = config.shownAs(surface) ?: surface.follows?.takeIf { !config.isOwn(surface) }
         from?.let { return of(prefs, it) }
@@ -103,7 +106,7 @@ object BackdropStrength {
 
     // The blur in its own style, for a surface that keeps it there.
     private fun styled(prefs: LauncherPrefs, surface: SurfaceId): Int? =
-        StyleConfig.decode(prefs.styleConfig).takeIf { it.isOwn(surface) }?.styleFor(surface)?.blur
+        StyleConfig.decode(prefs.colors.styleConfig).takeIf { it.isOwn(surface) }?.styleFor(surface)?.blur
 
     // The pref a slider writes; null for a surface with no blur, and for
     // one that keeps it in its style (blurInStyle).
@@ -113,7 +116,7 @@ object BackdropStrength {
     // sets none, the strongest among the surfaces following it. They keep
     // theirs then, and Off must not be said while one still blurs.
     fun of(prefs: LauncherPrefs, group: SurfaceGroup): Int {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         return config.generalFor(group).blur
             ?: group.surfaces.filterNot(config::isOwn).maxOfOrNull { own(prefs, it) }
             ?: 0
@@ -122,11 +125,11 @@ object BackdropStrength {
     // prefs with the blur a surface is drawn with set to value, wherever
     // it comes from (of), for a slider's preview.
     fun shown(prefs: LauncherPrefs, surface: SurfaceId, value: Int): LauncherPrefs {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         val group = SurfaceGroup.of(surface)
         if (group == null || config.isOwn(surface)) return with(prefs, surface, value)
         val general = config.generalFor(group).copy(blur = value)
-        return prefs.copy(styleConfig = config.withGeneral(group, general).encode())
+        return prefs.withColors { copy(styleConfig = config.withGeneral(group, general).encode()) }
     }
 
     // prefs with a surface's own blur set to value.
@@ -134,8 +137,10 @@ object BackdropStrength {
         val own = held[surface]
         return when {
             own != null -> own.write.on(prefs, value)
-            surface.blurInStyle -> StyleConfig.decode(prefs.styleConfig).let {
-                prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
+            surface.blurInStyle -> StyleConfig.decode(prefs.colors.styleConfig).let {
+                prefs.withColors {
+                    copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
+                }
             }
             else -> prefs
         }

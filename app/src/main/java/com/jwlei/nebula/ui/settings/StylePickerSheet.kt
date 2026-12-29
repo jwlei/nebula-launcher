@@ -8,6 +8,7 @@ import android.widget.SeekBar
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.databinding.SheetStylePickerBinding
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.StepperSpeech
@@ -127,10 +128,10 @@ object StylePickerSheet {
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, edited)
         backdrop.paintSheet(dialog)
 
-        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
+        val palette = PaletteFactory.resolve(context, prefs.colors.paletteSource, prefs.colors.paletteSeed)
         val density = context.resources.displayMetrics.density
 
-        var config = StyleConfig.decode(prefs.styleConfig)
+        var config = StyleConfig.decode(prefs.colors.styleConfig)
         // Nebula: the colours are the mode's the sheet is open in (ModeColors).
         val night = ThemedColors.isNight(context)
         val openedWhole = own?.let { it.opened ?: ownStart(context, prefs, config, surfaceId) }
@@ -161,7 +162,8 @@ object StylePickerSheet {
                 ?: SurfaceOpacity.percent(context, prefs, surfaceId)
             group != null -> style.alpha?.let { (it * FULL_OPACITY).toInt() }
                 ?: SurfaceOpacity.percent(
-                    context, prefs.copy(styleConfig = config.withOwn(surfaceId, false).encode()), surfaceId
+                    context, prefs.withColors { copy(styleConfig = config.withOwn(surfaceId, false).encode()) },
+                    surfaceId
                 )
             else -> SurfaceOpacity.percent(context, prefs, surfaceId)
         }
@@ -263,7 +265,7 @@ object StylePickerSheet {
             }
             // A general style shows on its sample as if that followed it.
             val candidate = stored(config).let { if (group != null) it.generalOn(surfaceId) else it }
-            return base.copy(styleConfig = candidate.encode())
+            return base.withColors { copy(styleConfig = candidate.encode()) }
         }
         // The page's preview in the sheet shows the edit as it stands.
         // Nebula: one folder's or widget's, that one with the picks over it.

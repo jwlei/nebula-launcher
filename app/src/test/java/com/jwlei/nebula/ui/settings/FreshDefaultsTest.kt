@@ -23,7 +23,7 @@ class FreshDefaultsTest {
 
     @Test
     fun theDefaultsWearNebulaOnRoomy() {
-        assertTrue(PlainLook.isPicked(StyleConfig.decode(fresh.styleConfig)))
+        assertTrue(PlainLook.isPicked(StyleConfig.decode(fresh.colors.styleConfig)))
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(fresh))
         assertEquals(OnboardingChoices.Density.ROOMY, OnboardingChoices.Density.of(fresh, profile))
     }
@@ -33,10 +33,10 @@ class FreshDefaultsTest {
         val started = LauncherPreferences.applied(
             LauncherPrefs(), OnboardingChoices.start(LauncherPrefs(), null, emptyMap(), profile)
         )
-        assertEquals(started.styleConfig, fresh.styleConfig)
+        assertEquals(started.colors.styleConfig, fresh.colors.styleConfig)
         assertEquals(started.drawer.drawerBgOpacity, fresh.drawer.drawerBgOpacity)
         assertEquals(started.dock.dockBgStyle, fresh.dock.dockBgStyle)
-        assertEquals(started.paletteSource, fresh.paletteSource)
+        assertEquals(started.colors.paletteSource, fresh.colors.paletteSource)
         assertEquals(
             DesktopSearchBarConfig.FRESH.placement,
             SearchBarConfig.decode(fresh.search.searchBarConfig).desktop.placement

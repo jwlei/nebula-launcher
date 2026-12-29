@@ -21,7 +21,7 @@ object ColorReset {
     private val plain = LauncherPrefs()
 
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val acting = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))
+        val acting = ActingPreset.of(StyleConfig.decode(prefs.colors.styleConfig))
         // Nebula's own, picked, is a preset as the others are here: back to
         // its look, and still picked after (PlainLook.isPicked).
         return if (acting == null) toPlain(prefs) else ColorPresets.writes(prefs, acting, corners = false)
@@ -30,14 +30,14 @@ object ColorReset {
     // Every colour, opacity and blur back to Nebula's own: what a preset is
     // then written over (ColorPresets.writes), so it shows everywhere.
     fun toPlain(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
-        PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withoutColors().encode()),
+        PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.colors.styleConfig).withoutColors().encode()),
         PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.search.searchBarConfig)).encode()),
         PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { ListColors().on(this) }.home.homeScreens),
-        PrefWrite(Pref.paletteSource, plain.paletteSource),
-        PrefWrite(Pref.paletteSeed, plain.paletteSeed),
-        PrefWrite(Pref.accentColor, plain.accentColor),
-        PrefWrite(Pref.accentCustom, plain.accentCustom),
-        PrefWrite(Pref.settingsColors, plain.settingsColors),
+        PrefWrite(Pref.paletteSource, plain.colors.paletteSource),
+        PrefWrite(Pref.paletteSeed, plain.colors.paletteSeed),
+        PrefWrite(Pref.accentColor, plain.colors.accentColor),
+        PrefWrite(Pref.accentCustom, plain.colors.accentCustom),
+        PrefWrite(Pref.settingsColors, plain.colors.settingsColors),
         PrefWrite(Pref.folderPlateColor, plain.folders.folderPlateColor),
         PrefWrite(Pref.folderGlassTint, plain.folders.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.icons.iconGlassTint),

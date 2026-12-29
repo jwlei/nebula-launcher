@@ -68,7 +68,7 @@ internal object ImportChanges {
     // What the open folder is drawn with: its colours, and its corners,
     // which are its own whichever style colours it.
     private fun folderWindow(prefs: LauncherPrefs): Any {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         return MaterialOverrides.worn(config, SurfaceId.FOLDER) to config.styleFor(SurfaceId.FOLDER).cornerRadii
     }
 

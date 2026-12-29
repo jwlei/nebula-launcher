@@ -1,9 +1,11 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.MenuPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,19 +66,23 @@ class GeneralStyleTest {
     @Test
     fun theGeneralBlurTakesOverWhileASurfaceFollowsIt() {
         val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, SurfaceStyle(blur = 0))
-        val prefs = LauncherPrefs(dock = DockPrefs(dockBgBlur = 300), styleConfig = config.encode())
+        val prefs = LauncherPrefs(
+            dock = DockPrefs(dockBgBlur = 300), colors = ColorPrefs(styleConfig = config.encode())
+        )
 
         // Off in the general style means off, whatever the dock's own says.
         assertEquals(0, BackdropStrength.of(prefs, SurfaceId.DOCK))
 
-        val own = prefs.copy(styleConfig = config.withOwn(SurfaceId.DOCK, true).encode())
+        val own = prefs.withColors { copy(styleConfig = config.withOwn(SurfaceId.DOCK, true).encode()) }
         assertEquals(300, BackdropStrength.of(own, SurfaceId.DOCK))
     }
 
     @Test
     fun aGeneralStyleWithoutABlurLeavesTheSurfacesOwn() {
         val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)
-        val prefs = LauncherPrefs(dock = DockPrefs(dockBgBlur = 300), styleConfig = config.encode())
+        val prefs = LauncherPrefs(
+            dock = DockPrefs(dockBgBlur = 300), colors = ColorPrefs(styleConfig = config.encode())
+        )
 
         assertEquals(300, BackdropStrength.of(prefs, SurfaceId.DOCK))
     }
@@ -88,7 +94,7 @@ class GeneralStyleTest {
 
         // Nor counts one with a style of its own, and Off once set is off.
         val own = StyleConfig.EMPTY.withOwn(SurfaceId.DRAWER, true)
-        assertEquals(0, BackdropStrength.of(prefs.copy(styleConfig = own.encode()), SurfaceGroup.PANELS))
+        assertEquals(0, BackdropStrength.of(prefs.withColors { copy(styleConfig = own.encode()) }, SurfaceGroup.PANELS))
         val off = BackdropStrength.shown(prefs, SurfaceId.DOCK, 0)
         assertEquals(0, BackdropStrength.of(off, SurfaceGroup.PANELS))
         assertEquals(0, BackdropStrength.of(off, SurfaceId.DRAWER))
@@ -98,7 +104,9 @@ class GeneralStyleTest {
     fun aBlurBeingPickedShowsWhereverTheSurfaceTakesItFrom() {
         val general = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue.copy(blur = 200))
         listOf(general, general.withOwn(SurfaceId.DOCK, true)).forEach { config ->
-            val prefs = LauncherPrefs(dock = DockPrefs(dockBgBlur = 300), styleConfig = config.encode())
+            val prefs = LauncherPrefs(
+                dock = DockPrefs(dockBgBlur = 300), colors = ColorPrefs(styleConfig = config.encode())
+            )
             listOf(0, 50).forEach {
                 assertEquals(it, BackdropStrength.of(BackdropStrength.shown(prefs, SurfaceId.DOCK, it), SurfaceId.DOCK))
             }
@@ -138,7 +146,9 @@ class GeneralStyleTest {
             drawer = DrawerPrefs(
                 drawerBgBlur = 120
             ),
-            styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.INDEX, true).encode()
+            colors = ColorPrefs(
+                styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.INDEX, true).encode()
+            )
         )
         assertEquals(120, BackdropStrength.of(own, SurfaceId.INDEX))
 
@@ -147,15 +157,17 @@ class GeneralStyleTest {
         assertEquals(120, BackdropStrength.of(set, SurfaceId.DRAWER))
 
         // Switched back, the drawer's again, its own kept.
-        val config = StyleConfig.decode(set.styleConfig).withOwn(SurfaceId.INDEX, false)
-        assertEquals(120, BackdropStrength.of(set.copy(styleConfig = config.encode()), SurfaceId.INDEX))
+        val config = StyleConfig.decode(set.colors.styleConfig).withOwn(SurfaceId.INDEX, false)
+        assertEquals(120, BackdropStrength.of(set.withColors { copy(styleConfig = config.encode()) }, SurfaceId.INDEX))
     }
 
     // Its letters' buttons are one of the Windows and menus, blur and all.
     @Test
     fun theIndexButtonsFollowWindowsAndMenus() {
         val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.WINDOWS, blue.copy(blur = 40))
-        val prefs = LauncherPrefs(menu = MenuPrefs(popupBgBlur = 90), styleConfig = config.encode())
+        val prefs = LauncherPrefs(
+            menu = MenuPrefs(popupBgBlur = 90), colors = ColorPrefs(styleConfig = config.encode())
+        )
         assertEquals(40, BackdropStrength.of(prefs, SurfaceId.INDEX_TILE))
         assertEquals(90, BackdropStrength.of(LauncherPrefs(menu = MenuPrefs(popupBgBlur = 90)), SurfaceId.INDEX_TILE))
 
@@ -203,7 +215,9 @@ class GeneralStyleTest {
         assertEquals(60, BackdropStrength.of(following, SurfaceId.DRAWER_DOCK))
         assertEquals(0, BackdropStrength.picture(following, SurfaceId.DRAWER_DOCK))
 
-        val own = following.copy(styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.DRAWER_DOCK, true).encode())
+        val own = following.withColors {
+            copy(styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.DRAWER_DOCK, true).encode())
+        }
         assertEquals(0, BackdropStrength.picture(own, SurfaceId.DRAWER_DOCK))
         val set = BackdropStrength.with(own, SurfaceId.DRAWER_DOCK, 35)
         assertEquals(35, BackdropStrength.picture(set, SurfaceId.DRAWER_DOCK))

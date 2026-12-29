@@ -47,7 +47,7 @@ internal class ShadowRows(
         val gone: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
             hidden(prefs) ?: dependsOn(
                 R.string.border_type,
-                SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
+                SurfaceBorder.fades(surface, StyleConfig.decode(prefs.colors.styleConfig).effective(surface))
             )
         }
         return listOf(
@@ -118,7 +118,7 @@ internal class ShadowRows(
         }
 
     private fun layer(prefs: LauncherPrefs, surface: SurfaceId): SurfaceShadow? =
-        StyleConfig.decode(prefs.styleConfig).shadowOf(surface)
+        StyleConfig.decode(prefs.colors.styleConfig).shadowOf(surface)
 
     private fun cast(prefs: LauncherPrefs, surface: SurfaceId): ShadowCast? = SurfaceShadows.of(prefs, surface)
 }

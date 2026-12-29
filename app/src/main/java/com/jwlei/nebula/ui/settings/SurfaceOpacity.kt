@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.LauncherViewModel
@@ -33,7 +34,7 @@ object SurfaceOpacity {
     // What is drawn, for a surface kept outside the style: an alpha the
     // sheet stored before, else the pref.
     fun effective(prefs: LauncherPrefs, id: SurfaceId): Int =
-        ((StyleConfig.decode(prefs.styleConfig).effective(id).alpha ?: pref(prefs, id)) * PERCENT).roundToInt()
+        ((StyleConfig.decode(prefs.colors.styleConfig).effective(id).alpha ?: pref(prefs, id)) * PERCENT).roundToInt()
 
     // Nebula: Default for a surface kept outside the style: the theme's
     // (ThemeDefaults), else what a fresh install has.
@@ -47,7 +48,7 @@ object SurfaceOpacity {
         if (handles(id)) {
             effective(prefs, id)
         } else {
-            StyleConfig.decode(prefs.styleConfig).effective(id).alpha?.let { (it * PERCENT).roundToInt() }
+            StyleConfig.decode(prefs.colors.styleConfig).effective(id).alpha?.let { (it * PERCENT).roundToInt() }
                 ?: ((Styles.resolve(context, prefs).of(id).surface ushr ALPHA_SHIFT) * PERCENT / ALPHA_MAX).roundToInt()
         }
 
@@ -74,8 +75,8 @@ object SurfaceOpacity {
     // the sheet's strip.
     fun preview(prefs: LauncherPrefs, id: SurfaceId, percent: Int): LauncherPrefs {
         val value = percent / PERCENT
-        if (!handles(id)) return prefs.copy(styleConfig = withAlpha(prefs, id, value))
-        val cleared = prefs.copy(styleConfig = withAlpha(prefs, id, null))
+        if (!handles(id)) return prefs.withColors { copy(styleConfig = withAlpha(prefs, id, value)) }
+        val cleared = prefs.withColors { copy(styleConfig = withAlpha(prefs, id, null)) }
         return when (id) {
             SurfaceId.DOCK -> cleared.withDock { copy(dockBgOpacity = value) }
             SurfaceId.DRAWER -> cleared.withDrawer { copy(drawerBgOpacity = value) }
@@ -93,7 +94,7 @@ object SurfaceOpacity {
     }
 
     private fun withAlpha(prefs: LauncherPrefs, id: SurfaceId, alpha: Float?): String {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         return config.with(id, config.styleFor(id).copy(alpha = alpha)).encode()
     }
 

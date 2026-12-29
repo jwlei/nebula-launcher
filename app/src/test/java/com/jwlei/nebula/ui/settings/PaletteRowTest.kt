@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.theme.AccentColor
 import com.jwlei.nebula.ui.theme.ColorPreset
 import com.jwlei.nebula.ui.theme.ColorPresets
@@ -36,7 +38,7 @@ class PaletteRowTest {
 
         assertFalse(MaterialSurfaces.on(defaults.first()))
         assertEquals(1, defaults.distinct().size)
-        assertEquals(LauncherPrefs().paletteSource, defaults.first().paletteSource)
+        assertEquals(LauncherPrefs().colors.paletteSource, defaults.first().colors.paletteSource)
     }
 
     // An accent left under a palette (the first run's, the phone's) doesn't
@@ -46,15 +48,19 @@ class PaletteRowTest {
         val fresh = LauncherPrefs()
         val nebula = LauncherPreferences.applied(fresh, ColorPresets.writes(fresh, ColorPreset.DEFAULT))
         val stored = listOf(
-            LauncherPrefs(accentColor = AccentColor.TEAL, paletteSource = PaletteSourceMode.WALLPAPER),
-            LauncherPrefs(accentColor = AccentColor.SYSTEM),
-            LauncherPrefs(accentColor = AccentColor.CUSTOM, accentCustom = "#AA3300", paletteSeed = "#336699")
+            LauncherPrefs(
+                colors = ColorPrefs(accentColor = AccentColor.TEAL, paletteSource = PaletteSourceMode.WALLPAPER)
+            ),
+            LauncherPrefs(colors = ColorPrefs(accentColor = AccentColor.SYSTEM)),
+            LauncherPrefs(
+                colors = ColorPrefs(accentColor = AccentColor.CUSTOM, accentCustom = "#AA3300", paletteSeed = "#336699")
+            )
         )
         stored.forEach { before ->
             val back = pick(pick(before, PaletteSourceMode.SYSTEM), null)
-            assertEquals(nebula.accentColor, back.accentColor, "$before")
-            assertEquals(nebula.accentCustom, back.accentCustom, "$before")
-            assertEquals(nebula.paletteSeed, back.paletteSeed, "$before")
+            assertEquals(nebula.colors.accentColor, back.colors.accentColor, "$before")
+            assertEquals(nebula.colors.accentCustom, back.colors.accentCustom, "$before")
+            assertEquals(nebula.colors.paletteSeed, back.colors.paletteSeed, "$before")
         }
     }
 
@@ -62,7 +68,7 @@ class PaletteRowTest {
     // the accent picked under it back to Nebula's.
     @Test
     fun theOptionAlreadyOnChangesNothing() {
-        val red = LauncherPrefs(accentColor = AccentColor.CUSTOM, accentCustom = "#AA3300")
+        val red = LauncherPrefs(colors = ColorPrefs(accentColor = AccentColor.CUSTOM, accentCustom = "#AA3300"))
         PaletteRow.OPTIONS.forEach { choice ->
             val on = if (choice == null) red else pick(red, choice)
             assertTrue(PaletteRow.picked(on, choice).isEmpty(), "$choice")
@@ -87,8 +93,8 @@ class PaletteRowTest {
 
     @Test
     fun aSetupFromBeforeShowsAsItLooks() {
-        val off = LauncherPrefs(paletteSource = PaletteSourceMode.WALLPAPER)
-        val on = off.copy(styleConfig = StyleConfig(material = true).encode())
+        val off = LauncherPrefs(colors = ColorPrefs(paletteSource = PaletteSourceMode.WALLPAPER))
+        val on = off.withColors { copy(styleConfig = StyleConfig(material = true).encode()) }
 
         assertEquals(null, PaletteRow.current(off))
         assertEquals(PaletteSourceMode.WALLPAPER, PaletteRow.current(on))

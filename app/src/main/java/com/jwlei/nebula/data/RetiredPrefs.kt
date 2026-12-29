@@ -132,8 +132,8 @@ object RetiredPrefs {
             if (bases.isEmpty()) {
                 p
             } else {
-                val config = StyleConfig.decode(p.styleConfig)
-                p.copy(styleConfig = config.copy(baseColors = bases + config.baseColors).encode())
+                val config = StyleConfig.decode(p.colors.styleConfig)
+                p.withColors { copy(styleConfig = config.copy(baseColors = bases + config.baseColors).encode()) }
             }
         }
     )

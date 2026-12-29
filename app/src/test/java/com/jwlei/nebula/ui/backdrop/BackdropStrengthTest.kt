@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.backdrop
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,7 +41,7 @@ class BackdropStrengthTest {
 
             assertNull(BackdropStrength.pref(id), "$id")
             assertEquals(35, BackdropStrength.own(set, id), "$id")
-            assertEquals(before, set.copy(styleConfig = before.styleConfig), "$id")
+            assertEquals(before, set.withColors { copy(styleConfig = before.colors.styleConfig) }, "$id")
         }
     }
 

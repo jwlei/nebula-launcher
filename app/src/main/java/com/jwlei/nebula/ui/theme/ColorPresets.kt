@@ -32,7 +32,7 @@ object ColorPresets {
         val own = if (theme == null) {
             PlainLook.writes(under, corners)
         } else {
-            val folder = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii
+            val folder = StyleConfig.decode(prefs.colors.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii
             val styles = FolderCorners.carried(theme.style.copy(preset = preset.name), folder, corners)
             val worn = theme.copy(style = styles)
             ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
@@ -45,7 +45,7 @@ object ColorPresets {
 
     // The preset the surfaces wear; null once any of them was changed. The
     // accent can be another: picking one is not leaving the preset.
-    fun of(prefs: LauncherPrefs): ColorPreset? = of(StyleConfig.decode(prefs.styleConfig))
+    fun of(prefs: LauncherPrefs): ColorPreset? = of(StyleConfig.decode(prefs.colors.styleConfig))
 
     fun of(config: StyleConfig): ColorPreset? {
         val worn = config.compared()
@@ -82,7 +82,7 @@ object ColorPresets {
     // over a preset, so the accent shows on its surfaces too and not in the
     // dialogs alone. Nothing with no preset worn, or its accents already gone.
     fun accentPicked(prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         if (ActingPreset.of(config)?.theme == null) return emptyList()
         val next = recolored(config)
         return if (next == config) emptyList() else listOf(PrefWrite(Pref.styleConfig, next.encode()))

@@ -364,12 +364,15 @@ object SettingsCatalogue {
         val presets = Presets(
             R.string.accent_presets,
             accents.map { Preset(it.name, context.getString(EnumLabels.of(it)), context.getColor(it.colorRes)) },
-            isSelected = { it == viewModel.state.value.prefs.accentColor.name }
+            isSelected = { it == viewModel.state.value.prefs.colors.accentColor.name }
         )
         // The accent as it was: Revert's, and a reset's from the defaults.
         val restore: (LauncherPrefs) -> Unit = { p ->
             viewModel.setAll(
-                listOf(PrefWrite(Pref.accentCustom, p.accentCustom), PrefWrite(Pref.accentColor, p.accentColor))
+                listOf(
+                    PrefWrite(Pref.accentCustom, p.colors.accentCustom),
+                    PrefWrite(Pref.accentColor, p.colors.accentColor)
+                )
             )
         }
         return SettingItem.Row(
@@ -379,7 +382,7 @@ object SettingsCatalogue {
                     context.getString(R.string.accent_from_palette)
                 } else {
                     AccentTheme.customAccent(prefs)?.let { HexColor.format(it, withAlpha = false) }
-                        ?: context.getString(EnumLabels.of(prefs.accentColor))
+                        ?: context.getString(EnumLabels.of(prefs.colors.accentColor))
                 }
             },
             onClick = {
@@ -391,7 +394,7 @@ object SettingsCatalogue {
                         follow = FollowOption(
                             R.string.accent_follow_system,
                             context.getColor(AccentColor.SYSTEM.colorRes),
-                            prefs.accentColor == AccentColor.SYSTEM
+                            prefs.colors.accentColor == AccentColor.SYSTEM
                         ) { pickAccent(viewModel, AccentColor.SYSTEM) }
                             .takeIf { AccentColor.SYSTEM in AccentColor.offered() },
                         onColor = { color -> pickAccent(viewModel, AccentColor.CUSTOM, color) }
@@ -407,7 +410,9 @@ object SettingsCatalogue {
         ).apply {
             resettable(
                 RowReset(
-                    { a, b -> a.accentColor != b.accentColor || a.accentCustom != b.accentCustom }, apply = restore
+                    { a, b ->
+                        a.colors.accentColor != b.colors.accentColor || a.colors.accentCustom != b.colors.accentCustom
+                    }, apply = restore
                 )
             )
         }
@@ -2129,7 +2134,7 @@ object SettingsCatalogue {
                     dependsOn(R.string.popup_shape, it.menu.popupStyle == com.jwlei.nebula.ui.PopupMenuStyle.PILLS)
                 }.hiddenWhen {
                     // Nor has a faded border an edge for it to stand on (MenuBubble).
-                    val style = StyleConfig.decode(it.styleConfig).effective(SurfaceId.POPUP)
+                    val style = StyleConfig.decode(it.colors.styleConfig).effective(SurfaceId.POPUP)
                     dependsOn(R.string.border_type, SurfaceBorder.fades(SurfaceId.POPUP, style))
                 },
                 // The shape decides whether there is either of these.
@@ -2444,7 +2449,7 @@ object SettingsCatalogue {
         val mode = listOf(
             rows.choice(
                 R.string.theme_mode, ThemeMode.entries,
-                { it.themeMode }, { EnumLabels.of(it) }
+                { it.colors.themeMode }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.themeMode, it) }
                 .withLook(SettingItem.RowLook(R.drawable.ic_style_theme)).leadingCard(),
             SettingItem.Row(
@@ -2452,12 +2457,13 @@ object SettingsCatalogue {
                 subtitle = {
                     context.getString(
                         R.string.theme_schedule_range,
-                        formatMinute(context, it.themeScheduleStart), formatMinute(context, it.themeScheduleEnd)
+                        formatMinute(context, it.colors.themeScheduleStart),
+                        formatMinute(context, it.colors.themeScheduleEnd)
                     )
                 },
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
-            ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) }
+            ).hiddenWhen { dependsOn(R.string.theme_mode, it.colors.themeMode != ThemeMode.SCHEDULE) }
         )
         val launcher = listOf(
             SettingItem.Header(R.string.style_group_theme),

@@ -122,8 +122,8 @@ class PrefRegistryTest {
         """
         val restored = json.decodeFromString(LauncherPrefs.serializer(), old)
         assertEquals(ScrollEffect.CUBE, restored.home.scrollEffect)
-        assertEquals(ThemeMode.DARK, restored.themeMode)
-        assertEquals(LauncherPrefs().accentColor, restored.accentColor)
+        assertEquals(ThemeMode.DARK, restored.colors.themeMode)
+        assertEquals(LauncherPrefs().colors.accentColor, restored.colors.accentColor)
         assertEquals(LockMethod.DEVICE_ADMIN, restored.gestures.lockMethod)
     }
 

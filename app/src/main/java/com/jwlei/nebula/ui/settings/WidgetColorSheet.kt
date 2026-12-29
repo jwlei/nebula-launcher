@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.settings.StylePickerSheet.OwnStyle.Slots
 import com.jwlei.nebula.ui.theme.MaterialOverrides
 import com.jwlei.nebula.ui.theme.StyleConfig
@@ -87,7 +88,7 @@ private fun styled(
     prefs: LauncherPrefs,
     picked: SurfaceStyle
 ): LauncherPrefs {
-    val config = StyleConfig.decode(prefs.styleConfig)
+    val config = StyleConfig.decode(prefs.colors.styleConfig)
     val styled = MaterialOverrides.withEdited(config.withOwn(SurfaceId.WIDGETS, true), SurfaceId.WIDGETS, picked)
-    return prefs.copy(styleConfig = styled.encode())
+    return prefs.withColors { copy(styleConfig = styled.encode()) }
 }

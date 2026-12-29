@@ -1,11 +1,13 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.IndexApps
@@ -34,15 +36,17 @@ class OverrideStartTest {
     private fun on(prefs: LauncherPrefs, start: OverrideStart.Switch) = LauncherPreferences.applied(prefs, start.writes)
 
     private fun drawn(prefs: LauncherPrefs, id: SurfaceId) =
-        MaterialSurfaces.drawn(StyleConfig.decode(prefs.styleConfig), prefs, night = true).getValue(id)
+        MaterialSurfaces.drawn(StyleConfig.decode(prefs.colors.styleConfig), prefs, night = true).getValue(id)
 
     // The dock follows the panels' blue, and kept a red of its own.
     private val following = LauncherPrefs(
-        styleConfig = StyleConfig(
-            surfaces = mapOf(SurfaceId.DOCK to red),
-            general = mapOf(SurfaceGroup.PANELS to blue),
-            own = emptySet()
-        ).encode()
+        colors = ColorPrefs(
+            styleConfig = StyleConfig(
+                surfaces = mapOf(SurfaceId.DOCK to red),
+                general = mapOf(SurfaceGroup.PANELS to blue),
+                own = emptySet()
+            ).encode()
+        )
     )
 
     // A style stored but never switched off by hand is no one's custom
@@ -56,9 +60,9 @@ class OverrideStartTest {
     }
 
     // Switched off by hand (kept), the dock's red is what it wears again.
-    private val switchedOff = following.copy(
-        styleConfig = StyleConfig.decode(following.styleConfig).copy(kept = setOf(SurfaceId.DOCK)).encode()
-    )
+    private val switchedOff = following.withColors {
+        copy(styleConfig = StyleConfig.decode(following.colors.styleConfig).copy(kept = setOf(SurfaceId.DOCK)).encode())
+    }
 
     @Test
     fun aSurfaceSwitchedOffByHandWearsItsOwnAgain() {
@@ -67,26 +71,28 @@ class OverrideStartTest {
 
         assertEquals(red, drawn(switched, SurfaceId.DOCK))
         assertEquals(true, SurfaceRows.isOwn(switched, SurfaceId.DOCK))
-        assertEquals(emptySet(), StyleConfig.decode(switched.styleConfig).kept)
+        assertEquals(emptySet(), StyleConfig.decode(switched.colors.styleConfig).kept)
     }
 
     // Same look as, picked before it was switched off, is on again with it.
     @Test
     fun theSurfacePickedForItComesBackToo() {
-        val picked = switchedOff.copy(
-            styleConfig = StyleConfig.decode(switchedOff.styleConfig)
-                .copy(sameAs = mapOf(SurfaceId.DOCK to SurfaceId.POPUP)).encode()
-        )
+        val picked = switchedOff.withColors {
+            copy(
+                styleConfig = StyleConfig.decode(switchedOff.colors.styleConfig)
+                    .copy(sameAs = mapOf(SurfaceId.DOCK to SurfaceId.POPUP)).encode()
+            )
+        }
         val start = OverrideStart.surface(picked, SurfaceId.DOCK)
         val switched = on(picked, start)
-        assertEquals(SurfaceId.POPUP, StyleConfig.decode(switched.styleConfig).sameAs[SurfaceId.DOCK])
+        assertEquals(SurfaceId.POPUP, StyleConfig.decode(switched.colors.styleConfig).sameAs[SurfaceId.DOCK])
     }
 
     @Test
     fun underMaterialYouItKeepsItsLookToo() {
-        val material = following.copy(
-            styleConfig = StyleConfig.decode(following.styleConfig).copy(material = true).encode()
-        )
+        val material = following.withColors {
+            copy(styleConfig = StyleConfig.decode(following.colors.styleConfig).copy(material = true).encode())
+        }
         val switched = on(material, OverrideStart.surface(material, SurfaceId.DOCK))
         assertEquals(drawn(material, SurfaceId.DOCK), drawn(switched, SurfaceId.DOCK))
     }
@@ -96,14 +102,16 @@ class OverrideStartTest {
     fun aFolderKeepsItsCorners() {
         val corners = listOf(4f, 4f, 20f, 20f)
         val prefs = LauncherPrefs(
-            styleConfig = StyleConfig(
-                surfaces = mapOf(SurfaceId.FOLDER to SurfaceStyle(cornerRadii = corners)),
-                general = mapOf(SurfaceGroup.WINDOWS to blue),
-                own = emptySet()
-            ).encode()
+            colors = ColorPrefs(
+                styleConfig = StyleConfig(
+                    surfaces = mapOf(SurfaceId.FOLDER to SurfaceStyle(cornerRadii = corners)),
+                    general = mapOf(SurfaceGroup.WINDOWS to blue),
+                    own = emptySet()
+                ).encode()
+            )
         )
         val switched = on(prefs, OverrideStart.surface(prefs, SurfaceId.FOLDER))
-        assertEquals(corners, StyleConfig.decode(switched.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii)
+        assertEquals(corners, StyleConfig.decode(switched.colors.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii)
     }
 
     @Test

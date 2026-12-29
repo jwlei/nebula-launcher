@@ -1,5 +1,6 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import com.jwlei.nebula.ui.theme.ColorSpec
@@ -30,10 +31,10 @@ class FolderImportStyleTest {
     )
     private val following = StyleConfig(general = mapOf(SurfaceGroup.WINDOWS to windows), own = emptySet())
 
-    private fun prefs(config: StyleConfig) = LauncherPrefs(styleConfig = config.encode())
+    private fun prefs(config: StyleConfig) = LauncherPrefs(colors = ColorPrefs(styleConfig = config.encode()))
 
     private fun after(config: StyleConfig, brought: ForeignFolderWindow = window) =
-        StyleConfig.decode(brought.appliedTo(prefs(config)).styleConfig)
+        StyleConfig.decode(brought.appliedTo(prefs(config)).colors.styleConfig)
 
     @Test
     fun `a folder that followed Windows and menus is drawn in the imported colour`() {

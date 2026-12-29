@@ -751,8 +751,8 @@ class FeedController(
         // The feed's bar wears the desktop bar's styling, so that is part of
         // the key: restyling the search bar never reached the feed's.
         val key = listOf(
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.search.searchBarConfig,
+            prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.colors.accentColor,
+            prefs.colors.accentCustom, prefs.search.searchBarConfig,
             prefs.feedBarButtons, prefs.icons.themedIcons, prefs.feedShadeColor,
             // Its text is the drawer's, which turns to the wallpaper's below
             // a third opaque.

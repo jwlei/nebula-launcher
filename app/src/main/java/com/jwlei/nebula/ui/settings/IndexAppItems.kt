@@ -25,7 +25,7 @@ internal class IndexAppItems(
         fun writes(changed: LauncherPrefs): List<PrefWrite<*>> {
             val labels = LabelConfig.decode(changed.labels.labelConfig).stored(LabelContext.INDEX)
             return listOf(
-                PrefWrite(Pref.styleConfig, changed.styleConfig),
+                PrefWrite(Pref.styleConfig, changed.colors.styleConfig),
                 PartWrite.labels(changed) { with(LabelContext.INDEX, labels) }
             )
         }

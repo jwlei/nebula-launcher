@@ -296,9 +296,9 @@ class AppDrawerAdapter(
                 labelPrefs?.labels?.labelConfig != prefs.labels.labelConfig ||
                 // The drawer surface's text color, picked or with no label
                 // color set, is the labels'.
-                labelPrefs?.styleConfig != prefs.styleConfig ||
-                labelPrefs?.paletteSource != prefs.paletteSource ||
-                labelPrefs?.paletteSeed != prefs.paletteSeed
+                labelPrefs?.colors?.styleConfig != prefs.colors.styleConfig ||
+                labelPrefs?.colors?.paletteSource != prefs.colors.paletteSource ||
+                labelPrefs?.colors?.paletteSeed != prefs.colors.paletteSeed
             )
         // Drawer icons carry badges too - the activity hands the adapter a
         // decorateIcon that applies them - so a badge setting changing has to

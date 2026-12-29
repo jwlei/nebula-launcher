@@ -72,7 +72,7 @@ object SetupChanges {
     private fun look(setup: Setup): List<Any?> {
         val prefs = setup.prefs
         return listOf(
-            ThemeFiles.of(prefs, ""), prefs.themeMode, prefs.icons.iconPack, prefs.icons.iconShape,
+            ThemeFiles.of(prefs, ""), prefs.colors.themeMode, prefs.icons.iconPack, prefs.icons.iconShape,
             prefs.icons.iconShapeCustom, prefs.icons.themedIcons
         )
     }
@@ -84,7 +84,6 @@ object SetupChanges {
         val extras = DrawerExtras.of(dressed)
         val none = LauncherPrefs()
         val left = HomeScreens.withMode(dressed, LauncherMode.GRID)
-            .copy(themeMode = none.themeMode)
             .withHome { copy(gridCols = none.home.gridCols, gridRows = none.home.gridRows) }
             .withDock {
                 copy(
@@ -95,6 +94,7 @@ object SetupChanges {
                 )
             }
             .withDrawer { copy(drawerGroups = none.drawer.drawerGroups, drawerExtras = none.drawer.drawerExtras) }
+            .withColors { copy(themeMode = none.colors.themeMode) }
             .withIcons {
                 copy(
                     iconPack = none.icons.iconPack,

@@ -9,5 +9,5 @@ import com.jwlei.nebula.ui.theme.AccentColor
 internal object WallpaperPick {
 
     fun chosen(prefs: LauncherPrefs, accents: Map<AccentColor, Int>): Boolean =
-        OnboardingChoices.colourOf(prefs, accents) == null && prefs.accentColor != AccentColor.CUSTOM
+        OnboardingChoices.colourOf(prefs, accents) == null && prefs.colors.accentColor != AccentColor.CUSTOM
 }

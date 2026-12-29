@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,9 +15,9 @@ class PresetNameTest {
     // leaves on a phone wearing the old one: the stored look differs from
     // the preset's file.
     private fun LauncherPrefs.withOtherPanels(): LauncherPrefs {
-        val styles = StyleConfig.decode(styleConfig)
+        val styles = StyleConfig.decode(colors.styleConfig)
         val edited = styles.generalFor(SurfaceGroup.PANELS).copy(alpha = 0.2f)
-        return copy(styleConfig = styles.withGeneral(SurfaceGroup.PANELS, edited).encode())
+        return withColors { copy(styleConfig = styles.withGeneral(SurfaceGroup.PANELS, edited).encode()) }
     }
 
     // Each is a look apart, or the Theme page couldn't tell which is worn.

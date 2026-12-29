@@ -3968,7 +3968,7 @@ class LauncherActivity :
             prefs.dock.dockEnabled, prefs.dock.dockBgStyle, prefs.dock.dockBgOpacity, prefs.dock.dockBgRadius,
             prefs.dock.dockBgPill, prefs.dock.dockMargin,
             prefs.dock.dockOverlay, com.jwlei.nebula.ui.EdgeShade.of(prefs),
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.icons.themedIcons,
+            prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.icons.themedIcons,
             prefs.search.searchBarConfig, prefs.search.searchBarWidgetId, HomeScreens.mode(prefs),
             // Nebula: a restored bar widget waiting for its app is tried again as apps come.
             viewModel.state.value.iconGeneration.takeIf { widgets.searchBarWidgetWaits } ?: 0,

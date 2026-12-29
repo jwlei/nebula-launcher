@@ -247,7 +247,7 @@ object ThemeFiles {
         return ThemeFile(
             nebulaTheme = FORMAT,
             name = clean(name),
-            style = StyleConfig.decode(prefs.styleConfig).copy(spacing = emptyMap()),
+            style = StyleConfig.decode(prefs.colors.styleConfig).copy(spacing = emptyMap()),
             homeBar = BarGlass.of(bars.desktop.glassStored),
             homeBarAlpha = bars.desktop.alpha,
             drawerBar = BarGlass.of(bars.drawer.glassStored),
@@ -267,10 +267,10 @@ object ThemeFiles {
         val corners = theme.corners
         // The pill's own radius is the dock's corner, kept with the spacing.
         val spacing = StyleConfig.decode(
-            (if (corners == null) prefs else DockPill.withRadius(prefs, corners.dockOwnRadius())).styleConfig
+            (if (corners == null) prefs else DockPill.withRadius(prefs, corners.dockOwnRadius())).colors.styleConfig
         ).spacing
         // Nebula: a shadow the theme has none for stays the phone's (SurfaceShadow).
-        val shadows = StyleConfig.decode(prefs.styleConfig).shadows + theme.style.shadows
+        val shadows = StyleConfig.decode(prefs.colors.styleConfig).shadows + theme.style.shadows
         val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
         val glazed = bars.copy(
             desktop = bars.desktop.withGlass(theme.homeBar.stored()).copy(alpha = theme.homeBarAlpha.coerceIn(0f, 1f)),

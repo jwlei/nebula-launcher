@@ -1,5 +1,6 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.ColorPrefs
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.FolderMode
@@ -35,7 +36,7 @@ class FolderWindowPrefsTest {
     private fun slot(background: Long) =
         "{0:$background:288230376151711744:72057598316118023:72057598316118023:40:20}"
 
-    private fun styleOf(prefs: LauncherPrefs) = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER)
+    private fun styleOf(prefs: LauncherPrefs) = StyleConfig.decode(prefs.colors.styleConfig).styleFor(SurfaceId.FOLDER)
 
     @Test
     fun aSquareWindowInAPaletteColour() {
@@ -132,8 +133,10 @@ class FolderWindowPrefsTest {
             SurfaceId.FOLDER,
             com.jwlei.nebula.ui.theme.SurfaceStyle(minContrast = 30)
         ).with(SurfaceId.DOCK, com.jwlei.nebula.ui.theme.SurfaceStyle(alpha = 0.5f))
-        val prefs = ForeignFolderWindow(cornerDp = 12).appliedTo(LauncherPrefs(styleConfig = base.encode()))
-        val config = StyleConfig.decode(prefs.styleConfig)
+        val prefs = ForeignFolderWindow(cornerDp = 12).appliedTo(
+            LauncherPrefs(colors = ColorPrefs(styleConfig = base.encode()))
+        )
+        val config = StyleConfig.decode(prefs.colors.styleConfig)
         assertEquals(30, config.styleFor(SurfaceId.FOLDER).minContrast)
         assertEquals(listOf(12f, 12f, 12f, 12f), config.styleFor(SurfaceId.FOLDER).cornerRadii)
         assertEquals(0.5f, config.styleFor(SurfaceId.DOCK).alpha)

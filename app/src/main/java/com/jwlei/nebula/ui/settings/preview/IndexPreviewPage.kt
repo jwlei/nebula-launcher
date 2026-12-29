@@ -63,6 +63,6 @@ class IndexPreviewPage {
         prefs.index.indexTileSize, prefs.index.indexColumns, prefs.index.indexRows, prefs.index.indexTitle,
         prefs.index.indexTileStyle, prefs.index.indexTileShape, prefs.index.indexTileShadow,
         SurfaceSpacing.numbersTogether(prefs), SurfaceSpacing.index(prefs).gap,
-        StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.INDEX_TILE)
+        StyleConfig.decode(prefs.colors.styleConfig).effective(SurfaceId.INDEX_TILE)
     )
 }
