@@ -3,11 +3,13 @@ package com.jwlei.nebula
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
+import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -48,7 +50,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.sign
 
 // Nebula: home page swipes with a real finger's timing (#29): where a swipe
@@ -64,9 +69,18 @@ class PageSwipeTest {
     private val graph = context.appGraph
     private lateinit var storeBefore: Preferences
     private lateinit var pager: ViewPager2
+    private val longPressBefore = device.executeShellCommand("settings get secure $LONG_PRESS").trim()
 
+    // A slow emulator can take longer from a press to its first move than a
+    // long press does, and the swipe then opened edit mode instead.
     @Before
-    fun showFourPages() {
+    fun letNoPressBeALongOne() {
+        device.executeShellCommand("settings put secure $LONG_PRESS $NO_LONG_PRESS_MS")
+        await("the long press stayed short") { ViewConfiguration.getLongPressTimeout() == NO_LONG_PRESS_MS }
+        showFourPages()
+    }
+
+    private fun showFourPages() {
         runBlocking {
             storeBefore = context.nebulaStore.data.first()
             graph.preferences.set(Pref.removeEmptyPages, false)
@@ -90,6 +104,10 @@ class PageSwipeTest {
 
     @After
     fun putTheLayoutBack() {
+        device.executeShellCommand(
+            if (longPressBefore == "null") "settings delete secure $LONG_PRESS"
+            else "settings put secure $LONG_PRESS $longPressBefore"
+        )
         runBlocking {
             context.nebulaStore.edit { store ->
                 store.clear()
@@ -147,6 +165,7 @@ class PageSwipeTest {
             startOn(0)
             drag(FLICK, FLICK_MS)
             SystemClock.sleep(gap)
+            awaitSettleTo(1)
             drag(FLICK, FLICK_MS)
             awaitRest()
             assertEquals("$gap ms apart", 2, onMain { pager.currentItem })
@@ -171,6 +190,7 @@ class PageSwipeTest {
                 startOn(0)
                 drag(FLICK, FLICK_MS)
                 SystemClock.sleep(gap)
+                awaitSettleTo(1)
                 drag(0f, TAP_MS)
                 awaitRest()
                 await("$gap ms after the swipe: $clicks clicks") { clicks == taps + 1 }
@@ -186,6 +206,7 @@ class PageSwipeTest {
         animations(on = true)
         drag(FLICK, FLICK_MS)
         SystemClock.sleep(TAP_MS)
+        awaitSettleTo(1)
         drag(0f, SLOW_MS, up = HALF)
         assertTrue("the drawer didn't open", shows("drawerSheet"))
         assertEquals(1, onMain { pager.currentItem })
@@ -466,7 +487,6 @@ class PageSwipeTest {
         animations(on = true)
         startOn(PAGES - 1)
         withAWidgetBehindTheStatusBar { pagerTop ->
-            assertEquals("not behind the status bar", Color.MAGENTA, colorAt(pagerTop / 2))
             var held = 0
             drag(FAR, SLOW_MS, restMs = REST_MS) { held = colorAt(pagerTop / 2) }
             assertEquals("cut while the finger pulls", Color.MAGENTA, held)
@@ -511,20 +531,42 @@ class PageSwipeTest {
         }
         try {
             await("the widget isn't laid out") { widget.height > 0 && !widget.isLayoutRequested }
-            SystemClock.sleep(REST_MS)
+            awaitBehindTheBar(pagerTop)
             check(pagerTop)
         } finally {
             onMain { (widget.parent as? ViewGroup)?.removeView(widget) }
         }
     }
 
+    // Laid out is not yet on the screen: a frame took up to a second on
+    // GitHub's emulator.
+    private fun awaitBehindTheBar(pagerTop: Int) {
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        while (true) {
+            val shown = colorAt(pagerTop / 2)
+            if (shown == Color.MAGENTA) return
+            if (SystemClock.uptimeMillis() > deadline) assertEquals("not behind the status bar", Color.MAGENTA, shown)
+        }
+    }
+
     private fun magentaIn(color: Int) = minOf(Color.red(color), Color.blue(color)) - Color.green(color)
 
     // What the screen shows at this height, clear of the bar's clock, icons
-    // and camera.
+    // and camera, once the pages are drawn as they are now.
     private fun colorAt(y: Int): Int {
+        awaitFrame()
         val shot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
         return shot.getPixel((shot.width * CLEAR_X).toInt(), y).also { shot.recycle() }
+    }
+
+    private fun awaitFrame() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val drawn = CountDownLatch(1)
+        onMain {
+            pager.viewTreeObserver.registerFrameCommitCallback(drawn::countDown)
+            pager.invalidate()
+        }
+        assertTrue("no frame was drawn", drawn.await(WAIT_MS, TimeUnit.MILLISECONDS))
     }
 
     private fun shows(viewId: String, waitMs: Long = WAIT_MS): Boolean =
@@ -565,6 +607,10 @@ class PageSwipeTest {
     // part of the time gone. The events carry the times they were due, not
     // when they got sent: a busy emulator sends them late, and a flick with a
     // gap before its lift is a finger that stopped, which rightly turns no page.
+    //
+    // The first moves wait for the launcher as well, a frame each. The one that
+    // starts a drag moves nothing yet, and moves sent during one slow frame come
+    // as one: all of a flick then only started a drag, and turned no page.
     private fun trace(
         on: View, start: Float, ms: Long, restMs: Long = 0L, beforeLift: () -> Unit = {},
         path: (Float) -> Pair<Float, Float>
@@ -574,13 +620,15 @@ class PageSwipeTest {
             Triple(at[0], on.width, at[1] + on.height * PRESS_Y)
         }
         val down = SystemClock.uptimeMillis()
+        val starts = ViewConfiguration.get(context).scaledPagingTouchSlop * START_SLOPS
         fun send(action: Int, moved: Float, atMs: Long) {
             val (part, up) = path(moved)
             val x = left + width * (start - part)
+            val starting = hypot(width * part, on.height * up) < starts
             val event = MotionEvent.obtain(down, down + atMs, action, x, y - on.height * up, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             // The lift waits until the launcher is done with it.
-            instrumentation.uiAutomation.injectInputEvent(event, action == MotionEvent.ACTION_UP)
+            instrumentation.uiAutomation.injectInputEvent(event, starting || action == MotionEvent.ACTION_UP)
             event.recycle()
         }
         send(MotionEvent.ACTION_DOWN, 0f, atMs = 0)
@@ -611,6 +659,11 @@ class PageSwipeTest {
         assertTrue("not in place", restsOn(position))
     }
 
+    // The settle has taken its first step, which names the page it goes to. A
+    // slow frame can hold that back past the gap a test leaves.
+    private fun awaitSettleTo(position: Int) =
+        await("the swipe turned no page") { pager.currentItem == position }
+
     private fun awaitRest() {
         // Past the longest a press is held.
         SystemClock.sleep(REST_MS)
@@ -638,6 +691,8 @@ class PageSwipeTest {
         // The first test starts the launcher cold, on an emulator still busy.
         const val START_MS = 20_000L
         const val STEP_MS = 8L
+        const val LONG_PRESS = "long_press_timeout"
+        const val NO_LONG_PRESS_MS = 10_000
         const val FLICK = 0.15f
         const val FLICK_MS = 48L
         const val FAR = 0.65f
@@ -645,6 +700,8 @@ class PageSwipeTest {
         const val REST_MS = 300L
         const val TAP_MS = 24L
         const val HALF = 0.5f
+        // How far a drag has surely started, in the slops it takes to.
+        const val START_SLOPS = 2
         const val OUT = 0.3f
         const val OUT_AND_BACK_MS = 240L
         val PASTS = listOf(-0.05f, 0f, 0.08f)

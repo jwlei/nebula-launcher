@@ -65,7 +65,7 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     // the narrowest phones too. A larger one is not made that much smaller
     // again: from a page title's size on they take two lines.
     private val leastSize = resources.getDimension(
-        if (resources.configuration.fontScale > 1f) R.dimen.text_headline else R.dimen.text_body
+        if (resources.configuration.fontScale > 1f) R.dimen.text_settings_titles else R.dimen.text_body
     )
     private val ink = context.getColor(R.color.settingsText)
     private var dimmed = ink

@@ -43,9 +43,10 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             dividerPaint.color = value
         }
 
-    // Whether the list starts right under the toolbar, with no preview between:
-    // a label first on it stands as near its title as to its own card.
-    var underToolbar = false
+    // Whether the list starts under a preview, which stands clear of its first
+    // card as two cards do. Right under the toolbar or the search bar, whose
+    // own height leaves room, the first card or label stands closer.
+    var underPreview = false
 
     // The settings accent, which tints an open block toward it.
     var accentColor: Int = 0
@@ -53,11 +54,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val inset = context.dp(INSET_DP)
     private val groupGap = context.dp(GROUP_GAP_DP)
-    // On a tiled page the search bar's own 8dp bottom padding makes up the
-    // rest of the 24dp between it and the first card; a section page's list
-    // starts under its toolbar or its preview card.
-    private val tiledFirstGap = context.dp(GROUP_GAP_DP - SEARCH_PADDING_DP)
-    private val labelGap = context.dp(LABEL_GAP_DP)
+    private val barGap = context.dp(BAR_GAP_DP)
     private val radius = context.resources.getDimension(R.dimen.radius_card)
     private val density = context.dp(1f)
     private val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -91,18 +88,14 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             offsets[view]?.let(outRect::set)
             return
         }
-        val firstGap = if (adapter.tiled) tiledFirstGap else groupGap
+        val firstGap = if (underPreview) groupGap else barGap
         outRect.left = gutter
         outRect.right = gutter
         if (adapter.isGroupCard(position)) {
             outRect.top = if (adapter.startsCard(position)) inset + gapAbove(position, firstGap) else 0
             outRect.bottom = if (adapter.endsCard(position)) inset else 0
         } else {
-            outRect.top = when {
-                position != 0 -> groupGap
-                underToolbar && adapter.isLabel(position) -> labelGap
-                else -> firstGap
-            }
+            outRect.top = if (position == 0) firstGap else groupGap
         }
         offsets[view] = Rect(outRect)
     }
@@ -212,8 +205,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         private const val DIVIDER_DP = 0.5f
         private const val STRIP_DP = 4
         private const val GROUP_GAP_DP = 24
-        private const val SEARCH_PADDING_DP = 8
-        private const val LABEL_GAP_DP = 8
+        private const val BAR_GAP_DP = 8
         private const val RADII_TOP_END = 4
         private const val RADII_SIZE = 8
     }

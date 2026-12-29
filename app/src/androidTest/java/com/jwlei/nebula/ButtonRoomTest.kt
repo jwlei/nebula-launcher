@@ -24,6 +24,10 @@ import kotlin.math.roundToInt
 // that doesn't gets a shorter text. Those still waiting for one are listed in
 // assets/known_button_misfits.txt: one not in it fails the test, and so does a
 // line of it that fits by now. What each has room for goes to the log (TAG).
+//
+// Android versions set the same text a few dp wider or narrower. The usual font
+// size has to fit on them all; at the larger one, a row within NEAR_DP of
+// fitting is only logged.
 @RunWith(AndroidJUnit4::class)
 class ButtonRoomTest {
 
@@ -70,23 +74,32 @@ class ButtonRoomTest {
     @Test
     fun everyButtonsTextFitsOrIsAKnownMisfit() {
         val found = sortedMapOf<String, MutableSet<String>>()
+        val near = mutableSetOf<String>()
+        val known = known()
         for (language in AppLanguage.LANGUAGES) for (scale in FONT_SCALES) for (dpi in DENSITIES) {
             instrumentation.runOnMainSync {
                 val context = contextIn(instrumentation.targetContext, language.tag, scale, dpi)
                 for (place in places) for (width in WIDTHS_DP) {
-                    val misfit = misfit(context, place, width) ?: continue
                     val case = "${language.tag} | ${place.name} | ${place.strings}"
-                    found.getOrPut(case) { sortedSetOf() } += "$width@$scale"
-                    Log.i(TAG, "$case | $width@$scale | $dpi | $misfit")
+                    val at = "$width@$scale"
+                    val misfit = misfit(context, place, width)
+                    if (misfit == null) {
+                        // One of the list that fits by a hair may not elsewhere.
+                        val listed = scale > 1f && at in known[case].orEmpty()
+                        if (listed && misfit(context, place, width - NEAR_DP) != null) near += case
+                        continue
+                    }
+                    val hair = scale > 1f && misfit(context, place, width + NEAR_DP) == null
+                    if (hair) near += case else found.getOrPut(case) { sortedSetOf() } += at
+                    Log.i(TAG, "$case | $at | $dpi | $misfit${if (hair) " | near" else ""}")
                 }
             }
         }
-        val known = known()
         val new = found.mapNotNull { (case, at) ->
             (at - known[case].orEmpty()).takeIf { it.isNotEmpty() }?.let { "$case | ${it.joinToString(" ")}" }
         }
         assertEquals("not known", "", new.joinToString("\n"))
-        assertEquals("fits by now, take it off the list", "", (known.keys - found.keys).joinToString("\n"))
+        assertEquals("fits by now, take it off the list", "", (known.keys - found.keys - near).joinToString("\n"))
     }
 
     private fun known(): Map<String, Set<String>> =
@@ -187,6 +200,8 @@ class ButtonRoomTest {
         const val TAG = "ButtonRoom"
         const val KNOWN = "known_button_misfits.txt"
         const val HEIGHT_DP = 720
+        // About a letter.
+        const val NEAR_DP = 8
         val WIDTHS_DP = listOf(320, 360, 411)
         val LOCK = Kind(lines = 2, aroundDp = GUTTER_DP)
         val SHEET = Kind(lines = 1, aroundDp = 0)

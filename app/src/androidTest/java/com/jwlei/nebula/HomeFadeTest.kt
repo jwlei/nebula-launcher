@@ -90,8 +90,12 @@ class HomeFadeTest {
             params.topMargin = -canvas.top - pagerTop
             canvas.addView(widget, params)
         }
-        SystemClock.sleep(REST_MS)
-        assertTrue("not behind the status bar", magentaAt(behindTheBar()) == FULL)
+        // A slow emulator draws it a while after it is laid out.
+        val deadline = SystemClock.uptimeMillis() + START_MS
+        while (magentaAt(behindTheBar()) != FULL) {
+            assertTrue("not behind the status bar", SystemClock.uptimeMillis() < deadline)
+            SystemClock.sleep(STEP_MS)
+        }
     }
 
     @After

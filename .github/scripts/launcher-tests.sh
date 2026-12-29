@@ -56,8 +56,21 @@ save() {
   bounded_adb logcat -d > "$out/logcat.txt"
 }
 
+# adb can lose the emulator for a moment while its log is read, and a reboot
+# asked for right then fails: on 2026-12-29 two runs ended so, without their
+# second try.
+reboot() {
+  for _ in 1 2 3; do
+    timeout -k 5 60 adb wait-for-device
+    bounded_adb reboot && return 0
+    bounded_adb reconnect offline
+    sleep 2
+  done
+  return 1
+}
+
 restart() {
-  bounded_adb reboot || return 1
+  reboot || return 1
   timeout -k 5 60 adb wait-for-disconnect
   timeout -k 5 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
 }
