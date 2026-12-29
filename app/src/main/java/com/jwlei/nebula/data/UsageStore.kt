@@ -36,7 +36,7 @@ internal val usageCorruptionHandler = ReplaceFileCorruptionHandler<Preferences> 
 // LauncherPrefs, never backed up, untouched by a reset.
 val Context.nebulaUsageStore by preferencesDataStore(
     name = RenamedFiles.USAGE,
-    produceMigrations = { context -> listOf(UsageMigration { context.nebulaStore }) },
+    produceMigrations = { context -> listOf(UsageMigration { context.nebulaStore }, RenamedClasses.Migration()) },
     corruptionHandler = usageCorruptionHandler
 )
 

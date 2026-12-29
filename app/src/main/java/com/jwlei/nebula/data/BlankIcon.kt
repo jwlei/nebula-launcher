@@ -19,10 +19,13 @@ import com.jwlei.nebula.ui.PlainDrawable
 // as it can be shown (Marks).
 object BlankIcon {
 
-    const val PACK = "supernova:blank"
+    const val PACK = "nebula:blank"
+
+    // Its name before Nebula's code was renamed (RenamedClasses).
+    private const val OLD_PACK = "supernova:blank"
     const val NAME = "blank"
 
-    fun isBlank(pack: String?): Boolean = pack == PACK
+    fun isBlank(pack: String?): Boolean = pack == PACK || pack == OLD_PACK
 
     // Whether one was ever made: most home screens have none, and then there
     // is nothing for the marks to look for.

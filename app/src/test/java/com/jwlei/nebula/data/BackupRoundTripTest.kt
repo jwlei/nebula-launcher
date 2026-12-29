@@ -273,7 +273,7 @@ class BackupRoundTripTest {
                 cellX = 0,
                 cellY = 0,
                 label = "Open drawer",
-                intentUri = "supernova://action/OPEN_DRAWER"
+                intentUri = "nebula://action/OPEN_DRAWER"
             ),
             LauncherItem(
                 id = "activity",

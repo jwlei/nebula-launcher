@@ -1389,7 +1389,9 @@ class LauncherRepository(private val context: Context) {
 
     // One of Nebula's own backups, brought up to this build and this
     // phone's profiles. Throws for a file that is none.
-    private suspend fun readBackup(raw: String): BackupPayload {
+    private suspend fun readBackup(written: String): BackupPayload {
+        // Nebula: made before its own classes were renamed, it names them.
+        val raw = RenamedClasses.text(written)
         val payload = runCatching { backupJson.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.jwlei.nebula.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }

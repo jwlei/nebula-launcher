@@ -5,12 +5,18 @@ package com.jwlei.nebula.gesture
 // it back through runAction - which respects live state like the feed toggle
 // or the accessibility requirement - instead of firing a raw intent.
 //
-// Encoding: "supernova://action/<ACTION>[?p=<payload>]". The payload backs
+// Encoding: "nebula://action/<ACTION>[?p=<payload>]". The payload backs
 // JUMP_TO_PAGE (page index) and the launch-app/shortcut targets, matching the
 // gesture payload conventions.
 object ActionShortcut {
 
-    const val PREFIX = "supernova://action/"
+    const val PREFIX = "nebula://action/"
+
+    // Nebula: what they began with before Nebula's code was renamed. A shortcut
+    // made then keeps it, wherever another app has it.
+    const val OLD_PREFIX = "supernova://action/"
+
+    fun isOne(uri: String?): Boolean = uri != null && (uri.startsWith(PREFIX) || uri.startsWith(OLD_PREFIX))
 
     fun encode(action: GestureAction, payload: String? = null): String =
         PREFIX + action.name + (payload?.takeIf { it.isNotEmpty() }?.let { "?p=$it" }.orEmpty())
@@ -18,8 +24,8 @@ object ActionShortcut {
     // Null when the uri is not one of ours, so callers can fall through to the
     // arbitrary-intent path.
     fun decode(intentUri: String?): GestureBinding? {
-        if (intentUri == null || !intentUri.startsWith(PREFIX)) return null
-        val rest = intentUri.removePrefix(PREFIX)
+        if (intentUri == null || !isOne(intentUri)) return null
+        val rest = intentUri.removePrefix(PREFIX).removePrefix(OLD_PREFIX)
         val name = rest.substringBefore("?p=")
         val payload = if (rest.contains("?p=")) rest.substringAfter("?p=").ifEmpty { null } else null
         val action = GestureAction.fromName(name)

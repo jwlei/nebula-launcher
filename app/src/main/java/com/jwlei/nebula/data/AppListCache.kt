@@ -20,7 +20,10 @@ class AppListCache(context: Context) {
 
     fun load(): List<LaunchableApp> = runLogged("read app list") {
         if (!file.exists()) return@runLogged emptyList()
-        json.decodeFromString(serializer, file.readText()).also { saved = it }
+        json.decodeFromString(serializer, file.readText())
+            // Nebula: a list from before its own classes were renamed.
+            .map { it.copy(className = RenamedClasses.classOf(it.packageName, it.className)) }
+            .also { saved = it }
     }.getOrDefault(emptyList())
 
     // Off the main thread; skipped when nothing changed since the last save.

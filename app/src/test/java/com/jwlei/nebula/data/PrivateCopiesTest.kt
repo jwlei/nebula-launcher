@@ -48,7 +48,7 @@ class PrivateCopiesTest {
             intentIcon("legacy", 1, "intent://room/7#Intent;scheme=chat;package=org.chat;end"),
             intentIcon("mail", 2, "intent:#Intent;component=org.mail/.Compose;end"),
             intentIcon("link", 3, "https://org.chat/help"),
-            intentIcon("action", 4, "supernova://action/OPEN_DRAWER"),
+            intentIcon("action", 4, "nebula://action/OPEN_DRAWER"),
             LauncherItem(
                 id = "widget", itemType = ItemType.WIDGET, cellY = 2, spanX = 2, widgetProvider = "org.chat/.Widget"
             )

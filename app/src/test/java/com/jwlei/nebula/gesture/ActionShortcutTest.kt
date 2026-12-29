@@ -9,7 +9,7 @@ class ActionShortcutTest {
     @Test
     fun encodeDecodeRoundTripsAPayloadlessAction() {
         val uri = ActionShortcut.encode(GestureAction.OPEN_DRAWER)
-        assertEquals("supernova://action/OPEN_DRAWER", uri)
+        assertEquals("nebula://action/OPEN_DRAWER", uri)
         val decoded = ActionShortcut.decode(uri)
         assertEquals(GestureAction.OPEN_DRAWER, decoded?.action)
         assertNull(decoded?.payload)
@@ -21,6 +21,19 @@ class ActionShortcutTest {
         val decoded = ActionShortcut.decode(uri)
         assertEquals(GestureAction.JUMP_TO_PAGE, decoded?.action)
         assertEquals("2", decoded?.payload)
+    }
+
+    // Nebula: a shortcut another app was given before the code was renamed.
+    @Test
+    fun theOldPrefixStillRuns() {
+        assertEquals(
+            GestureBinding(GestureAction.JUMP_TO_PAGE, "2"),
+            ActionShortcut.decode("supernova://action/JUMP_TO_PAGE?p=2")
+        )
+        assertEquals(
+            GestureBinding(GestureAction.OPEN_DRAWER),
+            ActionShortcut.decodeExternal("supernova://action/OPEN_DRAWER")
+        )
     }
 
     // The first item is position 0, and a payload of "0" is a payload.
@@ -64,12 +77,12 @@ class ActionShortcutTest {
     fun payloadActionWithoutPayloadDecodesToNull() {
         // A page-jump with no page index is meaningless; decode rejects it so
         // launchItem falls through rather than jumping nowhere.
-        assertNull(ActionShortcut.decode("supernova://action/JUMP_TO_PAGE"))
+        assertNull(ActionShortcut.decode("nebula://action/JUMP_TO_PAGE"))
     }
 
     @Test
     fun unknownActionNameDecodesToNoneBinding() {
-        val decoded = ActionShortcut.decode("supernova://action/NOT_A_REAL_ACTION")
+        val decoded = ActionShortcut.decode("nebula://action/NOT_A_REAL_ACTION")
         assertEquals(GestureAction.NONE, decoded?.action)
     }
 
@@ -153,22 +166,22 @@ class ActionShortcutTest {
             "",
             "https://example.com",
             "intent:#Intent;action=android.settings.SETTINGS;end",
-            "supernova://action/",
-            "supernova://action/NONE",
-            "supernova://action/NOT_A_REAL_ACTION",
-            "supernova://action/LAUNCH_APP?p=com.android.settings/com.android.settings.Settings@0",
-            "supernova://action/LAUNCH_SHORTCUT?p=com.example|id@0",
-            "supernova://action/LAUNCH_INTENT?p=intent:#Intent;action=android.settings.SETTINGS;end",
-            "supernova://action/LAUNCH_FOLDER_ITEM?p=0",
-            "supernova://action/OPEN_FOLDER",
-            "supernova://action/SEARCH_QUERY?p=hello",
-            "supernova://action/OPEN_DRAWER?p=x",
-            "supernova://action/OPEN_DRAWER/extra",
-            "supernova://action/JUMP_TO_PAGE",
-            "supernova://action/JUMP_TO_PAGE?p=-1",
-            "supernova://action/JUMP_TO_PAGE?p=+1",
-            "supernova://action/JUMP_TO_PAGE?p=1a",
-            "supernova://action/JUMP_TO_PAGE?p=99999"
+            "nebula://action/",
+            "nebula://action/NONE",
+            "nebula://action/NOT_A_REAL_ACTION",
+            "nebula://action/LAUNCH_APP?p=com.android.settings/com.android.settings.Settings@0",
+            "nebula://action/LAUNCH_SHORTCUT?p=com.example|id@0",
+            "nebula://action/LAUNCH_INTENT?p=intent:#Intent;action=android.settings.SETTINGS;end",
+            "nebula://action/LAUNCH_FOLDER_ITEM?p=0",
+            "nebula://action/OPEN_FOLDER",
+            "nebula://action/SEARCH_QUERY?p=hello",
+            "nebula://action/OPEN_DRAWER?p=x",
+            "nebula://action/OPEN_DRAWER/extra",
+            "nebula://action/JUMP_TO_PAGE",
+            "nebula://action/JUMP_TO_PAGE?p=-1",
+            "nebula://action/JUMP_TO_PAGE?p=+1",
+            "nebula://action/JUMP_TO_PAGE?p=1a",
+            "nebula://action/JUMP_TO_PAGE?p=99999"
         ).forEach { uri -> assertNull(uri, ActionShortcut.decodeExternal(uri)) }
     }
 }

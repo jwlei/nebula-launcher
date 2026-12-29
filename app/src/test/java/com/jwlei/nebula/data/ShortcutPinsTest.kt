@@ -34,7 +34,7 @@ class ShortcutPinsTest {
     fun leavesOutAppsLauncherActionsAndIntentItems() {
         val items = listOf(
             LauncherItem(id = "app", itemType = ItemType.APP, packageName = "com.a", className = "com.a.Main"),
-            shortcut("action", null, null, intentUri = "supernova://action/drawer"),
+            shortcut("action", null, null, intentUri = "nebula://action/drawer"),
             shortcut("intent", "com.a", null, intentUri = "intent:#Intent;component=com.a/.Main;end"),
             shortcut("noId", "com.a", null)
         )

@@ -10,9 +10,12 @@ package com.jwlei.nebula.data
 object AppIconSource {
 
     // A package name holds no ':'.
-    const val PACK = "supernova:app"
+    const val PACK = "nebula:app"
 
-    fun isAppIcon(pack: String?): Boolean = pack == PACK
+    // Nebula: its name before Nebula's code was renamed (RenamedClasses).
+    private const val OLD_PACK = "supernova:app"
+
+    fun isAppIcon(pack: String?): Boolean = pack == PACK || pack == OLD_PACK
 
     fun nameFor(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
 

@@ -16,6 +16,8 @@ val Context.nebulaStore by preferencesDataStore(
     name = RenamedFiles.SETTINGS,
     produceMigrations = {
         listOf(
+            // Nebula: first, so the others see today's names.
+            RenamedClasses.Migration(),
             BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration,
             FolderBehindMove.Migration, EvenRowsMove.Migration
         )

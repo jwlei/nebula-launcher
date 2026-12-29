@@ -13,7 +13,7 @@ import com.jwlei.nebula.gesture.ActionShortcut
 object TargetIcon {
 
     fun of(viewModel: LauncherViewModel, target: String?): Drawable? = target
-        ?.takeUnless { it.startsWith(ActionShortcut.PREFIX) || it.startsWith(INTENT) || INTENT_MARK in it }
+        ?.takeUnless { ActionShortcut.isOne(it) || it.startsWith(INTENT) || INTENT_MARK in it }
         ?.let { CustomCardEditorSheet.iconForTarget(viewModel, it) }
 
     // [text] with [icon] before it at [sizePx], for a value set as text (a

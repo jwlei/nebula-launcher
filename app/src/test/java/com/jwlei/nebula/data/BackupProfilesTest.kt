@@ -44,7 +44,7 @@ class BackupProfilesTest {
             id = "s", itemType = ItemType.WIDGET, userSerial = WORK_THERE,
             stacked = listOf(StackedWidget(provider = "com.mail/W", userSerial = WORK_THERE)),
             swipeAction = "com.mail/Main@10", swipeLabel = "Mail", doubleTapAction = opensWork,
-            swipeActionDown = "com.chat|me@10.example", intentUri = "supernova://action/JUMP_TO_PAGE?p=2",
+            swipeActionDown = "com.chat|me@10.example", intentUri = "nebula://action/JUMP_TO_PAGE?p=2",
             customIconPack = AppIconSource.PACK, customIconName = "10/com.mail/Main"
         )
         val after = moved(LauncherModel(items = listOf(item))).model.items.single()

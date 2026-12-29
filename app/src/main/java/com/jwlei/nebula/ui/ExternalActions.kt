@@ -20,7 +20,7 @@ object ExternalActions {
 
     const val ACTION_RUN = "com.jwlei.nebula.action.RUN_ACTION"
 
-    // Opens the launcher and runs [bound]: "supernova://action/<ACTION>",
+    // Opens the launcher and runs [bound]: "nebula://action/<ACTION>",
     // the home icons' own encoding, with Jump to page's page.
     fun intentFor(context: Context, bound: GestureBinding): Intent =
         Intent(ACTION_RUN, ActionShortcut.encode(bound.action, bound.payload).toUri())
