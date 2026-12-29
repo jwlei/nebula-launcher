@@ -1595,6 +1595,9 @@
     <string name="kind_style_summary">Onu izleyen her şeyi değiştirir</string>
     <string name="set_on_page">%1$s · “%2$s” sayfası</string>
     <string name="tab_bar_empty">Henüz sekme yok</string>
+    <string name="tab_mark">Seçili sekme göstergesi</string>
+    <string name="tab_mark_dot">Nokta</string>
+    <string name="tab_mark_text">Vurgulu metin</string>
     <string name="needs_tab_bar_on">“Sekme çubuğu” sayfasındaki “Sekme çubuğu” gerekir</string>
     <string name="needs_no_remembered_tab">“Uygulama çekmecesi” sayfasındaki “Konumu hatırla” açıkken kullanılmaz</string>
     <string name="needs_no_tab_swipe">“Sekme çubuğu” sayfasındaki “Sekmeler arasında kaydır” açıkken kullanılmaz</string>

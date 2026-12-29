@@ -1595,6 +1595,9 @@
     <string name="kind_style_summary">Ändert alles, was ihm folgt</string>
     <string name="set_on_page">%1$s · Seite „%2$s“</string>
     <string name="tab_bar_empty">Noch keine Tabs</string>
+    <string name="tab_mark">Markierung des aktiven Tabs</string>
+    <string name="tab_mark_dot">Punkt</string>
+    <string name="tab_mark_text">Hervorgehobener Text</string>
     <string name="needs_tab_bar_on">Benötigt „Tab-Leiste“ auf der Seite „Tab-Leiste“</string>
     <string name="needs_no_remembered_tab">Nicht verwendet, solange „Position merken“ auf der Seite „App-Drawer“ an ist</string>
     <string name="needs_no_tab_swipe">Nicht verwendet, solange „Zwischen Tabs wischen“ auf der Seite „Tab-Leiste“ an ist</string>

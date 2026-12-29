@@ -60,17 +60,26 @@ enum class DrawerTabBar {
     }
 }
 
-// The Tab type for the drawer's group tabs.
+// What marks the selected one of the drawer's group tabs (Selected tab
+// indicator).
 @kotlinx.serialization.Serializable(with = DrawerTabStyle.Names::class)
 enum class DrawerTabStyle {
+    // A line under the label, as long as it. Called Line in the settings; its
+    // name in the store is the one it had as Classic.
     CLASSIC,
     BUBBLE,
 
-    // Nebula: a short line under the label (TabLine).
-    LINE;
+    // Nebula: a dot under the label (TabDot).
+    DOT,
+
+    // Nebula: nothing round the label, which is itself in the accent.
+    TEXT;
 
     // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<DrawerTabStyle>("DrawerTabStyle", entries, CLASSIC)
+    // LINE was a second, short line, which the dot took the place of.
+    object Names : SettingEnumSerializer<DrawerTabStyle>(
+        "DrawerTabStyle", entries, CLASSIC, aliases = mapOf("LINE" to CLASSIC)
+    )
 
     companion object {
         fun fromName(name: String): DrawerTabStyle = Names.parse(name)

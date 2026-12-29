@@ -163,8 +163,9 @@ data class DrawerPrefs(
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
     // NONE hides tabs entirely, so the drawer always shows the All list.
     val drawerTabBar: DrawerTabBar = DrawerTabBar.TOP,
-    // Tab type: CLASSIC (a bar under the label), BUBBLE (a pill
-    // behind it) or LINE (a short line under it); DrawerTabStyle names.
+    // What marks the selected tab: CLASSIC (a line under the label), BUBBLE (a
+    // pill behind it), DOT (a dot under it) or TEXT (the label in the accent);
+    // DrawerTabStyle names.
     val drawerTabStyle: DrawerTabStyle = DrawerTabStyle.CLASSIC,
     // What each tab shows (DrawerTabContent names), and where the tabs sit
     // in their row (DrawerTabAlign names).

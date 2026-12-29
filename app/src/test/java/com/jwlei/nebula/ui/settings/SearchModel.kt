@@ -306,7 +306,7 @@ internal object SearchModel {
         toggle(R.string.drawer_tab_bar_shown),
         label(R.string.group_appearance),
         row(R.string.drawer_tab_bar).waitsOn(R.string.drawer_tab_bar_shown) { false },
-        row(R.string.drawer_tab_style).waitsOn(R.string.drawer_tab_bar_shown) { false },
+        row(R.string.tab_mark).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.drawer_tab_content).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.drawer_tab_align).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.drawer_tab_fit).waitsOn(R.string.drawer_tab_bar_shown) { false }

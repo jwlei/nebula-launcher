@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
@@ -43,16 +44,25 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
         if (!stays) setScrollPosition(selectedTabPosition, 0f, true)
     }
 
-    // The selected tab's mark for the Tab type: a short bar under the label, a
-    // pill behind it, or a short line under it. Returns its colour.
-    fun mark(style: DrawerTabStyle, accent: Int): Int {
+    // The bar's colours: its labels and icons in text, those not selected
+    // dimmer, and the selected one's mark in the accent: a line under the label,
+    // a pill behind it, a dot under it, or none, where the label is the mark.
+    // Returns the mark's colour.
+    fun dress(style: DrawerTabStyle, text: Int, accent: Int): Int {
+        val dim = ColorUtils.setAlphaComponent(text, DIM_ALPHA)
+        val selected = if (style == DrawerTabStyle.TEXT) accent else text
+        setTabTextColors(dim, selected)
+        tabIconTint = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(selected, dim)
+        )
         val bubble = style == DrawerTabStyle.BUBBLE
         this.style = style
         markColor = if (bubble) ColorUtils.setAlphaComponent(accent, BUBBLE_ALPHA) else accent
         when (style) {
             DrawerTabStyle.CLASSIC -> setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
             DrawerTabStyle.BUBBLE -> setSelectedTabIndicator(TabPill.shape(resources.displayMetrics.density))
-            DrawerTabStyle.LINE -> setSelectedTabIndicator(TabLine.Indicator(resources.displayMetrics.density))
+            DrawerTabStyle.DOT -> setSelectedTabIndicator(TabDot.Indicator(resources.displayMetrics.density))
+            DrawerTabStyle.TEXT -> setSelectedTabIndicator(null)
         }
         setSelectedTabIndicatorGravity(if (bubble) INDICATOR_GRAVITY_STRETCH else INDICATOR_GRAVITY_BOTTOM)
         isTabIndicatorFullWidth = style != DrawerTabStyle.CLASSIC
@@ -66,21 +76,22 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
     fun press(color: Int) {
         val inRows = fit == DrawerTabFit.ROWS
         ownMarks = strip.children.mapNotNull { tab ->
-            val mark = if (inRows) TabPill.whenSelected(ownMark()) else null
+            val mark = if (inRows) ownMark()?.let(TabPill::whenSelected) else null
             TabPill.press(tab, color, mark)
             mark
         }.toList()
         showMarks()
     }
 
-    private fun ownMark(): Drawable {
+    private fun ownMark(): Drawable? {
         val density = resources.displayMetrics.density
         val mark = when (style) {
             DrawerTabStyle.CLASSIC -> TabPill.underline(density)
             DrawerTabStyle.BUBBLE -> TabPill.shape(density)
-            DrawerTabStyle.LINE -> TabLine.under(density)
+            DrawerTabStyle.DOT -> TabDot.under(density)
+            DrawerTabStyle.TEXT -> null
         }
-        return mark.apply { setTint(markColor) }
+        return mark?.apply { setTint(markColor) }
     }
 
     // Never by a setter of TabLayout's: they ask for a layout, and this is
@@ -155,6 +166,7 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
 
     private companion object {
         const val BUBBLE_ALPHA = 0x3D
+        const val DIM_ALPHA = 0xB3
         const val OPAQUE = 255
         // A row of several: the pill (TabPill, 24 dp) and 2 dp over and under
         // it, so the pills of two rows are 4 dp apart.

@@ -1637,6 +1637,9 @@
     <string name="kind_style_summary">Меняет всё, где используется</string>
     <string name="set_on_page">%1$s · страница «%2$s»</string>
     <string name="tab_bar_empty">Вкладок пока нет</string>
+    <string name="tab_mark">Индикатор выбранной вкладки</string>
+    <string name="tab_mark_dot">Точка</string>
+    <string name="tab_mark_text">Выделенный текст</string>
     <string name="needs_tab_bar_on">Нужен параметр «Панель вкладок» на странице «Панель вкладок»</string>
     <string name="needs_no_remembered_tab">Не используется, пока включён параметр «Запоминать позицию» на странице «Меню приложений»</string>
     <string name="needs_no_tab_swipe">Не используется, пока включён параметр «Переключать вкладки свайпом» на странице «Панель вкладок»</string>

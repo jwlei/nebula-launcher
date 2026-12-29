@@ -4766,16 +4766,8 @@ class DrawerController(
 
         val resolvedForBar = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         val density = context.resources.displayMetrics.density
-        // The group tabs follow the drawer palette too. The Tab type: a
-        // short bar under the label (Classic), a pill behind it (Bubble) or
-        // a short line under it (Line).
-        tabs.setTabTextColors(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA), resolvedForBar.text)
-        // The default tab glyphs follow the labels' colours; the icon sits
-        // before the label (Label and icon), keeping the bar one line tall.
-        tabs.tabIconTint = android.content.res.ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-            intArrayOf(resolvedForBar.text, withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
-        )
+        // The icon sits before the label (Label and icon), keeping the bar one
+        // line tall.
         tabs.isInlineLabel = true
         tabFocusColor = resolvedForBar.text
         for (i in 0 until tabs.tabCount) tabs.getTabAt(i)?.view?.foreground = tabFocus()
@@ -4785,7 +4777,8 @@ class DrawerController(
         }
         tabBar.centered = prefs.drawer.drawerTabAlign == DrawerTabAlign.CENTER
         tabs.fit = DrawerExtras.of(prefs).tabFit
-        tabIndicatorColor = tabs.mark(prefs.drawer.drawerTabStyle, resolvedForBar.accent)
+        // The group tabs follow the drawer palette too, labels and glyphs alike.
+        tabIndicatorColor = tabs.dress(prefs.drawer.drawerTabStyle, resolvedForBar.text, resolvedForBar.accent)
         pressTabs(prefs)
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)

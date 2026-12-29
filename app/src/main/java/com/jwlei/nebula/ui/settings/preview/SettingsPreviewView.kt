@@ -2645,19 +2645,13 @@ class SettingsPreviewView @JvmOverloads constructor(
         prefs: LauncherPrefs,
         resolved: com.jwlei.nebula.ui.theme.ResolvedSurface
     ) {
-        val text = resolved.text
-        val dim = androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
-        tabs.setTabTextColors(dim, text)
-        tabs.tabIconTint = android.content.res.ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(text, dim)
-        )
         tabs.isInlineLabel = true
         tabs.tabGravity = when (prefs.drawer.drawerTabAlign) {
             com.jwlei.nebula.ui.DrawerTabAlign.START -> com.google.android.material.tabs.TabLayout.GRAVITY_START
             com.jwlei.nebula.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
         tabs.fit = com.jwlei.nebula.data.DrawerExtras.of(prefs).tabFit
-        tabs.mark(prefs.drawer.drawerTabStyle, resolved.accent)
+        tabs.dress(prefs.drawer.drawerTabStyle, resolved.text, resolved.accent)
     }
 
     // The top row of apps over the list (FrequentAppsRowView), at the

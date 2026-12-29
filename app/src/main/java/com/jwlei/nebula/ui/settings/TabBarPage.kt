@@ -53,7 +53,7 @@ internal class TabBarPage(
         ) { viewModel.set(Pref.drawerTabBar, it) }.hiddenWhen(tabRows.noBar)
             .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
-            R.string.drawer_tab_style, DrawerTabStyle.entries,
+            R.string.tab_mark, DrawerTabStyle.entries,
             { it.drawer.drawerTabStyle }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabStyle, it) }.hiddenWhen(tabRows.noTabs)
             .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),

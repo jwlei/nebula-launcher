@@ -1616,6 +1616,9 @@
     <string name="kind_style_summary">Muda tudo o que o segue</string>
     <string name="set_on_page">%1$s · página “%2$s”</string>
     <string name="tab_bar_empty">Ainda não há abas</string>
+    <string name="tab_mark">Indicador da aba ativa</string>
+    <string name="tab_mark_dot">Ponto</string>
+    <string name="tab_mark_text">Texto destacado</string>
     <string name="needs_tab_bar_on">Requer “Barra de abas”, na página “Barra de abas”</string>
     <string name="needs_no_remembered_tab">Não é usado enquanto “Lembrar posição”, na página “Gaveta de apps”, está ativado</string>
     <string name="needs_no_tab_swipe">Não é usado enquanto “Deslizar entre abas”, na página “Barra de abas”, está ativado</string>

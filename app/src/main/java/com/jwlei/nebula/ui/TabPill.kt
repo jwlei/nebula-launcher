@@ -13,7 +13,7 @@ import android.view.Gravity
 import android.view.View
 import androidx.core.graphics.ColorUtils
 
-// Nebula: the pill of the drawer's tabs: what the Bubble tab type draws behind
+// Nebula: the pill of the drawer's tabs: what Bubble draws behind
 // the selected one, and what a press on any of them fills, rather than the
 // whole of the bar's height round it.
 object TabPill {
@@ -52,7 +52,7 @@ object TabPill {
         }
     }
 
-    // The Classic tab type's short bar (tab_indicator_drawer) as a tab's own
+    // The line under the selected tab (tab_indicator_drawer) as a tab's own
     // background: at its foot, as wide as what is between its paddings.
     fun underline(density: Float): Drawable {
         val side = (BAR_SIDE_DP * density).toInt()

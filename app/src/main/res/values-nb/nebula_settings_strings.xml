@@ -1690,6 +1690,9 @@
     <string name="tab_fit_swipe">Sveip sidelengs</string>
     <string name="tab_fit_rows">Flere rader</string>
     <string name="drawer_tab_fit_keywords">bryt, to rader, flere rader, mer enn én rad, rull faner, alle faner synlige</string>
+    <string name="tab_mark">Markering av valgt fane</string>
+    <string name="tab_mark_dot">Prikk</string>
+    <string name="tab_mark_text">Uthevet tekst</string>
     <string name="needs_tab_bar_on">Trenger Fanelinje, på Fanelinje-siden</string>
     <string name="needs_no_remembered_tab">Brukes ikke mens Husk posisjonen, på Appskuff-siden, er på</string>
     <string name="needs_no_tab_swipe">Brukes ikke mens Sveip mellom faner, på Fanelinje-siden, er på</string>

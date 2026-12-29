@@ -1595,6 +1595,9 @@
     <string name="kind_style_summary">Αλλάζει όλα όσα το ακολουθούν</string>
     <string name="set_on_page">%1$s · σελίδα «%2$s»</string>
     <string name="tab_bar_empty">Δεν υπάρχουν ακόμη καρτέλες</string>
+    <string name="tab_mark">Ένδειξη επιλεγμένης καρτέλας</string>
+    <string name="tab_mark_dot">Κουκκίδα</string>
+    <string name="tab_mark_text">Τονισμένο κείμενο</string>
     <string name="needs_tab_bar_on">Χρειάζεται το «Γραμμή καρτελών», στη σελίδα «Γραμμή καρτελών»</string>
     <string name="needs_no_remembered_tab">Δεν χρησιμοποιείται όσο είναι ενεργό το «Απομνημόνευση θέσης», στη σελίδα «Συρτάρι εφαρμογών»</string>
     <string name="needs_no_tab_swipe">Δεν χρησιμοποιείται όσο είναι ενεργό το «Σύρση μεταξύ καρτελών», στη σελίδα «Γραμμή καρτελών»</string>

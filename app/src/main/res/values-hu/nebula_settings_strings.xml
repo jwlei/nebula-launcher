@@ -1593,6 +1593,9 @@
     <string name="kind_style_summary">Minden részt módosít, amely követi</string>
     <string name="set_on_page">%1$s · %2$s oldal</string>
     <string name="tab_bar_empty">Még nincsenek lapok</string>
+    <string name="tab_mark">Kijelölt lap jelzése</string>
+    <string name="tab_mark_dot">Pont</string>
+    <string name="tab_mark_text">Kiemelt szöveg</string>
     <string name="needs_tab_bar_on">Kapcsolja be a Lapsáv beállítást a Lapsáv oldalon</string>
     <string name="needs_no_remembered_tab">Nem használatos, amíg a Pozíció megjegyzése be van kapcsolva az Alkalmazásfiók oldalon</string>
     <string name="needs_no_tab_swipe">Nem használatos, amíg a Lapok váltása húzással be van kapcsolva a Lapsáv oldalon</string>

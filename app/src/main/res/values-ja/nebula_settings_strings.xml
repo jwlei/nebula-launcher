@@ -1574,6 +1574,9 @@
     <string name="kind_style_summary">従うものすべてが変わります</string>
     <string name="set_on_page">%1$s · 「%2$s」ページ</string>
     <string name="tab_bar_empty">タブはまだありません</string>
+    <string name="tab_mark">選択中のタブの表示</string>
+    <string name="tab_mark_dot">ドット</string>
+    <string name="tab_mark_text">文字を強調</string>
     <string name="needs_tab_bar_on">「タブバー」ページの「タブバー」が必要です</string>
     <string name="needs_no_remembered_tab">「アプリドロワー」ページの「位置を記憶」がオンの間は使われません</string>
     <string name="needs_no_tab_swipe">「タブバー」ページの「スワイプでタブを切り替え」がオンの間は使われません</string>

@@ -320,9 +320,10 @@ object EnumLabels {
 
     @StringRes
     fun of(style: com.jwlei.nebula.ui.DrawerTabStyle): Int = when (style) {
-        com.jwlei.nebula.ui.DrawerTabStyle.CLASSIC -> R.string.tab_style_classic
+        com.jwlei.nebula.ui.DrawerTabStyle.CLASSIC -> R.string.indicator_line
         com.jwlei.nebula.ui.DrawerTabStyle.BUBBLE -> R.string.tab_style_bubble
-        com.jwlei.nebula.ui.DrawerTabStyle.LINE -> R.string.indicator_line
+        com.jwlei.nebula.ui.DrawerTabStyle.DOT -> R.string.tab_mark_dot
+        com.jwlei.nebula.ui.DrawerTabStyle.TEXT -> R.string.tab_mark_text
     }
 
     @StringRes

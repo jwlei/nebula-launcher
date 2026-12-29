@@ -1637,6 +1637,9 @@
     <string name="kind_style_summary">Zmienia wszystko, co z niego korzysta</string>
     <string name="set_on_page">%1$s · strona „%2$s”</string>
     <string name="tab_bar_empty">Nie ma jeszcze zakładek</string>
+    <string name="tab_mark">Oznaczenie aktywnej zakładki</string>
+    <string name="tab_mark_dot">Kropka</string>
+    <string name="tab_mark_text">Wyróżniony tekst</string>
     <string name="needs_tab_bar_on">Wymaga opcji „Pasek zakładek” na stronie „Pasek zakładek”</string>
     <string name="needs_no_remembered_tab">Nieużywane, gdy opcja „Zapamiętaj pozycję” na stronie „Menu aplikacji” jest włączona</string>
     <string name="needs_no_tab_swipe">Nieużywane, gdy opcja „Zmieniaj zakładki przesunięciem” na stronie „Pasek zakładek” jest włączona</string>

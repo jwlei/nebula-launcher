@@ -1635,6 +1635,9 @@
     <string name="kind_style_summary">Změní všechny části, které se jím řídí</string>
     <string name="set_on_page">%1$s · stránka %2$s</string>
     <string name="tab_bar_empty">Zatím žádné karty</string>
+    <string name="tab_mark">Ukazatel vybrané karty</string>
+    <string name="tab_mark_dot">Tečka</string>
+    <string name="tab_mark_text">Zvýrazněný text</string>
     <string name="needs_tab_bar_on">Vyžaduje Panel karet na stránce Panel karet</string>
     <string name="needs_no_remembered_tab">Nepoužívá se, když je na stránce Nabídka aplikací zapnutá možnost Zapamatovat pozici</string>
     <string name="needs_no_tab_swipe">Nepoužívá se, když je na stránce Panel karet zapnutá možnost Přepínat karty přejetím</string>

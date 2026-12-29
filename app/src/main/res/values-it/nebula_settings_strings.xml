@@ -1616,6 +1616,9 @@
     <string name="kind_style_summary">Cambia tutto ciò che lo segue</string>
     <string name="set_on_page">%1$s · pagina “%2$s”</string>
     <string name="tab_bar_empty">Ancora nessuna scheda</string>
+    <string name="tab_mark">Indicatore scheda attiva</string>
+    <string name="tab_mark_dot">Punto</string>
+    <string name="tab_mark_text">Testo evidenziato</string>
     <string name="needs_tab_bar_on">Richiede “Barra delle schede”, nella pagina “Barra delle schede”</string>
     <string name="needs_no_remembered_tab">Non usato finché “Ricorda la posizione”, nella pagina “Cassetto delle app”, è attivo</string>
     <string name="needs_no_tab_swipe">Non usato finché “Scorri tra le schede”, nella pagina “Barra delle schede”, è attivo</string>

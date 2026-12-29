@@ -1574,6 +1574,9 @@
     <string name="kind_style_summary">更改所有跟随它的部分</string>
     <string name="set_on_page">%1$s · “%2$s”页面</string>
     <string name="tab_bar_empty">还没有标签页</string>
+    <string name="tab_mark">选中标签页指示器</string>
+    <string name="tab_mark_dot">圆点</string>
+    <string name="tab_mark_text">高亮文字</string>
     <string name="needs_tab_bar_on">需要开启“标签栏”页面上的“标签栏”</string>
     <string name="needs_no_remembered_tab">“应用抽屉”页面上的“记住位置”开启时不使用</string>
     <string name="needs_no_tab_swipe">“标签栏”页面上的“滑动切换标签页”开启时不使用</string>
