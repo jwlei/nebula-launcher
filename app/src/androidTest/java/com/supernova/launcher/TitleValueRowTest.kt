@@ -1,0 +1,127 @@
+package com.supernova.launcher
+
+import android.content.Context
+import android.graphics.Rect
+import android.view.LayoutInflater
+import android.view.View
+import android.view.View.MeasureSpec
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.core.view.children
+import androidx.core.view.descendants
+import androidx.core.view.isVisible
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
+import com.supernova.launcher.databinding.SheetAppEditBinding
+import com.supernova.launcher.ui.TitleValueRow
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Nebula (#38): a row's title and value on narrow phones, in every language:
+// the title is never narrower than its longest word, and the value is whole
+// beside it or under it.
+@RunWith(AndroidJUnit4::class)
+class TitleValueRowTest {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    // The settings rows with the longest titles and values of the Theme tab.
+    private val titles = listOf(
+        R.string.theme_mode, R.string.launcher_palette, R.string.accent_color, R.string.themes, R.string.presets
+    )
+    private val values = listOf(
+        R.string.theme_system, R.string.palette_from_preset, R.string.accent_system, R.string.theme_default_name
+    )
+
+    @Test
+    fun aSettingsRowsTitleKeepsItsWordsWhole() = eachPhone { context, width ->
+        titles.flatMap { title ->
+            values.flatMap { value ->
+                val row = ItemSettingGroupRowBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+                row.groupRowIcon.setImageResource(R.drawable.ic_tab_style)
+                row.settingTitle.setText(title)
+                row.groupRowValue.setText(value)
+                row.groupRowValue.isVisible = true
+                row.groupRowSwatch.isVisible = true
+                layOut(context, row.root, width - 2 * GUTTER_DP)
+                val apart = "the swatch left its value".takeUnless { beside(row.groupRowSwatch, row.groupRowValue) }
+                faults(row.settingTitle, row.groupRowValue) + listOfNotNull(apart)
+            }
+        }
+    }
+
+    @Test
+    fun anEditSheetsRowTitlesKeepTheirWordsWhole() = eachPhone { context, width ->
+        val sheet = SheetAppEditBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+        val rows = sheet.root.descendants.filterIsInstance<TitleValueRow>().toList()
+        rows.forEach { row ->
+            row.isVisible = true
+            row.children.forEach { it.isVisible = true }
+            (row.children.last() as TextView).setText(R.string.option_default)
+        }
+        // Reset shows with colours of its own only.
+        sheet.tileColorsValue.setText(R.string.widget_look_own_color)
+        sheet.shapeValue.setText(R.string.edit_shape_default)
+        layOut(context, sheet.root, width)
+        rows.flatMap { faults(it.getChildAt(0) as TextView, it.children.last() as TextView) }
+    }
+
+    @Test
+    fun aValueThatFitsStaysBesideTheTitle() {
+        instrumentation.runOnMainSync {
+            val context = contextIn(instrumentation.targetContext, "en-US", 1f, DENSITIES.first())
+            val sheet = SheetAppEditBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+            sheet.shapeValue.setText(R.string.edit_shape_default)
+            layOut(context, sheet.root, USUAL_DP)
+            val title = (sheet.shapeValue.parent as ViewGroup).getChildAt(0)
+            assertEquals(title.top + title.baseline, sheet.shapeValue.top + sheet.shapeValue.baseline)
+        }
+    }
+
+    // Beside its value a title of a language without spaces keeps to one line.
+    private fun faults(title: TextView, value: TextView): List<String> {
+        val torn = beside(title, value) && title.lineCount > 1 && title.text.any { it >= FIRST_CJK }
+        return listOf(title, value).filter { cut(it) || it === title && torn }
+            .map { "\"${it.text}\" of \"${title.text}\" and \"${value.text}\"" }
+    }
+
+    private fun beside(first: View, second: View): Boolean {
+        val (one, two) = listOf(first, second).map(::spot)
+        return one.right <= two.left && one.top < two.bottom && two.top < one.bottom
+    }
+
+    // Where it is in its layout.
+    private fun spot(view: View): Rect {
+        val root = generateSequence(view) { it.parent as? View }.last() as ViewGroup
+        return Rect(0, 0, view.width, view.height).also { root.offsetDescendantRectToMyCoords(view, it) }
+    }
+
+    private fun eachPhone(faultsIn: (Context, Int) -> List<String>) {
+        val found = mutableListOf<String>()
+        for (language in AppLanguage.LANGUAGES) for (scale in FONT_SCALES) for (dpi in DENSITIES) {
+            instrumentation.runOnMainSync {
+                val context = contextIn(instrumentation.targetContext, language.tag, scale, dpi)
+                for (width in WIDTHS_DP) {
+                    found += faultsIn(context, width).map { "${language.tag} at $scale, $dpi dpi, $width dp: $it" }
+                }
+            }
+        }
+        assertEquals("", found.joinToString("\n"))
+    }
+
+    private fun layOut(context: Context, root: View, widthDp: Int) {
+        val density = context.resources.displayMetrics.density
+        val width = (widthDp * density).toInt()
+        root.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
+        root.layout(0, 0, width, root.measuredHeight)
+    }
+
+    private companion object {
+        const val NARROW_DP = 320
+        const val USUAL_DP = 411
+        val WIDTHS_DP = listOf(NARROW_DP, 360)
+    }
+}

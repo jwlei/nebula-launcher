@@ -998,10 +998,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
 
         // The value on the right, with its swatch, or under the title when
-        // it is too long for there. True when it went under the title.
+        // it is too long for there. True when it went under the title. Nebula:
+        // TitleValueRow takes it there too, where the title needs the room.
         private fun bindValue(item: SettingItem.Row, prefs: LauncherPrefs): Boolean {
             val value = item.subtitle(prefs)
-            val trailing = value != null && fitsBeside(value)
+            val swatch = item.look.swatch?.invoke(prefs)
+            // Nebula: one with a swatch stays with it, on whichever line.
+            val trailing = value != null && (swatch != null || fitsBeside(value))
             binding.groupRowValue.text = if (trailing) value else null
             binding.groupRowValue.visibility = if (trailing) View.VISIBLE else View.GONE
             val below = value != null && !trailing
@@ -1013,7 +1016,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     if (item.look.positive?.invoke() == true) R.color.settingsOk else R.color.settingsTextSecondary
                 )
             )
-            val swatch = item.look.swatch?.invoke(prefs)
             binding.groupRowSwatch.visibility = if (swatch != null && trailing) View.VISIBLE else View.GONE
             if (swatch != null) binding.groupRowSwatch.backgroundTintList = ColorStateList.valueOf(swatch)
             return below

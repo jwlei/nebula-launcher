@@ -18,7 +18,7 @@ internal val DENSITIES = listOf(420, 480)
 // Around the rows of a Settings list (SettingsGroupDecoration).
 internal const val GUTTER_DP = 8
 
-private const val FIRST_CJK = '\u2E80'
+internal const val FIRST_CJK = '\u2E80'
 
 // An AppCompat dialog's, never shown: its inflater makes the buttons
 // Material ones, as an activity's does.

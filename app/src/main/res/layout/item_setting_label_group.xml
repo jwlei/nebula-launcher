@@ -181,25 +181,32 @@
             android:paddingStart="@dimen/space_md"
             android:paddingEnd="@dimen/space_xs">
 
-            <TextView
+            <com.supernova.launcher.ui.TitleValueRow
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/label_card_font"
-                android:textColor="@color/settingsText"
-                android:textSize="@dimen/text_body" />
+                app:underGap="@dimen/space_xxs"
+                app:underPadding="@dimen/space_sm">
 
-            <TextView
-                android:id="@+id/labelFontValue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_md"
-                android:ellipsize="end"
-                android:maxWidth="160dp"
-                android:maxLines="2"
-                android:textColor="@color/settingsTextSecondary"
-                android:textSize="@dimen/text_secondary" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/label_card_font"
+                    android:textColor="@color/settingsText"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/labelFontValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_md"
+                    android:ellipsize="end"
+                    android:maxWidth="160dp"
+                    android:maxLines="2"
+                    android:textColor="@color/settingsTextSecondary"
+                    android:textSize="@dimen/text_secondary" />
+            </com.supernova.launcher.ui.TitleValueRow>
 
             <ImageView
                 android:layout_width="48dp"

@@ -204,7 +204,7 @@
 
             <!-- Nebula: the plate's colours, while it is on: the Widgets look,
                  or its own from the Style sheet, with Reset back to the look. -->
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/tileColorsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -218,6 +218,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
                     android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="@dimen/space_ms"
@@ -229,9 +230,9 @@
                 <TextView
                     android:id="@+id/tileColorsValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/iconRow"
                 style="@style/SheetRow"
                 android:clipChildren="false"
@@ -255,7 +256,7 @@
                 <TextView
                     android:id="@+id/iconValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
             <!-- Icon style: Default follows the launcher, Themed and Original
                  are this app's own; the line under it says what the pick does. -->
@@ -328,16 +329,15 @@
                 android:paddingTop="@dimen/space_ms"
                 android:paddingBottom="@dimen/space_sm">
 
-                <LinearLayout
+                <com.supernova.launcher.ui.TitleValueRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_ml">
+                    android:paddingHorizontal="@dimen/space_ml"
+                    app:onBaseline="true">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/icon_shape"
                         android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
@@ -350,7 +350,7 @@
                         android:layout_marginStart="@dimen/space_ms"
                         android:textColor="@color/textSecondary"
                         android:textSize="@dimen/text_secondary" />
-                </LinearLayout>
+                </com.supernova.launcher.ui.TitleValueRow>
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
@@ -415,7 +415,7 @@
 
             <!-- Nebula, folders: how its apps are arranged in its icon, the
                  Folder settings' way or its own (FolderIconAppsChoice). -->
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/folderIconAppsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -427,11 +427,11 @@
                 <TextView
                     android:id="@+id/folderIconAppsValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
             <!-- Nebula, folders: its style, the Folder settings' or its own,
                  set on a Folders page for this folder (FolderStylePage). -->
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/folderStyleRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -443,7 +443,7 @@
                 <TextView
                     android:id="@+id/folderStyleValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
             <!-- Nebula: the rows above are what it is; the gestures below
                  are what it does. -->
@@ -557,7 +557,7 @@
             <!-- Per-item swipe gestures. Shown only when editing a placed
                  workspace item (drawer edits are app-level and have no swipe
                  target). -->
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/swipeUpRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -570,9 +570,9 @@
                 <TextView
                     android:id="@+id/swipeUpValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/swipeDownRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -585,9 +585,9 @@
                 <TextView
                     android:id="@+id/swipeDownValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/swipeLeftRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -600,9 +600,9 @@
                 <TextView
                     android:id="@+id/swipeLeftValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/swipeRightRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -615,9 +615,9 @@
                 <TextView
                     android:id="@+id/swipeRightValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/doubleTapRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -630,11 +630,11 @@
                 <TextView
                     android:id="@+id/doubleTapValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
 
             <!-- The drawer tabs and folders the app is in; only for an app
                  edited from the drawer, with groups to pick from. -->
-            <LinearLayout
+            <com.supernova.launcher.ui.TitleValueRow
                 android:id="@+id/drawerGroupsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -646,7 +646,7 @@
                 <TextView
                     android:id="@+id/drawerGroupsValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.TitleValueRow>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

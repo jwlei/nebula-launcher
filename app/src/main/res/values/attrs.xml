@@ -12,4 +12,13 @@
     <declare-styleable name="SheetButtonRow">
         <attr name="firstApart" format="boolean" />
     </declare-styleable>
+
+    <!-- A row's title with its value at the end or under it
+         (ui/TitleValueRow): the gap between the two lines and what is kept
+         above and below them, and whether side by side they share a baseline. -->
+    <declare-styleable name="TitleValueRow">
+        <attr name="underGap" format="dimension" />
+        <attr name="underPadding" format="dimension" />
+        <attr name="onBaseline" format="boolean" />
+    </declare-styleable>
 </resources>
