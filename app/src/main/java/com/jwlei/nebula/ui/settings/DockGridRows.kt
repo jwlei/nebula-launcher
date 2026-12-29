@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockExpandable
+import com.jwlei.nebula.data.DockParked
 import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPreferences
@@ -47,7 +48,7 @@ internal object DockGridRows {
                 display = { it.toString() },
                 preview = { p, v -> LauncherPreferences.applied(p, DockExpandable.rowsWrites(p, v)) }
             )
-        ) + expandable(viewModel, leftOut) + behind(context, viewModel, rows) + listOf(
+        ) + expandable(context, viewModel, leftOut) + behind(context, viewModel, rows) + listOf(
             SettingItem.Slider(
                 R.string.dock_pages,
                 min = 1, max = Pref.DOCK_PAGES_MAX,
@@ -66,11 +67,21 @@ internal object DockGridRows {
     private fun SettingItem.whileExpandable(): SettingItem =
         hiddenWhen { needsOn(R.string.dock_expandable, !DockRows.expandable(it)) }
 
+    // What the switch does, and while it is off how many items keep their
+    // places in the rows that went with it (DockParked).
+    private fun expandableSummary(context: Context, viewModel: LauncherViewModel, prefs: LauncherPrefs): String {
+        val summary = context.getString(R.string.dock_expandable_summary)
+        val hidden = if (prefs.dock.dockExpandable) 0 else DockParked.count(viewModel.state.value.model)
+        if (hidden == 0) return summary
+        return summary + "\n" + context.resources.getQuantityString(R.plurals.dock_expandable_hidden, hidden, hidden)
+    }
+
     // Right under Dock rows: the switch, then the whole dock's rows and
     // whether a launch folds it. The bar counts the rows over the ones always
     // showing and names the whole dock's: every size above Dock rows up to
     // DockRows.MAX, so it never says a size the dock can't have.
     private fun expandable(
+        context: Context,
         viewModel: LauncherViewModel,
         leftOut: (LauncherPrefs) -> CharSequence?
     ): List<SettingItem> {
@@ -81,7 +92,8 @@ internal object DockGridRows {
                 R.string.dock_expandable,
                 get = { it.dock.dockExpandable },
                 set = { viewModel.setDockExpandable(it) },
-                subtitle = R.string.dock_expandable_summary
+                subtitle = R.string.dock_expandable_summary,
+                subtitleText = { expandableSummary(context, viewModel, it) }
             ).blockedWhen { R.string.dock_expandable_all_rows.takeUnless { _ -> DockExpandable.canExpand(it) } },
             SettingItem.Slider(
                 R.string.dock_expanded_rows,

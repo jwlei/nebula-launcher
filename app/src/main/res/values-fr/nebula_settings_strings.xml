@@ -835,6 +835,11 @@
     <string name="dock_pages_note">Balayez le dock pour changer de page</string>
     <string name="dock_expandable">Dock dépliable</string>
     <string name="dock_expandable_summary">Balayez le dock vers le haut pour plus de lignes, vers le bas pour le replier</string>
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d élément des lignes du haut est masqué. Il reviendra quand vous activerez cette option.</item>
+        <item quantity="many">%d éléments des lignes du haut sont masqués. Ils reviendront quand vous activerez cette option.</item>
+        <item quantity="other">%d éléments des lignes du haut sont masqués. Ils reviendront quand vous activerez cette option.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">Le dock affiche déjà les cinq lignes</string>
     <string name="dock_expandable_keywords">dock dépliable, dock extensible, déplier, replier, agrandir, réduire, lignes masquées, balayer le dock vers le haut</string>
     <string name="dock_expanded_rows">Lignes une fois déplié</string>

@@ -226,7 +226,8 @@ class LauncherViewModel(
     // to a widget the new rows or fold leave less room: it is drawn as tall
     // as fits and keeps its stored height (DockSpans.shown).
     // Expandable dock's switch changes the grid's rows too, and Dock rows
-    // may take the expanded size with it (DockExpandable.rowsWrites).
+    // may take the expanded size with it (DockExpandable.rowsWrites). Turned
+    // off, what is in the upper rows keeps its place there (DockParked).
     fun setDockRows(rows: Int) = reshapeDock { com.jwlei.nebula.data.DockExpandable.rowsWrites(it, rows) }
 
     fun setDockExpandable(on: Boolean) = reshapeDock { com.jwlei.nebula.data.DockExpandable.expandableWrites(it, on) }
@@ -241,7 +242,11 @@ class LauncherViewModel(
             com.jwlei.nebula.modes.ScreenLayouts.onScreen(prefs, screen).dock.dockCount
         }
         val from = com.jwlei.nebula.data.DockRows.rows(prefs)
-        repository.regridDock(countOf, from, com.jwlei.nebula.data.DockRows.rows(next), prefs.dock.dockPages)
+        if (prefs.dock.dockExpandable && !next.dock.dockExpandable) {
+            repository.parkDockAboveFold(countOf, com.jwlei.nebula.data.DockSpans.Grid.of(prefs))
+        } else {
+            repository.regridDock(countOf, from, com.jwlei.nebula.data.DockRows.rows(next), prefs.dock.dockPages)
+        }
         preferences.setAll(writes)
     }
 

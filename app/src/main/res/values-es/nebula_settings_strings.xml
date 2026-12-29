@@ -835,6 +835,11 @@
     <string name="dock_pages_note">Desliza sobre el dock para cambiar de página</string>
     <string name="dock_expandable">Dock desplegable</string>
     <string name="dock_expandable_summary">Desliza hacia arriba en el dock para ver más filas y hacia abajo para plegarlo</string>
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d elemento de las filas superiores está oculto. Volverá cuando actives esta opción.</item>
+        <item quantity="many">%d elementos de las filas superiores están ocultos. Volverán cuando actives esta opción.</item>
+        <item quantity="other">%d elementos de las filas superiores están ocultos. Volverán cuando actives esta opción.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">El dock ya muestra las cinco filas</string>
     <string name="dock_expandable_keywords">dock desplegable, dock ampliable, desplegar, plegar, expandir, contraer, filas ocultas, deslizar hacia arriba en el dock</string>
     <string name="dock_expanded_rows">Filas al desplegar</string>

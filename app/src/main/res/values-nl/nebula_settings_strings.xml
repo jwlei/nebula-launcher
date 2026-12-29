@@ -826,6 +826,10 @@
     <string name="dock_pages_note">Veeg over het dock om van pagina te wisselen</string>
     <string name="dock_expandable">Uitklapbaar dock</string>
     <string name="dock_expandable_summary">Veeg omhoog op het dock voor meer rijen, omlaag om het in te klappen</string>
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d item in de bovenste rijen is verborgen. Het komt terug zodra je dit inschakelt.</item>
+        <item quantity="other">%d items in de bovenste rijen zijn verborgen. Ze komen terug zodra je dit inschakelt.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">Het dock toont al alle vijf rijen</string>
     <string name="dock_expandable_keywords">uitklapbaar dock, uitbreidbaar dock, uitklappen, inklappen, uitvouwen, verborgen rijen, omhoog vegen op het dock</string>
     <string name="dock_expanded_rows">Rijen als uitgeklapt</string>

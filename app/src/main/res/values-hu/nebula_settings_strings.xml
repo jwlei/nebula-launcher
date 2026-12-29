@@ -826,6 +826,10 @@
     <string name="dock_pages_note">A lapozáshoz húzza el ujját a dokkolón</string>
     <string name="dock_expandable">Kinyitható dokkoló</string>
     <string name="dock_expandable_summary">Húzza felfelé az ujját a dokkolón további sorokért, lefelé az összecsukáshoz</string>
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d elem rejtve van a felső sorokban. Újra megjelenik, ha ezt bekapcsolja.</item>
+        <item quantity="other">%d elem rejtve van a felső sorokban. Újra megjelennek, ha ezt bekapcsolja.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">A dokkoló már mind az öt sort mutatja</string>
     <string name="dock_expandable_keywords">kinyitható dokkoló, bővíthető dokkoló, kinyitás, összecsukás, rejtett sorok, felfelé húzás a dokkolón</string>
     <string name="dock_expanded_rows">Sorok kinyitva</string>

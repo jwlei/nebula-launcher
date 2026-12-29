@@ -1068,6 +1068,11 @@
          says while Dock rows is 5. Its rows are folded under it. -->
     <string name="dock_expandable">Expandable dock</string>
     <string name="dock_expandable_summary">Swipe up on the dock for more rows, down to fold it back</string>
+    <!-- Added to that summary while Expandable dock is off and the rows it had hold something. "This" is the switch the text stands under. -->
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d item in the upper rows is hidden. It is back when you turn this on.</item>
+        <item quantity="other">%d items in the upper rows are hidden. They are back when you turn this on.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">The dock already shows all five rows</string>
     <!-- Words the settings search finds Expandable dock by. -->
     <string name="dock_expandable_keywords">expandable dock, expanding dock, foldable dock, fold, unfold, collapse, hidden rows, swipe up on the dock</string>

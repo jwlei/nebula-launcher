@@ -835,6 +835,11 @@
     <string name="dock_pages_note">Scorri sul dock per cambiare pagina</string>
     <string name="dock_expandable">Dock espandibile</string>
     <string name="dock_expandable_summary">Scorri verso l’alto sul dock per altre righe, verso il basso per comprimerlo</string>
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d elemento nelle righe superiori è nascosto. Riapparirà quando attiverai questa opzione.</item>
+        <item quantity="many">%d di elementi nelle righe superiori sono nascosti. Riappariranno quando attiverai questa opzione.</item>
+        <item quantity="other">%d elementi nelle righe superiori sono nascosti. Riappariranno quando attiverai questa opzione.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">Il dock mostra già tutte e cinque le righe</string>
     <string name="dock_expandable_keywords">dock espandibile, dock estensibile, espandi, comprimi, apri, chiudi, righe nascoste, scorri verso l’alto sul dock</string>
     <string name="dock_expanded_rows">Righe da espanso</string>

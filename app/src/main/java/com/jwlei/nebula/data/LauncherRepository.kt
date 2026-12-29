@@ -403,6 +403,16 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
     }
 
+    // Nebula: Expandable dock turned off: the rows above the grid's fold go,
+    // and what is in them keeps its place there for the switch's return
+    // (DockParked).
+    suspend fun parkDockAboveFold(countOf: (String) -> Int, grid: DockSpans.Grid) {
+        mutate { current ->
+            val parked = DockParked.parkEvery(current, countOf, grid)
+            DockRows.regridEvery(parked, countOf, grid.rows, grid.fold, grid.pages)
+        }
+    }
+
     // Nebula: an icon dropped on a docked widget's cells lies over it, or
     // takes a free slot of that page or stays where it was where that is not
     // allowed (DockSpans.landing). trade: places with the icon there, though

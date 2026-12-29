@@ -827,6 +827,10 @@
     <string name="dock_pages_note">Σύρετε κατά μήκος του Dock για αλλαγή σελίδας</string>
     <string name="dock_expandable">Επεκτάσιμο Dock</string>
     <string name="dock_expandable_summary">Σύρετε προς τα πάνω στο Dock για περισσότερες γραμμές, προς τα κάτω για σύμπτυξη</string>
+    <plurals name="dock_expandable_hidden">
+        <item quantity="one">%d στοιχείο στις πάνω γραμμές είναι κρυφό. Θα επιστρέψει όταν το ενεργοποιήσετε.</item>
+        <item quantity="other">%d στοιχεία στις πάνω γραμμές είναι κρυφά. Θα επιστρέψουν όταν το ενεργοποιήσετε.</item>
+    </plurals>
     <string name="dock_expandable_all_rows">Το Dock εμφανίζει ήδη και τις πέντε γραμμές</string>
     <string name="dock_expandable_keywords">επεκτάσιμο dock, αναπτυσσόμενο dock, επέκταση dock, ανάπτυξη, σύμπτυξη, κρυφές γραμμές, σύρσιμο προς τα πάνω στο dock</string>
     <string name="dock_expanded_rows">Γραμμές σε ανάπτυξη</string>
