@@ -185,6 +185,10 @@ private const val DIVIDER_MARGIN_DP = 6
 private const val DIVIDER_INSET_DP = 14
 // How much of the menu's width the rule under its CONTEXT rows takes.
 private const val CONTEXT_RULE = 0.7f
+private const val DIMMED_ALPHA = 0.38f
+// The action icons: a 48dp touch target round a 20dp glyph, five a row.
+private const val ACTION_ICON_DP = 48
+private const val ACTION_ICON_PAD_DP = 14
 
 class NebulaPopupMenu(
     private val context: Context,
@@ -535,10 +539,12 @@ class NebulaPopupMenu(
 
     // Nebula: rows gathered under one, its label and a chevron (Add to: the
     // dock, Home, a folder, a group). A tap opens them under it, the card
-    // growing to hold them, and closes them again. One alone needs no fold,
-    // and the icons style has no room for one: those go in as rows.
-    // full: the row's whole name, for when it goes in on its own ("Add to
-    // Home" for "Home").
+    // growing to hold them, and closes them again. One alone needs no fold
+    // and goes in as an action. With the actions as icons the one they are
+    // under is an icon too, and they open as rows below its row of icons
+    // (FoldPlan).
+    // full: the row's whole name, for where no "Add to" is written over it
+    // ("Add to Home" for "Home").
     class Fold internal constructor() {
         internal class Row(val label: CharSequence, val full: CharSequence, val icon: Int, val onClick: () -> Unit)
 
@@ -550,19 +556,13 @@ class NebulaPopupMenu(
     }
 
     fun addFold(label: CharSequence, @DrawableRes icon: Int, build: Fold.() -> Unit) {
-        val fold = Fold().apply(build)
-        if (fold.rows.size <= 1 || actionIcons) {
-            fold.rows.forEach { addRow(it.full, it.icon, onClick = it.onClick) }
-            return
-        }
+        val plan = FoldPlan.of(Fold().apply(build).rows, actionIcons)
+        plan.alone?.let { addRow(plan.words(it), it.icon, onClick = it.onClick) }
+        if (plan.under.isEmpty()) return
         beginGroup(Group.MAIN)
+        if (actionIcons) return addIconFold(label, icon, plan)
         val head = buildRow(label, MenuIcon.Glyph(icon), sub = false) {}
-        val inner = fold.rows.map { row ->
-            buildRow(row.label, MenuIcon.Glyph(row.icon), sub = true, row.onClick).apply {
-                // Shown as "Home" under Add to; heard as "Add to Home".
-                contentDescription = row.full
-            }
-        }
+        val inner = foldedRows(plan)
         folds.wire(head, inner)
         val next = places.entries.firstOrNull { it.value > MenuPlace.ACTION }?.key
         var at = next?.let(content::indexOfChild) ?: content.childCount
@@ -572,16 +572,21 @@ class NebulaPopupMenu(
         rowCount++
     }
 
-    // Only what the action draws fades, not its pill; a screen reader says
-    // it is disabled.
-    private fun dim(action: View, drawn: List<View>) {
-        drawn.forEach { it.alpha = DIMMED_ALPHA }
-        ViewCompat.setAccessibilityDelegate(action, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                info.isEnabled = false
-            }
-        })
+    private fun foldedRows(plan: FoldPlan): List<LinearLayout> = plan.under.map { row ->
+        buildRow(plan.words(row), MenuIcon.Glyph(row.icon), sub = true, row.onClick).apply {
+            // Shown as "Home" under Add to; heard as "Add to Home".
+            contentDescription = row.full
+        }
+    }
+
+    // Nebula: the icons that open rows under them (Add to).
+    private val iconFolds = MenuIconFolds(content, folds)
+
+    private fun addIconFold(label: CharSequence, @DrawableRes icon: Int, plan: FoldPlan) {
+        val head = addActionIcon(label, icon) {}
+        iconFolds.add(head, foldedRows(plan), MenuPlate.tile(textColor))
+        places[head] = MenuPlace.ACTION
+        rowCount++
     }
 
     // The actions' rows or icons and their places, in the order shown.
@@ -608,6 +613,7 @@ class NebulaPopupMenu(
         val perRow = (buttons.size + actionStrips.size - 1) / actionStrips.size
         actionStrips.forEach { it.removeAllViews() }
         buttons.forEachIndexed { index, button -> actionStrips[index / perRow].addView(button) }
+        iconFolds.place()
     }
 
     // The popup's blur under a slab's colour (Backdrop), or in a preview
@@ -707,23 +713,8 @@ class NebulaPopupMenu(
             actionStrip = this
             actionStrips += this
         }
-        val button = ImageView(context).apply {
-            setImageResource(icon)
-            imageTintList = ColorStateList.valueOf(textColor)
-            // The glyph alone: the button's ripple keeps its strength.
-            imageAlpha = MenuIcon.IMAGE_ALPHA
-            val pad = context.dp(ACTION_ICON_PAD_DP)
-            setPadding(pad, pad, pad, pad)
-            foreground = rippleDrawable()
-            contentDescription = label
-            androidx.appcompat.widget.TooltipCompat.setTooltipText(this, label)
-            setOnClickListener {
-                rowChosen = true
-                dismiss()
-                onClick()
-            }
-            layoutParams = LinearLayout.LayoutParams(context.dp(ACTION_ICON_DP), context.dp(ACTION_ICON_DP))
-        }
+        val button = actionIcon(context, label, icon, textColor)
+        button.setOnClickListener(rowClick(onClick))
         strip.addView(button)
         return button
     }
@@ -1059,7 +1050,7 @@ class NebulaPopupMenu(
             foreground = if (paintedPill) {
                 PressScale.ripple(textColor, context.dp(PILL_CORNER_DP).toFloat())
             } else {
-                rippleDrawable()
+                ripple(context)
             }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1096,13 +1087,6 @@ class NebulaPopupMenu(
         onClick()
     }
 
-    private fun rippleDrawable(): Drawable? {
-        val value = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
-        return if (value.resourceId != 0) context.getDrawable(value.resourceId) else null
-    }
-
-
     companion object {
         // The room the window leaves around the menu for its shadow. The
         // gutter is generous on purpose: one that merely looks roomy cuts
@@ -1111,12 +1095,8 @@ class NebulaPopupMenu(
         // the screen.
         private const val SHADOW_PAD_DP = 22
         private const val PILL_CORNER_DP = 24
-        // The action icons: a 48dp touch target round a 20dp glyph, five a row.
-        private const val ACTION_ICON_DP = 48
-        private const val ACTION_ICON_PAD_DP = 14
         private const val ACTION_ICONS_PER_ROW = 5
         private const val REFILL_MS = 150L
-        private const val DIMMED_ALPHA = 0.38f
         // Nebula: the least room beside its anchor a menu opens in, scrolling;
         // with less on both sides it lies over the anchor (MenuSide).
         private const val MIN_SIDE_DP = 96
@@ -1125,6 +1105,38 @@ class NebulaPopupMenu(
         // Marks the rule or gap between groups, for removeNotificationRow.
         private const val SEPARATOR = "popup-separator"
     }
+}
+
+// Only what the action draws fades, not its pill; a screen reader says
+// it is disabled.
+private fun dim(action: View, drawn: List<View>) {
+    drawn.forEach { it.alpha = DIMMED_ALPHA }
+    ViewCompat.setAccessibilityDelegate(action, object : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.isEnabled = false
+        }
+    })
+}
+
+private fun actionIcon(context: Context, label: CharSequence, @DrawableRes icon: Int, ink: Int) =
+    ImageView(context).apply {
+        setImageResource(icon)
+        imageTintList = ColorStateList.valueOf(ink)
+        // The glyph alone: the button's ripple keeps its strength.
+        imageAlpha = MenuIcon.IMAGE_ALPHA
+        val pad = context.dp(ACTION_ICON_PAD_DP)
+        setPadding(pad, pad, pad, pad)
+        foreground = ripple(context)
+        contentDescription = label
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(this, label)
+        layoutParams = LinearLayout.LayoutParams(context.dp(ACTION_ICON_DP), context.dp(ACTION_ICON_DP))
+    }
+
+private fun ripple(context: Context): Drawable? {
+    val value = TypedValue()
+    context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+    return if (value.resourceId != 0) context.getDrawable(value.resourceId) else null
 }
 
 // The rule between two groups of rows. share: how much of the menu's width it

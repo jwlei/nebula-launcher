@@ -5474,6 +5474,7 @@ class LauncherActivity :
         val menu = newItemPopup(forItem = true)
         val extras = PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+            if (menu.actionIcons) topRowMenu.addTo(this, app, anchor)
             com.jwlei.nebula.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
                 .app(menu, app, this, offerAdd = false)
             if (!desktopLocked && !app.privateSpace) {
@@ -5656,14 +5657,18 @@ class LauncherActivity :
     private val topRowMenu by lazy { com.jwlei.nebula.ui.TopRowMenu(binding.root, viewModel, drawer) }
 
     // Nebula: with the A-Z list, on or off its favorites.
-    private fun addFavoriteRow(menu: NebulaPopupMenu, app: LaunchableApp) {
-        if (!homePieces.listShows || app.privateSpace) return
-        val favorite = com.jwlei.nebula.modes.FavoriteStore.holds(viewModel, app)
-        menu.addRow(
-            getString(if (favorite) R.string.list_favorite_drop else R.string.list_favorite_add),
-            if (favorite) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_add,
-            MenuPlace.CONTEXT
-        ) { com.jwlei.nebula.modes.FavoriteToggle.run(binding.root, viewModel, app, sayAdded = false) }
+    private fun favoriteRow(app: LaunchableApp): FavoriteRow? {
+        if (!homePieces.listShows || app.privateSpace) return null
+        return FavoriteRow(adds = !com.jwlei.nebula.modes.FavoriteStore.holds(viewModel, app)) {
+            com.jwlei.nebula.modes.FavoriteToggle.run(binding.root, viewModel, app, sayAdded = false)
+        }
+    }
+
+    // adds: with the actions as icons it is under Add to, whose + it would
+    // look the same as.
+    private class FavoriteRow(val adds: Boolean, val onClick: () -> Unit) {
+        val label = if (adds) R.string.list_favorite_add else R.string.list_favorite_drop
+        val icon = if (adds) R.drawable.ic_menu_add else R.drawable.ic_menu_remove_item
     }
 
     // A drawer app's Edit. Nebula: from its icon in the drawer's dock, with
@@ -5714,9 +5719,16 @@ class LauncherActivity :
         // drag/tap gestures, so they leave the menu. Extra rows stay opt-in.
         // Nothing of a private space app goes home (longPressNewApp).
         val homeClosed = desktopLocked || app.privateSpace
-        addFavoriteRow(menu, app)
+        val favorite = favoriteRow(app)
+        if (favorite != null && !(menu.actionIcons && favorite.adds)) {
+            menu.addRow(getString(favorite.label), favorite.icon, MenuPlace.CONTEXT, onClick = favorite.onClick)
+        }
         // Nebula: every place it can go in one Add to row, which opens them.
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+            if (menu.actionIcons) {
+                favorite?.takeIf { it.adds }?.let { add(getString(it.label), it.icon, onClick = it.onClick) }
+                topRowMenu.addTo(this, app, anchor)
+            }
             com.jwlei.nebula.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
                 .app(menu, app, this, offerAdd = false)
             if (!homeClosed) {

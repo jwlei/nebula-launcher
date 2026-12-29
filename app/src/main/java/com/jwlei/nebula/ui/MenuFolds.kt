@@ -1,15 +1,16 @@
 package com.jwlei.nebula.ui
 
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.jwlei.nebula.R
 
 // Nebula: the long-press menu's rows that open others under them, by a chevron
-// at their end, and close them again. opensUp: the menu stands over what it was
-// opened on, so it grows upwards. menu: what the rows
-// scroll in. onChanged: the menu's height is another.
+// at their end or as an icon (wireIcon), and close them again. opensUp: the
+// menu stands over what it was opened on, so it grows upwards. menu: what the
+// rows scroll in. onChanged: the menu's height is another.
 internal class MenuFolds(
     private val tint: Int,
     private val speed: Float,
@@ -27,6 +28,26 @@ internal class MenuFolds(
     // they show, each time.
     fun wire(head: LinearLayout, inner: List<View>, onOpen: () -> Unit = {}) {
         val chevron = addChevron(head)
+        turnBy(head, inner, onOpen) { open ->
+            chevron.animate().rotation(turn(open)).setDuration((TURN_MS * speed).toLong()).setInterpolator(Motion.OUT)
+        }
+    }
+
+    // The same by an icon among the menu's icons, which has no room for a
+    // chevron: it stands on a round plate while its rows show.
+    fun wireIcon(head: View, inner: List<View>, plate: Int) = turnBy(head, inner) { open ->
+        head.background = if (open) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(plate)
+            }
+        } else {
+            null
+        }
+    }
+
+    // mark: draws on the head whether its rows show.
+    private fun turnBy(head: View, inner: List<View>, onOpen: () -> Unit = {}, mark: (Boolean) -> Unit) {
         inner.forEach {
             it.visibility = View.GONE
             it.setPaddingRelative(
@@ -43,7 +64,7 @@ internal class MenuFolds(
             }
             inner.forEach { it.visibility = if (open) View.VISIBLE else View.GONE }
             SpokenRole.folds(head, open)
-            chevron.animate().rotation(turn(open)).setDuration((TURN_MS * speed).toLong()).setInterpolator(Motion.OUT)
+            mark(open)
             menu.folds.turned = Turned(head, if (open) inner.last() else head, from)
             onChanged()
         }

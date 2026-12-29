@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings.preview
 
+import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.PopupRows
 import com.jwlei.nebula.ui.settings.preview.PreviewMenuRows.Row
@@ -13,6 +14,12 @@ import kotlin.test.assertTrue
 class PreviewMenuRowsTest {
 
     private val always = listOf(Row.REMOVE, Row.NEW_FOLDER, Row.APP_INFO, Row.EDIT)
+
+    @Test
+    fun addToShowsWithTheActionsAsIconsOnly() {
+        assertEquals(listOf(R.string.add_to_home, R.string.move_to_tab), PreviewMenuRows.addTo(icons = true))
+        assertEquals(emptyList(), PreviewMenuRows.addTo(icons = false))
+    }
 
     @Test
     fun untouchedShowsTheHomeMenuWithItsShortcut() {

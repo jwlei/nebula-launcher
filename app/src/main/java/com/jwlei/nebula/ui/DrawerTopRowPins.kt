@@ -69,7 +69,8 @@ class TopRowMenu(
             }
             return
         }
-        if (inRow || pinsAnywhere()) {
+        // As an icon it is under Add to, whose + it would look the same as (addTo).
+        if (pinOffered(app, anchor) && !menu.actionIcons) {
             menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, MenuPlace.CONTEXT) {
                 setPinned(app, true)
             }
@@ -80,6 +81,15 @@ class TopRowMenu(
             }
         }
     }
+
+    // Pin to favorites, for the menu's Add to with its actions as icons.
+    fun addTo(fold: NebulaPopupMenu.Fold, app: LaunchableApp, anchor: View) {
+        if (!pinOffered(app, anchor)) return
+        fold.add(host.context.getString(R.string.top_row_pin), R.drawable.ic_menu_add) { setPinned(app, true) }
+    }
+
+    private fun pinOffered(app: LaunchableApp, anchor: View): Boolean =
+        offered(app) && !pins().holds(TopRowPins.keyOf(app)) && (drawer.inTopRow(anchor) || pinsAnywhere())
 
     // Pin or Unpin, for an app anywhere in the drawer; the row's own have
     // their Pin from suggestedActions.

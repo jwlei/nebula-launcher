@@ -28,7 +28,9 @@ internal object MenuCutRow {
     fun top(row: View, all: View): Int {
         if (row === all) return 0
         val group = row.parent as ViewGroup
-        val over = group.children.takeWhile { it !== row }.filterNot { it.isGone }
+        // In a row of icons nothing stands over another.
+        val beside = group is LinearLayout && group.orientation == LinearLayout.HORIZONTAL
+        val over = group.children.takeWhile { it !== row && !beside }.filterNot { it.isGone }
             .sumOf { it.marginTop + it.measuredHeight + it.marginBottom }
         return top(group, all) + group.paddingTop + over + row.marginTop
     }

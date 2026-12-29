@@ -26,6 +26,11 @@ internal object PreviewMenuRows {
 
     data class Shown(val notification: Boolean, val rows: List<Row>, val shortcut: Boolean)
 
+    // What opens under the + of Add to, with the actions as icons: only a
+    // drawer app's menu has it, but the page is for that menu too.
+    fun addTo(icons: Boolean): List<Int> =
+        if (icons) listOf(R.string.add_to_home, R.string.move_to_tab) else emptyList()
+
     // The extra rows in the order the menu adds them (addExtraRows).
     private val extras = listOf(
         PopupExtraRow.PLAY_STORE to Row.STORE,

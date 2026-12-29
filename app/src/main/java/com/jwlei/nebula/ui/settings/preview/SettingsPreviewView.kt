@@ -1212,6 +1212,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 context.getString(R.string.preview_popup_notification)
             ) {}
         }
+        menu.addFold(context.getString(R.string.add_to), R.drawable.ic_menu_add) {
+            PreviewMenuRows.addTo(prefs.menu.popupActionIcons)
+                .forEach { add(context.getString(it), R.drawable.ic_menu_add) {} }
+        }
         shown.rows.forEach { menu.addRow(context.getString(it.label), it.icon, it.place) {} }
         if (shown.shortcut) {
             menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
