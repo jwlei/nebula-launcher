@@ -108,6 +108,9 @@ class DockFoldMotion(
         val lift = if (part > 0f) bar.resources.displayMetrics.density * LIFT_DP else 0f
         bar.translationZ = lift
         arrow.translationZ = lift
+        // A search bar with a shadow is raised by more than that, over the
+        // shade and the rows: it goes down among the rest behind them.
+        behind.views.forEach { it.translationZ = if (part > 0f) -it.elevation else 0f }
         dim.alpha = part * shade
         dim.visibility = if (part > 0f && shade > 0f) View.VISIBLE else View.GONE
         blurViews((part * blurPx).roundToInt())
