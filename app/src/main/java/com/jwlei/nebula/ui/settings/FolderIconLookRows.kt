@@ -36,8 +36,9 @@ internal object FolderIconLookRows {
         ) + background(context, viewModel, rows)
     )
 
-    // A style with no background has none to shape or colour, and one that
-    // is switched off waits to be switched on.
+    // Nested under the background's switch, which folds them away: off, they
+    // are not there, and switching it on opens them (SettingsAdapter's
+    // openRevealed). A style with no background has none to shape or colour.
     private fun background(
         context: Context,
         viewModel: LauncherViewModel,
@@ -54,7 +55,8 @@ internal object FolderIconLookRows {
         SettingItem.Toggle(
             R.string.folder_match_window_color,
             get = { it.folders.folderMatchWindowColor },
-            set = { viewModel.set(Pref.folderMatchWindowColor, it) }
+            set = { viewModel.set(Pref.folderMatchWindowColor, it) },
+            subtitle = R.string.folder_match_window_color_summary
         ),
         // The background's own colour only counts while it doesn't match.
         rows.color(
@@ -69,7 +71,8 @@ internal object FolderIconLookRows {
             .hiddenWhen { needsOff(R.string.folder_match_window_color, it.folders.folderMatchWindowColor) }
     ).map { row ->
         row.hiddenWhen { dependsOn(R.string.folder_icon_apps, FolderAppSize.plateless(it)) }
-            .waitsOn(R.string.folder_icon_plate) { !FolderPlate.shown(it, null) }
+            .hiddenWhen { needsOn(R.string.folder_icon_plate, !FolderPlate.shown(it, null)) }
+            .nested()
     }
 
     // Kept as the folder icon's own colour, or over Material You.

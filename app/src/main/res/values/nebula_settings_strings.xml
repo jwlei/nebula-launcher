@@ -776,6 +776,8 @@
     <!-- A switch for all folders; for one folder, a choice of shown or hidden. -->
     <string name="folder_icon_plate">Folder icon background</string>
     <string name="folder_icon_plate_summary">The shape behind the apps in a folder\'s icon</string>
+    <!-- Under Match folder window color. -->
+    <string name="folder_match_window_color_summary">The icon\'s background takes the open folder\'s color</string>
     <string name="folder_icon_plate_shown">Shown</string>
     <string name="folder_icon_plate_hidden">Hidden</string>
     <string name="folder_prioritize_first_previews">Make the first app larger in folder previews</string>

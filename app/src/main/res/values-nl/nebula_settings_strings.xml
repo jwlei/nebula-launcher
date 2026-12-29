@@ -606,6 +606,7 @@
     <string name="folder_app_size_most">Getoond op %1$d%%, het maximum waarvoor deze indeling ruimte heeft</string>
     <string name="folder_icon_plate">Achtergrond van mapicoon</string>
     <string name="folder_icon_plate_summary">De vorm achter de apps in het icoon van een map</string>
+    <string name="folder_match_window_color_summary">De achtergrond van het icoon krijgt de kleur van de geopende map</string>
     <string name="folder_icon_plate_shown">Zichtbaar</string>
     <string name="folder_icon_plate_hidden">Verborgen</string>
     <string name="folder_prioritize_first_previews">De eerste app groter maken in mapvoorbeelden</string>

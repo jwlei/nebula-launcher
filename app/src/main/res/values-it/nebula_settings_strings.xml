@@ -611,6 +611,7 @@
     <string name="folder_app_size_most">Mostrata al %1$d%%, il massimo che questa disposizione consente</string>
     <string name="folder_icon_plate">Sfondo dell’icona delle cartelle</string>
     <string name="folder_icon_plate_summary">La forma dietro le app nell’icona di una cartella</string>
+    <string name="folder_match_window_color_summary">Lo sfondo dell’icona prende il colore della cartella aperta</string>
     <string name="folder_icon_plate_shown">Visibile</string>
     <string name="folder_icon_plate_hidden">Nascosto</string>
     <string name="folder_prioritize_first_previews">Rende più grande la prima app nelle anteprime delle cartelle</string>

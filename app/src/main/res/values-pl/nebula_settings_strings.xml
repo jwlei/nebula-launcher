@@ -615,6 +615,7 @@
     <string name="folder_app_size_most">Widoczny rozmiar to %1$d%%, bo na więcej nie ma miejsca w tym układzie</string>
     <string name="folder_icon_plate">Tło ikony folderu</string>
     <string name="folder_icon_plate_summary">Kształt za aplikacjami na ikonie folderu</string>
+    <string name="folder_match_window_color_summary">Tło ikony przyjmuje kolor otwartego folderu</string>
     <string name="folder_icon_plate_shown">Widoczne</string>
     <string name="folder_icon_plate_hidden">Ukryte</string>
     <string name="folder_prioritize_first_previews">Powiększaj pierwszą aplikację w podglądach folderów</string>

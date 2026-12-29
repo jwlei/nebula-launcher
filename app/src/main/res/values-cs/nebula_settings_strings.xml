@@ -614,6 +614,7 @@
     <string name="folder_app_size_most">Zobrazeno v %1$d%%, víc se do tohoto uspořádání nevejde</string>
     <string name="folder_icon_plate">Pozadí ikony složky</string>
     <string name="folder_icon_plate_summary">Tvar za aplikacemi v ikoně složky</string>
+    <string name="folder_match_window_color_summary">Pozadí ikony převezme barvu otevřené složky</string>
     <string name="folder_icon_plate_shown">Zobrazené</string>
     <string name="folder_icon_plate_hidden">Skryté</string>
     <string name="folder_prioritize_first_previews">Zvětšit první aplikaci v náhledech složek</string>

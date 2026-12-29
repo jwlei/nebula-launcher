@@ -611,6 +611,7 @@
     <string name="folder_app_size_most">Affiché à %1$d %%, le maximum possible avec cette disposition</string>
     <string name="folder_icon_plate">Arrière-plan de l’icône du dossier</string>
     <string name="folder_icon_plate_summary">La forme derrière les applis dans l’icône d’un dossier</string>
+    <string name="folder_match_window_color_summary">L’arrière-plan de l’icône prend la couleur du dossier ouvert</string>
     <string name="folder_icon_plate_shown">Affiché</string>
     <string name="folder_icon_plate_hidden">Masqué</string>
     <string name="folder_prioritize_first_previews">Agrandir la première appli dans l’aperçu des dossiers</string>

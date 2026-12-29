@@ -607,6 +607,7 @@
     <string name="folder_app_size_most">Εμφανίζεται στο %1$d%%, το μέγιστο που χωρά σε αυτή τη διάταξη</string>
     <string name="folder_icon_plate">Φόντο εικονιδίου φακέλου</string>
     <string name="folder_icon_plate_summary">Το σχήμα πίσω από τις εφαρμογές στο εικονίδιο ενός φακέλου</string>
+    <string name="folder_match_window_color_summary">Το φόντο του εικονιδίου παίρνει το χρώμα του ανοιχτού φακέλου</string>
     <string name="folder_icon_plate_shown">Ορατό</string>
     <string name="folder_icon_plate_hidden">Κρυφό</string>
     <string name="folder_prioritize_first_previews">Μεγαλύτερη πρώτη εφαρμογή στις προεπισκοπήσεις φακέλων</string>

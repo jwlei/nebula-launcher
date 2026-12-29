@@ -603,6 +603,7 @@
     <string name="folder_app_size_most">%1$d%%で表示中。このレイアウトで表示できる最大サイズです</string>
     <string name="folder_icon_plate">フォルダアイコンの背景</string>
     <string name="folder_icon_plate_summary">フォルダアイコン内のアプリの後ろにある図形</string>
+    <string name="folder_match_window_color_summary">アイコンの背景が、開いたフォルダの色になります</string>
     <string name="folder_icon_plate_shown">表示</string>
     <string name="folder_icon_plate_hidden">非表示</string>
     <string name="folder_prioritize_first_previews">フォルダのプレビューで最初のアプリを大きくする</string>

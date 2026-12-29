@@ -611,6 +611,7 @@
     <string name="folder_app_size_most">Se muestra al %1$d%%, el máximo que cabe con este diseño</string>
     <string name="folder_icon_plate">Fondo del icono de la carpeta</string>
     <string name="folder_icon_plate_summary">La forma detrás de las apps en el icono de una carpeta</string>
+    <string name="folder_match_window_color_summary">El fondo del icono toma el color de la carpeta abierta</string>
     <string name="folder_icon_plate_shown">Visible</string>
     <string name="folder_icon_plate_hidden">Oculto</string>
     <string name="folder_prioritize_first_previews">Ampliar la primera app en la vista previa de las carpetas</string>

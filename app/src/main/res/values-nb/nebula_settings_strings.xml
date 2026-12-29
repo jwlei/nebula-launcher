@@ -608,6 +608,7 @@
     <string name="folder_app_size_most">Vises på %1$d %%, det meste denne visningen har plass til</string>
     <string name="folder_icon_plate">Bakgrunn på mappeikonet</string>
     <string name="folder_icon_plate_summary">Formen bak appene i et mappeikon</string>
+    <string name="folder_match_window_color_summary">Bakgrunnen på ikonet får samme farge som den åpne mappen</string>
     <string name="folder_icon_plate_shown">Vist</string>
     <string name="folder_icon_plate_hidden">Skjult</string>
     <string name="folder_prioritize_first_previews">Viser den første appen større i mappeikonet</string>

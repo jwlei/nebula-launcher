@@ -607,6 +607,7 @@
     <string name="folder_app_size_most">%%%1$d olarak gösteriliyor, bu düzende en fazla bu kadar yer var</string>
     <string name="folder_icon_plate">Klasör simgesi arka planı</string>
     <string name="folder_icon_plate_summary">Klasör simgesindeki uygulamaların arkasındaki şekil</string>
+    <string name="folder_match_window_color_summary">Simgenin arka planı, açılan klasörün rengini alır</string>
     <string name="folder_icon_plate_shown">Gösteriliyor</string>
     <string name="folder_icon_plate_hidden">Gizli</string>
     <string name="folder_prioritize_first_previews">Klasör önizlemelerinde ilk uygulamayı büyüt</string>

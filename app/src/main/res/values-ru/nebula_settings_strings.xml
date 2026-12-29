@@ -615,6 +615,7 @@
     <string name="folder_app_size_most">Показано с размером %1$d%%: больше в этом макете не помещается</string>
     <string name="folder_icon_plate">Фон иконки папки</string>
     <string name="folder_icon_plate_summary">Фигура за приложениями на иконке папки</string>
+    <string name="folder_match_window_color_summary">Фон иконки принимает цвет открытой папки</string>
     <string name="folder_icon_plate_shown">Показан</string>
     <string name="folder_icon_plate_hidden">Скрыт</string>
     <string name="folder_prioritize_first_previews">Первое приложение крупнее в предпросмотре папок</string>

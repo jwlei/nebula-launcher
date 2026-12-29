@@ -603,6 +603,7 @@
     <string name="folder_app_size_most">以 %1$d%% 显示，这是此布局能容纳的最大值</string>
     <string name="folder_icon_plate">文件夹图标背景</string>
     <string name="folder_icon_plate_summary">文件夹图标中应用后方的形状</string>
+    <string name="folder_match_window_color_summary">图标背景会使用打开的文件夹的颜色</string>
     <string name="folder_icon_plate_shown">显示</string>
     <string name="folder_icon_plate_hidden">隐藏</string>
     <string name="folder_prioritize_first_previews">在文件夹预览中放大第一个应用</string>

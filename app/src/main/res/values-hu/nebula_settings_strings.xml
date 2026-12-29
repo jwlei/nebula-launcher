@@ -606,6 +606,7 @@
     <string name="folder_app_size_most">Megjelenítve: %1$d%%, ennél az elrendezésnél ennyi fér el</string>
     <string name="folder_icon_plate">Mappaikon háttere</string>
     <string name="folder_icon_plate_summary">Az alakzat a mappaikonban lévő alkalmazások mögött</string>
+    <string name="folder_match_window_color_summary">Az ikon háttere a megnyitott mappa színét veszi fel</string>
     <string name="folder_icon_plate_shown">Látható</string>
     <string name="folder_icon_plate_hidden">Rejtett</string>
     <string name="folder_prioritize_first_previews">Az első alkalmazás nagyobb a mappák előnézetében</string>

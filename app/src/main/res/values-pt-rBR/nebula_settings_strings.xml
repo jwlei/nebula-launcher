@@ -611,6 +611,7 @@
     <string name="folder_app_size_most">Exibido em %1$d%%, o máximo que cabe neste layout</string>
     <string name="folder_icon_plate">Fundo do ícone da pasta</string>
     <string name="folder_icon_plate_summary">A forma atrás dos apps no ícone de uma pasta</string>
+    <string name="folder_match_window_color_summary">O fundo do ícone usa a cor da pasta aberta</string>
     <string name="folder_icon_plate_shown">Visível</string>
     <string name="folder_icon_plate_hidden">Oculto</string>
     <string name="folder_prioritize_first_previews">Deixa o primeiro app maior nas prévias das pastas</string>

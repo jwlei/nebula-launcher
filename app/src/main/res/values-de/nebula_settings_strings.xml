@@ -607,6 +607,7 @@
     <string name="folder_app_size_most">Angezeigt mit %1$d\u00A0%%, mehr Platz bietet diese Anordnung nicht</string>
     <string name="folder_icon_plate">Hintergrund des Ordner-Icons</string>
     <string name="folder_icon_plate_summary">Die Form hinter den Apps im Ordner-Icon</string>
+    <string name="folder_match_window_color_summary">Der Hintergrund des Icons übernimmt die Farbe des geöffneten Ordners</string>
     <string name="folder_icon_plate_shown">Eingeblendet</string>
     <string name="folder_icon_plate_hidden">Ausgeblendet</string>
     <string name="folder_prioritize_first_previews">Zeigt die erste App in Ordnervorschauen größer</string>

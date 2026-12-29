@@ -602,6 +602,7 @@
     <string name="folder_app_size_most">以 %1$d%% 顯示，這是此排列方式可容納的上限</string>
     <string name="folder_icon_plate">資料夾圖示背景</string>
     <string name="folder_icon_plate_summary">資料夾圖示中應用程式後方的形狀</string>
+    <string name="folder_match_window_color_summary">圖示背景會使用已開啟資料夾的顏色</string>
     <string name="folder_icon_plate_shown">顯示</string>
     <string name="folder_icon_plate_hidden">隱藏</string>
     <string name="folder_prioritize_first_previews">在資料夾預覽中放大第一個應用程式</string>
