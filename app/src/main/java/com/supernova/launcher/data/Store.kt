@@ -24,7 +24,7 @@ val Context.supernovaStore by preferencesDataStore(
         StoreRecovery.onCorrupt(failure)
         emptyPreferences()
     }
-)
+).whole()
 
 object StoreKeys {
     val model: Preferences.Key<String> = stringPreferencesKey("launcher_model")

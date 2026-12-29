@@ -38,7 +38,7 @@ val Context.supernovaUsageStore by preferencesDataStore(
     name = "supernova_usage",
     produceMigrations = { context -> listOf(UsageMigration { context.supernovaStore }) },
     corruptionHandler = usageCorruptionHandler
-)
+).whole()
 
 object UsageKeys {
     // "userSerial/pkg/cls=count" entries, for most-used sort.
