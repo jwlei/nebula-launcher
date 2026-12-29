@@ -2,6 +2,7 @@ package com.supernova.launcher.data
 
 import com.supernova.launcher.feed.CardAction
 import com.supernova.launcher.feed.FeedCard
+import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.modes.AppRowLook
 import com.supernova.launcher.modes.EditBar
 import com.supernova.launcher.modes.Favorite
@@ -201,6 +202,7 @@ class StoredFieldsTest {
             Holder(DesktopSearchBarConfig.serializer()),
             Holder(DrawerSearchBarConfig.serializer()),
             Holder(SearchFinds.serializer()),
+            Holder(CustomSearchChip.serializer(), """{"name":"a","template":"https://a/%s"}"""),
             Holder(ThemedIconLook.serializer()),
             Holder(CustomShapeSpec.serializer()),
             // The surfaces' styles.

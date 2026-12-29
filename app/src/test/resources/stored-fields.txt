@@ -347,6 +347,11 @@ SearchBarConfig.desktop DesktopSearchBarConfig = {}
 SearchBarConfig.drawer DrawerSearchBarConfig = {}
 SearchBarConfig.finds SearchFinds = {}
 SearchBarConfig.windowAnimation String = "FADE"
+SearchBarConfig.providers List<CustomSearchChip> = []
+
+CustomSearchChip.name String required
+CustomSearchChip.template String required
+CustomSearchChip.enabled Boolean = true
 
 DesktopSearchBarConfig.placement String = "NONE"
 DesktopSearchBarConfig.lastPlacement String = ""
