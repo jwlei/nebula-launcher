@@ -320,6 +320,9 @@ object SettingsCatalogue {
             )
         }
 
+        // What a row whose value goes with another setting writes by.
+        val prefs: LauncherPrefs get() = viewModel.state.value.prefs
+
         // Every row on a search bar's page edits one field of its slice of
         // the searchBarConfig JSON (SearchBarPrefs, editSearchBars).
         fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) {

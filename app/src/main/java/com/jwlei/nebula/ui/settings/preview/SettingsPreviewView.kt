@@ -1587,6 +1587,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val cornerRoom = dockCornerRoom(prefs, edges, frame)
         val searchConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        val iconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         val padBottom = frame.padBottom + if (behindNav) nav else 0
         bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
         val chrome = com.jwlei.nebula.ui.BottomChrome.layout(
@@ -1597,7 +1598,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 // Nothing stands on the dock here, so its height is left out:
                 // the bar above it is placed from its top.
                 dockHeight = 0,
-                dockIconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
+                dockIconInset = iconInset,
                 dockBare = !bg, slot = slot,
                 arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density)
@@ -1608,9 +1609,19 @@ class SettingsPreviewView @JvmOverloads constructor(
             params.rightMargin = frame.margin
             bar.layoutParams = params
         }
-        placeDockSearch(bar, slot, chrome)
+        val gap = chrome.barBottom - chrome.dockBottom + if (bg) 0 else iconInset
+        placeDockSearch(bar, slot, chrome, spareOver(prefs, gap))
         roundDock(prefs, edges)
     }
+
+    // On the bar's own page what its gap, in px, leaves of the largest is over
+    // it, so the card keeps its height as the slider moves.
+    private fun spareOver(prefs: LauncherPrefs, gap: Int): Int =
+        if (kind == PreviewKind.SEARCH_BAR) {
+            (dp(com.jwlei.nebula.ui.SearchBarGap.dockMax(prefs)) - gap).coerceAtLeast(0)
+        } else {
+            0
+        }
 
     // Nebula: the room a behind-nav dock keeps its end icons clear of its
     // rounded top corners with, as the home screen does (DockShape.cornerRoomPx).
@@ -1638,10 +1649,12 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The dock's and the search bar's distances from the bottom (chrome),
     // the bar shown above or under the dock, or hidden in no slot by it.
+    // spare: more wallpaper over a bar above it.
     private fun placeDockSearch(
         bar: View,
         slot: com.jwlei.nebula.ui.BottomChrome.BarSlot?,
-        chrome: com.jwlei.nebula.ui.BottomChrome.Result
+        chrome: com.jwlei.nebula.ui.BottomChrome.Result,
+        spare: Int
     ) {
         val dock = bar.layoutParams as? MarginLayoutParams ?: return
         val search = searchBar
@@ -1656,13 +1669,6 @@ class SettingsPreviewView @JvmOverloads constructor(
             content.addView(search, content.indexOfChild(bar) + if (below) 1 else 0)
             (search.layoutParams as? MarginLayoutParams)?.let { params ->
                 val gap = chrome.barBottom - chrome.dockBottom
-                // On the bar's own page what its gap leaves of the largest is
-                // over it, so the card keeps its height as the slider moves.
-                val spare = if (kind == PreviewKind.SEARCH_BAR) {
-                    (dp(com.jwlei.nebula.ui.SearchBarGap.MAX_DP) - gap).coerceAtLeast(0)
-                } else {
-                    0
-                }
                 params.topMargin = if (above) dp(DOCK_WALLPAPER_ABOVE_DP) + spare else 0
                 params.bottomMargin = if (above) gap else chrome.barBottom
                 search.layoutParams = params

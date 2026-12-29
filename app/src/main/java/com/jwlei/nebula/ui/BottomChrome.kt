@@ -121,9 +121,11 @@ internal object BottomChrome {
         } else when (slot) {
             // Over the dock, the band sits on the dock as the dock sits on it
             // below: the layout is the same two rows in either order.
-            // Nebula: a gap of its own is from the dock's top edge, or from the
-            // icons where a background drawn in under them leaves them higher.
+            // Nebula: a gap of its own is from what is seen of the dock: its
+            // icons with no background, else the background's top edge, and
+            // never over icons that one drawn in under them leaves higher.
             BarSlot.ABOVE_DOCK -> dockTop + when {
+                s.barGap != null && s.dockBare -> s.barGap - s.dockIconInset
                 s.barGap != null -> maxOf(s.barGap, -s.dockIconInset)
                 s.landscape -> dp(DOCK_SEARCH_BAR_GAP_DP)
                 else -> dp(BAR_BAND_TO_DOCK_DP) + barMargin
