@@ -1662,7 +1662,7 @@
     <string name="kind_style_summary">Меняет всё, где используется</string>
     <string name="set_on_page">%1$s · страница «%2$s»</string>
     <string name="tab_bar_empty">Вкладок пока нет</string>
-    <string name="tab_mark">Индикатор выбранной вкладки</string>
+    <string name="tab_mark">Индикатор вкладки</string>
     <string name="tab_mark_line_below">Линия снизу</string>
     <string name="tab_mark_line_above">Линия сверху</string>
     <string name="tab_mark_outline">Контур</string>

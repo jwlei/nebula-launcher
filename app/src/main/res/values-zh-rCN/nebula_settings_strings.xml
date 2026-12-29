@@ -1596,7 +1596,7 @@
     <string name="kind_style_summary">更改所有跟随它的部分</string>
     <string name="set_on_page">%1$s · “%2$s”页面</string>
     <string name="tab_bar_empty">还没有标签页</string>
-    <string name="tab_mark">选中标签页指示器</string>
+    <string name="tab_mark">标签页指示器</string>
     <string name="tab_mark_line_below">下方线条</string>
     <string name="tab_mark_line_above">上方线条</string>
     <string name="tab_mark_outline">轮廓</string>

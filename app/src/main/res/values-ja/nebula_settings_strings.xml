@@ -1596,7 +1596,7 @@
     <string name="kind_style_summary">従うものすべてが変わります</string>
     <string name="set_on_page">%1$s · 「%2$s」ページ</string>
     <string name="tab_bar_empty">タブはまだありません</string>
-    <string name="tab_mark">選択中のタブの表示</string>
+    <string name="tab_mark">タブインジケーター</string>
     <string name="tab_mark_line_below">下線</string>
     <string name="tab_mark_line_above">上線</string>
     <string name="tab_mark_outline">枠線</string>

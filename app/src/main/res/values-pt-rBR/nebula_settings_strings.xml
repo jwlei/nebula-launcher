@@ -1640,7 +1640,7 @@
     <string name="kind_style_summary">Muda tudo o que o segue</string>
     <string name="set_on_page">%1$s · página “%2$s”</string>
     <string name="tab_bar_empty">Ainda não há abas</string>
-    <string name="tab_mark">Indicador da aba ativa</string>
+    <string name="tab_mark">Indicador de aba</string>
     <string name="tab_mark_line_below">Linha abaixo</string>
     <string name="tab_mark_line_above">Linha acima</string>
     <string name="tab_mark_outline">Contorno</string>

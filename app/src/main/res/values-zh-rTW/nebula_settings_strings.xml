@@ -1594,7 +1594,7 @@
     <string name="kind_style_summary">會變更所有跟隨此樣式的部分</string>
     <string name="set_on_page">%1$s ·「%2$s」頁面</string>
     <string name="tab_bar_empty">還沒有分頁</string>
-    <string name="tab_mark">選取分頁指示器</string>
+    <string name="tab_mark">分頁指示器</string>
     <string name="tab_mark_line_below">下方線條</string>
     <string name="tab_mark_line_above">上方線條</string>
     <string name="tab_mark_outline">外框</string>

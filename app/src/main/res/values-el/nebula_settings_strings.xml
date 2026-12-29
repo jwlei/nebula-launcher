@@ -1618,7 +1618,7 @@
     <string name="kind_style_summary">Αλλάζει όλα όσα το ακολουθούν</string>
     <string name="set_on_page">%1$s · σελίδα «%2$s»</string>
     <string name="tab_bar_empty">Δεν υπάρχουν ακόμη καρτέλες</string>
-    <string name="tab_mark">Ένδειξη επιλεγμένης καρτέλας</string>
+    <string name="tab_mark">Ένδειξη καρτέλας</string>
     <string name="tab_mark_line_below">Γραμμή κάτω</string>
     <string name="tab_mark_line_above">Γραμμή πάνω</string>
     <string name="tab_mark_outline">Περίγραμμα</string>

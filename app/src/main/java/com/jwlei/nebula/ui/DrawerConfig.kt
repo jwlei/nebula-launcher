@@ -60,8 +60,7 @@ enum class DrawerTabBar {
     }
 }
 
-// What marks the selected one of the drawer's group tabs (Selected tab
-// indicator).
+// What marks the selected one of the drawer's group tabs (Tab indicator).
 @kotlinx.serialization.Serializable(with = DrawerTabStyle.Names::class)
 enum class DrawerTabStyle {
     // A line under the label, as long as it. Called Line below in the settings;

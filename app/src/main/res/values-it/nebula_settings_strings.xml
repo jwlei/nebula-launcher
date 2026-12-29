@@ -1640,7 +1640,7 @@
     <string name="kind_style_summary">Cambia tutto ciò che lo segue</string>
     <string name="set_on_page">%1$s · pagina “%2$s”</string>
     <string name="tab_bar_empty">Ancora nessuna scheda</string>
-    <string name="tab_mark">Indicatore scheda attiva</string>
+    <string name="tab_mark">Indicatore scheda</string>
     <string name="tab_mark_line_below">Linea sotto</string>
     <string name="tab_mark_line_above">Linea sopra</string>
     <string name="tab_mark_outline">Contorno</string>

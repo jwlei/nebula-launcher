@@ -1616,7 +1616,7 @@
     <string name="kind_style_summary">Minden részt módosít, amely követi</string>
     <string name="set_on_page">%1$s · %2$s oldal</string>
     <string name="tab_bar_empty">Még nincsenek lapok</string>
-    <string name="tab_mark">Kijelölt lap jelzése</string>
+    <string name="tab_mark">Lapjelzés</string>
     <string name="tab_mark_line_below">Vonal alul</string>
     <string name="tab_mark_line_above">Vonal felül</string>
     <string name="tab_mark_outline">Körvonal</string>

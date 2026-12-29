@@ -1640,7 +1640,7 @@
     <string name="kind_style_summary">Cambia todo lo que lo sigue</string>
     <string name="set_on_page">%1$s · página «%2$s»</string>
     <string name="tab_bar_empty">Aún no hay pestañas</string>
-    <string name="tab_mark">Indicador de pestaña activa</string>
+    <string name="tab_mark">Indicador de pestaña</string>
     <string name="tab_mark_line_below">Línea debajo</string>
     <string name="tab_mark_line_above">Línea encima</string>
     <string name="tab_mark_outline">Contorno</string>

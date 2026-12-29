@@ -1660,7 +1660,7 @@
     <string name="kind_style_summary">Změní všechny části, které se jím řídí</string>
     <string name="set_on_page">%1$s · stránka %2$s</string>
     <string name="tab_bar_empty">Zatím žádné karty</string>
-    <string name="tab_mark">Ukazatel vybrané karty</string>
+    <string name="tab_mark">Ukazatel karty</string>
     <string name="tab_mark_line_below">Čára dole</string>
     <string name="tab_mark_line_above">Čára nahoře</string>
     <string name="tab_mark_outline">Obrys</string>

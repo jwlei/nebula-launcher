@@ -1640,7 +1640,7 @@
     <string name="kind_style_summary">Modifie tout ce qui le suit</string>
     <string name="set_on_page">%1$s · page « %2$s »</string>
     <string name="tab_bar_empty">Aucun onglet pour l’instant</string>
-    <string name="tab_mark">Indicateur d’onglet actif</string>
+    <string name="tab_mark">Indicateur d’onglet</string>
     <string name="tab_mark_line_below">Ligne dessous</string>
     <string name="tab_mark_line_above">Ligne dessus</string>
     <string name="tab_mark_outline">Contour</string>
