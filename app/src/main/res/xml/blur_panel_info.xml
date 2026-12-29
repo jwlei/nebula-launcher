@@ -4,7 +4,7 @@
      widget's menu. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:configure="com.supernova.launcher.widget.BlurPanelActivity"
+    android:configure="com.jwlei.nebula.widget.BlurPanelActivity"
     android:description="@string/blur_panel_description"
     android:initialLayout="@layout/widget_blur_panel"
     android:minWidth="110dp"

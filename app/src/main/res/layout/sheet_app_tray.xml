@@ -62,7 +62,7 @@
         android:layout_height="92dp"
         android:layout_marginBottom="@dimen/space_sm">
 
-        <com.supernova.launcher.ui.IconTray
+        <com.jwlei.nebula.ui.IconTray
             android:id="@+id/appTray"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
@@ -86,7 +86,7 @@
         android:layout_marginTop="0dp"
         android:hint="@string/search_apps" />
 
-    <com.supernova.launcher.ui.LabelRow
+    <com.jwlei.nebula.ui.LabelRow
         android:id="@+id/appTrayChoice"
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -118,7 +118,7 @@
             android:maxLines="1"
             android:text="@string/badged_apps_all"
             android:textSize="@dimen/text_secondary" />
-    </com.supernova.launcher.ui.LabelRow>
+    </com.jwlei.nebula.ui.LabelRow>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -149,7 +149,7 @@
     </FrameLayout>
 
     <!-- The Edit sheets' button bar: Cancel, then the one filled button. -->
-    <com.supernova.launcher.ui.SheetButtonRow
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/space_ml"
@@ -167,5 +167,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/save" />
-    </com.supernova.launcher.ui.SheetButtonRow>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

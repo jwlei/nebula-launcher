@@ -1,0 +1,92 @@
+package com.jwlei.nebula.ui.settings
+
+import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.FolderLooks
+import com.jwlei.nebula.ui.FolderWidgetContent
+import com.jwlei.nebula.ui.FolderWidgetContents
+import com.jwlei.nebula.ui.FolderWidgetPicker
+import com.jwlei.nebula.ui.FolderWidgetViews
+import com.jwlei.nebula.widget.FolderWidgetProvider
+import com.jwlei.nebula.widget.FolderWidgetSettings
+import com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt
+
+// Nebula: a Folder widget's rows on its page: the folder it shows, its
+// columns and rows, its icons' labels, the scroll hint and its header. Kept by widget id
+// (FolderWidgetSettings), and the widget drawn again, with every change.
+internal class FolderWidgetRows(private val held: HeldWidget, private val rows: HeldRows) {
+
+    private val shown: Boolean = FolderWidgetProvider.isFolder(held.provider)
+    private val picker = FolderWidgetPicker(held.context, held.viewModel, held.id, held::refresh)
+
+    fun rows(): List<SettingItem> = if (shown) folder() + grid() + icons() + header() else emptyList()
+
+    // Back to the defaults, with the folder it shows kept.
+    fun reset() {
+        if (shown) set(value().reset())
+    }
+
+    private fun value(): FolderWidgetSettings = FolderWidgetSettings.store.of(held.context, held.id)
+
+    private fun set(next: FolderWidgetSettings) {
+        FolderWidgetSettings.store.save(held.context, held.id, next)
+        FolderWidgetViews.redraw(held.id)
+        held.refresh()
+    }
+
+    // Select apps is for a folder of the widget's own: any other's apps are
+    // picked where that folder is.
+    private fun folder(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.widget_folder_title),
+        SettingItem.Row(R.string.widget_folder_choose, subtitle = { folderName() }, onClick = picker::choose),
+        SettingItem.Row(R.string.select_apps, onClick = picker::selectApps)
+            .hiddenWhen { dependsOn(R.string.widget_folder_choose, !picker.ownApps) }
+    )
+
+    private fun folderName(): String {
+        val content = FolderWidgetContents(held.context, held.viewModel).of(value())
+        return when (content.state) {
+            FolderWidgetContent.State.SHOWN -> content.title.ifBlank { held.context.getString(R.string.folder) }
+            FolderWidgetContent.State.UNSET -> held.context.getString(R.string.widget_folder_none)
+            FolderWidgetContent.State.GONE -> held.context.getString(R.string.widget_folder_gone)
+        }
+    }
+
+    private fun grid(): List<SettingItem> = listOf(
+        rows.slider(R.string.widget_folder_columns, COUNTS, { value().columns }, ::countLabel) {
+            set(value().copy(columns = it))
+        },
+        rows.slider(R.string.widget_folder_rows, COUNTS, { value().rows }, ::countLabel) {
+            set(value().copy(rows = it))
+        }
+    )
+
+    private fun countLabel(count: Int): String =
+        if (count == FolderWidgetSettings.AUTO) {
+            held.context.getString(R.string.folder_columns_auto)
+        } else {
+            count.toString()
+        }
+
+    // The labels are the folder's until they are set here.
+    private fun icons(): List<SettingItem> = listOf(
+        rows.toggle(R.string.folder_labels, {
+            val folder = FolderWidgetContents(held.context, held.viewModel).of(value()).look
+            value().showsLabels(FolderLooks.prefs(held.viewModel.state.value.prefs, folder).folderLabels)
+        }) { set(value().copy(labels = it)) },
+        rows.toggle(R.string.widget_folder_hint, { value().scrollHint }, R.string.widget_folder_hint_summary) {
+            set(value().copy(scrollHint = it))
+        }
+    )
+
+    private fun header(): List<SettingItem> = listOf(
+        rows.toggle(R.string.widget_folder_header, { value().header }) { set(value().copy(header = it)) },
+        rows.choice(R.string.widget_folder_header_at, PLACES, { value().headerAt }) {
+            set(value().copy(headerAt = it))
+        }.hiddenWhen { needsOn(R.string.widget_folder_header, !value().header) }.nested()
+    )
+
+    private companion object {
+        val COUNTS = FolderWidgetSettings.AUTO..FolderWidgetSettings.MAX
+        val PLACES = HeaderAt.entries.map { it to EnumLabels.of(it) }
+    }
+}

@@ -1,0 +1,45 @@
+package com.jwlei.nebula.ui.settings
+
+import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.LauncherPreferences
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.onboarding.OnboardingChoices
+import com.jwlei.nebula.ui.DesktopSearchBarConfig
+import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.theme.ColorPreset
+import com.jwlei.nebula.ui.theme.ColorPresets
+import com.jwlei.nebula.ui.theme.PlainLook
+import com.jwlei.nebula.ui.theme.StyleConfig
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+// Nebula: "default" in Settings, and Reset to default, are what a new
+// install starts with: the first run's start, the Nebula preset and Roomy.
+class FreshDefaultsTest {
+
+    private val profile = DeviceProfile.PHONE
+    private val fresh = RowReset.fresh(profile)
+
+    @Test
+    fun theDefaultsWearNebulaOnRoomy() {
+        assertTrue(PlainLook.isPicked(StyleConfig.decode(fresh.styleConfig)))
+        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(fresh))
+        assertEquals(OnboardingChoices.Density.ROOMY, OnboardingChoices.Density.of(fresh, profile))
+    }
+
+    @Test
+    fun theyAreTheFirstRunsStartWithTheDefaultSearchBar() {
+        val started = LauncherPreferences.applied(
+            LauncherPrefs(), OnboardingChoices.start(LauncherPrefs(), null, emptyMap(), profile)
+        )
+        assertEquals(started.styleConfig, fresh.styleConfig)
+        assertEquals(started.drawerBgOpacity, fresh.drawerBgOpacity)
+        assertEquals(started.dockBgStyle, fresh.dockBgStyle)
+        assertEquals(started.paletteSource, fresh.paletteSource)
+        assertEquals(
+            DesktopSearchBarConfig.FRESH.placement,
+            SearchBarConfig.decode(fresh.searchBarConfig).desktop.placement
+        )
+    }
+}

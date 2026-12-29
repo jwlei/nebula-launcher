@@ -58,13 +58,12 @@ val nebulaNotes = providers.gradleProperty("nebulaNotes").orNull?.also {
 }
 
 android {
-    namespace = "com.supernova.launcher"
+    namespace = "com.jwlei.nebula"
     compileSdk = 37
 
     defaultConfig {
-        // Nebula: its own app beside the official Supernova. Only the
-        // installed identity changes; the code namespace stays
-        // com.supernova.launcher so upstream merges apply cleanly (docs/MAINTAINING.md).
+        // Nebula: its own app beside the official Supernova. The code has the
+        // same name (docs/MAINTAINING.md, "The code's name").
         applicationId = "com.jwlei.nebula"
         minSdk = 28
         targetSdk = 36
@@ -72,7 +71,7 @@ android {
         versionName = "v0.4.0"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
-        testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
+        testInstrumentationRunner = "com.jwlei.nebula.LauncherTestRunner"
 
         // Nebula: its own version, over upstream's two lines above. Those stay
         // as upstream writes them: they record the Supernova version last merged,
@@ -108,7 +107,7 @@ android {
     buildTypes {
         // A separate app beside the release one, so the dev build and the
         // APK testers get can sit on one phone. The namespace (and so every
-        // class name and the settings alias) stays com.supernova.launcher.
+        // class name and the settings alias) is com.jwlei.nebula in both.
         debug {
             applicationIdSuffix = ".debug"
             // English (XA) and Arabic (XB): made-up languages that show text

@@ -4,7 +4,7 @@
      image view, into this layout's padding (data/ShadowedIconDrawable). With
      clipToPadding on, the padding still cut it: in the dock, labels hidden,
      the shadow stopped dead at the icon's top and bottom edges. -->
-<com.supernova.launcher.ui.SearchResultRow xmlns:android="http://schemas.android.com/apk/res/android"
+<com.jwlei.nebula.ui.SearchResultRow xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:foreground="@drawable/ripple_icon"
@@ -29,7 +29,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <com.supernova.launcher.ui.FadingTextView
+        <com.jwlei.nebula.ui.FadingTextView
             android:id="@+id/resultLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -38,7 +38,7 @@
             android:textSize="@dimen/text_body" />
 
         <!-- A shortcut's app (#361); gone on every other row. -->
-        <com.supernova.launcher.ui.FadingTextView
+        <com.jwlei.nebula.ui.FadingTextView
             android:id="@+id/resultApp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -47,4 +47,4 @@
             android:textSize="@dimen/text_caption"
             android:visibility="gone" />
     </LinearLayout>
-</com.supernova.launcher.ui.SearchResultRow>
+</com.jwlei.nebula.ui.SearchResultRow>

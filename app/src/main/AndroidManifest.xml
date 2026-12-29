@@ -275,7 +275,7 @@
         <!-- Nebula: the Blur panel widget, a blank panel of blurred wallpaper
              to set behind other widgets, and its settings screen. -->
         <receiver
-            android:name="com.supernova.launcher.widget.BlurPanelProvider"
+            android:name="com.jwlei.nebula.widget.BlurPanelProvider"
             android:exported="false"
             android:label="@string/blur_panel_title">
             <intent-filter>
@@ -287,7 +287,7 @@
         </receiver>
 
         <activity
-            android:name="com.supernova.launcher.widget.BlurPanelActivity"
+            android:name="com.jwlei.nebula.widget.BlurPanelActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="@string/blur_panel_title"
@@ -301,7 +301,7 @@
 
         <!-- Nebula: Android 9's PIN check for Private apps (ui/AppLock). -->
         <activity
-            android:name="com.supernova.launcher.ui.ConfirmCredentialActivity"
+            android:name="com.jwlei.nebula.ui.ConfirmCredentialActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity="${applicationId}.applock"
@@ -310,7 +310,7 @@
         <!-- Nebula: the Widget stack in the widget picker: picked, Nebula asks
              for its first widget and places a stack of it. -->
         <receiver
-            android:name="com.supernova.launcher.widget.WidgetStackProvider"
+            android:name="com.jwlei.nebula.widget.WidgetStackProvider"
             android:exported="false"
             android:label="@string/widget_stack_title">
             <intent-filter>
@@ -324,7 +324,7 @@
         <!-- Nebula: the Open folder widget: one folder's apps, open on the home
              screen, drawn by Nebula itself. -->
         <receiver
-            android:name="com.supernova.launcher.widget.FolderWidgetProvider"
+            android:name="com.jwlei.nebula.widget.FolderWidgetProvider"
             android:exported="false"
             android:label="@string/widget_folder_title">
             <intent-filter>
@@ -338,7 +338,7 @@
         <!-- Nebula: the List launcher in the widget picker. Never bound: picked,
              Nebula places the List style's piece instead. -->
         <receiver
-            android:name="com.supernova.launcher.widget.ListLauncherProvider"
+            android:name="com.jwlei.nebula.widget.ListLauncherProvider"
             android:exported="false"
             android:label="@string/list_launcher">
             <intent-filter>
@@ -351,7 +351,7 @@
 
         <!-- Nebula: the Clock widget: time, date and the next alarm. -->
         <receiver
-            android:name="com.supernova.launcher.widget.ClockWidgetProvider"
+            android:name="com.jwlei.nebula.widget.ClockWidgetProvider"
             android:exported="false"
             android:label="@string/widget_clock_title">
             <intent-filter>
@@ -369,7 +369,7 @@
         <!-- Nebula: the Clock line: the Clock at four cells by one, the time
              and the date in one line. Hears what the Clock hears. -->
         <receiver
-            android:name="com.supernova.launcher.widget.ClockLineWidgetProvider"
+            android:name="com.jwlei.nebula.widget.ClockLineWidgetProvider"
             android:exported="false"
             android:label="@string/widget_clock_line_title">
             <intent-filter>
@@ -388,7 +388,7 @@
              listed by its service, kept current by its job (content watch on
              the calendar), and its way to ask for calendar access. -->
         <receiver
-            android:name="com.supernova.launcher.widget.CalendarWidgetProvider"
+            android:name="com.jwlei.nebula.widget.CalendarWidgetProvider"
             android:exported="false"
             android:label="@string/widget_calendar_title">
             <intent-filter>
@@ -403,17 +403,17 @@
         </receiver>
 
         <service
-            android:name="com.supernova.launcher.widget.CalendarWidgetService"
+            android:name="com.jwlei.nebula.widget.CalendarWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <service
-            android:name="com.supernova.launcher.widget.CalendarWidgetJob"
+            android:name="com.jwlei.nebula.widget.CalendarWidgetJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <activity
-            android:name="com.supernova.launcher.widget.CalendarPermissionActivity"
+            android:name="com.jwlei.nebula.widget.CalendarPermissionActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="false"
@@ -427,7 +427,7 @@
              it under Android 9's confirm screen before that answered. A
              rotation leaves it be, or the prompt's answer would find it gone. -->
         <activity
-            android:name="com.supernova.launcher.widget.WidgetTapActivity"
+            android:name="com.jwlei.nebula.widget.WidgetTapActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -439,7 +439,7 @@
              (widget/own): Media player, Battery, At a glance, Photo frame
              and Screen time, and the Photo frame's way to the photo picker. -->
         <receiver
-            android:name="com.supernova.launcher.widget.own.MediaWidgetProvider"
+            android:name="com.jwlei.nebula.widget.own.MediaWidgetProvider"
             android:exported="false"
             android:label="@string/widget_media_title">
             <intent-filter>
@@ -451,7 +451,7 @@
         </receiver>
 
         <receiver
-            android:name="com.supernova.launcher.widget.own.BatteryWidgetProvider"
+            android:name="com.jwlei.nebula.widget.own.BatteryWidgetProvider"
             android:exported="false"
             android:label="@string/widget_battery_title">
             <intent-filter>
@@ -463,7 +463,7 @@
         </receiver>
 
         <receiver
-            android:name="com.supernova.launcher.widget.own.GlanceWidgetProvider"
+            android:name="com.jwlei.nebula.widget.own.GlanceWidgetProvider"
             android:exported="false"
             android:label="@string/widget_glance_title">
             <intent-filter>
@@ -479,7 +479,7 @@
         </receiver>
 
         <receiver
-            android:name="com.supernova.launcher.widget.own.PhotoWidgetProvider"
+            android:name="com.jwlei.nebula.widget.own.PhotoWidgetProvider"
             android:exported="false"
             android:label="@string/widget_photo_title">
             <intent-filter>
@@ -493,14 +493,14 @@
         </receiver>
 
         <activity
-            android:name="com.supernova.launcher.widget.own.PhotoPickActivity"
+            android:name="com.jwlei.nebula.widget.own.PhotoPickActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity="${applicationId}.photowidget"
             android:theme="@style/Theme.Supernova.Transparent" />
 
         <receiver
-            android:name="com.supernova.launcher.widget.own.ScreenTimeWidgetProvider"
+            android:name="com.jwlei.nebula.widget.own.ScreenTimeWidgetProvider"
             android:exported="false"
             android:label="@string/widget_screen_time_title">
             <intent-filter>

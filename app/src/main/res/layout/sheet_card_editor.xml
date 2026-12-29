@@ -140,7 +140,7 @@
                     android:textSize="@dimen/text_secondary" />
             </LinearLayout>
 
-            <com.supernova.launcher.ui.FlowLayout
+            <com.jwlei.nebula.ui.FlowLayout
                 android:id="@+id/cardItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -221,7 +221,7 @@
 
     <!-- Remove stands apart on the left; Cancel still comes before Save,
          which is what ButtonOrder asks for. -->
-    <com.supernova.launcher.ui.SheetButtonRow
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
@@ -248,5 +248,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/save" />
-    </com.supernova.launcher.ui.SheetButtonRow>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

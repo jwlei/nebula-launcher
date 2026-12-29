@@ -44,7 +44,7 @@
          (EditPreviewLook), on the drawer's colour for the drawer's dock.
          Nothing here clips, at its children or at its padding: a dock's
          shadow reaches past its panel, as far as the well's own edge. -->
-    <com.supernova.launcher.ui.WallpaperWell
+    <com.jwlei.nebula.ui.WallpaperWell
         android:id="@+id/previewCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -81,7 +81,7 @@
                     android:contentDescription="@string/edit_preview"
                     android:scaleType="fitCenter" />
 
-                <com.supernova.launcher.ui.FadingTextView
+                <com.jwlei.nebula.ui.FadingTextView
                     android:id="@+id/previewLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -95,7 +95,7 @@
                     android:textSize="@dimen/text_caption" />
             </LinearLayout>
         </LinearLayout>
-    </com.supernova.launcher.ui.WallpaperWell>
+    </com.jwlei.nebula.ui.WallpaperWell>
 
     <!-- What the changes reach: this icon alone, or the app in the drawer
          (EditNotes). -->
@@ -276,7 +276,7 @@
                         android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
-                <com.supernova.launcher.ui.SegmentGroup
+                <com.jwlei.nebula.ui.SegmentGroup
                     android:id="@+id/variantGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -307,7 +307,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/variant_original" />
-                </com.supernova.launcher.ui.SegmentGroup>
+                </com.jwlei.nebula.ui.SegmentGroup>
 
                 <TextView
                     android:id="@+id/variantHint"
@@ -520,7 +520,7 @@
                     android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
-                <com.supernova.launcher.ui.SegmentGroup
+                <com.jwlei.nebula.ui.SegmentGroup
                     android:id="@+id/swipeIconGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -543,7 +543,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/swipe_icon_preview" />
-                </com.supernova.launcher.ui.SegmentGroup>
+                </com.jwlei.nebula.ui.SegmentGroup>
 
                 <TextView
                     android:id="@+id/swipeIconHint"
@@ -652,7 +652,7 @@
 
     <!-- Reset stands apart on the left, as it undoes every edit; Cancel
          still comes before Save, which is what ButtonOrder asks for. -->
-    <com.supernova.launcher.ui.SheetButtonRow
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
@@ -679,5 +679,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/save" />
-    </com.supernova.launcher.ui.SheetButtonRow>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

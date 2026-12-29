@@ -84,7 +84,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.supernova.launcher.ui.SheetButtonRow
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/space_md"
@@ -104,5 +104,5 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:text="@string/icon_pack_apply" />
-    </com.supernova.launcher.ui.SheetButtonRow>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

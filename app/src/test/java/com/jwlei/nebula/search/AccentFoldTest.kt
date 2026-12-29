@@ -1,0 +1,23 @@
+package com.jwlei.nebula.search
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// What the search's top hit and inline completion take as a name that
+// begins with the query: accents and case aside, letter for letter.
+class AccentFoldTest {
+
+    @Test
+    fun aQueryWithoutAccentsBeginsAnAccentedName() {
+        assertTrue(AccentFold.startsWith("Música", "musi"))
+        assertTrue(AccentFold.startsWith("Música", "MUSICA"))
+        assertTrue(AccentFold.startsWith("Cafe", "café"))
+    }
+
+    @Test
+    fun aDifferentNameDoesNotMatch() {
+        assertFalse(AccentFold.startsWith("Maps", "musi"))
+        assertFalse(AccentFold.startsWith("Mu", "musica"))
+    }
+}

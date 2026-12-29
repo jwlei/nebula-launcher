@@ -41,7 +41,7 @@
          and applyDockChrome spaces the workspace, indicator and search bar off
          it. renderDock sets a minHeight so an empty dock is still a drop
          target. -->
-    <com.supernova.launcher.ui.DockGridLayout
+    <com.jwlei.nebula.ui.DockGridLayout
         android:id="@+id/dockBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -57,7 +57,7 @@
     <!-- Full width for the line style; applyDockChrome centres it over the
          dock, and it takes no touches, so the workspace under it still
          gets them. -->
-    <com.supernova.launcher.ui.PageIndicatorView
+    <com.jwlei.nebula.ui.PageIndicatorView
         android:id="@+id/pageIndicator"
         android:layout_width="match_parent"
         android:layout_height="24dp"
@@ -79,7 +79,7 @@
 
     <!-- Desktop search bar: GONE by default; applyDockChrome drives placement
          margins and visibility from the searchBarConfig pref. -->
-    <com.supernova.launcher.ui.SearchBarView
+    <com.jwlei.nebula.ui.SearchBarView
         android:id="@+id/desktopSearchBar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
@@ -159,7 +159,7 @@
                  wants a full-radius background with no floating label or
                  underline, and the controller paints it from the resolved
                  DRAWER surface. -->
-            <com.supernova.launcher.ui.SearchPill
+            <com.jwlei.nebula.ui.SearchPill
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
@@ -213,7 +213,7 @@
                         android:singleLine="true"
                         android:textSize="@dimen/text_body" />
                 </FrameLayout>
-            </com.supernova.launcher.ui.SearchPill>
+            </com.jwlei.nebula.ui.SearchPill>
 
             <ImageView
                 android:id="@+id/drawerIndexButtonEnd"
@@ -230,7 +230,7 @@
              spaces and hides; it places the tabs, then the buttons beside
              them: Search by index next to the tabs, the Sort button
              outside it. -->
-        <com.supernova.launcher.ui.DrawerTabsRow
+        <com.jwlei.nebula.ui.DrawerTabsRow
             android:id="@+id/drawerTabsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -249,7 +249,7 @@
         <!-- No press ripple on a tab: the indicator (underline or bubble)
              already marks the tab picked (#588). DrawerController gives each
              tab a keyboard focus and hover highlight instead (tabFocus). -->
-        <com.supernova.launcher.ui.DrawerTabs
+        <com.jwlei.nebula.ui.DrawerTabs
             android:id="@+id/drawerTabs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -277,11 +277,11 @@
             android:id="@+id/drawerTabsSortEnd"
             style="@style/DrawerIndexButton.Tabs.Sort"
             android:contentDescription="@string/drawer_sort_button" />
-        </com.supernova.launcher.ui.DrawerTabsRow>
+        </com.jwlei.nebula.ui.DrawerTabsRow>
 
         <!-- The private space tab's controls; DrawerController shows it
              while that tab is selected. -->
-        <com.supernova.launcher.ui.TextAndButtonsRow
+        <com.jwlei.nebula.ui.TextAndButtonsRow
             android:id="@+id/drawerPrivateBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -313,7 +313,7 @@
                 android:id="@+id/drawerPrivateLock"
                 style="@style/DrawerPrivateButton"
                 android:text="@string/private_space_lock" />
-        </com.supernova.launcher.ui.TextAndButtonsRow>
+        </com.jwlei.nebula.ui.TextAndButtonsRow>
 
         <!-- The Work tab's pause button while work apps are on;
              DrawerController shows it while that tab is selected. -->
@@ -337,13 +337,13 @@
         <!-- The top row of apps (drawerFrequentRow), with a short centred
              rule separating it from the list. DrawerController moves both
              into the list's header, the rule into DrawerSortBars' strip. -->
-        <com.supernova.launcher.ui.FrequentAppsRowView
+        <com.jwlei.nebula.ui.FrequentAppsRowView
             android:id="@+id/drawerFrequentRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
-        <com.supernova.launcher.ui.DrawerRule
+        <com.jwlei.nebula.ui.DrawerRule
             android:id="@+id/drawerFrequentDivider"
             android:layout_width="match_parent"
             android:layout_height="2dp"
@@ -359,7 +359,7 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <com.supernova.launcher.ui.EdgeFadeRecyclerView
+            <com.jwlei.nebula.ui.EdgeFadeRecyclerView
                 android:id="@+id/drawerRecycler"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -378,7 +378,7 @@
                  raises it over the bars at the foot; like the home screen's
                  it takes no touches and is no stop for a screen reader,
                  which turns the pages by the pager's scroll actions. -->
-            <com.supernova.launcher.ui.PageIndicatorView
+            <com.jwlei.nebula.ui.PageIndicatorView
                 android:id="@+id/drawerPageIndicator"
                 android:layout_width="match_parent"
                 android:layout_height="24dp"
@@ -429,7 +429,7 @@
             <!-- The drawer search is the search window: while the field
                  holds a query this list - the search controller's results -
                  stands in for the drawer's own. -->
-            <com.supernova.launcher.ui.EdgeFadeRecyclerView
+            <com.jwlei.nebula.ui.EdgeFadeRecyclerView
                 android:id="@+id/drawerSearchResults"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -438,7 +438,7 @@
 
             <!-- The fast scrollbar: the visible 32dp of its 58dp scroller,
                  which hangs 26dp past the list's edge. -->
-            <com.supernova.launcher.ui.FastScrollerView
+            <com.jwlei.nebula.ui.FastScrollerView
                 android:id="@+id/drawerFastScroller"
                 android:layout_width="32dp"
                 android:layout_height="match_parent"
@@ -450,7 +450,7 @@
                  (AlphabetScrollerView). Wider than the 32dp it takes touches
                  on, for the wave that swells out over the list and the
                  letter's circle beside it. -->
-            <com.supernova.launcher.ui.AlphabetScrollerView
+            <com.jwlei.nebula.ui.AlphabetScrollerView
                 android:id="@+id/drawerAlphabetScroller"
                 android:layout_width="132dp"
                 android:layout_height="match_parent"
@@ -490,7 +490,7 @@
          frontmost drop candidate for its WHOLE bounds, so a full-width padded
          bar silently ate every drop in the top strip that missed a pill
          (margin positions the bar without growing its droppable area). -->
-    <com.supernova.launcher.ui.LabelRow
+    <com.jwlei.nebula.ui.LabelRow
         android:id="@+id/dropTargetBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -549,7 +549,7 @@
             android:text="@string/uninstall"
             android:textColor="@android:color/white"
             android:textSize="@dimen/text_caption" />
-    </com.supernova.launcher.ui.LabelRow>
+    </com.jwlei.nebula.ui.LabelRow>
 
     <!-- Global search overlay: stub-lazy so cold start pays nothing; its
          inflated root out-elevates the drawer sheet (12dp). -->
@@ -702,7 +702,7 @@
     <!-- Own drag layer: the picked-up item's picture rides here, above every
          sheet and bar. Touches pass through; the activity routes the drag
          gesture to it directly. -->
-    <com.supernova.launcher.ui.DragLayer
+    <com.jwlei.nebula.ui.DragLayer
         android:id="@+id/dragLayer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

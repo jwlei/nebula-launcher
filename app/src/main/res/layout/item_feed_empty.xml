@@ -95,7 +95,7 @@
         android:text="@string/feed_ready_made"
         android:textSize="@dimen/text_secondary" />
 
-    <com.supernova.launcher.ui.FlowLayout
+    <com.jwlei.nebula.ui.FlowLayout
         android:id="@+id/feedEmptyReady"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

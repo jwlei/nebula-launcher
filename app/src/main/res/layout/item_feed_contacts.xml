@@ -14,7 +14,7 @@
 
     <!-- Circular photo/letter tiles are added programmatically (<= 8).
          Nebula: they wrap onto a second line rather than run off the card. -->
-    <com.supernova.launcher.ui.FlowLayout
+    <com.jwlei.nebula.ui.FlowLayout
         android:id="@+id/contactsRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -132,7 +132,7 @@
                  status bar and 14dp over the bar (8dp above and under them
                  is their own padding, where their line is, and 6dp the
                  bar's own, which it keeps once pinned). -->
-            <com.supernova.launcher.ui.settings.SettingsTabTitles
+            <com.jwlei.nebula.ui.settings.SettingsTabTitles
                 android:id="@+id/settingsTabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -149,7 +149,7 @@
                     android:id="@+id/tabStyle"
                     style="@style/Widget.Supernova.SettingsTitle"
                     android:text="@string/style_tab" />
-            </com.supernova.launcher.ui.settings.SettingsTabTitles>
+            </com.jwlei.nebula.ui.settings.SettingsTabTitles>
 
             <!-- Pinned preview: section screens park their live
                  preview here, over the list, on a card of its own 8dp under the toolbar, in the cards'
@@ -165,7 +165,7 @@
                 android:paddingTop="@dimen/space_sm"
                 android:visibility="gone">
 
-                <com.supernova.launcher.ui.settings.preview.PreviewPane
+                <com.jwlei.nebula.ui.settings.preview.PreviewPane
                     android:id="@+id/previewPane"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

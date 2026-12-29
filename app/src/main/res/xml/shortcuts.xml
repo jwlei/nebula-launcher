@@ -14,7 +14,7 @@
         android:shortcutShortLabel="@string/action_open_search">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_SEARCH"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -24,7 +24,7 @@
         android:shortcutShortLabel="@string/action_index_search">
         <intent
             android:action="com.jwlei.nebula.action.INDEX_SEARCH"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -34,7 +34,7 @@
         android:shortcutShortLabel="@string/action_open_drawer">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_DRAWER"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -44,7 +44,7 @@
         android:shortcutShortLabel="@string/action_open_the_feed">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_FEED"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -54,7 +54,7 @@
         android:shortcutShortLabel="@string/action_open_notifications">
         <intent
             android:action="com.jwlei.nebula.action.EXPAND_NOTIFICATIONS"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -64,7 +64,7 @@
         android:shortcutShortLabel="@string/action_quick_settings">
         <intent
             android:action="com.jwlei.nebula.action.QUICK_SETTINGS"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -74,7 +74,7 @@
         android:shortcutShortLabel="@string/action_recents">
         <intent
             android:action="com.jwlei.nebula.action.RECENTS"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -84,7 +84,7 @@
         android:shortcutShortLabel="@string/action_default_page">
         <intent
             android:action="com.jwlei.nebula.action.DEFAULT_PAGE"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -94,7 +94,7 @@
         android:shortcutShortLabel="@string/page_overview">
         <intent
             android:action="com.jwlei.nebula.action.DESKTOP_PREVIEWS"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -104,7 +104,7 @@
         android:shortcutShortLabel="@string/action_open_settings">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_SETTINGS"
-            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetClass="com.jwlei.nebula.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
 </shortcuts>

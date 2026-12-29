@@ -1,0 +1,56 @@
+package com.jwlei.nebula.ui.settings
+
+import android.content.Context
+import android.view.View
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.LauncherViewModel
+
+// Nebula: the page for one thing on the home screen, opened from its own
+// menu: one folder (FolderStylePage) or one widget (WidgetStylePage). Its
+// section joins the catalogue's while it is open, kept out of search and the
+// main list; the page menu's reset is its own, and its preview draws it.
+internal interface ItemPage {
+    val section: SettingsSection
+
+    // The toolbar's title: "Folders · Work", "Widgets · Clock".
+    fun title(): String
+
+    // What the preview draws, from the committed prefs.
+    fun shown(prefs: LauncherPrefs): LauncherPrefs
+
+    fun offerReset(anchor: View)
+
+    // For the intent that opens it and the state a recreate keeps.
+    fun key(): String
+
+    // Nebula: the widget its preview shows in place of the sample; none
+    // but on a widget's page.
+    val widget: com.jwlei.nebula.ui.settings.preview.ShownWidget? get() = null
+
+    // Nebula: the same for a folder's page, the folder as it is now.
+    fun folder(): com.jwlei.nebula.ui.settings.preview.ShownFolder? = null
+
+    // Nebula: Settings is in front again, maybe back from a system screen
+    // that gave an access the page asked for.
+    fun resumed() = Unit
+
+    // What SettingsActivity hands a page: refresh shows the rows and the
+    // preview again after a change kept outside the prefs (a widget's look).
+    class Host(
+        val context: Context,
+        val viewModel: LauncherViewModel,
+        val actions: SettingsCatalogue.Actions,
+        val resets: SettingsResets,
+        val refresh: () -> Unit
+    )
+
+    companion object {
+        // The page a key names, null for none or one of no page.
+        fun of(key: String?, host: Host): ItemPage? {
+            WidgetTarget.fromKey(key)?.let { return WidgetStylePage(host, it) }
+            return FolderTarget.fromKey(key)?.let {
+                FolderStylePage(host.context, host.viewModel, host.actions, it, host.resets)
+            }
+        }
+    }
+}

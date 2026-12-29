@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <receiver
-            android:name="com.supernova.launcher.fixture.ConfigurableWidget"
+            android:name="com.jwlei.nebula.fixture.ConfigurableWidget"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -11,7 +11,7 @@
                 android:resource="@xml/configurable_widget" />
         </receiver>
         <activity
-            android:name="com.supernova.launcher.fixture.ConfigureWidgetActivity"
+            android:name="com.jwlei.nebula.fixture.ConfigureWidgetActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />

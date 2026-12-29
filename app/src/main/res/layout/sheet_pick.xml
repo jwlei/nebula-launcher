@@ -29,7 +29,7 @@
     </androidx.core.widget.NestedScrollView>
 
     <!-- The Edit sheets' button bar: Cancel, then the one filled button. -->
-    <com.supernova.launcher.ui.SheetButtonRow
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:id="@+id/pickButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -49,5 +49,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/save" />
-    </com.supernova.launcher.ui.SheetButtonRow>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

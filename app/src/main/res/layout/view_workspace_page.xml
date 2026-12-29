@@ -12,17 +12,17 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <com.supernova.launcher.ui.DragDotsView
+    <com.jwlei.nebula.ui.DragDotsView
         android:id="@+id/dragDots"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <com.supernova.launcher.ui.WorkspaceCanvas
+    <com.jwlei.nebula.ui.WorkspaceCanvas
         android:id="@+id/workspaceCanvas"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <com.supernova.launcher.ui.DropFrameView
+    <com.jwlei.nebula.ui.DropFrameView
         android:id="@+id/dropFrame"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

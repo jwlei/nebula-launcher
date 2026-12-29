@@ -100,7 +100,7 @@
             android:paddingHorizontal="@dimen/space_sm"
             android:paddingVertical="@dimen/space_ms">
 
-            <com.supernova.launcher.ui.settings.BarHeader
+            <com.jwlei.nebula.ui.settings.BarHeader
                 android:id="@+id/labelSizeHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -122,7 +122,7 @@
                     android:layout_marginEnd="44dp"
                     android:textColor="@color/settingsTextSecondary"
                     android:textSize="@dimen/text_secondary" />
-            </com.supernova.launcher.ui.settings.BarHeader>
+            </com.jwlei.nebula.ui.settings.BarHeader>
 
             <LinearLayout
                 android:layout_width="match_parent"

@@ -6,7 +6,7 @@
      Nebula: no padding at the sides, so a label has its cell's width less its
      own padding. What keeps an icon off its cell's sides is its size
      (WorkspaceCanvas.IconFit). -->
-<com.supernova.launcher.ui.IconTileLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.jwlei.nebula.ui.IconTileLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:foreground="@drawable/focus_icon"
@@ -16,7 +16,7 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <com.supernova.launcher.ui.TileIconView
+    <com.jwlei.nebula.ui.TileIconView
         android:id="@+id/icon"
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -24,7 +24,7 @@
         android:scaleType="fitCenter"
         android:src="@drawable/ic_supernova" />
 
-    <com.supernova.launcher.ui.FadingTextView
+    <com.jwlei.nebula.ui.FadingTextView
         android:id="@+id/label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -34,4 +34,4 @@
         android:maxLines="2"
         android:textColor="@color/onWallpaper"
         android:textSize="@dimen/text_caption" />
-</com.supernova.launcher.ui.IconTileLayout>
+</com.jwlei.nebula.ui.IconTileLayout>

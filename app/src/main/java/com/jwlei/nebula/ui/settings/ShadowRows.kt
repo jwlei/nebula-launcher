@@ -1,0 +1,155 @@
+package com.jwlei.nebula.ui.settings
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.jwlei.nebula.R
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.theme.ShadowCast
+import com.jwlei.nebula.ui.theme.ShadowDirection
+import com.jwlei.nebula.ui.theme.ShadowPart
+import com.jwlei.nebula.ui.theme.StyleConfig
+import com.jwlei.nebula.ui.theme.SurfaceBorder
+import com.jwlei.nebula.ui.theme.SurfaceId
+import com.jwlei.nebula.ui.theme.SurfaceShadow
+import com.jwlei.nebula.ui.theme.SurfaceShadows
+import com.jwlei.nebula.ui.theme.ThemeDefaults
+import com.jwlei.nebula.ui.theme.directed
+import com.jwlei.nebula.ui.theme.shadowOf
+import com.jwlei.nebula.ui.theme.shadowSwitched
+import com.jwlei.nebula.ui.theme.withShadow
+import com.jwlei.nebula.widget.WidgetShadow
+
+// Nebula: the rows for a surface's own shadow (SurfaceShadow) on its page, a
+// group of the template's (SurfaceTemplate.shadow): a switch, with the
+// shadow's colour (its opacity how dark), strength and direction folded under
+// it while it is on. Kept in StyleConfig.shadows, so they work whether the
+// surface has its own style or follows one, as the border rows do; each row's
+// reset takes its part back to the surface's default.
+internal class ShadowRows(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val pickChoice: (Choice) -> Unit
+) {
+
+    // hidden: why the surface has nothing to cast a shadow from now (no
+    // background, a see-through bar), which hides the whole group.
+    fun rows(
+        surface: SurfaceId,
+        color: BorderSettings.ColorRow,
+        hidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { null }
+    ): List<SettingItem> {
+        require(surface in SurfaceShadows.SURFACES) { "No shadow for $surface" }
+        val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
+            needsOn(shadowTitle(surface), cast(prefs, surface) == null)
+        }
+        // A faded border leaves no edge to cast one from (BackdropDrawable).
+        val gone: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
+            hidden(prefs) ?: dependsOn(
+                R.string.border_type,
+                SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
+            )
+        }
+        return listOf(
+            toggle(surface).hiddenWhen(gone),
+            colorRow(surface, color).hiddenWhen(gone).hiddenWhen(off).nested(),
+            strength(surface).hiddenWhen(gone).hiddenWhen(off).nested(),
+            direction(surface).hiddenWhen(gone).hiddenWhen(off).nested()
+        )
+    }
+
+    private fun toggle(surface: SurfaceId): SettingItem = SettingItem.Toggle(
+        shadowTitle(surface),
+        get = { cast(it, surface) != null },
+        set = { on ->
+            val prefs = viewModel.state.value.prefs
+            edit(surface) { shadowSwitched(surface, on) { SurfaceShadows.builtIn(prefs, it) } }
+        }
+    ).layered(surface, ShadowPart.ON)
+
+    // Default: the widget shadows' dark grey, as drawn with none picked.
+    private fun colorRow(surface: SurfaceId, color: BorderSettings.ColorRow): SettingItem = color.build(
+        R.string.widget_look_shadow_color,
+        { layer(it, surface)?.color.orEmpty() },
+        WidgetShadow().argb()
+    ) { hex -> edit(surface) { it.copy(color = hex.ifEmpty { null }) } }.layered(surface, ShadowPart.COLOR)
+
+    private fun strength(surface: SurfaceId): SettingItem = SettingItem.Slider(
+        R.string.label_shadow_strength, min = 1, max = WidgetShadow.MAX,
+        get = { cast(it, surface)?.look?.strength ?: SurfaceShadows.defaultStrength(surface) },
+        set = { v -> edit(surface) { it.copy(strength = v) } },
+        display = { context.getString(R.string.opacity_percent, it) },
+        preview = { prefs, v -> withStrength(prefs, surface, v) }
+    ).layered(surface, ShadowPart.STRENGTH)
+
+    // The way it falls: down as a lift's does, to a side or a corner, or
+    // the same all round.
+    private fun direction(surface: SurfaceId): SettingItem {
+        fun now(prefs: LauncherPrefs) = cast(prefs, surface)?.direction ?: ShadowDirection.DOWN
+        return SettingItem.Row(
+            R.string.shadow_direction,
+            subtitle = { context.getString(directionLabel(now(it))) },
+            onClick = {
+                pickChoice(
+                    directionChoice(context, now(viewModel.state.value.prefs)) { way ->
+                        edit(surface) { directed(surface, it, way) }
+                    }
+                )
+            }
+        ).layered(surface, ShadowPart.DIRECTION)
+    }
+
+    // A row's reset: its part of the shadow back to the snapshot's, none
+    // set in a theme's or a fresh install's: the surface's default again.
+    private fun SettingItem.layered(surface: SurfaceId, part: ShadowPart): SettingItem = resettable(
+        RowReset(
+            differs = { now, then -> part.of(layer(now, surface)) != part.of(layer(then, surface)) },
+            default = ThemeDefaults::onto,
+            apply = { then -> edit(surface) { part.copied(it, layer(then, surface)) } }
+        )
+    )
+
+    private fun edit(surface: SurfaceId, change: StyleConfig.(SurfaceShadow) -> SurfaceShadow) =
+        viewModel.editStyle { withShadow(surface, change(shadowOf(surface) ?: SurfaceShadow.NONE)) }
+
+    private fun withStrength(prefs: LauncherPrefs, surface: SurfaceId, strength: Int): LauncherPrefs =
+        prefs.withStyle {
+            withShadow(surface, (shadowOf(surface) ?: SurfaceShadow.NONE).copy(strength = strength))
+        }
+
+    private fun layer(prefs: LauncherPrefs, surface: SurfaceId): SurfaceShadow? =
+        StyleConfig.decode(prefs.styleConfig).shadowOf(surface)
+
+    private fun cast(prefs: LauncherPrefs, surface: SurfaceId): ShadowCast? = SurfaceShadows.of(prefs, surface)
+}
+
+// Nebula: the shadow switch's name, the home bar's as its old switch had it,
+// so a search for that still finds it (OldNames).
+@StringRes
+internal fun shadowTitle(surface: SurfaceId): Int =
+    if (surface == SurfaceId.SEARCH_BAR) R.string.search_bar_shadow_named else R.string.surface_shadow
+
+// Nebula: the ways a shadow falls, a surface's or a widget's, picked on a 3
+// by 3 grid that draws each way (CompassSheet).
+internal fun directionChoice(context: Context, now: ShadowDirection, onPick: (ShadowDirection) -> Unit): Choice {
+    val ways = ShadowDirection.COMPASS
+    return Choice(
+        R.string.shadow_direction,
+        ways.map { context.getString(directionLabel(it)) },
+        ways.indexOf(now),
+        onPick = { onPick(ways[it]) }
+    ).apply { compass = true }
+}
+
+@StringRes
+internal fun directionLabel(direction: ShadowDirection): Int = when (direction) {
+    ShadowDirection.DOWN -> R.string.shadow_direction_down
+    ShadowDirection.DOWN_RIGHT -> R.string.shadow_direction_down_right
+    ShadowDirection.RIGHT -> R.string.shadow_direction_right
+    ShadowDirection.UP_RIGHT -> R.string.shadow_direction_up_right
+    ShadowDirection.UP -> R.string.shadow_direction_up
+    ShadowDirection.UP_LEFT -> R.string.shadow_direction_up_left
+    ShadowDirection.LEFT -> R.string.shadow_direction_left
+    ShadowDirection.DOWN_LEFT -> R.string.shadow_direction_down_left
+    ShadowDirection.AROUND -> R.string.shadow_direction_around
+}

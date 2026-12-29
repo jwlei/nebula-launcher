@@ -1,0 +1,60 @@
+package com.jwlei.nebula.onboarding
+
+import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.LauncherPreferences
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.gesture.GestureAction
+import com.jwlei.nebula.gesture.HomeButtonAction
+import com.jwlei.nebula.ui.DrawerIndexButton
+import com.jwlei.nebula.ui.DrawerSearchRow
+import com.jwlei.nebula.ui.IndexInBar
+import com.jwlei.nebula.ui.settings.RowReset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// Nebula: the defaults of 18 December reach a new install through the first
+// run's start, and a phone set up before keeps what it had.
+class NewInstallDefaultsTest {
+
+    private val fresh = LauncherPrefs()
+    private val started = LauncherPreferences.applied(
+        fresh, OnboardingChoices.start(fresh, null, emptyMap(), DeviceProfile.PHONE)
+    )
+
+    @Test
+    fun homeOnTheHomeScreenGoesToTheDefaultPageAndOpensNothing() {
+        assertEquals(GestureAction.DEFAULT_PAGE, HomeButtonAction.effective(started.homeButtonAction).action)
+        assertTrue(started.homeButtonOnMainPage)
+    }
+
+    @Test
+    fun theDrawerOpensWithoutTheKeyboard() {
+        assertFalse(started.drawerAutoKeyboard)
+    }
+
+    @Test
+    fun theDrawerHasSearchByIndexInsideItsSearchBar() {
+        assertTrue(DrawerSearchRow.hasField(started))
+        assertTrue(DrawerSearchRow.hasIndex(started))
+        assertTrue(IndexInBar.inside(started))
+        assertEquals(DrawerIndexButton.OFF, IndexInBar.beside(started))
+        assertEquals(DrawerIndexButton.OFF, DrawerSearchRow.besideTabs(started))
+    }
+
+    @Test
+    fun aPhoneSetUpBeforeKeepsTheOldBehaviour() {
+        assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(fresh.homeButtonAction).action)
+        assertTrue(fresh.drawerAutoKeyboard)
+        assertFalse(DrawerSearchRow.hasIndex(fresh))
+    }
+
+    @Test
+    fun resetToDefaultGivesThemToo() {
+        val defaults = RowReset.fresh(DeviceProfile.PHONE)
+        assertEquals(NewInstallDefaults.homeAction, defaults.homeButtonAction)
+        assertFalse(defaults.drawerAutoKeyboard)
+        assertTrue(IndexInBar.inside(defaults))
+    }
+}

@@ -1,0 +1,40 @@
+package com.jwlei.nebula.ui
+
+import android.app.ActivityOptions
+import android.graphics.Rect
+import android.os.Bundle
+import android.view.View
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.modes.HomeScreens
+
+// Nebula: the "Open from icon" switch under App animation. On, Adaptive icon
+// grows the app out of the icon tapped at once, and the icon settles in its
+// place on the way back (AppReturn). Off, the icon lifts to the middle of the
+// screen, the app grows from where it got to, and nothing plays on the
+// return. Kept in HomeScreens, as LauncherPrefs has no room.
+internal object OpenFromIcon {
+
+    fun isOn(prefs: LauncherPrefs): Boolean = HomeScreens.of(prefs).openFromIcon
+
+    fun with(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
+        HomeScreens.edited(prefs) { copy(openFromIcon = on) }
+
+    // Whether the switch does anything: the other styles have no icon of
+    // their own to open from or settle.
+    fun applies(prefs: LauncherPrefs): Boolean = prefs.launchAnimation == LaunchAnimation.ADAPTIVE_ICON
+
+    // Whether an app opened now, and its return, are tied to its icon.
+    fun plays(prefs: LauncherPrefs): Boolean = Animations.enabled(prefs) && applies(prefs) && isOn(prefs)
+
+    // A search result's press ripple would stay behind as a gray tile where
+    // the lifted icon was.
+    fun endPress(item: View) {
+        item.isPressed = false
+        item.jumpDrawablesToCurrentState()
+    }
+
+    // Off: the app grows from where the lifted icon got to, in the root's
+    // coordinates (LaunchPrelude.liftIcon's hand-off).
+    fun fromLifted(root: View, lifted: Rect): Bundle =
+        ActivityOptions.makeScaleUpAnimation(root, lifted.left, lifted.top, lifted.width(), lifted.height()).toBundle()
+}

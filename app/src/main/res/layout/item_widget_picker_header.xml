@@ -32,7 +32,7 @@
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical">
 
-        <com.supernova.launcher.ui.FadingTextView
+        <com.jwlei.nebula.ui.FadingTextView
             android:id="@+id/headerLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

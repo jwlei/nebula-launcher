@@ -1,0 +1,212 @@
+package com.jwlei.nebula
+
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.os.SystemClock
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerGroup
+import com.jwlei.nebula.data.DrawerShortcuts
+import com.jwlei.nebula.data.ItemType
+import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.supernovaStore
+import com.jwlei.nebula.fixture.HomeApp
+import com.jwlei.nebula.gesture.GestureAction
+import com.jwlei.nebula.gesture.GestureBinding
+import com.jwlei.nebula.ui.DrawerSort
+import com.jwlei.nebula.ui.DrawerStyle
+import com.jwlei.nebula.ui.DrawerTabBar
+import com.jwlei.nebula.ui.ExternalActions
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Nebula: a shortcut an app asks to add, as a browser does for a website, goes
+// in the drawer's list, opens from it, and leaves it for the home screen's or
+// for good (#34). The app here is Nebula itself. Changes the settings and puts
+// them back, as PageSwipeTest does; run it the way SmokeTest's header says.
+@RunWith(AndroidJUnit4::class)
+class DrawerShortcutTest {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val context = instrumentation.targetContext
+    private val preferences = context.appGraph.preferences
+    private lateinit var storeBefore: Preferences
+
+    @get:Rule
+    val homeApp = HomeApp()
+
+    @Before
+    fun askToAddOne() {
+        runBlocking {
+            storeBefore = context.supernovaStore.data.first()
+            preferences.set(Pref.drawerStyle, DrawerStyle.entries.first { it != DrawerStyle.PAGED_GRID })
+            preferences.set(Pref.drawerSort, DrawerSort.ALPHA)
+            preferences.set(Pref.drawerFrequentRow, false)
+            preferences.set(Pref.drawerAutoKeyboard, false)
+            preferences.set(Pref.drawerGroups, emptySet())
+            preferences.set(Pref.smartFolders, false)
+            preferences.set(Pref.drawerExtras, DrawerExtras().encode())
+            preferences.set(Pref.badges, true)
+            preferences.set(Pref.desktopLocked, false)
+        }
+        home()
+        addToDrawer(ID, NAME)
+        waitFor { shortcuts().size == 1 }
+        openDrawer()
+    }
+
+    private fun addToDrawer(id: String, name: String) {
+        val shortcut = ShortcutInfo.Builder(context, id)
+            .setShortLabel(name)
+            .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
+            .setIntent(Intent(context, SettingsActivity::class.java).setAction(Intent.ACTION_VIEW))
+            .build()
+        instrumentation.runOnMainSync {
+            context.getSystemService(ShortcutManager::class.java).requestPinShortcut(shortcut, null)
+        }
+        click(By.text(context.getString(R.string.settings_section_drawer)))
+    }
+
+    @After
+    fun putTheSettingsBack() {
+        device.pressHome()
+        runBlocking {
+            context.supernovaStore.edit { store ->
+                store.clear()
+                store += storeBefore
+            }
+        }
+    }
+
+    @Test
+    fun itIsListedAndOpens() {
+        find(By.text(NAME)).click()
+        assertNotNull(
+            "didn't open", device.wait(Until.findObject(By.res(context.packageName, "settingsRecycler")), START_MS)
+        )
+    }
+
+    @Test
+    fun itHasTheDotOfANewAppUntilItIsOpened() {
+        find(By.desc(context.getString(R.string.a11y_new_app, NAME))).click()
+        find(By.res(context.packageName, "settingsRecycler"))
+        openDrawer()
+        find(By.desc(NAME))
+    }
+
+    @Test
+    fun withBothLocksOnItIsStillOfferedAndGoesWhereNewAppsGo() {
+        val tab = DrawerGroup("Sites", emptySet(), id = "sites")
+        runBlocking {
+            preferences.set(Pref.desktopLocked, true)
+            preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
+            preferences.set(Pref.drawerGroups, setOf(tab.encode()))
+            preferences.updateDrawerExtras { it.copy(locked = true, newAppsTo = tab.id) }
+        }
+        home()
+        addToDrawer("$ID&second", "Aab site")
+        waitFor { shortcuts().size == 2 }
+        waitFor { members().singleOrNull()?.let(DrawerShortcuts::isKey) == true }
+        openDrawer()
+        find(By.desc(context.getString(R.string.a11y_new_app, "Sites"))).click()
+        find(By.text("Aab site")).click()
+        find(By.res(context.packageName, "settingsRecycler"))
+        openDrawer()
+        find(By.desc("Sites"))
+    }
+
+    private fun members() =
+        runBlocking { preferences.snapshot() }.drawerGroups.mapNotNull(DrawerGroup::decode).single().members
+
+    @Test
+    fun itsMenuTakesItOutAgain() {
+        hold(find(By.text(NAME)))
+        find(By.text(context.getString(R.string.edit)))
+        assertNull("Uninstall on a shortcut", device.findObject(By.text(context.getString(R.string.uninstall))))
+        click(By.text(context.getString(R.string.remove)))
+        waitFor { shortcuts().isEmpty() }
+        device.wait(Until.gone(By.text(NAME)), WAIT_MS)
+        assertNull("still listed", device.findObject(By.text(NAME)))
+    }
+
+    @Test
+    fun onTheHomeScreenItIsAShortcutAndMovesBack() {
+        hold(find(By.text(NAME)))
+        click(By.text(context.getString(R.string.add_to)))
+        click(By.text(context.getString(R.string.add_to_home_short)))
+        waitFor { placed().size == 1 }
+        val item = placed().single()
+        assertEquals(ItemType.SHORTCUT, item.itemType)
+        assertNotNull("no picture", item.iconBase64)
+
+        runBlocking { preferences.set(Pref.drawerExtras, DrawerExtras().encode()) }
+        hold(find(By.text(NAME)))
+        click(By.text(context.getString(R.string.move_to_drawer)))
+        waitFor { placed().isEmpty() && shortcuts().size == 1 }
+    }
+
+    private fun shortcuts() = DrawerExtras.of(runBlocking { preferences.snapshot() }).shortcuts
+
+    private fun placed() =
+        runBlocking { context.appGraph.repository.modelFlow.first() }.items.filter { it.shortcutId == ID }
+
+    private fun home() {
+        context.startActivity(
+            Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        find(By.res(context.packageName, "workspacePager"))
+    }
+
+    private fun openDrawer() {
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        find(By.res(context.packageName, "drawerSheet"))
+        device.waitForIdle()
+    }
+
+    private fun hold(what: UiObject2) {
+        val at = what.visibleCenter
+        device.swipe(at.x, at.y, at.x, at.y, HOLD_STEPS)
+    }
+
+    private fun click(what: androidx.test.uiautomator.BySelector) = find(what).click()
+
+    private fun find(what: androidx.test.uiautomator.BySelector): UiObject2 =
+        checkNotNull(device.wait(Until.findObject(what), START_MS)) { "no $what" }
+
+    private fun waitFor(holds: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        while (!holds()) {
+            check(SystemClock.uptimeMillis() < deadline) { "it never came" }
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    private companion object {
+        // First in the list, so it is in view.
+        const val NAME = "Aaa site"
+        const val ID = "https://example.org/a b?x=1,2"
+        const val WAIT_MS = 5_000L
+        const val START_MS = 15_000L
+        const val POLL_MS = 50L
+        const val HOLD_STEPS = 200
+    }
+}

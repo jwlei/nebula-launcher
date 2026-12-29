@@ -36,7 +36,7 @@
         android:textColor="@color/textSecondary"
         android:textSize="@dimen/text_secondary" />
 
-    <com.supernova.launcher.ui.SegmentGroup
+    <com.jwlei.nebula.ui.SegmentGroup
         android:id="@+id/smartKind"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -60,7 +60,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/group_tabs_header" />
-    </com.supernova.launcher.ui.SegmentGroup>
+    </com.jwlei.nebula.ui.SegmentGroup>
 
     <!-- What the kind chosen does with its apps, or that tabs don't show. -->
     <TextView
@@ -106,7 +106,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.supernova.launcher.ui.SheetButtonRow
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
@@ -125,5 +125,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:ignore="ButtonStyle" />
-    </com.supernova.launcher.ui.SheetButtonRow>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>
