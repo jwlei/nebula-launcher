@@ -53,13 +53,14 @@ open class PrefWrite<T : Any>(val spec: PrefSpec<T>, val value: T) {
     internal open fun into(target: MutablePreferences) = spec.write(target, value)
 }
 
-// A setting as it is stored. It fills the LauncherPrefs field named after
-// its key ("grid_rows" is gridRows), and its default is that field's own.
+// A setting as it is stored. It fills the field named after its key
+// ("grid_rows" is gridRows) in one of LauncherPrefs' groups, and its default
+// is that field's own.
 sealed class PrefSpec<T : Any> {
 
     abstract val key: Preferences.Key<*>
 
-    // The LauncherPrefs field this setting fills.
+    // The field this setting fills. No two groups have one of the same name.
     val field: String by lazy {
         key.name.split('_').let { words ->
             words.first() + words.drop(1).joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
@@ -121,8 +122,8 @@ class ChoicePref<E : Enum<E>> internal constructor(
     }
 }
 
-// Every setting, once. A new one is a field in LauncherPrefs (with its
-// default) and a line here; reading, backup, restore, reset and
+// Every setting, once. A new one is a field in its group (PrefGroups.kt, with
+// its default) and a line here; reading, backup, restore, reset and
 // LauncherPreferences.set all follow from the two. The key strings are the
 // stored format: renaming one orphans what users have saved under it.
 object Pref {
@@ -453,16 +454,16 @@ object Pref {
 
 // LauncherPrefs to and from the store, field by field through its own
 // serializer, so no setting is listed again here: a stored key fills its
-// field, and a field with nothing stored keeps the default LauncherPrefs
-// declares.
+// field, and a field with nothing stored keeps the default its group
+// declares. The store knows nothing of the groups.
 @OptIn(ExperimentalSerializationApi::class)
 object PrefStoreFormat {
 
     fun read(values: Preferences): LauncherPrefs =
-        LauncherPrefs.serializer().deserialize(Reader(values))
+        LauncherPrefs.generatedSerializer().deserialize(Reader(values))
 
     fun write(target: MutablePreferences, prefs: LauncherPrefs) {
-        LauncherPrefs.serializer().serialize(Writer(target), prefs)
+        LauncherPrefs.generatedSerializer().serialize(Writer(target), prefs)
     }
 
     private class Reader(private val values: Preferences) : AbstractDecoder() {
@@ -470,11 +471,16 @@ object PrefStoreFormat {
         private var index = -1
         private var current: Any? = null
 
-        // Only the fields the store holds: the rest keep their defaults.
+        // Each group is gone through on its own.
+        override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder = Reader(values)
+
+        // Every group, and only the fields the store holds: the rest keep
+        // their defaults.
         override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
             while (++index < descriptor.elementsCount) {
-                current = Pref.forField(descriptor.getElementName(index))?.stored(values) ?: continue
-                return index
+                val group = descriptor.isGroup(index)
+                current = if (group) null else Pref.forField(descriptor.getElementName(index))?.stored(values)
+                if (group || current != null) return index
             }
             return CompositeDecoder.DECODE_DONE
         }
@@ -486,7 +492,7 @@ object PrefStoreFormat {
         // decodeString.
         @Suppress("UNCHECKED_CAST")
         override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T {
-            val value = decodeValue()
+            val value = current
             return if (value is Set<*>) value as T else deserializer.deserialize(this)
         }
     }
@@ -500,8 +506,9 @@ object PrefStoreFormat {
         override fun shouldEncodeElementDefault(descriptor: SerialDescriptor, index: Int): Boolean = true
 
         override fun encodeElement(descriptor: SerialDescriptor, index: Int): Boolean {
+            if (descriptor.isGroup(index)) return true
             spec = checkNotNull(Pref.forField(descriptor.getElementName(index))) {
-                "LauncherPrefs.${descriptor.getElementName(index)} has no line in Pref"
+                "${descriptor.getElementName(index)} in LauncherPrefs has no line in Pref"
             }
             return true
         }

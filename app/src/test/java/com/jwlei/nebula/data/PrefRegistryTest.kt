@@ -22,14 +22,33 @@ import org.junit.Test
 // what installs in the field already have on disk.
 class PrefRegistryTest {
 
-    private val fields: List<String> =
-        LauncherPrefs.serializer().descriptor.let { d -> (0 until d.elementsCount).map(d::getElementName) }
-
     @Test
     fun `every LauncherPrefs field has one line in Pref`() {
+        val fields = PrefFields.all
         val registered = Pref.all.map { it.field }
         assertEquals("a setting listed twice", registered.size, registered.toSet().size)
+        assertEquals("a field of one name in two groups", fields.size, fields.toSet().size)
         assertEquals(fields.toSet(), registered.toSet())
+    }
+
+    // Nebula: a renamed key or a changed type loses what everyone stored, and
+    // a changed default changes the setup of everyone who never chose.
+    @Test
+    fun `every setting keeps its key, its type and its default`() {
+        val defaults = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, LauncherPrefs()) }
+        val now = Pref.all.map { spec ->
+            when (val value = checkNotNull(defaults[spec.key]) { "${spec.field} wasn't written" }) {
+                is String -> "${spec.key.name} String = \"$value\""
+                is Set<*> -> "${spec.key.name} Set = $value"
+                else -> "${spec.key.name} ${value.javaClass.kotlin.simpleName} = $value"
+            }
+        }
+        val listed = checkNotNull(javaClass.getResource("/stored-prefs.txt")).readText()
+            .lines().filter { it.isNotBlank() && !it.startsWith("#") }
+        assertEquals(
+            "Gone or changed: see the top of stored-prefs.txt", "", (listed - now.toSet()).joinToString("\n")
+        )
+        assertEquals("New: add these lines to stored-prefs.txt", "", (now - listed.toSet()).joinToString("\n"))
     }
 
     @Test

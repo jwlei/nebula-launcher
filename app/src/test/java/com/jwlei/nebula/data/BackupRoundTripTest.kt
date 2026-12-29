@@ -26,10 +26,12 @@ import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.theme.PaletteSourceMode
 import com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
-import kotlin.reflect.full.primaryConstructor
 
 // Guards the bug class where a preference exists but silently falls out of
 // backup/restore: the payload must round-trip every field, and writeAll must
@@ -302,6 +304,32 @@ class BackupRoundTripTest {
         assertEquals(payload, decoded)
     }
 
+    // Nebula: settings-before-groups.json is the settings of a backup made
+    // before LauncherPrefs had groups, none of them at its default. They must
+    // all arrive, and a backup made now must hold them in the same way.
+    @Test
+    fun aBackupFromBeforeTheGroupsRestoresAndIsWrittenTheSame() {
+        val raw = checkNotNull(javaClass.getResource("/settings-before-groups.json")).readText()
+        val old = Json.parseToJsonElement(raw).jsonObject
+        assertEquals(old.keys, PrefFields.all.toSet())
+
+        val restored = json.decodeFromString(LauncherPrefs.serializer(), raw)
+        assertEquals(old, json.encodeToJsonElement(LauncherPrefs.serializer(), restored))
+        assertEquals(old, Json.parseToJsonElement(json.encodeToString(LauncherPrefs.serializer(), restored)))
+
+        val stored = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, restored) }
+        Pref.all.forEach { spec ->
+            val inBackup = old.getValue(spec.field)
+            val value = checkNotNull(stored[spec.key]) { "${spec.field} wasn't written" }
+            val expected = if (value is Set<*>) {
+                inBackup.jsonArray.map { it.jsonPrimitive.content }.toSet()
+            } else {
+                inBackup.jsonPrimitive.content
+            }
+            assertEquals(spec.field, expected, if (value is Set<*>) value else value.toString())
+        }
+    }
+
     // Nebula: a drawer opening this build doesn't know reads as the default,
     // as None does in a build from before it.
     @Test
@@ -432,7 +460,7 @@ class BackupRoundTripTest {
         val target = mutablePreferencesOf()
         LauncherPreferences.writeAll(target, nonDefaultPrefs())
 
-        val fieldCount = LauncherPrefs::class.primaryConstructor!!.parameters.size
+        val fieldCount = PrefFields.all.size
         assertEquals(
             "writeAll must persist exactly one key per LauncherPrefs field; " +
                 "a new pref was probably added without a writeAll line",

@@ -28,6 +28,8 @@ import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.theme.AccentColor
 import com.jwlei.nebula.ui.theme.PaletteSourceMode
 import com.jwlei.nebula.ui.theme.ThemeMode
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KeepGeneratedSerializer
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -241,7 +243,11 @@ data class HomeLayout(
     val defaultPage: Int = 0
 )
 
-@Serializable
+// Nebula: the settings, in groups by their page: one class can have no more
+// than 245 of them (PrefGroups.kt). A backup keeps them side by side (FlatPrefs).
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = FlatPrefs::class)
 data class LauncherPrefs(
     // Phone grid, 5 columns by 6 rows (see DeviceProfile).
     val gridRows: Int = 6,
