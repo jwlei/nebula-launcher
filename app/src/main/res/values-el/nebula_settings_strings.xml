@@ -284,7 +284,7 @@
     <string name="dock_padding_top">Επάνω εσωτερικό περιθώριο</string>
     <string name="dock_padding_bottom">Κάτω εσωτερικό περιθώριο</string>
     <string name="margin_bottom">Κάτω περιθώριο</string>
-    <string name="dock_bg_margin_side">Πλευρικό περιθώριο φόντου</string>
+    <string name="was_dock_bg_margin_side">Πλευρικό περιθώριο φόντου</string>
     <string name="dock_bg_padding_top">Επάνω εσωτερικό περιθώριο φόντου</string>
     <string name="dock_bg_padding_bottom">Κάτω εσωτερικό περιθώριο φόντου</string>
     <string name="surface_same_as_row">Ίδια εμφάνιση με</string>
@@ -873,10 +873,13 @@
     <string name="search_bar_dock_gap">Απόσταση από το Dock</string>
     <string name="search_bar_top_gap">Απόσταση από επάνω</string>
     <string name="search_bar_gap_keywords">απόσταση, κενό, διάστημα, περιθώριο, πιο κοντά, dock</string>
-    <string name="search_bar_bottom_gap">Απόσταση από κάτω</string>
+    <string name="was_search_bar_bottom_gap">Απόσταση από κάτω</string>
     <string name="drawer_bar_gap_keywords">απόσταση, κενό, διάστημα, περιθώριο, πιο κοντά</string>
+    <string name="bar_width">Πλάτος</string>
+    <string name="bar_width_keywords">πλάτος, φαρδύ, πιο φαρδύ, στενό, πιο στενό, μέγεθος, περιθώριο, εσωτερικό περιθώριο, άκρη της οθόνης</string>
     <string name="search_bar_height">Ύψος</string>
     <string name="search_bar_height_keywords">ύψος, πάχος, πιο λεπτή, πιο παχιά, ψηλότερη, μέγεθος, εσωτερικό περιθώριο, περιθώριο</string>
+    <string name="dock_height_keywords">ύψος, ψηλό, ψηλότερο, πιο λεπτό, πιο παχύ, μέγεθος, εσωτερικό περιθώριο, περιθώριο</string>
     <string name="search_bar_removed">Η γραμμή αναζήτησης απενεργοποιήθηκε</string>
     <string name="search_window_low">Παράθυρο πάνω από το πληκτρολόγιο</string>
     <string name="search_window_hint">Εμφάνιση του «Αναζήτηση» στο παράθυρο αναζήτησης</string>
@@ -923,6 +926,9 @@
     <string name="home_room_between">Χώρος μεταξύ Dock και αναζήτησης</string>
     <string name="home_room_below_dock">Χώρος κάτω από το Dock</string>
     <string name="home_room_below_bar">Χώρος κάτω από την αναζήτηση</string>
+    <string name="home_room_above_bar">Χώρος πάνω από την αναζήτηση</string>
+    <string name="drawer_room_top">Χώρος πάνω από τις εφαρμογές</string>
+    <string name="drawer_room_bottom">Χώρος κάτω από τις εφαρμογές</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
     <string name="drop_overlap">Απόθεση σε κατειλημμένη θέση</string>
     <string name="drop_overlap_none">Παραμερίζει το στοιχείο</string>

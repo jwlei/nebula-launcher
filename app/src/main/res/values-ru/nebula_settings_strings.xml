@@ -290,7 +290,7 @@
     <string name="dock_padding_top">Отступ сверху</string>
     <string name="dock_padding_bottom">Отступ снизу</string>
     <string name="margin_bottom">Внешний отступ снизу</string>
-    <string name="dock_bg_margin_side">Отступ фона сбоку</string>
+    <string name="was_dock_bg_margin_side">Отступ фона сбоку</string>
     <string name="dock_bg_padding_top">Отступ фона сверху</string>
     <string name="dock_bg_padding_bottom">Отступ фона снизу</string>
     <string name="surface_same_as_row">Вид как у</string>
@@ -891,10 +891,13 @@
     <string name="search_bar_dock_gap">Отступ от док-панели</string>
     <string name="search_bar_top_gap">Отступ сверху</string>
     <string name="search_bar_gap_keywords">расстояние, интервал, отступ, зазор, ближе, док-панель</string>
-    <string name="search_bar_bottom_gap">Отступ снизу</string>
+    <string name="was_search_bar_bottom_gap">Отступ снизу</string>
     <string name="drawer_bar_gap_keywords">расстояние, интервал, отступ, зазор, ближе</string>
+    <string name="bar_width">Ширина</string>
+    <string name="bar_width_keywords">ширина, широкий, шире, узкий, уже, размер, поля, внутренний отступ, край экрана</string>
     <string name="search_bar_height">Высота</string>
     <string name="search_bar_height_keywords">высота, толщина, тоньше, толще, выше, ниже, размер, внутренний отступ, поля</string>
+    <string name="dock_height_keywords">высота, высокий, выше, ниже, тоньше, толще, размер, внутренний отступ, поля</string>
     <string name="search_bar_removed">Строка поиска отключена</string>
     <string name="search_window_low">Окно над клавиатурой</string>
     <string name="search_window_hint">Надпись «Поиск» в окне поиска</string>
@@ -941,6 +944,9 @@
     <string name="home_room_between">Место между док-панелью и поиском</string>
     <string name="home_room_below_dock">Место под док-панелью</string>
     <string name="home_room_below_bar">Место под строкой поиска</string>
+    <string name="home_room_above_bar">Место над строкой поиска</string>
+    <string name="drawer_room_top">Место над приложениями</string>
+    <string name="drawer_room_bottom">Место под приложениями</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Размещение на занятом месте</string>
     <string name="drop_overlap_none">Сдвигает элемент</string>

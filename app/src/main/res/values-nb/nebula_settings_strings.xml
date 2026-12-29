@@ -296,7 +296,7 @@
     <string name="dock_padding_top">Toppavstand</string>
     <string name="dock_padding_bottom">Bunnavstand</string>
     <string name="margin_bottom">Bunnmarg</string>
-    <string name="dock_bg_margin_side">Sidemarg for bakgrunnen</string>
+    <string name="was_dock_bg_margin_side">Sidemarg for bakgrunnen</string>
     <string name="dock_bg_padding_top">Toppavstand i bakgrunnen</string>
     <string name="dock_bg_padding_bottom">Bunnavstand i bakgrunnen</string>
     <string name="surface_same_as_row">Samme utseende som</string>
@@ -889,10 +889,13 @@
     <string name="search_bar_dock_gap">Avstand fra dokken</string>
     <string name="search_bar_top_gap">Avstand fra toppen</string>
     <string name="search_bar_gap_keywords">avstand, mellomrom, luft, marg, nærmere, dokk</string>
-    <string name="search_bar_bottom_gap">Avstand fra bunnen</string>
+    <string name="was_search_bar_bottom_gap">Avstand fra bunnen</string>
     <string name="drawer_bar_gap_keywords">avstand, mellomrom, luft, marg, nærmere</string>
+    <string name="bar_width">Bredde</string>
+    <string name="bar_width_keywords">bredde, bred, bredere, smal, smalere, størrelse, marg, luft, skjermkant</string>
     <string name="search_bar_height">Høyde</string>
     <string name="search_bar_height_keywords">høyde, tykkelse, tynnere, tykkere, høyere, lavere, størrelse, luft, marg</string>
+    <string name="dock_height_keywords">høyde, høy, høyere, lavere, tynnere, tykkere, størrelse, luft, marg</string>
     <string name="search_bar_removed">Søkefeltet er slått av</string>
     <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>
@@ -945,6 +948,9 @@
     <string name="home_room_between">Avstand mellom dokk og søkefelt</string>
     <string name="home_room_below_dock">Avstand under dokken</string>
     <string name="home_room_below_bar">Avstand under søkefeltet</string>
+    <string name="home_room_above_bar">Avstand over søkefeltet</string>
+    <string name="drawer_room_top">Avstand over appene</string>
+    <string name="drawer_room_bottom">Avstand under appene</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">Slipp på en opptatt plass</string>
     <string name="drop_overlap_none">Flytter det unna</string>

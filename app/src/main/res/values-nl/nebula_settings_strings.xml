@@ -283,7 +283,7 @@
     <string name="dock_padding_top">Opvulling boven</string>
     <string name="dock_padding_bottom">Opvulling onder</string>
     <string name="margin_bottom">Marge onder</string>
-    <string name="dock_bg_margin_side">Zijmarge van achtergrond</string>
+    <string name="was_dock_bg_margin_side">Zijmarge van achtergrond</string>
     <string name="dock_bg_padding_top">Opvulling boven van achtergrond</string>
     <string name="dock_bg_padding_bottom">Opvulling onder van achtergrond</string>
     <string name="surface_same_as_row">Zelfde look als</string>
@@ -872,10 +872,13 @@
     <string name="search_bar_dock_gap">Afstand tot het dock</string>
     <string name="search_bar_top_gap">Afstand tot boven</string>
     <string name="search_bar_gap_keywords">afstand, ruimte, tussenruimte, marge, dichterbij, dock</string>
-    <string name="search_bar_bottom_gap">Afstand tot onder</string>
+    <string name="was_search_bar_bottom_gap">Afstand tot onder</string>
     <string name="drawer_bar_gap_keywords">afstand, ruimte, tussenruimte, marge, dichterbij</string>
+    <string name="bar_width">Breedte</string>
+    <string name="bar_width_keywords">breedte, breed, breder, smal, smaller, grootte, marge, opvulling, schermrand</string>
     <string name="search_bar_height">Hoogte</string>
     <string name="search_bar_height_keywords">hoogte, dikte, dunner, dikker, hoger, lager, grootte, opvulling, marge</string>
+    <string name="dock_height_keywords">hoogte, hoog, hoger, lager, dunner, dikker, grootte, opvulling, marge</string>
     <string name="search_bar_removed">Zoekbalk uitgezet</string>
     <string name="search_window_low">Venster boven het toetsenbord</string>
     <string name="search_window_hint">“Zoeken” tonen in het zoekvenster</string>
@@ -922,6 +925,9 @@
     <string name="home_room_between">Ruimte tussen dock en zoekbalk</string>
     <string name="home_room_below_dock">Ruimte onder het dock</string>
     <string name="home_room_below_bar">Ruimte onder de zoekbalk</string>
+    <string name="home_room_above_bar">Ruimte boven de zoekbalk</string>
+    <string name="drawer_room_top">Ruimte boven de apps</string>
+    <string name="drawer_room_bottom">Ruimte onder de apps</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
     <string name="drop_overlap">Neerzetten op een bezette plek</string>
     <string name="drop_overlap_none">Schuift het item opzij</string>

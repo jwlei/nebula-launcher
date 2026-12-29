@@ -287,7 +287,7 @@
     <string name="dock_padding_top">Marge intérieure du haut</string>
     <string name="dock_padding_bottom">Marge intérieure du bas</string>
     <string name="margin_bottom">Marge du bas</string>
-    <string name="dock_bg_margin_side">Marge latérale de l’arrière-plan</string>
+    <string name="was_dock_bg_margin_side">Marge latérale de l’arrière-plan</string>
     <string name="dock_bg_padding_top">Marge intérieure haute de l’arrière-plan</string>
     <string name="dock_bg_padding_bottom">Marge intérieure basse de l’arrière-plan</string>
     <string name="surface_same_as_row">Même apparence que</string>
@@ -882,10 +882,13 @@
     <string name="search_bar_dock_gap">Distance du dock</string>
     <string name="search_bar_top_gap">Distance du haut</string>
     <string name="search_bar_gap_keywords">distance, espace, écart, marge, plus près, rapprocher, dock</string>
-    <string name="search_bar_bottom_gap">Distance du bas</string>
+    <string name="was_search_bar_bottom_gap">Distance du bas</string>
     <string name="drawer_bar_gap_keywords">distance, espace, écart, marge, plus près, rapprocher</string>
+    <string name="bar_width">Largeur</string>
+    <string name="bar_width_keywords">largeur, large, plus large, étroit, plus étroit, taille, marge, marge intérieure, bord de l’écran</string>
     <string name="search_bar_height">Hauteur</string>
     <string name="search_bar_height_keywords">hauteur, épaisseur, plus fine, plus épaisse, plus haute, taille, marge intérieure, marge</string>
+    <string name="dock_height_keywords">hauteur, haut, plus haut, plus fin, plus épais, taille, marge intérieure, marge</string>
     <string name="search_bar_removed">Barre de recherche désactivée</string>
     <string name="search_window_low">Fenêtre au-dessus du clavier</string>
     <string name="search_window_hint">Afficher « Rechercher » dans la fenêtre de recherche</string>
@@ -932,6 +935,9 @@
     <string name="home_room_between">Espace entre dock et recherche</string>
     <string name="home_room_below_dock">Espace sous le dock</string>
     <string name="home_room_below_bar">Espace sous la barre de recherche</string>
+    <string name="home_room_above_bar">Espace au-dessus de la recherche</string>
+    <string name="drawer_room_top">Espace au-dessus des applis</string>
+    <string name="drawer_room_bottom">Espace sous les applis</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
     <string name="drop_overlap">Dépôt sur un emplacement occupé</string>
     <string name="drop_overlap_none">Décale l’élément</string>

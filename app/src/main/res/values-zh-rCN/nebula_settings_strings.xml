@@ -281,7 +281,7 @@
     <string name="dock_padding_top">顶部内边距</string>
     <string name="dock_padding_bottom">底部内边距</string>
     <string name="margin_bottom">底部外边距</string>
-    <string name="dock_bg_margin_side">背景左右外边距</string>
+    <string name="was_dock_bg_margin_side">背景左右外边距</string>
     <string name="dock_bg_padding_top">背景顶部内边距</string>
     <string name="dock_bg_padding_bottom">背景底部内边距</string>
     <string name="surface_same_as_row">外观相同于</string>
@@ -864,10 +864,13 @@
     <string name="search_bar_dock_gap">与 Dock 栏的距离</string>
     <string name="search_bar_top_gap">与顶部的距离</string>
     <string name="search_bar_gap_keywords">距离, 间距, 间隔, 边距, 靠近, dock</string>
-    <string name="search_bar_bottom_gap">与底部的距离</string>
+    <string name="was_search_bar_bottom_gap">与底部的距离</string>
     <string name="drawer_bar_gap_keywords">距离, 间距, 间隔, 边距, 靠近</string>
+    <string name="bar_width">宽度</string>
+    <string name="bar_width_keywords">宽度, 宽, 更宽, 窄, 更窄, 大小, 边距, 内边距, 屏幕边缘</string>
     <string name="search_bar_height">高度</string>
     <string name="search_bar_height_keywords">高度, 厚度, 粗细, 更薄, 更细, 更厚, 更高, 大小, 内边距, 边距</string>
+    <string name="dock_height_keywords">高度, 高, 更高, 更矮, 更薄, 更厚, 大小, 内边距, 边距</string>
     <string name="search_bar_removed">搜索栏已关闭</string>
     <string name="search_window_low">键盘上方的窗口</string>
     <string name="search_window_hint">在搜索窗口中显示“搜索”</string>
@@ -914,6 +917,9 @@
     <string name="home_room_between">Dock 栏与搜索栏的间距</string>
     <string name="home_room_below_dock">Dock 栏下方的边距</string>
     <string name="home_room_below_bar">搜索栏下方的边距</string>
+    <string name="home_room_above_bar">搜索栏上方的边距</string>
+    <string name="drawer_room_top">应用上方的边距</string>
+    <string name="drawer_room_bottom">应用下方的边距</string>
     <string name="drag_actions">拖动时显示操作</string>
     <string name="drop_overlap">放到已占用的位置</string>
     <string name="drop_overlap_none">移开原有项目</string>

@@ -281,7 +281,7 @@
     <string name="dock_padding_top">上の余白</string>
     <string name="dock_padding_bottom">下の余白</string>
     <string name="margin_bottom">外側の余白（下）</string>
-    <string name="dock_bg_margin_side">背景の外側の余白（左右）</string>
+    <string name="was_dock_bg_margin_side">背景の外側の余白（左右）</string>
     <string name="dock_bg_padding_top">背景の上の余白</string>
     <string name="dock_bg_padding_bottom">背景の下の余白</string>
     <string name="surface_same_as_row">外観を合わせる対象</string>
@@ -864,10 +864,13 @@
     <string name="search_bar_dock_gap">ドックとの間隔</string>
     <string name="search_bar_top_gap">上端との間隔</string>
     <string name="search_bar_gap_keywords">距離, 間隔, 隙間, 余白, 近づける, ドック</string>
-    <string name="search_bar_bottom_gap">下端との間隔</string>
+    <string name="was_search_bar_bottom_gap">下端との間隔</string>
     <string name="drawer_bar_gap_keywords">距離, 間隔, 隙間, 余白, 近づける</string>
+    <string name="bar_width">幅</string>
+    <string name="bar_width_keywords">幅, 広い, 広く, 狭い, 狭く, サイズ, 余白, 画面の端</string>
     <string name="search_bar_height">高さ</string>
     <string name="search_bar_height_keywords">高さ, 太さ, 厚さ, 細く, 薄く, 太く, 高く, サイズ, 余白</string>
+    <string name="dock_height_keywords">高さ, 高く, 低く, 薄く, 細く, 太く, サイズ, 余白</string>
     <string name="search_bar_removed">検索バーをオフにしました</string>
     <string name="search_window_low">キーボードの上のウィンドウ</string>
     <string name="search_window_hint">検索ウィンドウに「検索」と表示</string>
@@ -914,6 +917,9 @@
     <string name="home_room_between">ドックと検索バーの間隔</string>
     <string name="home_room_below_dock">ドックの下の余白</string>
     <string name="home_room_below_bar">検索バーの下の余白</string>
+    <string name="home_room_above_bar">検索バーの上の余白</string>
+    <string name="drawer_room_top">アプリの上の余白</string>
+    <string name="drawer_room_bottom">アプリの下の余白</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
     <string name="drop_overlap">アイテムがある場所へのドロップ</string>
     <string name="drop_overlap_none">よける</string>

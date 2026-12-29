@@ -289,7 +289,7 @@
     <string name="dock_padding_top">Horní odsazení</string>
     <string name="dock_padding_bottom">Dolní odsazení</string>
     <string name="margin_bottom">Dolní okraj</string>
-    <string name="dock_bg_margin_side">Boční okraj pozadí</string>
+    <string name="was_dock_bg_margin_side">Boční okraj pozadí</string>
     <string name="dock_bg_padding_top">Horní odsazení pozadí</string>
     <string name="dock_bg_padding_bottom">Dolní odsazení pozadí</string>
     <string name="surface_same_as_row">Stejný vzhled jako</string>
@@ -890,10 +890,13 @@
     <string name="search_bar_dock_gap">Vzdálenost od doku</string>
     <string name="search_bar_top_gap">Vzdálenost shora</string>
     <string name="search_bar_gap_keywords">vzdálenost, mezera, odstup, okraj, blíž, dok</string>
-    <string name="search_bar_bottom_gap">Vzdálenost zdola</string>
+    <string name="was_search_bar_bottom_gap">Vzdálenost zdola</string>
     <string name="drawer_bar_gap_keywords">vzdálenost, mezera, odstup, okraj, blíž</string>
+    <string name="bar_width">Šířka</string>
+    <string name="bar_width_keywords">šířka, široký, širší, úzký, užší, velikost, okraj, odsazení, kraj obrazovky</string>
     <string name="search_bar_height">Výška</string>
     <string name="search_bar_height_keywords">výška, tloušťka, tenčí, silnější, vyšší, nižší, velikost, odsazení, okraj</string>
+    <string name="dock_height_keywords">výška, vysoký, vyšší, nižší, tenčí, silnější, velikost, odsazení, okraj</string>
     <string name="search_bar_removed">Vyhledávací pole vypnuto</string>
     <string name="search_window_low">Okno nad klávesnicí</string>
     <string name="search_window_hint">Zobrazit „Hledat“ v okně vyhledávání</string>
@@ -940,6 +943,9 @@
     <string name="home_room_between">Místo mezi dokem a vyhledáváním</string>
     <string name="home_room_below_dock">Místo pod dokem</string>
     <string name="home_room_below_bar">Místo pod vyhledávacím polem</string>
+    <string name="home_room_above_bar">Místo nad vyhledávacím polem</string>
+    <string name="drawer_room_top">Místo nad aplikacemi</string>
+    <string name="drawer_room_bottom">Místo pod aplikacemi</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
     <string name="drop_overlap">Upuštění na obsazené místo</string>
     <string name="drop_overlap_none">Odsune položku stranou</string>

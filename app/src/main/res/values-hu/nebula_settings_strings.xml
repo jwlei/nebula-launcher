@@ -283,7 +283,7 @@
     <string name="dock_padding_top">Felső belső margó</string>
     <string name="dock_padding_bottom">Alsó belső margó</string>
     <string name="margin_bottom">Alsó margó</string>
-    <string name="dock_bg_margin_side">Háttér oldalsó margója</string>
+    <string name="was_dock_bg_margin_side">Háttér oldalsó margója</string>
     <string name="dock_bg_padding_top">Háttér felső belső margója</string>
     <string name="dock_bg_padding_bottom">Háttér alsó belső margója</string>
     <string name="surface_same_as_row">Azonos megjelenés ezzel</string>
@@ -872,10 +872,13 @@
     <string name="search_bar_dock_gap">Távolság a dokkolótól</string>
     <string name="search_bar_top_gap">Távolság felülről</string>
     <string name="search_bar_gap_keywords">távolság, térköz, hézag, margó, közelebb, dokkoló</string>
-    <string name="search_bar_bottom_gap">Távolság alulról</string>
+    <string name="was_search_bar_bottom_gap">Távolság alulról</string>
     <string name="drawer_bar_gap_keywords">távolság, térköz, hézag, margó, közelebb</string>
+    <string name="bar_width">Szélesség</string>
+    <string name="bar_width_keywords">szélesség, széles, szélesebb, keskeny, keskenyebb, méret, margó, belső margó, képernyő széle</string>
     <string name="search_bar_height">Magasság</string>
     <string name="search_bar_height_keywords">magasság, vastagság, vékonyabb, vastagabb, magasabb, méret, belső margó, margó</string>
+    <string name="dock_height_keywords">magasság, magas, magasabb, alacsonyabb, vékonyabb, vastagabb, méret, belső margó, margó</string>
     <string name="search_bar_removed">Keresősáv kikapcsolva</string>
     <string name="search_window_low">Ablak a billentyűzet felett</string>
     <string name="search_window_hint">„Keresés” felirat a keresőablakban</string>
@@ -922,6 +925,9 @@
     <string name="home_room_between">Dokkoló és keresősáv távolsága</string>
     <string name="home_room_below_dock">Távolság a dokkoló alatt</string>
     <string name="home_room_below_bar">Távolság a keresősáv alatt</string>
+    <string name="home_room_above_bar">Távolság a keresősáv felett</string>
+    <string name="drawer_room_top">Távolság az appok felett</string>
+    <string name="drawer_room_bottom">Távolság az appok alatt</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
     <string name="drop_overlap">Ejtés foglalt helyre</string>
     <string name="drop_overlap_none">Félretolja az elemet</string>

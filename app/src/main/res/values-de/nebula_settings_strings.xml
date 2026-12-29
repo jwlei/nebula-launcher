@@ -284,7 +284,7 @@
     <string name="dock_padding_top">Innenabstand oben</string>
     <string name="dock_padding_bottom">Innenabstand unten</string>
     <string name="margin_bottom">Rand unten</string>
-    <string name="dock_bg_margin_side">Seitenrand des Hintergrunds</string>
+    <string name="was_dock_bg_margin_side">Seitenrand des Hintergrunds</string>
     <string name="dock_bg_padding_top">Hintergrund: Abstand oben</string>
     <string name="dock_bg_padding_bottom">Hintergrund: Abstand unten</string>
     <string name="surface_same_as_row">Aussehen wie</string>
@@ -873,10 +873,13 @@
     <string name="search_bar_dock_gap">Abstand zum Dock</string>
     <string name="search_bar_top_gap">Abstand von oben</string>
     <string name="search_bar_gap_keywords">abstand, lücke, zwischenraum, rand, näher, dock</string>
-    <string name="search_bar_bottom_gap">Abstand von unten</string>
+    <string name="was_search_bar_bottom_gap">Abstand von unten</string>
     <string name="drawer_bar_gap_keywords">abstand, lücke, zwischenraum, rand, näher</string>
+    <string name="bar_width">Breite</string>
+    <string name="bar_width_keywords">breite, breit, breiter, schmal, schmaler, größe, rand, innenabstand, bildschirmrand</string>
     <string name="search_bar_height">Höhe</string>
     <string name="search_bar_height_keywords">höhe, dicke, dünner, dicker, höher, schmaler, größe, innenabstand, rand</string>
+    <string name="dock_height_keywords">höhe, hoch, höher, niedriger, dünner, dicker, größe, innenabstand, rand</string>
     <string name="search_bar_removed">Suchleiste ausgeschaltet</string>
     <string name="search_window_low">Fenster über der Tastatur</string>
     <string name="search_window_hint">„Suchen“ im Suchfenster anzeigen</string>
@@ -923,6 +926,9 @@
     <string name="home_room_between">Abstand Dock zu Suchleiste</string>
     <string name="home_room_below_dock">Abstand unter dem Dock</string>
     <string name="home_room_below_bar">Abstand unter der Suchleiste</string>
+    <string name="home_room_above_bar">Abstand über der Suchleiste</string>
+    <string name="drawer_room_top">Abstand über den Apps</string>
+    <string name="drawer_room_bottom">Abstand unter den Apps</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
     <string name="drop_overlap">Ablegen auf belegtem Platz</string>
     <string name="drop_overlap_none">Macht Platz</string>

@@ -287,7 +287,7 @@
     <string name="dock_padding_top">Spaziatura superiore</string>
     <string name="dock_padding_bottom">Spaziatura inferiore</string>
     <string name="margin_bottom">Margine inferiore</string>
-    <string name="dock_bg_margin_side">Margine laterale dello sfondo</string>
+    <string name="was_dock_bg_margin_side">Margine laterale dello sfondo</string>
     <string name="dock_bg_padding_top">Spaziatura superiore dello sfondo</string>
     <string name="dock_bg_padding_bottom">Spaziatura inferiore dello sfondo</string>
     <string name="surface_same_as_row">Stesso aspetto di</string>
@@ -882,10 +882,13 @@
     <string name="search_bar_dock_gap">Distanza dal dock</string>
     <string name="search_bar_top_gap">Distanza dall’alto</string>
     <string name="search_bar_gap_keywords">distanza, spazio, spaziatura, margine, più vicino, dock</string>
-    <string name="search_bar_bottom_gap">Distanza dal basso</string>
+    <string name="was_search_bar_bottom_gap">Distanza dal basso</string>
     <string name="drawer_bar_gap_keywords">distanza, spazio, spaziatura, margine, più vicino</string>
+    <string name="bar_width">Larghezza</string>
+    <string name="bar_width_keywords">larghezza, largo, più largo, stretto, più stretto, dimensione, margine, spaziatura interna, bordo dello schermo</string>
     <string name="search_bar_height">Altezza</string>
     <string name="search_bar_height_keywords">altezza, spessore, più sottile, più spessa, più alta, dimensione, spaziatura interna, margine</string>
+    <string name="dock_height_keywords">altezza, alto, più alto, più sottile, più spesso, dimensione, spaziatura interna, margine</string>
     <string name="search_bar_removed">Barra di ricerca disattivata</string>
     <string name="search_window_low">Finestra sopra la tastiera</string>
     <string name="search_window_hint">Mostra “Cerca” nella finestra di ricerca</string>
@@ -932,6 +935,9 @@
     <string name="home_room_between">Spazio tra dock e barra di ricerca</string>
     <string name="home_room_below_dock">Spazio sotto il dock</string>
     <string name="home_room_below_bar">Spazio sotto la barra di ricerca</string>
+    <string name="home_room_above_bar">Spazio sopra la barra di ricerca</string>
+    <string name="drawer_room_top">Spazio sopra le app</string>
+    <string name="drawer_room_bottom">Spazio sotto le app</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
     <string name="drop_overlap">Rilascio su un posto occupato</string>
     <string name="drop_overlap_none">Sposta l’elemento</string>

@@ -290,7 +290,7 @@
     <string name="dock_padding_top">Margines wewnętrzny u góry</string>
     <string name="dock_padding_bottom">Margines wewnętrzny u dołu</string>
     <string name="margin_bottom">Margines u dołu</string>
-    <string name="dock_bg_margin_side">Margines tła z boku</string>
+    <string name="was_dock_bg_margin_side">Margines tła z boku</string>
     <string name="dock_bg_padding_top">Margines wewnętrzny tła u góry</string>
     <string name="dock_bg_padding_bottom">Margines wewnętrzny tła u dołu</string>
     <string name="surface_same_as_row">Taki sam wygląd jak</string>
@@ -891,10 +891,13 @@
     <string name="search_bar_dock_gap">Odstęp od docku</string>
     <string name="search_bar_top_gap">Odstęp od góry</string>
     <string name="search_bar_gap_keywords">odległość, odstęp, przerwa, margines, bliżej, dock</string>
-    <string name="search_bar_bottom_gap">Odstęp od dołu</string>
+    <string name="was_search_bar_bottom_gap">Odstęp od dołu</string>
     <string name="drawer_bar_gap_keywords">odległość, odstęp, przerwa, margines, bliżej</string>
+    <string name="bar_width">Szerokość</string>
+    <string name="bar_width_keywords">szerokość, szeroki, szerszy, wąski, węższy, rozmiar, margines, dopełnienie, krawędź ekranu</string>
     <string name="search_bar_height">Wysokość</string>
     <string name="search_bar_height_keywords">wysokość, grubość, cieńszy, grubszy, wyższy, niższy, rozmiar, dopełnienie, margines</string>
+    <string name="dock_height_keywords">wysokość, wysoki, wyższy, niższy, cieńszy, grubszy, rozmiar, dopełnienie, margines</string>
     <string name="search_bar_removed">Wyłączono pasek wyszukiwania</string>
     <string name="search_window_low">Okno nad klawiaturą</string>
     <string name="search_window_hint">Pokazuj „Szukaj” w oknie wyszukiwania</string>
@@ -941,6 +944,9 @@
     <string name="home_room_between">Odstęp docku od paska wyszukiwania</string>
     <string name="home_room_below_dock">Odstęp pod dockiem</string>
     <string name="home_room_below_bar">Odstęp pod paskiem wyszukiwania</string>
+    <string name="home_room_above_bar">Odstęp nad paskiem wyszukiwania</string>
+    <string name="drawer_room_top">Odstęp nad aplikacjami</string>
+    <string name="drawer_room_bottom">Odstęp pod aplikacjami</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
     <string name="drop_overlap">Upuszczanie na zajęte miejsce</string>
     <string name="drop_overlap_none">Odsuwa element</string>
