@@ -4698,8 +4698,10 @@ class LauncherActivity :
         }
         val style = prefs.launchAnimation
         if (icon != null && launchOnCard(style, icon, bounds, launch)) return
+        // Nebula: no picture of an icon not laid out yet (a tap as the home
+        // screen comes back): it opens by the style's own options below.
         val snapshot = if (style == LaunchAnimation.CIRCLE || style == LaunchAnimation.ADAPTIVE_ICON && icon != null) {
-            runLogged("draw launch icon") { anchor.drawToBitmap() }.getOrNull()
+            runLogged("draw launch icon") { anchor.takeIf { it.isLaidOut }?.drawToBitmap() }.getOrNull()
         } else {
             null
         }
