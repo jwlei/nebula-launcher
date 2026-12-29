@@ -99,6 +99,18 @@
         android:layout_marginBottom="@dimen/space_md"
         android:visibility="gone" />
 
+    <!-- Nebula: darkens the home screen behind the expanded dock (DockFoldMotion),
+         which is lifted over it. It takes no touches: a press off the dock
+         folds it (DockFoldTouch). -->
+    <View
+        android:id="@+id/dockDim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@android:color/black"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <!-- Dims the wallpaper in step with the drawer coming up (the scrim
          behind its sheet). DrawerController drives its alpha from the
          open progress and keeps it GONE while the drawer is closed; clickable

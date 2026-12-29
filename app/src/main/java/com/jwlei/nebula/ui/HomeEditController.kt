@@ -46,6 +46,10 @@ class HomeEditController(
         fun grid(): Pair<Int, Int>
         fun cancelPageDrag()
 
+        // Nebula: edit mode is about to open and draw the home screen's
+        // chrome: a dock that folds is folded first (DockFold).
+        fun beforeEnter()
+
         // Nebula: the pages are at rest at full size: the person's own scroll
         // effect again, which edit mode puts off (EditStage.show).
         fun restoreScrollEffect()
@@ -177,6 +181,7 @@ class HomeEditController(
 
     fun enter() {
         if (isOpen) return
+        host.beforeEnter()
         isOpen = true
         val prefs = viewModel.state.value.prefs
         locked = prefs.home.desktopLocked

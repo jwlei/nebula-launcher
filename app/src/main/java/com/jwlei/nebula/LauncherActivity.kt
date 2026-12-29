@@ -955,7 +955,7 @@ class LauncherActivity :
     // so, a drag held over it, and the bar's move from one to the other.
     private val dockFold = com.jwlei.nebula.ui.DockFold(::onDockFoldChanged)
     private val dockFoldTouch = com.jwlei.nebula.ui.DockFoldTouch(dockFold)
-    private val dockFoldMotion by lazy { com.jwlei.nebula.ui.DockFoldMotion(binding.dockBar) }
+    private val dockFoldMotion by lazy { com.jwlei.nebula.ui.DockFoldMotion(binding.dockBar, binding.dockDim) }
     private val dockFoldHover = com.jwlei.nebula.ui.DockFoldHover(dockFold) { block ->
         val run = Runnable(block)
         binding.dockBar.postDelayed(run, DOCK_HOVER_EXPAND_MS)
@@ -3762,10 +3762,20 @@ class LauncherActivity :
     // The one place the dock's fold is drawn from (DockFold.onChanged).
     private fun onDockFoldChanged(expanded: Boolean) {
         val prefs = viewModel.state.value.prefs
-        dockFoldMotion.show(expanded, Animations.duration(prefs, DOCK_FOLD_MS))
+        dockFoldMotion.show(
+            expanded, Animations.duration(prefs, DOCK_FOLD_MS),
+            com.jwlei.nebula.ui.DockFold.shadePercent(prefs)
+        )
         syncSwipeArrow(prefs)
         com.jwlei.nebula.ui.DockFoldSpeech.sync(binding.dockBar, dockFold, expandable = true)
         com.jwlei.nebula.ui.DockFoldSpeech.announce(binding.dockBar, expanded)
+    }
+
+    // Edit mode draws the dock as it finds it (EditHomeChrome): the folded
+    // one, there at once, whichever way edit mode was asked for.
+    private fun foldDockForEditMode() {
+        foldDockLeavingHome()
+        dockFoldMotion.foldNow()
     }
 
     private fun backOnDock(): Boolean =
@@ -8737,6 +8747,7 @@ class LauncherActivity :
                 override fun grid(): Pair<Int, Int> =
                     viewModel.state.value.prefs.let { it.home.gridCols to it.home.gridRows }
                 override fun cancelPageDrag() = pageDrag.cancel()
+                override fun beforeEnter() = foldDockForEditMode()
                 override fun restoreScrollEffect() = binding.workspacePager.setPageTransformer(
                     PageTransformers.forEffect(appliedScrollEffect ?: ScrollEffect.NONE)
                 )
