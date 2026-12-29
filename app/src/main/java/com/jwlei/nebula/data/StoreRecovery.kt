@@ -41,8 +41,8 @@ object StoreRecovery {
         Diagnostics.caught("read settings store", failure)
         runLogged("keep unreadable settings store") {
             val dir = File(filesDir ?: return@runLogged, "datastore")
-            File(dir, "supernova_store.preferences_pb")
-                .copyTo(File(dir, "supernova_store.unreadable"), overwrite = true)
+            File(dir, "${RenamedFiles.SETTINGS}.preferences_pb")
+                .copyTo(File(dir, RenamedFiles.UNREADABLE), overwrite = true)
         }
     }
 

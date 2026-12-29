@@ -17,6 +17,8 @@ class NebulaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Before anything opens one of them.
+        com.jwlei.nebula.data.RenamedFiles.move(filesDir)
         installCrashHandler()
         Diagnostics.install(this)
         com.jwlei.nebula.data.StoreRecovery.install(this)
@@ -97,7 +99,7 @@ class NebulaApp : Application() {
         // Settings > About shares it: without a crash reporter, it is the
         // only way a tester's stack traces get back to the developer.
         fun crashLog(context: android.content.Context): File =
-            File(context.filesDir, "supernova_crash.log")
+            File(context.filesDir, com.jwlei.nebula.data.RenamedFiles.CRASH_LOG)
 
         private const val CRASH_LOG_MAX_BYTES = 512 * 1024L
 

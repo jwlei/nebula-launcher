@@ -35,7 +35,7 @@ internal val usageCorruptionHandler = ReplaceFileCorruptionHandler<Preferences> 
 // Device-local, like the gate flags left in the main store: not part of
 // LauncherPrefs, never backed up, untouched by a reset.
 val Context.nebulaUsageStore by preferencesDataStore(
-    name = "supernova_usage",
+    name = RenamedFiles.USAGE,
     produceMigrations = { context -> listOf(UsageMigration { context.nebulaStore }) },
     corruptionHandler = usageCorruptionHandler
 )

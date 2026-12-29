@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <include domain="file" path="datastore/nebula_store.preferences_pb" />
+        <!-- Its name before (data/RenamedFiles): in a backup made then. -->
         <include domain="file" path="datastore/supernova_store.preferences_pb" />
         <!-- Nebula: widget looks and Clock styles (widget/KeptLooks.moved). -->
         <include domain="sharedpref" path="nebula_blur_panels.xml" />
@@ -8,6 +10,8 @@
         <include domain="sharedpref" path="nebula_widget_settings.xml" />
     </cloud-backup>
     <device-transfer>
+        <include domain="file" path="datastore/nebula_store.preferences_pb" />
+        <!-- Its name before (data/RenamedFiles): in a backup made then. -->
         <include domain="file" path="datastore/supernova_store.preferences_pb" />
         <!-- Nebula: widget looks and Clock styles (widget/KeptLooks.moved). -->
         <include domain="sharedpref" path="nebula_blur_panels.xml" />
