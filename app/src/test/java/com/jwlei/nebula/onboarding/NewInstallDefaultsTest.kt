@@ -25,8 +25,8 @@ class NewInstallDefaultsTest {
 
     @Test
     fun homeOnTheHomeScreenGoesToTheDefaultPageAndOpensNothing() {
-        assertEquals(GestureAction.DEFAULT_PAGE, HomeButtonAction.effective(started.homeButtonAction).action)
-        assertTrue(started.homeButtonOnMainPage)
+        assertEquals(GestureAction.DEFAULT_PAGE, HomeButtonAction.effective(started.gestures.homeButtonAction).action)
+        assertTrue(started.gestures.homeButtonOnMainPage)
     }
 
     @Test
@@ -45,7 +45,7 @@ class NewInstallDefaultsTest {
 
     @Test
     fun aPhoneSetUpBeforeKeepsTheOldBehaviour() {
-        assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(fresh.homeButtonAction).action)
+        assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(fresh.gestures.homeButtonAction).action)
         assertTrue(fresh.drawer.drawerAutoKeyboard)
         assertFalse(DrawerSearchRow.hasIndex(fresh))
     }
@@ -53,7 +53,7 @@ class NewInstallDefaultsTest {
     @Test
     fun resetToDefaultGivesThemToo() {
         val defaults = RowReset.fresh(DeviceProfile.PHONE)
-        assertEquals(NewInstallDefaults.homeAction, defaults.homeButtonAction)
+        assertEquals(NewInstallDefaults.homeAction, defaults.gestures.homeButtonAction)
         assertFalse(defaults.drawer.drawerAutoKeyboard)
         assertTrue(IndexInBar.inside(defaults))
     }

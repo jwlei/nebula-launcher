@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import android.view.MotionEvent
+import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.Gesture
@@ -74,7 +75,9 @@ class FeedRightSwipeTest {
     @Test
     fun usesTheRightSwipeTargetOnlyWhenEnabledAndMeaningful() {
         val target = GestureBinding(GestureAction.LAUNCH_APP, "pkg/cls@0", "App")
-        val prefs = LauncherPrefs(gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, target)))
+        val prefs = LauncherPrefs(
+            gestures = GesturePrefs(gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, target)))
+        )
         assertEquals(target, FeedRightSwipe.binding(prefs))
         assertNull(FeedRightSwipe.binding(prefs.withHome { copy(infiniteScroll = true) }))
         // Nebula: one page alone doesn't loop, and a feed on the right goes by the swipe left.
@@ -82,6 +85,10 @@ class FeedRightSwipeTest {
         assertNull(FeedRightSwipe.binding(prefs, rtl = true))
         assertNull(FeedRightSwipe.binding(prefs.copy(feedEnabled = false)))
         assertNull(FeedRightSwipe.binding(LauncherPrefs()))
-        assertNull(FeedRightSwipe.binding(LauncherPrefs(gestureBindings = setOf("SWIPE_RIGHT:OPEN_FEED"))))
+        assertNull(
+            FeedRightSwipe.binding(
+                LauncherPrefs(gestures = GesturePrefs(gestureBindings = setOf("SWIPE_RIGHT:OPEN_FEED")))
+            )
+        )
     }
 }

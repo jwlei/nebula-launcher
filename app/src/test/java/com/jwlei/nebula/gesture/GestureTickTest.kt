@@ -2,8 +2,10 @@ package com.jwlei.nebula.gesture
 
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withGestures
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,7 +16,9 @@ import org.junit.Test
 // the notifications by the switches they had (GestureTick, #6).
 class GestureTickTest {
 
-    private val on = LauncherPrefs(drawer = DrawerPrefs(drawerSwipeHaptic = true), swipeDownHaptic = true)
+    private val on = LauncherPrefs(
+        drawer = DrawerPrefs(drawerSwipeHaptic = true), gestures = GesturePrefs(swipeDownHaptic = true)
+    )
     private val silent = DrawerExtras.with(on) { copy(gestureHaptic = false) }
     private val app = GestureBinding(GestureAction.LAUNCH_APP, "com.example/com.example.Main@0", "Example")
     private val shortcut = GestureBinding(GestureAction.LAUNCH_SHORTCUT, "com.example|compose@0", "Compose")
@@ -71,9 +75,11 @@ class GestureTickTest {
     @Test
     fun `a swipe down to the notifications keeps to its own switch`() {
         assertTrue(GestureTick.ticks(Gesture.SWIPE_DOWN, shade, silent))
-        assertFalse(GestureTick.ticks(Gesture.SWIPE_DOWN, shade, on.copy(swipeDownHaptic = false)))
+        assertFalse(GestureTick.ticks(Gesture.SWIPE_DOWN, shade, on.withGestures { copy(swipeDownHaptic = false) }))
         // Another gesture that opens them is one like any other.
-        assertTrue(GestureTick.ticks(Gesture.TWO_FINGER_SWIPE_DOWN, shade, on.copy(swipeDownHaptic = false)))
+        assertTrue(GestureTick.ticks(Gesture.TWO_FINGER_SWIPE_DOWN, shade, on.withGestures {
+            copy(swipeDownHaptic = false)
+        }))
         assertFalse(GestureTick.ticks(Gesture.TWO_FINGER_SWIPE_DOWN, shade, silent))
     }
 

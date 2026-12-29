@@ -1,6 +1,7 @@
 package com.jwlei.nebula.modes
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -41,24 +42,28 @@ object StyleGestures {
         return when {
             own.isNotEmpty() -> GestureDefaults.decodeBinding(own)
             mode == LauncherMode.LIST -> GestureBinding(GestureAction.NONE)
-            else -> HomeButtonAction.effective(prefs.homeButtonAction)
+            else -> HomeButtonAction.effective(prefs.gestures.homeButtonAction)
         }
     }
 
     // prefs as the style's home screen runs them.
     fun onHome(prefs: LauncherPrefs, mode: LauncherMode): LauncherPrefs {
         val gestures = of(prefs, mode)
-        return prefs.copy(
-            gestureBindings = if (gestures.own) gestures.bindings else prefs.gestureBindings,
-            homeButtonAction = GestureDefaults.encodeBinding(home(prefs, mode)),
-            homeButtonOnMainPage = gestures.homeOnMain ?: (mode == LauncherMode.LIST || prefs.homeButtonOnMainPage),
-            homeReturnToDefaultPage = gestures.returnHome ?: prefs.homeReturnToDefaultPage
-        )
+        return prefs.withGestures {
+            copy(
+                gestureBindings = if (gestures.own) gestures.bindings else prefs.gestures.gestureBindings,
+                homeButtonAction = GestureDefaults.encodeBinding(home(prefs, mode)),
+                homeButtonOnMainPage = gestures.homeOnMain ?: (
+                    mode == LauncherMode.LIST || prefs.gestures.homeButtonOnMainPage
+                ),
+                homeReturnToDefaultPage = gestures.returnHome ?: prefs.gestures.homeReturnToDefaultPage
+            )
+        }
     }
 
     // Turned on the first time, they start as the shared ones.
     fun withOwn(prefs: LauncherPrefs, mode: LauncherMode, own: Boolean): LauncherPrefs = edited(prefs, mode) {
-        copy(own = own, bindings = if (own) bindings.ifEmpty { prefs.gestureBindings } else bindings)
+        copy(own = own, bindings = if (own) bindings.ifEmpty { prefs.gestures.gestureBindings } else bindings)
     }
 
     fun with(prefs: LauncherPrefs, mode: LauncherMode, gesture: Gesture, binding: GestureBinding): LauncherPrefs =

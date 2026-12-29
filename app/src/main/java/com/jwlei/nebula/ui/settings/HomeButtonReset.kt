@@ -12,7 +12,7 @@ import com.jwlei.nebula.modes.HomeScreens
 internal object HomeButtonReset {
 
     fun current(prefs: LauncherPrefs): GestureBinding =
-        HomeButtonAction.effective(HomeScreens.onHome(prefs).homeButtonAction)
+        HomeButtonAction.effective(HomeScreens.onHome(prefs).gestures.homeButtonAction)
 
     // write: LauncherViewModel.setHomeButton.
     fun of(write: (GestureBinding) -> Unit): RowReset =

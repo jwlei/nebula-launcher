@@ -43,12 +43,16 @@ internal class PageTargets(
         val own = ownGestures(HomeScreens.of(prefs), mode)
         val runsSharedHome = own.home.isEmpty() && mode != LauncherMode.LIST
         return prefs
-            .copy(
-                gestureBindings = if (own.own) prefs.gestureBindings else bindings("", prefs.gestureBindings),
-                homeButtonAction = if (runsSharedHome) binding(
-                    "/home", prefs.homeButtonAction
-                ) else prefs.homeButtonAction
-            )
+            .withGestures {
+                copy(
+                    gestureBindings = if (own.own) prefs.gestures.gestureBindings else bindings(
+                        "", prefs.gestures.gestureBindings
+                    ),
+                    homeButtonAction = if (runsSharedHome) binding(
+                        "/home", prefs.gestures.homeButtonAction
+                    ) else prefs.gestures.homeButtonAction
+                )
+            }
             .withHome { copy(homeScreens = screens(prefs.home.homeScreens, mode)) }
             .withDrawer { copy(drawerExtras = extras(prefs.drawer.drawerExtras)) }
     }

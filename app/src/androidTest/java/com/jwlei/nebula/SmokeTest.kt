@@ -67,7 +67,7 @@ class SmokeTest {
     @Test
     fun aSwipeUpOpensTheDrawerAndBackClosesIt() {
         val prefs = runBlocking { context.appGraph.preferences.snapshot() }
-        val swipeUp = GestureDefaults.decode(prefs.gestureBindings)[Gesture.SWIPE_UP]?.action
+        val swipeUp = GestureDefaults.decode(prefs.gestures.gestureBindings)[Gesture.SWIPE_UP]?.action
         assumeTrue("swipe up isn't bound to the drawer on this device", swipeUp == GestureAction.OPEN_DRAWER)
 
         val width = device.displayWidth

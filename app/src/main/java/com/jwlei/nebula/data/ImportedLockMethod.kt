@@ -7,8 +7,8 @@ package com.jwlei.nebula.data
 internal object ImportedLockMethod {
 
     fun applied(imported: LauncherPrefs, here: LauncherPrefs): LauncherPrefs =
-        if (imported.lockMethod == LockMethod.ROOT && here.lockMethod != LockMethod.ROOT) {
-            imported.copy(lockMethod = LauncherPrefs().lockMethod)
+        if (imported.gestures.lockMethod == LockMethod.ROOT && here.gestures.lockMethod != LockMethod.ROOT) {
+            imported.withGestures { copy(lockMethod = LauncherPrefs().gestures.lockMethod) }
         } else {
             imported
         }

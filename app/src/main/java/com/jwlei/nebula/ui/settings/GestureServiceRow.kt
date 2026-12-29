@@ -36,10 +36,10 @@ internal object GestureServiceRow {
     // Home button last. prefs: as the home screen has them. taken: a swipe
     // that never runs its action, its row greyed (FeedSwipe).
     fun waiting(prefs: LauncherPrefs, taken: (Gesture) -> Boolean = { false }): List<Int> {
-        val gestures = GestureDefaults.decode(prefs.gestureBindings)
+        val gestures = GestureDefaults.decode(prefs.gestures.gestureBindings)
             .filterValues { ActionNeeds.service(it.action, prefs) }.keys
             .filterNot(taken).map { GestureTitles.of(it) }
-        val home = HomeButtonAction.effective(prefs.homeButtonAction).action
+        val home = HomeButtonAction.effective(prefs.gestures.homeButtonAction).action
         return gestures + listOfNotNull(R.string.group_home_button.takeIf { ActionNeeds.service(home, prefs) })
     }
 }

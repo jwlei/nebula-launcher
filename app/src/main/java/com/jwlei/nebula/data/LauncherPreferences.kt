@@ -92,8 +92,8 @@ class LauncherPreferences(private val context: Context) {
             fun <T : Any> write(pref: PrefSpec<T>, value: (LauncherPrefs) -> T) {
                 if (value(after) != value(before)) PrefWrite(pref, value(after)).into(prefs)
             }
-            write(Pref.gestureBindings) { it.gestureBindings }
-            write(Pref.homeButtonAction) { it.homeButtonAction }
+            write(Pref.gestureBindings) { it.gestures.gestureBindings }
+            write(Pref.homeButtonAction) { it.gestures.homeButtonAction }
             write(Pref.homeScreens) { it.home.homeScreens }
             editDrawerExtras(prefs) { DrawerExtras.of(after) }
         }

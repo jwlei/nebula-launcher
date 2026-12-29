@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -58,13 +59,15 @@ class RowResetTest {
     @Test
     fun aRowOfOneValueGoesBackToTheSnapshots() = runTest {
         val row = SettingItem.Row(3, onClick = {}).resettable(
-            RowReset.of({ it.homeButtonAction }) { store.value = store.value.copy(homeButtonAction = it) }
+            RowReset.of({ it.gestures.homeButtonAction }) { store.value = store.value.withGestures {
+                copy(homeButtonAction = it)
+            } }
         )
-        store.value = LauncherPrefs().copy(homeButtonAction = "NONE")
+        store.value = LauncherPrefs().withGestures { copy(homeButtonAction = "NONE") }
 
         assertEquals(listOf(row), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
         assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
-        assertEquals(LauncherPrefs().homeButtonAction, store.value.homeButtonAction)
+        assertEquals(LauncherPrefs().gestures.homeButtonAction, store.value.gestures.homeButtonAction)
         assertEquals(emptyList(), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
     }
 
@@ -74,7 +77,7 @@ class RowResetTest {
         HomeButtonReset.of { binding ->
             val mode = HomeScreens.mode(store.value)
             store.value = if (mode == LauncherMode.GRID) {
-                store.value.copy(homeButtonAction = GestureDefaults.encodeBinding(binding))
+                store.value.withGestures { copy(homeButtonAction = GestureDefaults.encodeBinding(binding)) }
             } else {
                 StyleGestures.withHome(store.value, mode, binding)
             }

@@ -93,8 +93,10 @@ object RetiredPrefs {
             }
         },
         { p, old ->
-            if (old.on("home_search") && p.homeButtonAction.isEmpty()) {
-                p.copy(homeButtonAction = GestureDefaults.encodeBinding(GestureBinding(GestureAction.OPEN_SEARCH)))
+            if (old.on("home_search") && p.gestures.homeButtonAction.isEmpty()) {
+                p.withGestures {
+                    copy(homeButtonAction = GestureDefaults.encodeBinding(GestureBinding(GestureAction.OPEN_SEARCH)))
+                }
             } else {
                 p
             }

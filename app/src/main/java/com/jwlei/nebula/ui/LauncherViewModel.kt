@@ -1661,7 +1661,7 @@ class LauncherViewModel(
     }
 
     fun gestureBindings(): Map<Gesture, GestureBinding> =
-        GestureDefaults.decode(state.value.prefs.gestureBindings)
+        GestureDefaults.decode(state.value.prefs.gestures.gestureBindings)
 
     fun shortcutsFor(packageName: String, userSerial: Long): List<android.content.pm.ShortcutInfo> =
         catalog.shortcutsFor(packageName, userSerial)

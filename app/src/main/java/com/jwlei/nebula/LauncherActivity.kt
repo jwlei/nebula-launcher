@@ -1811,7 +1811,7 @@ class LauncherActivity :
             privateSpaceCard.cancelPending()
             com.jwlei.nebula.ui.AppLock.relock()
             com.jwlei.nebula.ui.DesktopLock.relockIfPending(viewModel)
-            val keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage
+            val keepPage = !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage
             resetToHome(animate = false, keepDrawer = drawerKeptBehindLaunch, keepPage = keepPage)
             if (drawerKeptBehindLaunch && ::drawer.isInitialized) drawer.resetPosition()
         }
@@ -1840,7 +1840,7 @@ class LauncherActivity :
         return when {
             lastNonConfigurationInstance != null -> { state -> state.currentPage }
             savedPage >= 0 -> { state ->
-                if (state.prefs.homeReturnToDefaultPage) state.model.defaultPage else savedPage
+                if (state.prefs.gestures.homeReturnToDefaultPage) state.model.defaultPage else savedPage
             }
             else -> { state -> state.model.defaultPage }
         }
@@ -1900,7 +1900,7 @@ class LauncherActivity :
         // its app once the home screen is gone.
         IconDoubleTap.cancelPending()
         com.jwlei.nebula.widget.WidgetTapHold.cancelPending()
-        homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage)
+        homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage)
         if (!viewModel.state.value.prefs.dock.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
         if (::feed.isInitialized) feed.setInFront(false)
@@ -2317,7 +2317,7 @@ class LauncherActivity :
                     // until the finger has gone a swipe's distance, past a
                     // tap's drift.
                     if (gestureDetector.inDoubleTap) {
-                        val bindings = GestureDefaults.decode(viewModel.state.value.prefs.gestureBindings)
+                        val bindings = GestureDefaults.decode(viewModel.state.value.prefs.gestures.gestureBindings)
                         if (bindings[Gesture.DOUBLE_TAP_SWIPE_UP]?.action != GestureAction.NONE) {
                             drawerPullArmed = false
                             return false
@@ -2419,7 +2419,7 @@ class LauncherActivity :
         if (::editMode.isInitialized && editMode.isOpen) return false
         if (desktopPreviews.isShowing) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
-        return GestureDefaults.swipeUpOpensDrawer(viewModel.state.value.prefs.gestureBindings)
+        return GestureDefaults.swipeUpOpensDrawer(viewModel.state.value.prefs.gestures.gestureBindings)
     }
 
     private fun finishDrawerPull(cancelled: Boolean) {
@@ -4556,9 +4556,9 @@ class LauncherActivity :
         // it was already showing the main page, and nothing above needed
         // closing - a drag in flight included.
         val prefs = viewModel.state.value.prefs
-        val reachedHome = wasOnDefaultPage || !prefs.homeButtonOnMainPage
+        val reachedHome = wasOnDefaultPage || !prefs.gestures.homeButtonOnMainPage
         if (onHome && reachedHome && !closed && !drag.isActive) {
-            actions.run(HomeButtonAction.effective(prefs.homeButtonAction))
+            actions.run(HomeButtonAction.effective(prefs.gestures.homeButtonAction))
         }
     }
 
@@ -4576,7 +4576,7 @@ class LauncherActivity :
     // the private space's unlock prompt does, and so does one made in another
     // app unless Return to default page is on (#317).
     private fun keepPageForHomePress(onHome: Boolean, promptClosed: Boolean): Boolean =
-        promptClosed || (!onHome && !viewModel.state.value.prefs.homeReturnToDefaultPage)
+        promptClosed || (!onHome && !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage)
 
     // A page change the user didn't ask for on the home screen itself (Return
     // to default page), made at once rather than scrolled.
@@ -4669,7 +4669,7 @@ class LauncherActivity :
     // points at the dock: it is only wanted with both.
     private fun swipeArrowWanted(prefs: LauncherPrefs): Boolean =
         prefs.drawer.drawerSwipeIndicator && prefs.dock.dockEnabled &&
-            GestureDefaults.swipeUpOpensDrawer(prefs.gestureBindings)
+            GestureDefaults.swipeUpOpensDrawer(prefs.gestures.gestureBindings)
 
     // It hides and comes back with the dock (auto-close, the dock toggle),
     // keeping its strip as the dock keeps its margins.
@@ -8560,7 +8560,7 @@ class LauncherActivity :
             page.onRoomChanged = { onCanvasRoomChanged() }
             // Nebula: the drawer, search and feed as TalkBack actions on the page.
             com.jwlei.nebula.ui.HomePageActions.attach(page, actions) {
-                com.jwlei.nebula.gesture.GestureDefaults.decode(viewModel.state.value.prefs.gestureBindings)
+                com.jwlei.nebula.gesture.GestureDefaults.decode(viewModel.state.value.prefs.gestures.gestureBindings)
             }
         }
         widgets.onPageBound(canvas)

@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
+import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -22,10 +24,10 @@ class AccessibilityNeedTest {
     // locking (#599).
     @Test
     fun homeButtonLockNeedsTheService() {
-        val prefs = LauncherPrefs(homeButtonAction = home(GestureAction.LOCK_SCREEN))
+        val prefs = LauncherPrefs(gestures = GesturePrefs(homeButtonAction = home(GestureAction.LOCK_SCREEN)))
         assertTrue(needsService(prefs))
-        assertFalse(needsService(prefs.copy(lockMethod = LockMethod.DEVICE_ADMIN)))
-        assertFalse(needsService(prefs.copy(lockMethod = LockMethod.ROOT)))
+        assertFalse(needsService(prefs.withGestures { copy(lockMethod = LockMethod.DEVICE_ADMIN) }))
+        assertFalse(needsService(prefs.withGestures { copy(lockMethod = LockMethod.ROOT) }))
         assertFalse(needsService(LauncherPrefs()))
     }
 
@@ -34,7 +36,9 @@ class AccessibilityNeedTest {
     @Test
     fun homeButtonRecentsAndQuickSettingsNeedTheService() {
         for (action in listOf(GestureAction.RECENTS, GestureAction.QUICK_SETTINGS)) {
-            val prefs = LauncherPrefs(homeButtonAction = home(action), lockMethod = LockMethod.DEVICE_ADMIN)
+            val prefs = LauncherPrefs(
+                gestures = GesturePrefs(homeButtonAction = home(action), lockMethod = LockMethod.DEVICE_ADMIN)
+            )
             assertTrue(needsService(prefs))
         }
     }
@@ -43,8 +47,8 @@ class AccessibilityNeedTest {
     @Test
     fun rootLockNeedsNoService() {
         val lock = setOf(GestureDefaults.encode(Gesture.DOUBLE_TAP, GestureBinding(GestureAction.LOCK_SCREEN)))
-        val prefs = LauncherPrefs(gestureBindings = lock, lockMethod = LockMethod.ROOT)
+        val prefs = LauncherPrefs(gestures = GesturePrefs(gestureBindings = lock, lockMethod = LockMethod.ROOT))
         assertFalse(needsService(prefs))
-        assertTrue(needsService(prefs.copy(lockMethod = LockMethod.ACCESSIBILITY)))
+        assertTrue(needsService(prefs.withGestures { copy(lockMethod = LockMethod.ACCESSIBILITY) }))
     }
 }

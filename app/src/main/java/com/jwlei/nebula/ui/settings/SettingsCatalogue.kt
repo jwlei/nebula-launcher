@@ -305,13 +305,14 @@ object SettingsCatalogue {
             GestureTitles.of(gesture),
             subtitle = { prefs ->
                 // Nebula: the style's on the home screen, as the Gestures page's other rows.
-                val binding = GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings)[gesture]
+                val binding = GestureDefaults.decode(HomeScreens.onHome(prefs).gestures.gestureBindings)[gesture]
                     ?: GestureBinding(GestureAction.NONE)
                 listOfNotNull(bindingLabel(context, binding, viewModel), note(prefs)).joinToString("\n")
             },
             onClick = { actions.editGesture(gesture) }
         ).apply {
-            fun binding(prefs: LauncherPrefs) = GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings)[gesture]
+            fun binding(prefs: LauncherPrefs) =
+                GestureDefaults.decode(HomeScreens.onHome(prefs).gestures.gestureBindings)[gesture]
                 ?: GestureBinding(GestureAction.NONE)
             resettable(
                 RowReset({ a, b -> binding(a) != binding(b) }) { viewModel.setGestureBinding(gesture, binding(it)) }
@@ -1197,7 +1198,7 @@ object SettingsCatalogue {
                 ).blockedWhen {
                     when {
                         // Nebula: the style's own gestures, where it has them.
-                        !GestureDefaults.swipeUpOpensDrawer(HomeScreens.onHome(it).gestureBindings) ->
+                        !GestureDefaults.swipeUpOpensDrawer(HomeScreens.onHome(it).gestures.gestureBindings) ->
                             R.string.needs_swipe_up_drawer
                         dockOff(it) -> R.string.needs_dock
                         else -> null
@@ -1210,7 +1211,7 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_swipe_haptic_summary
                 ).blockedWhen {
                     R.string.needs_swipe_up_drawer.takeUnless { _ ->
-                        GestureDefaults.swipeUpOpensDrawer(HomeScreens.onHome(it).gestureBindings)
+                        GestureDefaults.swipeUpOpensDrawer(HomeScreens.onHome(it).gestures.gestureBindings)
                     }
                 },
                 // Off, or what the pull opens: search to type in, or Search by index.
@@ -2215,11 +2216,11 @@ object SettingsCatalogue {
                 // Gear by Swipe down: shown while it opens the shade.
                 SettingItem.Toggle(
                     R.string.swipe_down_vibrate,
-                    get = { it.swipeDownHaptic },
+                    get = { it.gestures.swipeDownHaptic },
                     set = { viewModel.set(Pref.swipeDownHaptic, it) },
                     subtitle = R.string.swipe_down_haptic_summary
                 ).hiddenWhen {
-                    val bound = GestureDefaults.decode(HomeScreens.onHome(it).gestureBindings)
+                    val bound = GestureDefaults.decode(HomeScreens.onHome(it).gestures.gestureBindings)
                     val down = bound[Gesture.SWIPE_DOWN]?.action
                     dependsOn(R.string.gesture_swipe_down, down != GestureAction.EXPAND_NOTIFICATIONS)
                 },
@@ -2228,7 +2229,7 @@ object SettingsCatalogue {
                     R.string.lock_how,
                     subtitle = {
                         context.getString(
-                            when (it.lockMethod) {
+                            when (it.gestures.lockMethod) {
                                 LockMethod.DEVICE_ADMIN -> R.string.lock_method_device_admin
                                 LockMethod.ROOT -> R.string.lock_method_root
                                 LockMethod.ACCESSIBILITY -> R.string.lock_method_accessibility
@@ -2236,14 +2237,14 @@ object SettingsCatalogue {
                         )
                     },
                     onClick = actions.pickLockMethod
-                ).resettable(RowReset.of({ it.lockMethod }) { viewModel.set(Pref.lockMethod, it) }),
+                ).resettable(RowReset.of({ it.gestures.lockMethod }) { viewModel.set(Pref.lockMethod, it) }),
                 warningRow(
                     context,
                     R.string.device_admin_inactive,
                     R.string.device_admin_inactive_summary,
                     actions.requestDeviceAdmin
                 ) {
-                    it.lockMethod == LockMethod.DEVICE_ADMIN &&
+                    it.gestures.lockMethod == LockMethod.DEVICE_ADMIN &&
                         !com.jwlei.nebula.NebulaDeviceAdmin.isActive(context)
                 }
             ) + RootLockRow.section(context, viewModel, actions.pickRootLock)

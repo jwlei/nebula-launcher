@@ -132,7 +132,7 @@ class HomePieces(
     // on favorites off the action runs from anywhere in it.
     fun home(animate: Boolean, keepPage: Boolean): Boolean {
         if (mode != LauncherMode.LIST) return back(animate)
-        return !keepPage && back(animate) && viewModel.state.value.prefs.homeButtonOnMainPage
+        return !keepPage && back(animate) && viewModel.state.value.prefs.gestures.homeButtonOnMainPage
     }
 
     // What opening the app drawer comes to with every app in the list. False

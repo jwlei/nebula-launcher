@@ -985,7 +985,7 @@ internal class FeedRightSwipe(private val touchSlop: Int) {
         // language, and nothing where the home pages loop (FeedSwipe).
         fun binding(prefs: LauncherPrefs, rtl: Boolean = false, pages: Int = 2): GestureBinding? {
             if (!FeedSwipe.opensFeed(prefs, pages)) return null
-            return GestureDefaults.decode(prefs.gestureBindings)[FeedSwipe.taken(rtl)]
+            return GestureDefaults.decode(prefs.gestures.gestureBindings)[FeedSwipe.taken(rtl)]
                 ?.takeUnless { it.action == GestureAction.NONE || it.action == GestureAction.OPEN_FEED }
         }
     }

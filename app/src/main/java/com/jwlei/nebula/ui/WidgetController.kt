@@ -903,7 +903,7 @@ class WidgetController(
 
     // Nebula: two taps on the home screen do something, or a swipe after them.
     private fun doubleTapBound(): Boolean {
-        val bound = GestureDefaults.decode(HomeScreens.onHome(viewModel.state.value.prefs).gestureBindings)
+        val bound = GestureDefaults.decode(HomeScreens.onHome(viewModel.state.value.prefs).gestures.gestureBindings)
         return DOUBLE_TAPS.any { (bound[it]?.action ?: GestureAction.NONE) != GestureAction.NONE }
     }
 

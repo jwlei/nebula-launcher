@@ -92,7 +92,7 @@ internal object UpdateGuide {
             (Step.NOTIFICATIONS in phone.listed || prefs.badge.badges),
         hadAccessibility = Step.ACCESSIBILITY !in phone.done &&
             (Step.ACCESSIBILITY in phone.listed || usesService(prefs, model, phone)),
-        hadDeviceAdmin = Step.DEVICE_ADMIN !in phone.done && prefs.lockMethod == LockMethod.DEVICE_ADMIN
+        hadDeviceAdmin = Step.DEVICE_ADMIN !in phone.done && prefs.gestures.lockMethod == LockMethod.DEVICE_ADMIN
     )
 
     // isBound: whether a widget's id still leads to a widget.

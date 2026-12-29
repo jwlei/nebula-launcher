@@ -2,9 +2,11 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.gesture.GestureAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,7 +16,8 @@ import org.junit.Test
 class ActionNeedsTest {
 
     private val prefs = LauncherPrefs(
-        dock = DockPrefs(dockEnabled = true), feedEnabled = true, lockMethod = LockMethod.ACCESSIBILITY
+        dock = DockPrefs(dockEnabled = true), gestures = GesturePrefs(lockMethod = LockMethod.ACCESSIBILITY),
+        feedEnabled = true
     )
 
     private fun missing(action: GestureAction, prefs: LauncherPrefs = this.prefs, serviceOn: Boolean = false) =
@@ -34,8 +37,10 @@ class ActionNeedsTest {
 
     @Test
     fun lockingAnotherWayNeedsNoService() {
-        assertNull(missing(GestureAction.LOCK_SCREEN, prefs.copy(lockMethod = LockMethod.DEVICE_ADMIN)))
-        assertNull(missing(GestureAction.LOCK_SCREEN, prefs.copy(lockMethod = LockMethod.ROOT)))
+        assertNull(missing(GestureAction.LOCK_SCREEN, prefs.withGestures {
+            copy(lockMethod = LockMethod.DEVICE_ADMIN)
+        }))
+        assertNull(missing(GestureAction.LOCK_SCREEN, prefs.withGestures { copy(lockMethod = LockMethod.ROOT) }))
     }
 
     @Test

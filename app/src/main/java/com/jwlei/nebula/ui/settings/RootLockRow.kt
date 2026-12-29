@@ -16,7 +16,7 @@ internal object RootLockRow {
         SettingItem.Accordion(R.string.advanced),
         SettingItem.Toggle(
             R.string.lock_with_root,
-            get = { it.lockMethod == LockMethod.ROOT },
+            get = { it.gestures.lockMethod == LockMethod.ROOT },
             set = { on ->
                 val deviceAdmin = NebulaDeviceAdmin.isActive(context)
                 if (on) askForRoot() else viewModel.set(Pref.lockMethod, without(deviceAdmin))

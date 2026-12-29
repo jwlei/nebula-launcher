@@ -239,18 +239,13 @@ data class LauncherPrefs(
     val badge: BadgePrefs = BadgePrefs(),
     val widgets: WidgetPrefs = WidgetPrefs(),
     val search: SearchPrefs = SearchPrefs(),
+    val gestures: GesturePrefs = GesturePrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
     val privateAppsInSearch: Boolean = false,
     val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
-    val gestureBindings: Set<String> = emptySet(),
-    // Expand notifications option (the gear by Swipe down): a tick as
-    // a swipe down pulls the shade. On by default.
-    val swipeDownHaptic: Boolean = true,
-    // Screen-lock mechanism: ACCESSIBILITY (default), DEVICE_ADMIN or ROOT.
-    val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
     val popupBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
@@ -272,16 +267,6 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
-    // Home re-press action (HomeButtonAction); "" = nothing.
-    // The app drawer by default.
-    val homeButtonAction: String = "OPEN_DRAWER",
-    // On: the first home press returns to the main page and only a second one
-    // runs the action (the behavior before this pref existed). Off runs the
-    // action straight away, wherever the workspace was.
-    val homeButtonOnMainPage: Boolean = true,
-    // On (the default): Home from an app, from recents or the screen turning
-    // off goes to the default page. Off keeps the page the user left (#317).
-    val homeReturnToDefaultPage: Boolean = true,
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
     // App-shortcut rows render inside a rounded inner card (C3). On by

@@ -1,8 +1,10 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
+import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -15,13 +17,17 @@ class GestureServiceRowTest {
 
     private val lock = GestureBinding(GestureAction.LOCK_SCREEN)
     private val prefs = LauncherPrefs(
-        gestureBindings = setOf(GestureDefaults.encode(Gesture.DOUBLE_TAP, lock)),
-        homeButtonAction = GestureDefaults.encodeBinding(GestureBinding(GestureAction.RECENTS)),
-        lockMethod = LockMethod.ACCESSIBILITY
+        gestures = GesturePrefs(
+            gestureBindings = setOf(GestureDefaults.encode(Gesture.DOUBLE_TAP, lock)),
+            homeButtonAction = GestureDefaults.encodeBinding(GestureBinding(GestureAction.RECENTS)),
+            lockMethod = LockMethod.ACCESSIBILITY
+        )
     )
     private val swipeLocks = LauncherPrefs(
-        gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, lock)),
-        lockMethod = LockMethod.ACCESSIBILITY
+        gestures = GesturePrefs(
+            gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, lock)),
+            lockMethod = LockMethod.ACCESSIBILITY
+        )
     )
 
     @Test
@@ -30,7 +36,7 @@ class GestureServiceRowTest {
 
     @Test
     fun aGestureThatLocksAnotherWayIsNotNamed() {
-        val byAdmin = prefs.copy(lockMethod = LockMethod.DEVICE_ADMIN)
+        val byAdmin = prefs.withGestures { copy(lockMethod = LockMethod.DEVICE_ADMIN) }
 
         assertEquals(listOf(R.string.group_home_button), GestureServiceRow.waiting(byAdmin))
     }

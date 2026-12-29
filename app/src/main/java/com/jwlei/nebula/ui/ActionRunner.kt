@@ -53,7 +53,9 @@ class ActionRunner(
 
     fun runGesture(gesture: Gesture): Boolean {
         val prefs = viewModel.state.value.prefs
-        val bound = GestureDefaults.decode(prefs.gestureBindings)[gesture] ?: GestureBinding(GestureAction.NONE)
+        val bound = GestureDefaults.decode(
+            prefs.gestures.gestureBindings
+        )[gesture] ?: GestureBinding(GestureAction.NONE)
         // Nebula: every gesture that does something ticks, not only the one
         // that pulls the shade down (#6).
         if (GestureTick.ticks(gesture, bound, prefs)) {
@@ -222,7 +224,7 @@ class ActionRunner(
     // Screen lock needs an accessibility service on API 28+; without it we
     // tell the user rather than silently doing nothing.
     private fun lockScreen(): Boolean {
-        when (viewModel.state.value.prefs.lockMethod) {
+        when (viewModel.state.value.prefs.gestures.lockMethod) {
             // Selected but not yet granted: send the user to enable it.
             LockMethod.DEVICE_ADMIN -> if (!NebulaDeviceAdmin.lock(activity)) NebulaDeviceAdmin.ask(activity)
             // su runs off the main thread and says itself why it failed.

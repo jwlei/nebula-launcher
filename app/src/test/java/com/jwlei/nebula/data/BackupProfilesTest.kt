@@ -89,10 +89,12 @@ class BackupProfilesTest {
                 drawerGroups = setOf(DrawerGroup("Work", setOf(work, mine, "folder:f1")).encode()),
                 drawerExtras = DrawerExtras(dock = dock).withOrder(null, listOf(mine, work)).encode()
             ),
+            gestures = GesturePrefs(
+                gestureBindings = setOf(GestureDefaults.encode(Gesture.PINCH_IN, opens), "SWIPE_UP:OPEN_SETTINGS"),
+                homeButtonAction = GestureDefaults.encodeBinding(opens)
+            ),
             hiddenApps = setOf(work, mine),
-            lockedApps = setOf(work),
-            gestureBindings = setOf(GestureDefaults.encode(Gesture.PINCH_IN, opens), "SWIPE_UP:OPEN_SETTINGS"),
-            homeButtonAction = GestureDefaults.encodeBinding(opens)
+            lockedApps = setOf(work)
         )
         val prefs = HomeScreens.withList(stored) {
             copy(favorites = listOf(Favorite(app = work), Favorite(folder = "Both", apps = listOf(mine, work))))
@@ -104,10 +106,10 @@ class BackupProfilesTest {
         assertEquals(
             setOf(workHere, mine, "folder:f1"), DrawerGroup.decode(after.drawer.drawerGroups.single())?.members
         )
-        val bindings = GestureDefaults.decode(after.gestureBindings)
+        val bindings = GestureDefaults.decode(after.gestures.gestureBindings)
         assertEquals("com.mail/Main@12", bindings.getValue(Gesture.PINCH_IN).payload)
         assertEquals(GestureAction.OPEN_SETTINGS, bindings.getValue(Gesture.SWIPE_UP).action)
-        assertEquals("com.mail/Main@12", GestureDefaults.decodeBinding(after.homeButtonAction).payload)
+        assertEquals("com.mail/Main@12", GestureDefaults.decodeBinding(after.gestures.homeButtonAction).payload)
         val favorites = HomeScreens.list(after).favorites.orEmpty()
         assertEquals(listOf(workHere, ""), favorites.map { it.app })
         assertEquals(listOf(mine, workHere), favorites.last().apps)
@@ -149,11 +151,13 @@ class BackupProfilesTest {
                 drawerGroups = setOf("Games|0/com.a/Main"),
                 drawerExtras = "{\"dock\":"
             ),
+            gestures = GesturePrefs(
+                gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS")
+            ),
             home = HomePrefs(
                 homeScreens = "{\"list\":"
             ),
-            hiddenApps = setOf("0/com.a/Main"),
-            gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS")
+            hiddenApps = setOf("0/com.a/Main")
         )
         val model = LauncherModel(items = listOf(app("p", 0L)), appOverrides = mapOf("0/com.a/Main" to AppOverride()))
         val payload = BackupPayload(exportedAtEpochMs = 0L, model = model, prefs = prefs)

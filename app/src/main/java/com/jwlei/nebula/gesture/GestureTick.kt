@@ -17,7 +17,8 @@ object GestureTick {
         // The two that ticked before the others did, each by the switch that
         // stands with it: the App drawer page's, and the one under Swipe down.
         gesture == Gesture.SWIPE_UP && bound.action == GestureAction.OPEN_DRAWER -> prefs.drawer.drawerSwipeHaptic
-        gesture == Gesture.SWIPE_DOWN && bound.action == GestureAction.EXPAND_NOTIFICATIONS -> prefs.swipeDownHaptic
+        gesture == Gesture.SWIPE_DOWN &&
+        bound.action == GestureAction.EXPAND_NOTIFICATIONS -> prefs.gestures.swipeDownHaptic
         else -> onGestures(prefs)
     }
 

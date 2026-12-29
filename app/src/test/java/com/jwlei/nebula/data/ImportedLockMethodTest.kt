@@ -6,14 +6,14 @@ import org.junit.Test
 // Nebula: Root is picked by hand alone, never by default or by a backup.
 class ImportedLockMethodTest {
 
-    private fun prefs(method: LockMethod) = LauncherPrefs(lockMethod = method)
+    private fun prefs(method: LockMethod) = LauncherPrefs(gestures = GesturePrefs(lockMethod = method))
 
     private fun imported(from: LockMethod, here: LockMethod) =
-        ImportedLockMethod.applied(prefs(from), prefs(here)).lockMethod
+        ImportedLockMethod.applied(prefs(from), prefs(here)).gestures.lockMethod
 
     @Test
     fun rootIsNotTheDefault() {
-        assertEquals(LockMethod.ACCESSIBILITY, LauncherPrefs().lockMethod)
+        assertEquals(LockMethod.ACCESSIBILITY, LauncherPrefs().gestures.lockMethod)
     }
 
     @Test

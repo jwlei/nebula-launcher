@@ -56,14 +56,14 @@ class LauncherStylePage(private val viewModel: LauncherViewModel) {
 
     private fun homeOnMain(title: Int, summary: Int): SettingItem = SettingItem.Toggle(
         title,
-        get = { HomeScreens.onHome(it).homeButtonOnMainPage },
+        get = { HomeScreens.onHome(it).gestures.homeButtonOnMainPage },
         set = viewModel::setHomeOnMainPage,
         subtitle = summary
     )
 
     private fun returnHome(title: Int, summary: Int): SettingItem = SettingItem.Toggle(
         title,
-        get = { HomeScreens.onHome(it).homeReturnToDefaultPage },
+        get = { HomeScreens.onHome(it).gestures.homeReturnToDefaultPage },
         set = viewModel::setReturnToDefaultPage,
         subtitle = summary
     )

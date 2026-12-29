@@ -100,6 +100,11 @@ class BackupRoundTripTest {
             badgeStyle = "DYNAMIC",
             badgeApps = setOf("0/com.a/com.a.Main")
         ),
+        gestures = GesturePrefs(
+            lockMethod = LockMethod.DEVICE_ADMIN,
+            gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS", "DOUBLE_TAP:LOCK_SCREEN"),
+            homeButtonAction = "EXPAND_NOTIFICATIONS"
+        ),
         drawer = DrawerPrefs(
             drawerGroups = setOf("Games|0/com.a/com.a.Main"),
             drawerRows = 4,
@@ -186,13 +191,10 @@ class BackupRoundTripTest {
         ),
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
-        lockMethod = LockMethod.DEVICE_ADMIN,
         hiddenApps = setOf("0/com.a/com.a.Main"),
-        gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS", "DOUBLE_TAP:LOCK_SCREEN"),
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
-        homeButtonAction = "EXPAND_NOTIFICATIONS",
         popupNotifications = false,
         popupCardBg = true,
         popupGroupShortcuts = true,
@@ -427,7 +429,7 @@ class BackupRoundTripTest {
         // New prefs fall back to their declared defaults.
         assertEquals(false, decoded.prefs.icons.themedIcons)
         assertEquals(true, decoded.prefs.folders.folderBadges)
-        assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
+        assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.gestures.lockMethod)
         assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
         assertEquals(0, decoded.prefs.dock.dockPaddingH)
         assertEquals(0, decoded.prefs.drawer.drawerPaddingH)
@@ -532,7 +534,7 @@ class BackupRoundTripTest {
         assertEquals(true, target[Pref.badges.key])
         assertEquals("DYNAMIC", target[Pref.badgeStyle.key])
         assertEquals(prefs.hiddenApps, target[Pref.hiddenApps.key])
-        assertEquals(prefs.gestureBindings, target[Pref.gestureBindings.key])
+        assertEquals(prefs.gestures.gestureBindings, target[Pref.gestureBindings.key])
         assertEquals(prefs.drawer.drawerGroups, target[Pref.drawerGroups.key])
     }
 

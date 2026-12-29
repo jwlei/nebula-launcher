@@ -46,7 +46,7 @@ class RetiredPrefsTest {
         assertEquals(HomeOrientation.AUTO_ROTATE, HomeOrientation.fromPrefs(prefs))
         assertEquals(ReshapeLegacy.AUTO, ReshapeLegacy.fromPrefs(prefs))
         assertEquals(BadgeStyle.NUMERIC, BadgeStyle.effective(prefs))
-        assertEquals(GestureAction.OPEN_SEARCH, HomeButtonAction.effective(prefs.homeButtonAction).action)
+        assertEquals(GestureAction.OPEN_SEARCH, HomeButtonAction.effective(prefs.gestures.homeButtonAction).action)
     }
 
     // What nothing stored meant before is what it means now.
@@ -57,7 +57,7 @@ class RetiredPrefsTest {
         assertEquals(HomeOrientation.DEFAULT, HomeOrientation.fromPrefs(prefs))
         assertEquals(ReshapeLegacy.ON, ReshapeLegacy.fromPrefs(prefs))
         assertEquals(BadgeStyle.DOTS, BadgeStyle.effective(prefs))
-        assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(prefs.homeButtonAction).action)
+        assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(prefs.gestures.homeButtonAction).action)
         assertEquals(DrawerPullSearch.OFF, prefs.drawer.drawerPullSearch)
     }
 
@@ -159,7 +159,7 @@ class RetiredPrefsTest {
         assertEquals(HomeOrientation.AUTO_ROTATE, HomeOrientation.fromPrefs(prefs))
         assertEquals(ReshapeLegacy.AUTO, ReshapeLegacy.fromPrefs(prefs))
         assertEquals(BadgeStyle.NUMERIC, BadgeStyle.effective(prefs))
-        assertEquals(GestureAction.OPEN_SEARCH, HomeButtonAction.effective(prefs.homeButtonAction).action)
+        assertEquals(GestureAction.OPEN_SEARCH, HomeButtonAction.effective(prefs.gestures.homeButtonAction).action)
         assertEquals(12, DockFrame.bgSide(prefs))
         assertEquals(DrawerPullSearch.TYPE, prefs.drawer.drawerPullSearch)
         assertEquals(

@@ -124,7 +124,7 @@ class PrefRegistryTest {
         assertEquals(ScrollEffect.CUBE, restored.home.scrollEffect)
         assertEquals(ThemeMode.DARK, restored.themeMode)
         assertEquals(LauncherPrefs().accentColor, restored.accentColor)
-        assertEquals(LockMethod.DEVICE_ADMIN, restored.lockMethod)
+        assertEquals(LockMethod.DEVICE_ADMIN, restored.gestures.lockMethod)
     }
 
     @Test

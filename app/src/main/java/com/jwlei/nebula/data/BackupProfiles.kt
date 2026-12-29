@@ -44,15 +44,19 @@ internal class BackupProfiles(private val here: ProfileKeys) {
     private fun prefs(prefs: LauncherPrefs): LauncherPrefs = prefs
         .copy(
             hiddenApps = prefs.hiddenApps.mapTo(LinkedHashSet(), here::key),
-            lockedApps = prefs.lockedApps.mapTo(LinkedHashSet(), here::key),
-            gestureBindings = bindings(prefs.gestureBindings),
-            homeButtonAction = here.binding(prefs.homeButtonAction)
+            lockedApps = prefs.lockedApps.mapTo(LinkedHashSet(), here::key)
         )
         .withBadge { copy(badgeApps = prefs.badge.badgeApps.mapTo(LinkedHashSet(), here::key)) }
         .withDrawer {
             copy(
                 drawerGroups = prefs.drawer.drawerGroups.mapTo(LinkedHashSet(), ::group),
                 drawerExtras = extras(prefs.drawer.drawerExtras)
+            )
+        }
+        .withGestures {
+            copy(
+                gestureBindings = bindings(prefs.gestures.gestureBindings),
+                homeButtonAction = here.binding(prefs.gestures.homeButtonAction)
             )
         }
         .withHome { copy(homeScreens = screens(prefs.home.homeScreens)) }

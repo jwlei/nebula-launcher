@@ -16,7 +16,7 @@ internal object ActionNeeds {
     fun service(action: GestureAction, prefs: LauncherPrefs): Boolean = when (action) {
         GestureAction.RECENTS, GestureAction.QUICK_SETTINGS -> true
         in DeviceActions.needAccessibility -> true
-        GestureAction.LOCK_SCREEN -> prefs.lockMethod == LockMethod.ACCESSIBILITY
+        GestureAction.LOCK_SCREEN -> prefs.gestures.lockMethod == LockMethod.ACCESSIBILITY
         else -> false
     }
 

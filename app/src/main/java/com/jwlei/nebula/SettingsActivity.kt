@@ -2714,7 +2714,7 @@ class SettingsActivity : AppCompatActivity() {
             R.string.lock_method_accessibility to R.string.lock_how_accessibility_note,
             R.string.lock_method_device_admin to R.string.lock_how_device_admin_note
         ).map { (name, note) -> NotedOption.of(getString(name), getString(note), muted) }
-        val current = methods.indexOf(viewModel.state.value.prefs.lockMethod)
+        val current = methods.indexOf(viewModel.state.value.prefs.gestures.lockMethod)
         showChoice(R.string.lock_how, labels, current) { which ->
             if (methods[which] != LockMethod.DEVICE_ADMIN || NebulaDeviceAdmin.isActive(this)) {
                 viewModel.set(Pref.lockMethod, methods[which])

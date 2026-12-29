@@ -58,15 +58,17 @@ class PageTargetsTest {
     fun theSettingsFollowTooAndAnythingElseStaysAsStored() {
         val dock = DrawerDock().withGesture("app:0/p/c", IconGesture.LEFT, jump(2), "Page 3")
         val prefs = LauncherPrefs(
+            gestures = GesturePrefs(
+                gestureBindings = swipe(2) + "SWIPE_UP:OPEN_DRAWER",
+                homeButtonAction = GestureDefaults.encodeBinding(binding(1))
+            ),
             drawer = DrawerPrefs(
                 drawerExtras = DrawerExtras(dock = dock).encode()
-            ),
-            gestureBindings = swipe(2) + "SWIPE_UP:OPEN_DRAWER",
-            homeButtonAction = GestureDefaults.encodeBinding(binding(1))
+            )
         )
         val after = moving(from = 2, to = 0).settings(prefs, LauncherMode.GRID)
-        assertEquals(swipe(0) + "SWIPE_UP:OPEN_DRAWER", after.gestureBindings)
-        assertEquals(GestureDefaults.encodeBinding(binding(2)), after.homeButtonAction)
+        assertEquals(swipe(0) + "SWIPE_UP:OPEN_DRAWER", after.gestures.gestureBindings)
+        assertEquals(GestureDefaults.encodeBinding(binding(2)), after.gestures.homeButtonAction)
         assertEquals(
             DockGesture(jump(0), "Page 1"),
             DrawerExtras.decode(after.drawer.drawerExtras).dock.gestureOf("app:0/p/c", IconGesture.LEFT)
@@ -80,7 +82,7 @@ class PageTargetsTest {
     @Test
     fun aStylesOwnGesturesFollowItsPagesAlone() {
         val home = GestureDefaults.encodeBinding(binding(2))
-        val shared = LauncherPrefs(gestureBindings = swipe(2), homeButtonAction = home)
+        val shared = LauncherPrefs(gestures = GesturePrefs(gestureBindings = swipe(2), homeButtonAction = home))
         val own = StyleGestures.withHome(
             StyleGestures.withOwn(shared, LauncherMode.LIST, own = true), LauncherMode.LIST, binding(2)
         )
@@ -90,7 +92,7 @@ class PageTargetsTest {
         assertEquals(binding(0), StyleGestures.home(list, LauncherMode.LIST))
 
         val grid = moving(from = 2, to = 0).settings(own, LauncherMode.GRID)
-        assertEquals(swipe(0), grid.gestureBindings)
+        assertEquals(swipe(0), grid.gestures.gestureBindings)
         assertEquals(HomeScreens.of(own), HomeScreens.of(grid))
     }
 

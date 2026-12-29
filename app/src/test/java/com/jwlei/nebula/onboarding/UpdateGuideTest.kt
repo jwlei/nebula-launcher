@@ -1,12 +1,14 @@
 package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.BadgePrefs
+import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.StackedWidget
+import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.onboarding.UpdateGuide.OwnWidgets
 import com.jwlei.nebula.onboarding.UpdateGuide.Step
 import kotlin.test.Test
@@ -20,7 +22,7 @@ class UpdateGuideTest {
 
     private val app = LauncherItem("app", ItemType.APP, packageName = "a.b", className = "a.b.C")
     private val laidOut = LauncherModel(items = listOf(app))
-    private val locks = LauncherPrefs(gestureBindings = setOf("DOUBLE_TAP:LOCK_SCREEN"))
+    private val locks = LauncherPrefs(gestures = GesturePrefs(gestureBindings = setOf("DOUBLE_TAP:LOCK_SCREEN")))
 
     private fun phone(vararg done: Step, blurs: Boolean = false, listed: Step? = null) =
         UpdateGuide.Phone(OWN, done.toSet(), setOfNotNull(listed), blurs)
@@ -61,16 +63,16 @@ class UpdateGuideTest {
     fun `a gesture only the service can do needs it`() {
         assertEquals(listOf(Step.HOME, Step.ACCESSIBILITY), state(locks).steps)
         assertEquals(listOf(Step.HOME), state(locks, phone = phone(Step.ACCESSIBILITY)).steps)
-        assertFalse(state(locks.copy(lockMethod = LockMethod.DEVICE_ADMIN)).hadAccessibility)
+        assertFalse(state(locks.withGestures { copy(lockMethod = LockMethod.DEVICE_ADMIN) }).hadAccessibility)
     }
 
     @Test
     fun `device admin is asked for only where it locked the screen and is lost`() {
-        val admin = locks.copy(lockMethod = LockMethod.DEVICE_ADMIN)
+        val admin = locks.withGestures { copy(lockMethod = LockMethod.DEVICE_ADMIN) }
         assertEquals(listOf(Step.HOME, Step.DEVICE_ADMIN), state(admin).steps)
         assertEquals(listOf(Step.HOME), state(admin, phone = phone(Step.DEVICE_ADMIN)).steps)
         for (other in LockMethod.entries - LockMethod.DEVICE_ADMIN) {
-            assertFalse(state(locks.copy(lockMethod = other)).hadDeviceAdmin)
+            assertFalse(state(locks.withGestures { copy(lockMethod = other) }).hadDeviceAdmin)
         }
         assertFalse(state().hadDeviceAdmin)
     }
@@ -78,14 +80,15 @@ class UpdateGuideTest {
     @Test
     fun `the steps come in one order, device admin after accessibility`() {
         val all = LauncherPrefs(
-            badge = BadgePrefs(badges = true), homeButtonAction = "RECENTS", lockMethod = LockMethod.DEVICE_ADMIN
+            badge = BadgePrefs(badges = true),
+            gestures = GesturePrefs(homeButtonAction = "RECENTS", lockMethod = LockMethod.DEVICE_ADMIN)
         )
         assertEquals(listOf(Step.HOME, Step.NOTIFICATIONS, Step.ACCESSIBILITY, Step.DEVICE_ADMIN), state(all).steps)
     }
 
     @Test
     fun `so do the Home button, an icon's own gesture and blur over the wallpaper`() {
-        assertTrue(state(LauncherPrefs(homeButtonAction = "RECENTS")).hadAccessibility)
+        assertTrue(state(LauncherPrefs(gestures = GesturePrefs(homeButtonAction = "RECENTS"))).hadAccessibility)
         val action = com.jwlei.nebula.gesture.ActionShortcut.encode(
             com.jwlei.nebula.gesture.GestureAction.QUICK_SETTINGS
         )
