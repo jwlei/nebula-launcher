@@ -190,6 +190,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var searchBar: SearchBarView? = null
     // Nebula: what stands by the bar on its own page.
     private var barStage = BarStage.ALONE
+    // Its own side margin, and what the arrow takes at its end (sideBar).
+    private var barSide = 0
+    private var arrowRoom = 0
     private val barByEdge: Boolean
         get() = kind == PreviewKind.SEARCH_BAR && (barStage == BarStage.DOCK || barStage == BarStage.STATUS_BAR)
     private var searchBarSurface: com.jwlei.nebula.ui.theme.ResolvedSurface? = null
@@ -546,17 +549,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchBarSurface?.let {
             bar.apply(config, it, com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR))
         }
-        val inset = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
+        barSide = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
+        sideBar()
         val room = bar.layoutParams as? LayoutParams ?: return
-        room.leftMargin = inset
-        room.rightMargin = inset
         if (barStage == BarStage.STATUS_BAR) {
             statusBand?.show(prefs)
             // Nebula: what its gap leaves of the largest is under it, so the
             // card keeps its height as the slider moves.
             val gap = com.jwlei.nebula.ui.SearchBarGap.top(config)
-            room.topMargin = dp(StatusBand.HEIGHT_DP) + dp(gap)
-            room.bottomMargin = dp(SEARCH_BAR_PAD_DP) + dp(com.jwlei.nebula.ui.SearchBarGap.MAX_DP) - dp(gap)
+            room.topMargin = dp(BarStage.topMarginDp(gap))
+            room.bottomMargin = dp(BarStage.footMarginDp(gap))
         }
         bar.layoutParams = room
     }
@@ -743,7 +745,36 @@ class SettingsPreviewView @JvmOverloads constructor(
     // out of the arrow's way, which is in the same corner.
     internal fun onStrip(folded: Boolean) {
         drawerLetters?.visibility = if (folded) INVISIBLE else VISIBLE
-        if (folded) onFolded()
+        if (folded) {
+            onFolded()
+        } else if (arrowRoom != 0) {
+            arrowRoom = 0
+            sideBar()
+        }
+    }
+
+    // Nebula: on the strip the arrow is level with the search bar of the bar's
+    // own page, which ends short of it there. As the strip is laid out, so
+    // for the next layout.
+    internal fun keepBarOffArrow() {
+        val bar = searchBar?.takeIf { kind == PreviewKind.SEARCH_BAR && it.width > 0 } ?: return
+        val drawn = drawnAt(bar, bar.width.toFloat(), 0f).x - drawnAt(bar, 0f, 0f).x
+        val wanted = BarStage.arrowRoom(dp(BarStage.ARROW_REACH_DP), scaleX * drawn / bar.width)
+        // A pixel is rounding, which would lay it out over and over.
+        if (kotlin.math.abs(wanted - arrowRoom) <= 1) return
+        arrowRoom = wanted
+        post(::sideBar)
+    }
+
+    // The bar's margins at the sides (BarStage.sides).
+    private fun sideBar() {
+        // The feed's bar has the feed's own.
+        val bar = searchBar?.takeIf { kind != PreviewKind.FEED } ?: return
+        val room = bar.layoutParams as? MarginLayoutParams ?: return
+        val (left, right) = BarStage.sides(barSide, arrowRoom, layoutDirection == LAYOUT_DIRECTION_RTL)
+        room.leftMargin = left
+        room.rightMargin = right
+        bar.layoutParams = room
     }
 
     // Nebula: its card folds to a strip, with the dock at its real size.
@@ -1513,12 +1544,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val look = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         val cast = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
         bar.apply(SearchBarConfig.decode(prefs.search.searchBarConfig).desktop, look, cast)
-        val inset = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
-        (bar.layoutParams as? MarginLayoutParams)?.let { room ->
-            room.leftMargin = inset
-            room.rightMargin = inset
-            bar.layoutParams = room
-        }
+        barSide = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
+        sideBar()
     }
 
     // Nebula: the home search bar where it sits beside the dock (above or
