@@ -16,6 +16,8 @@
         <item name="materialTimePickerTheme">@style/ThemeOverlay.Supernova.TimePicker</item>
         <item name="materialButtonStyle">@style/Widget.Supernova.Button</item>
         <item name="borderlessButtonStyle">@style/Widget.Supernova.Button.Text</item>
+        <!-- Nebula: every text of the app's own; values-v33 sets how it breaks. -->
+        <item name="android:textViewStyle">@style/Widget.Supernova.TextView</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
         <item name="switchStyle">@style/Widget.Supernova.Switch</item>
@@ -60,6 +62,8 @@
         <item name="materialTimePickerTheme">@style/ThemeOverlay.Supernova.TimePicker</item>
         <item name="materialButtonStyle">@style/Widget.Supernova.Button</item>
         <item name="borderlessButtonStyle">@style/Widget.Supernova.Button.Text</item>
+        <!-- Nebula: every text of the app's own; values-v33 sets how it breaks. -->
+        <item name="android:textViewStyle">@style/Widget.Supernova.TextView</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
         <item name="switchStyle">@style/Widget.Supernova.Switch</item>
@@ -294,6 +298,8 @@
         <item name="android:backgroundDimAmount">0.5</item>
         <item name="listPreferredItemPaddingLeft">24dp</item>
         <item name="listPreferredItemPaddingRight">24dp</item>
+        <!-- Nebula: every text of the app's own; values-v33 sets how it breaks. -->
+        <item name="android:textViewStyle">@style/Widget.Supernova.TextView</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
         <item name="materialButtonStyle">@style/Widget.Supernova.Button</item>
@@ -349,6 +355,8 @@
         <item name="android:backgroundDimAmount">0.5</item>
         <item name="materialButtonStyle">@style/Widget.Supernova.Button</item>
         <item name="borderlessButtonStyle">@style/Widget.Supernova.Button.Text</item>
+        <!-- Nebula: every text of the app's own; values-v33 sets how it breaks. -->
+        <item name="android:textViewStyle">@style/Widget.Supernova.TextView</item>
         <item name="checkboxStyle">@style/Widget.Supernova.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
         <item name="switchStyle">@style/Widget.Supernova.Switch</item>
@@ -618,6 +626,8 @@
         <item name="android:textSize">@dimen/text_secondary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
+
+    <style name="Widget.Supernova.TextView" parent="@android:style/Widget.TextView" />
 
     <style name="SheetRow">
         <item name="android:layout_width">match_parent</item>

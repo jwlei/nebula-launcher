@@ -2,6 +2,7 @@ package com.supernova.launcher
 
 import android.content.Context
 import android.graphics.Rect
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.MeasureSpec
@@ -14,9 +15,12 @@ import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
+import com.supernova.launcher.databinding.ItemSettingLockButtonsBinding
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.ui.TitleValueRow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -78,6 +82,25 @@ class TitleValueRowTest {
             layOut(context, sheet.root, USUAL_DP)
             val title = (sheet.shapeValue.parent as ViewGroup).getChildAt(0)
             assertEquals(title.top + title.baseline, sheet.shapeValue.top + sheet.shapeValue.baseline)
+        }
+    }
+
+    // Android 13 and later break it between phrases (Widget.Supernova.TextView).
+    @Test
+    fun japaneseBreaksBetweenPhrases() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        instrumentation.runOnMainSync {
+            val context = contextIn(instrumentation.targetContext, "ja", 1f, DENSITIES.first())
+            val locks = ItemSettingLockButtonsBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+            listOf(locks.lockHome to R.string.lock_home, locks.lockDrawer to R.string.lock_drawer).forEach { (lock, text) ->
+                lock.setText(text)
+                lock.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock_open, 0, 0, 0)
+            }
+            layOut(context, locks.root, NARROW_DP - 2 * GUTTER_DP)
+            listOf(locks.lockHome, locks.lockDrawer).filter { it.lineCount > 1 }.forEach {
+                val first = it.text.substring(0, it.layout.getLineEnd(0))
+                assertTrue("\"${it.text}\" breaks after \"$first\"", first.endsWith("を"))
+            }
         }
     }
 
