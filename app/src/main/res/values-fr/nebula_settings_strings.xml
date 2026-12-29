@@ -459,7 +459,7 @@
     <string name="import_change_labels">les libellés des icônes</string>
     <string name="import_change_icon_pack">le pack d’icônes</string>
     <string name="import_change_search_bar">l’emplacement de la barre de recherche</string>
-    <string name="import_change_overlap">le chevauchement des applis et widgets</string>
+    <string name="import_change_overlap">le dépôt sur un emplacement occupé</string>
     <string name="import_count_tabs">Onglets du tiroir : %1$d.</string>
     <string name="import_count_folders">Dossiers du tiroir : %1$d.</string>
     <string name="import_count_names">Noms d’applis : %1$d.</string>
@@ -499,7 +499,7 @@
     <string name="hint_swipe_up_drawer">Astuce : balayez vers le haut sur l’accueil pour voir toutes vos applis</string>
     <string name="hint_swipe_down_notifications">Astuce : balayez vers le bas sur l’accueil pour voir vos notifications</string>
     <string name="hint_feed">Astuce : votre flux est à un balayage avant votre première page</string>
-    <string name="hint_overlap">Astuce : les applis et les widgets peuvent se chevaucher</string>
+    <string name="hint_overlap">Astuce : un élément déposé peut aussi rester au-dessus</string>
     <string name="drawer_dock_note">Une ligne d’applis, de dossiers, de raccourcis et de widgets en bas du tiroir</string>
     <string name="drawer_dock_full">Le dock du tiroir est plein</string>
     <string name="settings_group_surfaces">Écrans et menus</string>
@@ -807,6 +807,12 @@
     <string name="action_open_the_feed">Ouvrir le flux</string>
     <string name="action_open_notifications">Ouvrir les notifications</string>
     <string name="action_show_hide_dock">Afficher ou masquer le dock</string>
+    <string name="action_expand_dock">Déplier ou replier le dock</string>
+    <string name="action_dock_no_expand">Le dock dépliable est désactivé</string>
+    <string name="dock_expand_action">Déplier le dock</string>
+    <string name="dock_fold_action">Replier le dock</string>
+    <string name="dock_expanded_desc">Dock déplié</string>
+    <string name="dock_folded_desc">Dock replié</string>
     <string name="action_show_hide_status_bar">Afficher ou masquer la barre d’état</string>
     <string name="action_feed_is_off">Le flux est désactivé</string>
     <string name="action_dock_is_off">Le dock est désactivé</string>
@@ -827,6 +833,19 @@
         <item quantity="other">%d éléments ne tiennent pas. Ils reviendront quand il y aura de la place.</item>
     </plurals>
     <string name="dock_pages_note">Balayez le dock pour changer de page</string>
+    <string name="dock_expandable">Dock dépliable</string>
+    <string name="dock_expandable_summary">Balayez le dock vers le haut pour plus de lignes, vers le bas pour le replier</string>
+    <string name="dock_expandable_all_rows">Le dock affiche déjà les cinq lignes</string>
+    <string name="dock_expandable_keywords">dock dépliable, dock extensible, déplier, replier, agrandir, réduire, lignes masquées, balayer le dock vers le haut</string>
+    <string name="dock_expanded_rows">Lignes une fois déplié</string>
+    <string name="dock_close_on_launch">Fermer après le lancement</string>
+    <string name="dock_close_on_launch_summary">Si désactivé, le dock est toujours déplié quand vous revenez.</string>
+    <string name="dock_behind">Derrière le dock déplié</string>
+    <string name="dock_behind_dim">Assombrir</string>
+    <string name="dock_behind_blur">Flouter</string>
+    <string name="dock_behind_dim_full">Assombrir derrière le dock déplié</string>
+    <string name="dock_behind_blur_full">Flouter derrière le dock déplié</string>
+    <string name="dock_behind_blur_unsupported">Nécessite Android 12 ou version ultérieure</string>
     <string name="dock_remember_page">Mémoriser la page du dock</string>
     <string name="dock_remember_page_summary">Si désactivé, le dock revient à sa page principale quand vous quittez l’écran d’accueil</string>
     <string name="dock_overlay_room">L’écran d’accueil utilise toute la hauteur : ses icônes les plus basses peuvent se retrouver derrière le dock</string>
@@ -910,11 +929,11 @@
     <string name="home_room_below_dock">Espace sous le dock</string>
     <string name="home_room_below_bar">Espace sous la barre de recherche</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
-    <string name="drop_overlap">Chevauchement des applis et widgets</string>
-    <string name="drop_overlap_none">Non autorisé</string>
-    <string name="drop_overlap_widgets">Sur les widgets uniquement</string>
-    <string name="drop_overlap_anything">Sur tous les éléments</string>
-    <string name="drop_overlap_where">%1$s · Pages de l’écran d’accueil, dock et dock du tiroir</string>
+    <string name="drop_overlap">Dépôt sur un emplacement occupé</string>
+    <string name="drop_overlap_none">Décale l’élément</string>
+    <string name="drop_overlap_widgets">Au-dessus des widgets uniquement</string>
+    <string name="drop_overlap_anything">Au-dessus de tout</string>
+    <string name="drop_overlap_where">%1$s · Pages de l’écran d’accueil, dock et dock du tiroir\nSur l’écran d’accueil, une appli déposée au milieu d’une autre crée toujours un dossier</string>
     <string name="old_style_as_is">Telles quelles</string>
     <string name="index_button_shadow">Ombre du bouton</string>
     <string name="settings_palette">Palette des paramètres</string>
@@ -1401,7 +1420,7 @@
     <string name="was_home_room_ends">Marge verticale des pages</string>
     <string name="was_home_steps_back">Recul de l’écran d’accueil</string>
     <string name="was_drag_actions">Cibles de dépôt</string>
-    <string name="was_drop_overlap">Autoriser le chevauchement lors du placement, Autoriser les éléments au-dessus des widgets, Dépôt sur d’autres éléments</string>
+    <string name="was_drop_overlap">Autoriser le chevauchement lors du placement, Autoriser les éléments au-dessus des widgets, Dépôt sur d’autres éléments, Chevauchement des applis et widgets</string>
     <string name="was_previews_remember">Mémoriser la disposition des aperçus</string>
     <string name="was_folder_card_side">Ouverture de la fenêtre, Sur la ligne du dossier, Décalée d’une ligne</string>
     <string name="was_folder_card_across">Sur la largeur de l’écran, À l’icône</string>

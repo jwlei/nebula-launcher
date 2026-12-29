@@ -459,7 +459,7 @@
     <string name="import_change_labels">le etichette delle icone</string>
     <string name="import_change_icon_pack">il pacchetto di icone</string>
     <string name="import_change_search_bar">la posizione della barra di ricerca</string>
-    <string name="import_change_overlap">la sovrapposizione di app e widget</string>
+    <string name="import_change_overlap">il rilascio su un posto occupato</string>
     <string name="import_count_tabs">Schede del cassetto: %1$d.</string>
     <string name="import_count_folders">Cartelle del cassetto: %1$d.</string>
     <string name="import_count_names">Nomi delle app: %1$d.</string>
@@ -499,7 +499,7 @@
     <string name="hint_swipe_up_drawer">Suggerimento: scorri verso l’alto nella Home per vedere tutte le app</string>
     <string name="hint_swipe_down_notifications">Suggerimento: scorri verso il basso nella Home per vedere le notifiche</string>
     <string name="hint_feed">Suggerimento: il feed è a uno scorrimento dalla prima pagina</string>
-    <string name="hint_overlap">Suggerimento: app e widget possono sovrapporsi</string>
+    <string name="hint_overlap">Suggerimento: ciò che rilasci può anche restare sopra</string>
     <string name="drawer_dock_note">Una riga di app, cartelle, scorciatoie e widget in fondo al cassetto</string>
     <string name="drawer_dock_full">Il dock del cassetto è pieno</string>
     <string name="settings_group_surfaces">Schermate e menu</string>
@@ -807,6 +807,12 @@
     <string name="action_open_the_feed">Apri il feed</string>
     <string name="action_open_notifications">Apri le notifiche</string>
     <string name="action_show_hide_dock">Mostra o nascondi il dock</string>
+    <string name="action_expand_dock">Espandi o comprimi il dock</string>
+    <string name="action_dock_no_expand">Il dock espandibile è disattivato</string>
+    <string name="dock_expand_action">Espandi il dock</string>
+    <string name="dock_fold_action">Comprimi il dock</string>
+    <string name="dock_expanded_desc">Dock espanso</string>
+    <string name="dock_folded_desc">Dock compresso</string>
     <string name="action_show_hide_status_bar">Mostra o nascondi la barra di stato</string>
     <string name="action_feed_is_off">Il feed è disattivato</string>
     <string name="action_dock_is_off">Il dock è disattivato</string>
@@ -827,6 +833,19 @@
         <item quantity="other">%d elementi non ci stanno. Riappariranno quando ci sarà spazio.</item>
     </plurals>
     <string name="dock_pages_note">Scorri sul dock per cambiare pagina</string>
+    <string name="dock_expandable">Dock espandibile</string>
+    <string name="dock_expandable_summary">Scorri verso l’alto sul dock per altre righe, verso il basso per comprimerlo</string>
+    <string name="dock_expandable_all_rows">Il dock mostra già tutte e cinque le righe</string>
+    <string name="dock_expandable_keywords">dock espandibile, dock estensibile, espandi, comprimi, apri, chiudi, righe nascoste, scorri verso l’alto sul dock</string>
+    <string name="dock_expanded_rows">Righe da espanso</string>
+    <string name="dock_close_on_launch">Chiudi dopo l’avvio di un’app</string>
+    <string name="dock_close_on_launch_summary">Se è disattivata, il dock è ancora espanso quando torni.</string>
+    <string name="dock_behind">Dietro il dock espanso</string>
+    <string name="dock_behind_dim">Oscuramento</string>
+    <string name="dock_behind_blur">Sfocatura</string>
+    <string name="dock_behind_dim_full">Oscuramento dietro il dock espanso</string>
+    <string name="dock_behind_blur_full">Sfocatura dietro il dock espanso</string>
+    <string name="dock_behind_blur_unsupported">Richiede Android 12 o versioni successive</string>
     <string name="dock_remember_page">Ricorda la pagina del dock</string>
     <string name="dock_remember_page_summary">Se è disattivata, il dock torna alla sua pagina principale quando lasci la schermata Home</string>
     <string name="dock_overlay_room">La schermata Home usa tutta l’altezza, quindi le icone più in basso possono finire dietro il dock</string>
@@ -910,11 +929,11 @@
     <string name="home_room_below_dock">Spazio sotto il dock</string>
     <string name="home_room_below_bar">Spazio sotto la barra di ricerca</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
-    <string name="drop_overlap">Sovrapposizione di app e widget</string>
-    <string name="drop_overlap_none">Non consentito</string>
+    <string name="drop_overlap">Rilascio su un posto occupato</string>
+    <string name="drop_overlap_none">Sposta l’elemento</string>
     <string name="drop_overlap_widgets">Solo sopra i widget</string>
     <string name="drop_overlap_anything">Sopra qualsiasi elemento</string>
-    <string name="drop_overlap_where">%1$s · Pagine della schermata Home, dock e dock del cassetto</string>
+    <string name="drop_overlap_where">%1$s · Pagine della schermata Home, dock e dock del cassetto\nNella schermata Home, un’app rilasciata al centro di un’altra crea comunque una cartella</string>
     <string name="old_style_as_is">Così come sono</string>
     <string name="index_button_shadow">Ombra dei pulsanti</string>
     <string name="settings_palette">Tavolozza delle impostazioni</string>
@@ -1401,7 +1420,7 @@
     <string name="was_home_room_ends">Spaziatura verticale della pagina</string>
     <string name="was_home_steps_back">La Home arretra</string>
     <string name="was_drag_actions">Aree di rilascio</string>
-    <string name="was_drop_overlap">Consenti sovrapposizione al rilascio, Consenti elementi sopra i widget, Rilascio sopra altri elementi</string>
+    <string name="was_drop_overlap">Consenti sovrapposizione al rilascio, Consenti elementi sopra i widget, Rilascio sopra altri elementi, Sovrapposizione di app e widget</string>
     <string name="was_previews_remember">Ricorda il layout delle anteprime</string>
     <string name="was_folder_card_side">Apertura della finestra, Sulla riga della cartella, A una riga di distanza</string>
     <string name="was_folder_card_across">Per tutto lo schermo, Accanto all’icona</string>

@@ -456,7 +456,7 @@
     <string name="import_change_labels">simge etiketleri</string>
     <string name="import_change_icon_pack">simge paketi</string>
     <string name="import_change_search_bar">arama çubuğunun yeri</string>
-    <string name="import_change_overlap">üst üste binen uygulamalar ve widget\'lar</string>
+    <string name="import_change_overlap">dolu bir yere bırakma</string>
     <string name="import_count_tabs">Çekmece sekmeleri: %1$d.</string>
     <string name="import_count_folders">Çekmece klasörleri: %1$d.</string>
     <string name="import_count_names">Uygulama adları: %1$d.</string>
@@ -495,7 +495,7 @@
     <string name="hint_swipe_up_drawer">İpucu: tüm uygulamalarınız için Ana ekranda yukarı kaydırın</string>
     <string name="hint_swipe_down_notifications">İpucu: bildirimleriniz için Ana ekranda aşağı kaydırın</string>
     <string name="hint_feed">İpucu: akışınız ilk sayfanızdan bir kaydırma ötede</string>
-    <string name="hint_overlap">İpucu: uygulamalar ve widget\'lar üst üste binebilir</string>
+    <string name="hint_overlap">İpucu: bıraktığınız öğeler üstte de kalabilir</string>
     <string name="drawer_dock_note">Çekmecenin altında uygulama, klasör, kısayol ve widget\'lardan oluşan bir sıra</string>
     <string name="drawer_dock_full">Çekmece dock\'u dolu</string>
     <string name="settings_group_surfaces">Ekranlar ve menüler</string>
@@ -801,6 +801,12 @@
     <string name="action_open_the_feed">Akışı aç</string>
     <string name="action_open_notifications">Bildirimleri aç</string>
     <string name="action_show_hide_dock">Dock\'u göster veya gizle</string>
+    <string name="action_expand_dock">Dock\'u genişlet veya daralt</string>
+    <string name="action_dock_no_expand">Genişleyen dock kapalı</string>
+    <string name="dock_expand_action">Dock\'u genişlet</string>
+    <string name="dock_fold_action">Dock\'u daralt</string>
+    <string name="dock_expanded_desc">Dock genişletildi</string>
+    <string name="dock_folded_desc">Dock daraltıldı</string>
     <string name="action_show_hide_status_bar">Durum çubuğunu göster veya gizle</string>
     <string name="action_feed_is_off">Akış kapalı</string>
     <string name="action_dock_is_off">Dock kapalı</string>
@@ -819,6 +825,19 @@
         <item quantity="other">%d öğe sığmıyor. Yer açılınca geri gelir.</item>
     </plurals>
     <string name="dock_pages_note">Sayfa değiştirmek için dock üzerinde kaydırın</string>
+    <string name="dock_expandable">Genişleyen dock</string>
+    <string name="dock_expandable_summary">Daha fazla satır için dock\'ta yukarı, daraltmak için aşağı kaydırın</string>
+    <string name="dock_expandable_all_rows">Dock zaten beş satırın tümünü gösteriyor</string>
+    <string name="dock_expandable_keywords">genişleyen dock, genişletilebilir dock, genişlet, daralt, gizli satırlar, dock\'ta yukarı kaydırma</string>
+    <string name="dock_expanded_rows">Genişleyince satır sayısı</string>
+    <string name="dock_close_on_launch">Başlattıktan sonra kapat</string>
+    <string name="dock_close_on_launch_summary">Kapalıyken, geri döndüğünüzde dock hâlâ genişletilmiş durumdadır.</string>
+    <string name="dock_behind">Genişleyen dock\'un arkası</string>
+    <string name="dock_behind_dim">Karartma</string>
+    <string name="dock_behind_blur">Bulanıklık</string>
+    <string name="dock_behind_dim_full">Genişleyen dock\'un arkasını karartma</string>
+    <string name="dock_behind_blur_full">Genişleyen dock\'un arkasında bulanıklık</string>
+    <string name="dock_behind_blur_unsupported">Android 12 veya üstü gerekir</string>
     <string name="dock_remember_page">Dock sayfasını hatırla</string>
     <string name="dock_remember_page_summary">Kapalıyken ana ekrandan çıktığınızda dock kendi ana sayfasına döner</string>
     <string name="dock_overlay_room">Ana ekran tüm yüksekliği kullanır, bu yüzden en alttaki simgeler dock\'un arkasında kalabilir</string>
@@ -902,11 +921,11 @@
     <string name="home_room_below_dock">Dock\'un altındaki boşluk</string>
     <string name="home_room_below_bar">Arama çubuğunun altındaki boşluk</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
-    <string name="drop_overlap">Üst üste binen uygulamalar ve widget\'lar</string>
-    <string name="drop_overlap_none">İzin verilmez</string>
-    <string name="drop_overlap_widgets">Yalnızca widget\'ların üzerine</string>
-    <string name="drop_overlap_anything">Her şeyin üzerine</string>
-    <string name="drop_overlap_where">%1$s · Ana ekran sayfaları, dock ve çekmece dock\'u</string>
+    <string name="drop_overlap">Dolu bir yere bırakma</string>
+    <string name="drop_overlap_none">Öğeyi kenara iter</string>
+    <string name="drop_overlap_widgets">Yalnızca widget\'ların üstüne</string>
+    <string name="drop_overlap_anything">Her şeyin üstüne</string>
+    <string name="drop_overlap_where">%1$s · Ana ekran sayfaları, dock ve çekmece dock\'u\nAna ekranda, başka bir uygulamanın ortasına bırakılan uygulama yine klasör oluşturur</string>
     <string name="old_style_as_is">Olduğu gibi</string>
     <string name="index_button_shadow">Düğme gölgesi</string>
     <string name="settings_palette">Ayarlar paleti</string>
@@ -1385,7 +1404,7 @@
     <string name="was_home_room_ends">Dikey sayfa dolgusu</string>
     <string name="was_home_steps_back">Ana ekran geri çekilir</string>
     <string name="was_drag_actions">Sürükle-bırak hedefleri</string>
-    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma</string>
+    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma, Üst üste binen uygulamalar ve widget\'lar</string>
     <string name="was_previews_remember">Önizleme düzenini hatırla</string>
     <string name="was_folder_card_side">Pencerenin açıldığı yer, Klasörün satırında, Bir satır kaydırılmış</string>
     <string name="was_folder_card_across">Ekran boyunca, Simgede</string>

@@ -455,7 +455,7 @@
     <string name="import_change_labels">az ikonfeliratok</string>
     <string name="import_change_icon_pack">az ikoncsomag</string>
     <string name="import_change_search_bar">a keresősáv helye</string>
-    <string name="import_change_overlap">az egymást átfedő alkalmazások és modulok</string>
+    <string name="import_change_overlap">az elemek foglalt helyre ejtése</string>
     <string name="import_count_tabs">Fiók lapjai: %1$d.</string>
     <string name="import_count_folders">Fiók mappái: %1$d.</string>
     <string name="import_count_names">Alkalmazásnevek: %1$d.</string>
@@ -494,7 +494,7 @@
     <string name="hint_swipe_up_drawer">Tipp: az összes alkalmazáshoz húzzon felfelé a kezdőképernyőn</string>
     <string name="hint_swipe_down_notifications">Tipp: az értesítésekhez húzzon lefelé a kezdőképernyőn</string>
     <string name="hint_feed">Tipp: a hírfolyam egy húzásnyira van az első oldal előtt</string>
-    <string name="hint_overlap">Tipp: az alkalmazások és a modulok átfedhetik egymást</string>
+    <string name="hint_overlap">Tipp: az elejtett elem felülre is kerülhet</string>
     <string name="drawer_dock_note">Alkalmazások, mappák, parancsikonok és modulok sora a fiók alján</string>
     <string name="drawer_dock_full">A fiók dokkolója megtelt</string>
     <string name="settings_group_surfaces">Képernyők és menük</string>
@@ -800,6 +800,12 @@
     <string name="action_open_the_feed">Hírfolyam megnyitása</string>
     <string name="action_open_notifications">Értesítések megnyitása</string>
     <string name="action_show_hide_dock">Dokkoló megjelenítése vagy elrejtése</string>
+    <string name="action_expand_dock">Dokkoló kinyitása vagy összecsukása</string>
+    <string name="action_dock_no_expand">A kinyitható dokkoló ki van kapcsolva</string>
+    <string name="dock_expand_action">Dokkoló kinyitása</string>
+    <string name="dock_fold_action">Dokkoló összecsukása</string>
+    <string name="dock_expanded_desc">A dokkoló nyitva van</string>
+    <string name="dock_folded_desc">A dokkoló össze van csukva</string>
     <string name="action_show_hide_status_bar">Állapotsáv megjelenítése vagy elrejtése</string>
     <string name="action_feed_is_off">A hírfolyam ki van kapcsolva</string>
     <string name="action_dock_is_off">A dokkoló ki van kapcsolva</string>
@@ -818,6 +824,19 @@
         <item quantity="other">%d elem nem fér el. Újra megjelennek, amint lesz hely.</item>
     </plurals>
     <string name="dock_pages_note">A lapozáshoz húzza el ujját a dokkolón</string>
+    <string name="dock_expandable">Kinyitható dokkoló</string>
+    <string name="dock_expandable_summary">Húzza felfelé az ujját a dokkolón további sorokért, lefelé az összecsukáshoz</string>
+    <string name="dock_expandable_all_rows">A dokkoló már mind az öt sort mutatja</string>
+    <string name="dock_expandable_keywords">kinyitható dokkoló, bővíthető dokkoló, kinyitás, összecsukás, rejtett sorok, felfelé húzás a dokkolón</string>
+    <string name="dock_expanded_rows">Sorok kinyitva</string>
+    <string name="dock_close_on_launch">Bezárás indítás után</string>
+    <string name="dock_close_on_launch_summary">Kikapcsolva a dokkoló még nyitva van, amikor visszatér.</string>
+    <string name="dock_behind">A kinyitott dokkoló mögött</string>
+    <string name="dock_behind_dim">Sötétítés</string>
+    <string name="dock_behind_blur">Elmosás</string>
+    <string name="dock_behind_dim_full">Sötétítés a kinyitott dokkoló mögött</string>
+    <string name="dock_behind_blur_full">Elmosás a kinyitott dokkoló mögött</string>
+    <string name="dock_behind_blur_unsupported">Android 12 vagy újabb szükséges hozzá</string>
     <string name="dock_remember_page">Dokkoló oldalának megjegyzése</string>
     <string name="dock_remember_page_summary">Kikapcsolva a dokkoló a kezdőképernyő elhagyásakor visszatér a főoldalára</string>
     <string name="dock_overlay_room">A kezdőképernyő a teljes magasságot használja, ezért a legalsó ikonjai a dokkoló mögé kerülhetnek</string>
@@ -901,11 +920,11 @@
     <string name="home_room_below_dock">Távolság a dokkoló alatt</string>
     <string name="home_room_below_bar">Távolság a keresősáv alatt</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
-    <string name="drop_overlap">Alkalmazások és modulok átfedése</string>
-    <string name="drop_overlap_none">Nem engedélyezett</string>
-    <string name="drop_overlap_widgets">Csak modulok felett</string>
-    <string name="drop_overlap_anything">Bármi felett</string>
-    <string name="drop_overlap_where">%1$s · Kezdőképernyő oldalai, dokkoló és a fiók dokkolója</string>
+    <string name="drop_overlap">Ejtés foglalt helyre</string>
+    <string name="drop_overlap_none">Félretolja az elemet</string>
+    <string name="drop_overlap_widgets">Csak modulok tetejére</string>
+    <string name="drop_overlap_anything">Bármi tetejére</string>
+    <string name="drop_overlap_where">%1$s · Kezdőképernyő oldalai, dokkoló és a fiók dokkolója\nA kezdőképernyőn egy másik alkalmazás közepére ejtett alkalmazás továbbra is mappát hoz létre</string>
     <string name="old_style_as_is">Változatlanul</string>
     <string name="index_button_shadow">Gomb árnyéka</string>
     <string name="settings_palette">Beállítások palettája</string>
@@ -1384,7 +1403,7 @@
     <string name="was_home_room_ends">Oldal függőleges margója</string>
     <string name="was_home_steps_back">Kezdőképernyő hátralépése</string>
     <string name="was_drag_actions">Ejtési célterületek</string>
-    <string name="was_drop_overlap">Átfedés engedélyezése elhelyezéskor, Elemek elhelyezése modulok fölött, Ejtés más elemekre</string>
+    <string name="was_drop_overlap">Átfedés engedélyezése elhelyezéskor, Elemek elhelyezése modulok fölött, Ejtés más elemekre, Alkalmazások és modulok átfedése</string>
     <string name="was_previews_remember">Előnézetek elrendezésének megjegyzése</string>
     <string name="was_folder_card_side">Ablak megnyitása, A mappa sorában, Egy sorral eltolva</string>
     <string name="was_folder_card_across">A képernyőn középen, Az ikonnál</string>

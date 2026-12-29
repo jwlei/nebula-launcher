@@ -462,7 +462,7 @@
     <string name="import_change_labels">подписи иконок</string>
     <string name="import_change_icon_pack">набор иконок</string>
     <string name="import_change_search_bar">место строки поиска</string>
-    <string name="import_change_overlap">наложение приложений и виджетов</string>
+    <string name="import_change_overlap">размещение на занятом месте</string>
     <string name="import_count_tabs">Вкладки меню приложений: %1$d.</string>
     <string name="import_count_folders">Папки меню приложений: %1$d.</string>
     <string name="import_count_names">Названия приложений: %1$d.</string>
@@ -503,7 +503,7 @@
     <string name="hint_swipe_up_drawer">Совет: свайп вверх на главном экране открывает все приложения</string>
     <string name="hint_swipe_down_notifications">Совет: свайп вниз на главном экране открывает уведомления</string>
     <string name="hint_feed">Совет: лента — в одном свайпе перед первой страницей</string>
-    <string name="hint_overlap">Совет: приложения и виджеты могут накладываться друг на друга</string>
+    <string name="hint_overlap">Совет: перетащенный элемент может остаться сверху</string>
     <string name="drawer_dock_note">Ряд приложений, папок, ярлыков и виджетов внизу меню приложений</string>
     <string name="drawer_dock_full">Док-панель меню заполнена</string>
     <string name="settings_group_surfaces">Экраны и меню</string>
@@ -813,6 +813,12 @@
     <string name="action_open_the_feed">Открыть ленту</string>
     <string name="action_open_notifications">Открыть уведомления</string>
     <string name="action_show_hide_dock">Показать или скрыть док-панель</string>
+    <string name="action_expand_dock">Развернуть или свернуть док-панель</string>
+    <string name="action_dock_no_expand">Раскрывающаяся док-панель отключена</string>
+    <string name="dock_expand_action">Развернуть док-панель</string>
+    <string name="dock_fold_action">Свернуть док-панель</string>
+    <string name="dock_expanded_desc">Док-панель развёрнута</string>
+    <string name="dock_folded_desc">Док-панель свёрнута</string>
     <string name="action_show_hide_status_bar">Показать или скрыть строку состояния</string>
     <string name="action_feed_is_off">Лента отключена</string>
     <string name="action_dock_is_off">Док-панель отключена</string>
@@ -835,6 +841,19 @@
         <item quantity="other">Не помещается %d элемента. Они вернутся, когда появится место.</item>
     </plurals>
     <string name="dock_pages_note">Чтобы сменить страницу, проведите по док-панели</string>
+    <string name="dock_expandable">Раскрывающаяся док-панель</string>
+    <string name="dock_expandable_summary">Проведите по док-панели вверх, чтобы увидеть больше рядов, и вниз, чтобы свернуть её</string>
+    <string name="dock_expandable_all_rows">Док-панель уже показывает все пять рядов</string>
+    <string name="dock_expandable_keywords">раскрывающаяся док-панель, расширяемая док-панель, развернуть, свернуть, раскрыть, скрытые ряды, провести вверх по док-панели</string>
+    <string name="dock_expanded_rows">Ряды в развёрнутом виде</string>
+    <string name="dock_close_on_launch">Закрывать после запуска</string>
+    <string name="dock_close_on_launch_summary">Если отключить, док-панель останется развёрнутой, когда вы вернётесь.</string>
+    <string name="dock_behind">Фон за развёрнутой док-панелью</string>
+    <string name="dock_behind_dim">Затемнение</string>
+    <string name="dock_behind_blur">Размытие</string>
+    <string name="dock_behind_dim_full">Затемнение за развёрнутой док-панелью</string>
+    <string name="dock_behind_blur_full">Размытие за развёрнутой док-панелью</string>
+    <string name="dock_behind_blur_unsupported">Нужен Android 12 или новее</string>
     <string name="dock_remember_page">Запоминать страницу док-панели</string>
     <string name="dock_remember_page_summary">Если отключить, док-панель вернётся к главной странице, когда вы уйдёте с главного экрана</string>
     <string name="dock_overlay_room">Главный экран занимает всю высоту, поэтому нижние иконки могут оказаться за док-панелью</string>
@@ -918,11 +937,11 @@
     <string name="home_room_below_dock">Место под док-панелью</string>
     <string name="home_room_below_bar">Место под строкой поиска</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
-    <string name="drop_overlap">Наложение приложений и виджетов</string>
-    <string name="drop_overlap_none">Запрещено</string>
+    <string name="drop_overlap">Размещение на занятом месте</string>
+    <string name="drop_overlap_none">Сдвигает элемент</string>
     <string name="drop_overlap_widgets">Только поверх виджетов</string>
     <string name="drop_overlap_anything">Поверх чего угодно</string>
-    <string name="drop_overlap_where">%1$s · Страницы главного экрана, док-панель и док-панель меню</string>
+    <string name="drop_overlap_where">%1$s · Страницы главного экрана, док-панель и док-панель меню\nНа главном экране приложение, отпущенное на середине другого, по-прежнему создаёт папку</string>
     <string name="old_style_as_is">Как есть</string>
     <string name="index_button_shadow">Тень кнопок</string>
     <string name="settings_palette">Палитра настроек</string>
@@ -1417,7 +1436,7 @@
     <string name="was_home_room_ends">Отступы страниц по вертикали</string>
     <string name="was_home_steps_back">Главный экран отступает назад</string>
     <string name="was_drag_actions">Кнопки при перетаскивании</string>
-    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов</string>
+    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов, Наложение приложений и виджетов</string>
     <string name="was_previews_remember">Запоминать макет обзора страниц</string>
     <string name="was_folder_card_side">Где открывается окно, В ряду папки, Со сдвигом на ряд</string>
     <string name="was_folder_card_across">По ширине экрана, У иконки</string>

@@ -455,7 +455,7 @@
     <string name="import_change_labels">icoonlabels</string>
     <string name="import_change_icon_pack">het icoonpakket</string>
     <string name="import_change_search_bar">de plaats van de zoekbalk</string>
-    <string name="import_change_overlap">overlappende apps en widgets</string>
+    <string name="import_change_overlap">neerzetten op een bezette plek</string>
     <string name="import_count_tabs">Tabbladen in de app-lade: %1$d.</string>
     <string name="import_count_folders">Mappen in de app-lade: %1$d.</string>
     <string name="import_count_names">App-namen: %1$d.</string>
@@ -494,7 +494,7 @@
     <string name="hint_swipe_up_drawer">Tip: veeg op het startscherm omhoog voor al je apps</string>
     <string name="hint_swipe_down_notifications">Tip: veeg op het startscherm omlaag voor je meldingen</string>
     <string name="hint_feed">Tip: je feed is één veeg voorbij je eerste pagina</string>
-    <string name="hint_overlap">Tip: apps en widgets kunnen elkaar overlappen</string>
+    <string name="hint_overlap">Tip: wat je neerzet kan ook bovenop komen</string>
     <string name="drawer_dock_note">Een rij apps, mappen, snelkoppelingen en widgets onderaan de app-lade</string>
     <string name="drawer_dock_full">Het dock in de app-lade is vol</string>
     <string name="settings_group_surfaces">Schermen en menu\'s</string>
@@ -800,6 +800,12 @@
     <string name="action_open_the_feed">Feed openen</string>
     <string name="action_open_notifications">Meldingen openen</string>
     <string name="action_show_hide_dock">Dock tonen of verbergen</string>
+    <string name="action_expand_dock">Dock uitklappen of inklappen</string>
+    <string name="action_dock_no_expand">Uitklapbaar dock staat uit</string>
+    <string name="dock_expand_action">Dock uitklappen</string>
+    <string name="dock_fold_action">Dock inklappen</string>
+    <string name="dock_expanded_desc">Dock uitgeklapt</string>
+    <string name="dock_folded_desc">Dock ingeklapt</string>
     <string name="action_show_hide_status_bar">Statusbalk tonen of verbergen</string>
     <string name="action_feed_is_off">De feed staat uit</string>
     <string name="action_dock_is_off">Het dock staat uit</string>
@@ -818,6 +824,19 @@
         <item quantity="other">%d items passen niet. Ze komen terug zodra er ruimte is.</item>
     </plurals>
     <string name="dock_pages_note">Veeg over het dock om van pagina te wisselen</string>
+    <string name="dock_expandable">Uitklapbaar dock</string>
+    <string name="dock_expandable_summary">Veeg omhoog op het dock voor meer rijen, omlaag om het in te klappen</string>
+    <string name="dock_expandable_all_rows">Het dock toont al alle vijf rijen</string>
+    <string name="dock_expandable_keywords">uitklapbaar dock, uitbreidbaar dock, uitklappen, inklappen, uitvouwen, verborgen rijen, omhoog vegen op het dock</string>
+    <string name="dock_expanded_rows">Rijen als uitgeklapt</string>
+    <string name="dock_close_on_launch">Sluiten na openen van app</string>
+    <string name="dock_close_on_launch_summary">Als dit uitstaat, is het dock nog uitgeklapt wanneer je terugkomt.</string>
+    <string name="dock_behind">Achter het uitgeklapte dock</string>
+    <string name="dock_behind_dim">Donkerder</string>
+    <string name="dock_behind_blur">Vervaging</string>
+    <string name="dock_behind_dim_full">Donkerder achter het uitgeklapte dock</string>
+    <string name="dock_behind_blur_full">Vervaging achter het uitgeklapte dock</string>
+    <string name="dock_behind_blur_unsupported">Vereist Android 12 of nieuwer</string>
     <string name="dock_remember_page">Dockpagina onthouden</string>
     <string name="dock_remember_page_summary">Als dit uitstaat, gaat het dock terug naar de hoofdpagina als je het startscherm verlaat</string>
     <string name="dock_overlay_room">Het startscherm gebruikt de volle hoogte, dus de onderste iconen kunnen achter het dock terechtkomen</string>
@@ -901,11 +920,11 @@
     <string name="home_room_below_dock">Ruimte onder het dock</string>
     <string name="home_room_below_bar">Ruimte onder de zoekbalk</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
-    <string name="drop_overlap">Overlappende apps en widgets</string>
-    <string name="drop_overlap_none">Niet toegestaan</string>
-    <string name="drop_overlap_widgets">Alleen over widgets</string>
-    <string name="drop_overlap_anything">Over alles</string>
-    <string name="drop_overlap_where">%1$s · Startschermpagina\'s, dock en dock in de app-lade</string>
+    <string name="drop_overlap">Neerzetten op een bezette plek</string>
+    <string name="drop_overlap_none">Schuift het item opzij</string>
+    <string name="drop_overlap_widgets">Alleen boven op widgets</string>
+    <string name="drop_overlap_anything">Boven op alles</string>
+    <string name="drop_overlap_where">%1$s · Startschermpagina\'s, dock en dock in de app-lade\nOp het startscherm maakt een app die je midden op een andere neerzet nog steeds een map</string>
     <string name="old_style_as_is">Zoals ze zijn</string>
     <string name="index_button_shadow">Knopschaduw</string>
     <string name="settings_palette">Palet van Instellingen</string>
@@ -1384,7 +1403,7 @@
     <string name="was_home_room_ends">Verticale paginaopvulling</string>
     <string name="was_home_steps_back">Startscherm stapt terug</string>
     <string name="was_drag_actions">Sleepdoelen tonen</string>
-    <string name="was_drop_overlap">Overlap toestaan bij plaatsen, Items over widgets plaatsen toestaan, Neerzetten op andere items</string>
+    <string name="was_drop_overlap">Overlap toestaan bij plaatsen, Items over widgets plaatsen toestaan, Neerzetten op andere items, Overlappende apps en widgets</string>
     <string name="was_previews_remember">Indeling van paginaoverzicht onthouden</string>
     <string name="was_folder_card_side">Venster opent, Op de rij van de map, Eén rij verschoven</string>
     <string name="was_folder_card_across">Over het scherm, Bij het icoon</string>

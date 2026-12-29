@@ -461,7 +461,7 @@
     <string name="import_change_labels">popisky ikon</string>
     <string name="import_change_icon_pack">balíček ikon</string>
     <string name="import_change_search_bar">umístění vyhledávacího pole</string>
-    <string name="import_change_overlap">překrývání aplikací a widgetů</string>
+    <string name="import_change_overlap">upuštění na obsazené místo</string>
     <string name="import_count_tabs">Karty nabídky: %1$d.</string>
     <string name="import_count_folders">Složky nabídky: %1$d.</string>
     <string name="import_count_names">Názvy aplikací: %1$d.</string>
@@ -502,7 +502,7 @@
     <string name="hint_swipe_up_drawer">Tip: přejetím nahoru na ploše zobrazíte všechny aplikace</string>
     <string name="hint_swipe_down_notifications">Tip: přejetím dolů na ploše zobrazíte oznámení</string>
     <string name="hint_feed">Tip: informační stránka je jedno přejetí před první stránkou</string>
-    <string name="hint_overlap">Tip: aplikace a widgety se mohou navzájem překrývat</string>
+    <string name="hint_overlap">Tip: upuštěné položky mohou zůstat navrchu</string>
     <string name="drawer_dock_note">Řádek aplikací, složek, zástupců a widgetů v dolní části nabídky aplikací</string>
     <string name="drawer_dock_full">Dok nabídky je plný</string>
     <string name="settings_group_surfaces">Obrazovky a nabídky</string>
@@ -812,6 +812,12 @@
     <string name="action_open_the_feed">Otevřít informační stránku</string>
     <string name="action_open_notifications">Otevřít oznámení</string>
     <string name="action_show_hide_dock">Zobrazit nebo skrýt dok</string>
+    <string name="action_expand_dock">Rozbalit nebo sbalit dok</string>
+    <string name="action_dock_no_expand">Rozbalovací dok je vypnutý</string>
+    <string name="dock_expand_action">Rozbalit dok</string>
+    <string name="dock_fold_action">Sbalit dok</string>
+    <string name="dock_expanded_desc">Dok je rozbalený</string>
+    <string name="dock_folded_desc">Dok je sbalený</string>
     <string name="action_show_hide_status_bar">Zobrazit nebo skrýt stavový pruh</string>
     <string name="action_feed_is_off">Informační stránka je vypnutá</string>
     <string name="action_dock_is_off">Dok je vypnutý</string>
@@ -834,6 +840,19 @@
         <item quantity="other">%d položek se nevejde. Vrátí se, až bude místo.</item>
     </plurals>
     <string name="dock_pages_note">Stránku změníte přejetím po doku</string>
+    <string name="dock_expandable">Rozbalovací dok</string>
+    <string name="dock_expandable_summary">Přejetím po doku nahoru zobrazíte další řádky, přejetím dolů ho sbalíte</string>
+    <string name="dock_expandable_all_rows">Dok už zobrazuje všech pět řádků</string>
+    <string name="dock_expandable_keywords">rozbalovací dok, rozšiřitelný dok, rozbalit, sbalit, skryté řádky, přejetí po doku nahoru</string>
+    <string name="dock_expanded_rows">Řádky po rozbalení</string>
+    <string name="dock_close_on_launch">Zavřít po spuštění</string>
+    <string name="dock_close_on_launch_summary">Po vypnutí je dok po návratu stále rozbalený.</string>
+    <string name="dock_behind">Za rozbaleným dokem</string>
+    <string name="dock_behind_dim">Ztmavení</string>
+    <string name="dock_behind_blur">Rozostření</string>
+    <string name="dock_behind_dim_full">Ztmavení za rozbaleným dokem</string>
+    <string name="dock_behind_blur_full">Rozostření za rozbaleným dokem</string>
+    <string name="dock_behind_blur_unsupported">Vyžaduje Android 12 nebo novější</string>
     <string name="dock_remember_page">Zapamatovat stránku doku</string>
     <string name="dock_remember_page_summary">Po vypnutí se dok při opuštění plochy vrátí na svou hlavní stránku</string>
     <string name="dock_overlay_room">Plocha využívá celou výšku, takže její nejnižší ikony mohou být za dokem</string>
@@ -917,11 +936,11 @@
     <string name="home_room_below_dock">Místo pod dokem</string>
     <string name="home_room_below_bar">Místo pod vyhledávacím polem</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
-    <string name="drop_overlap">Překrývání aplikací a widgetů</string>
-    <string name="drop_overlap_none">Nepovoleno</string>
-    <string name="drop_overlap_widgets">Jen přes widgety</string>
-    <string name="drop_overlap_anything">Přes cokoli</string>
-    <string name="drop_overlap_where">%1$s · Stránky plochy, dok a dok nabídky</string>
+    <string name="drop_overlap">Upuštění na obsazené místo</string>
+    <string name="drop_overlap_none">Odsune položku stranou</string>
+    <string name="drop_overlap_widgets">Jen navrch na widgety</string>
+    <string name="drop_overlap_anything">Navrch na cokoli</string>
+    <string name="drop_overlap_where">%1$s · Stránky plochy, dok a dok nabídky\nNa ploše aplikace upuštěná doprostřed jiné stále vytvoří složku</string>
     <string name="old_style_as_is">V původní podobě</string>
     <string name="index_button_shadow">Stín tlačítka</string>
     <string name="settings_palette">Paleta Nastavení</string>
@@ -1416,7 +1435,7 @@
     <string name="was_home_room_ends">Svislé odsazení stránky</string>
     <string name="was_home_steps_back">Plocha ustoupí</string>
     <string name="was_drag_actions">Cíle přetažení</string>
-    <string name="was_drop_overlap">Povolit překrývání při umístění, Povolit umisťování položek přes widgety, Upuštění na jiné položky</string>
+    <string name="was_drop_overlap">Povolit překrývání při umístění, Povolit umisťování položek přes widgety, Upuštění na jiné položky, Překrývání aplikací a widgetů</string>
     <string name="was_previews_remember">Zapamatovat rozvržení náhledů</string>
     <string name="was_folder_card_side">Okno se otevře, Na řádku složky, O řádek dál</string>
     <string name="was_folder_card_across">Napříč obrazovkou, U ikony</string>

@@ -452,7 +452,7 @@
     <string name="import_change_labels">圖示名稱</string>
     <string name="import_change_icon_pack">圖示包</string>
     <string name="import_change_search_bar">搜尋列的位置</string>
-    <string name="import_change_overlap">應用程式和小工具重疊</string>
+    <string name="import_change_overlap">放到已占用的位置</string>
     <string name="import_count_tabs">抽屜分頁：%1$d 個。</string>
     <string name="import_count_folders">抽屜資料夾：%1$d 個。</string>
     <string name="import_count_names">應用程式名稱：%1$d 個。</string>
@@ -490,7 +490,7 @@
     <string name="hint_swipe_up_drawer">提示：在主畫面向上滑動即可查看所有應用程式</string>
     <string name="hint_swipe_down_notifications">提示：在主畫面向下滑動即可查看通知</string>
     <string name="hint_feed">提示：從第一頁再滑一下就是資訊頁</string>
-    <string name="hint_overlap">提示：應用程式和小工具可以互相重疊</string>
+    <string name="hint_overlap">提示：放下的項目也可以疊在上面</string>
     <string name="drawer_dock_note">抽屜底部的一列應用程式、資料夾、捷徑和小工具</string>
     <string name="drawer_dock_full">抽屜 Dock 已滿</string>
     <string name="settings_group_surfaces">畫面與選單</string>
@@ -794,6 +794,12 @@
     <string name="action_open_the_feed">開啟資訊頁</string>
     <string name="action_open_notifications">開啟通知</string>
     <string name="action_show_hide_dock">顯示或隱藏 Dock</string>
+    <string name="action_expand_dock">展開或收合 Dock</string>
+    <string name="action_dock_no_expand">可展開的 Dock 已關閉</string>
+    <string name="dock_expand_action">展開 Dock</string>
+    <string name="dock_fold_action">收合 Dock</string>
+    <string name="dock_expanded_desc">Dock 已展開</string>
+    <string name="dock_folded_desc">Dock 已收合</string>
     <string name="action_show_hide_status_bar">顯示或隱藏狀態列</string>
     <string name="action_feed_is_off">資訊頁已關閉</string>
     <string name="action_dock_is_off">Dock 已關閉</string>
@@ -810,6 +816,19 @@
         <item quantity="other">有 %d 個項目放不下。有空位時會再次顯示。</item>
     </plurals>
     <string name="dock_pages_note">在 Dock 上滑動即可切換頁面</string>
+    <string name="dock_expandable">可展開的 Dock</string>
+    <string name="dock_expandable_summary">在 Dock 上向上滑動可顯示更多列，向下滑動可收合</string>
+    <string name="dock_expandable_all_rows">Dock 已顯示全部五列</string>
+    <string name="dock_expandable_keywords">可展開的 Dock, 擴充 Dock, 展開, 收合, 摺疊, 隱藏的列, 在 Dock 上向上滑動</string>
+    <string name="dock_expanded_rows">展開時的列數</string>
+    <string name="dock_close_on_launch">開啟應用程式後關閉</string>
+    <string name="dock_close_on_launch_summary">關閉時，返回後 Dock 仍保持展開。</string>
+    <string name="dock_behind">展開的 Dock 後方</string>
+    <string name="dock_behind_dim">變暗</string>
+    <string name="dock_behind_blur">模糊</string>
+    <string name="dock_behind_dim_full">將展開的 Dock 後方變暗</string>
+    <string name="dock_behind_blur_full">將展開的 Dock 後方模糊</string>
+    <string name="dock_behind_blur_unsupported">需要 Android 12 以上版本</string>
     <string name="dock_remember_page">記住 Dock 頁面</string>
     <string name="dock_remember_page_summary">關閉時，離開主畫面後 Dock 會回到主要頁面</string>
     <string name="dock_overlay_room">主畫面會使用整個高度，因此最下方的圖示可能會被 Dock 遮住</string>
@@ -893,11 +912,11 @@
     <string name="home_room_below_dock">Dock 下方的空間</string>
     <string name="home_room_below_bar">搜尋列下方的空間</string>
     <string name="drag_actions">拖曳時顯示操作</string>
-    <string name="drop_overlap">應用程式和小工具重疊</string>
-    <string name="drop_overlap_none">不允許</string>
+    <string name="drop_overlap">放到已占用的位置</string>
+    <string name="drop_overlap_none">移開原有項目</string>
     <string name="drop_overlap_widgets">僅限疊在小工具上</string>
     <string name="drop_overlap_anything">可疊在任何項目上</string>
-    <string name="drop_overlap_where">%1$s · 主畫面頁面、Dock 和抽屜 Dock</string>
+    <string name="drop_overlap_where">%1$s · 主畫面頁面、Dock 和抽屜 Dock\n在主畫面上，將應用程式放到另一個應用程式的中間仍會建立資料夾</string>
     <string name="old_style_as_is">維持原樣</string>
     <string name="index_button_shadow">按鈕陰影</string>
     <string name="settings_palette">設定調色盤</string>
@@ -1368,7 +1387,7 @@
     <string name="was_home_room_ends">頁面垂直邊距</string>
     <string name="was_home_steps_back">主畫面後退</string>
     <string name="was_drag_actions">拖曳時的操作區</string>
-    <string name="was_drop_overlap">放置時允許重疊, 允許將項目放在小工具上, 放到其他項目上</string>
+    <string name="was_drop_overlap">放置時允許重疊, 允許將項目放在小工具上, 放到其他項目上, 應用程式和小工具重疊</string>
     <string name="was_previews_remember">記住預覽版面配置</string>
     <string name="was_folder_card_side">視窗開啟位置, 在資料夾所在列, 相隔一列</string>
     <string name="was_folder_card_across">橫跨螢幕, 圖示位置</string>

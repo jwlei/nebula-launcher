@@ -453,7 +453,7 @@
     <string name="import_change_labels">アイコンのラベル</string>
     <string name="import_change_icon_pack">アイコンパック</string>
     <string name="import_change_search_bar">検索バーの位置</string>
-    <string name="import_change_overlap">アプリとウィジェットの重なり</string>
+    <string name="import_change_overlap">アイテムがある場所へのドロップ</string>
     <string name="import_count_tabs">ドロワーのタブ: %1$d個。</string>
     <string name="import_count_folders">ドロワーのフォルダ: %1$d個。</string>
     <string name="import_count_names">アプリ名: %1$d件。</string>
@@ -491,7 +491,7 @@
     <string name="hint_swipe_up_drawer">ヒント: ホームで上にスワイプすると、すべてのアプリが表示されます</string>
     <string name="hint_swipe_down_notifications">ヒント: ホームで下にスワイプすると、通知が表示されます</string>
     <string name="hint_feed">ヒント: 最初のページからもう1回スワイプすると、フィードが開きます</string>
-    <string name="hint_overlap">ヒント: アプリとウィジェットは重ねて置けます</string>
+    <string name="hint_overlap">ヒント: ドロップしたアイテムは上に重ねることもできます</string>
     <string name="drawer_dock_note">ドロワーの下部に、アプリ、フォルダ、ショートカット、ウィジェットを並べる列です</string>
     <string name="drawer_dock_full">ドロワーのドックがいっぱいです</string>
     <string name="settings_group_surfaces">画面とメニュー</string>
@@ -795,6 +795,12 @@
     <string name="action_open_the_feed">フィードを開く</string>
     <string name="action_open_notifications">通知を開く</string>
     <string name="action_show_hide_dock">ドックを表示/非表示</string>
+    <string name="action_expand_dock">ドックを展開/折りたたみ</string>
+    <string name="action_dock_no_expand">展開できるドックはオフです</string>
+    <string name="dock_expand_action">ドックを展開</string>
+    <string name="dock_fold_action">ドックを折りたたむ</string>
+    <string name="dock_expanded_desc">ドックは展開されています</string>
+    <string name="dock_folded_desc">ドックは折りたたまれています</string>
     <string name="action_show_hide_status_bar">ステータスバーを表示/非表示</string>
     <string name="action_feed_is_off">フィードはオフです</string>
     <string name="action_dock_is_off">ドックはオフです</string>
@@ -811,6 +817,19 @@
         <item quantity="other">%d個のアイテムが収まりません。空きができると再び表示されます。</item>
     </plurals>
     <string name="dock_pages_note">ドックを横にスワイプしてページを切り替えます</string>
+    <string name="dock_expandable">展開できるドック</string>
+    <string name="dock_expandable_summary">ドックを上にスワイプすると行が増え、下にスワイプすると元に戻ります</string>
+    <string name="dock_expandable_all_rows">ドックにはすでに5行すべてが表示されています</string>
+    <string name="dock_expandable_keywords">展開できるドック, ドックの展開, 拡張ドック, 広げる, 折りたたむ, 隠れた行, ドックを上にスワイプ</string>
+    <string name="dock_expanded_rows">展開時の行数</string>
+    <string name="dock_close_on_launch">アプリの起動後に閉じる</string>
+    <string name="dock_close_on_launch_summary">オフにすると、戻ったときもドックは展開されたままです。</string>
+    <string name="dock_behind">展開したドックの背後</string>
+    <string name="dock_behind_dim">暗くする</string>
+    <string name="dock_behind_blur">ぼかす</string>
+    <string name="dock_behind_dim_full">展開したドックの背後を暗くする</string>
+    <string name="dock_behind_blur_full">展開したドックの背後をぼかす</string>
+    <string name="dock_behind_blur_unsupported">Android 12以降が必要です</string>
     <string name="dock_remember_page">ドックのページを記憶</string>
     <string name="dock_remember_page_summary">オフにすると、ホーム画面を離れたときにドックがメインページに戻ります</string>
     <string name="dock_overlay_room">ホーム画面が高さ全体を使うため、一番下のアイコンがドックの後ろに隠れることがあります</string>
@@ -894,11 +913,11 @@
     <string name="home_room_below_dock">ドックの下の余白</string>
     <string name="home_room_below_bar">検索バーの下の余白</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
-    <string name="drop_overlap">アプリとウィジェットの重なり</string>
-    <string name="drop_overlap_none">許可しない</string>
+    <string name="drop_overlap">アイテムがある場所へのドロップ</string>
+    <string name="drop_overlap_none">よける</string>
     <string name="drop_overlap_widgets">ウィジェットの上のみ</string>
     <string name="drop_overlap_anything">すべてのアイテムの上</string>
-    <string name="drop_overlap_where">%1$s · ホーム画面のページ、ドック、ドロワーのドック</string>
+    <string name="drop_overlap_where">%1$s · ホーム画面のページ、ドック、ドロワーのドック\nホーム画面では、アプリを別のアプリの中央にドロップすると、これまでどおりフォルダが作成されます</string>
     <string name="old_style_as_is">そのまま</string>
     <string name="index_button_shadow">ボタンの影</string>
     <string name="settings_palette">設定画面のパレット</string>
@@ -1369,7 +1388,7 @@
     <string name="was_home_room_ends">ページの上下の余白</string>
     <string name="was_home_steps_back">ホームが後ろに下がる</string>
     <string name="was_drag_actions">ドラッグ時の操作エリア</string>
-    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置</string>
+    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置, アプリとウィジェットの重なり</string>
     <string name="was_previews_remember">プレビューのレイアウトを記憶</string>
     <string name="was_folder_card_side">ウィンドウの開く位置, フォルダの行に重ねる, 1行ずらす</string>
     <string name="was_folder_card_across">画面の中央, アイコンの位置</string>

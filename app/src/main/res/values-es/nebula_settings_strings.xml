@@ -459,7 +459,7 @@
     <string name="import_change_labels">las etiquetas de los iconos</string>
     <string name="import_change_icon_pack">el paquete de iconos</string>
     <string name="import_change_search_bar">la posición de la barra de búsqueda</string>
-    <string name="import_change_overlap">la superposición de apps y widgets</string>
+    <string name="import_change_overlap">soltar en un sitio ocupado</string>
     <string name="import_count_tabs">Pestañas del cajón: %1$d.</string>
     <string name="import_count_folders">Carpetas del cajón: %1$d.</string>
     <string name="import_count_names">Nombres de apps: %1$d.</string>
@@ -499,7 +499,7 @@
     <string name="hint_swipe_up_drawer">Consejo: desliza hacia arriba en la pantalla de inicio para ver todas tus apps</string>
     <string name="hint_swipe_down_notifications">Consejo: desliza hacia abajo en la pantalla de inicio para ver tus notificaciones</string>
     <string name="hint_feed">Consejo: tu feed está a un deslizamiento de la primera página</string>
-    <string name="hint_overlap">Consejo: las apps y los widgets se pueden superponer</string>
+    <string name="hint_overlap">Consejo: lo que sueltas puede quedar encima</string>
     <string name="drawer_dock_note">Una fila de apps, carpetas, accesos directos y widgets en la parte inferior del cajón</string>
     <string name="drawer_dock_full">El dock del cajón está lleno</string>
     <string name="settings_group_surfaces">Pantallas y menús</string>
@@ -807,6 +807,12 @@
     <string name="action_open_the_feed">Abrir el feed</string>
     <string name="action_open_notifications">Abrir las notificaciones</string>
     <string name="action_show_hide_dock">Mostrar u ocultar el dock</string>
+    <string name="action_expand_dock">Desplegar o plegar el dock</string>
+    <string name="action_dock_no_expand">El dock desplegable está desactivado</string>
+    <string name="dock_expand_action">Desplegar el dock</string>
+    <string name="dock_fold_action">Plegar el dock</string>
+    <string name="dock_expanded_desc">Dock desplegado</string>
+    <string name="dock_folded_desc">Dock plegado</string>
     <string name="action_show_hide_status_bar">Mostrar u ocultar la barra de estado</string>
     <string name="action_feed_is_off">El feed está desactivado</string>
     <string name="action_dock_is_off">El dock está desactivado</string>
@@ -827,6 +833,19 @@
         <item quantity="other">%d elementos no caben. Volverán cuando haya espacio.</item>
     </plurals>
     <string name="dock_pages_note">Desliza sobre el dock para cambiar de página</string>
+    <string name="dock_expandable">Dock desplegable</string>
+    <string name="dock_expandable_summary">Desliza hacia arriba en el dock para ver más filas y hacia abajo para plegarlo</string>
+    <string name="dock_expandable_all_rows">El dock ya muestra las cinco filas</string>
+    <string name="dock_expandable_keywords">dock desplegable, dock ampliable, desplegar, plegar, expandir, contraer, filas ocultas, deslizar hacia arriba en el dock</string>
+    <string name="dock_expanded_rows">Filas al desplegar</string>
+    <string name="dock_close_on_launch">Cerrar al abrir una app</string>
+    <string name="dock_close_on_launch_summary">Si se desactiva, el dock sigue desplegado cuando vuelves.</string>
+    <string name="dock_behind">Detrás del dock desplegado</string>
+    <string name="dock_behind_dim">Oscurecer</string>
+    <string name="dock_behind_blur">Desenfocar</string>
+    <string name="dock_behind_dim_full">Oscurecer detrás del dock desplegado</string>
+    <string name="dock_behind_blur_full">Desenfocar detrás del dock desplegado</string>
+    <string name="dock_behind_blur_unsupported">Requiere Android 12 o posterior</string>
     <string name="dock_remember_page">Recordar la página del dock</string>
     <string name="dock_remember_page_summary">Si se desactiva, el dock vuelve a su página principal al salir de la pantalla de inicio</string>
     <string name="dock_overlay_room">La pantalla de inicio usa toda la altura, así que los iconos de más abajo pueden quedar detrás del dock</string>
@@ -910,11 +929,11 @@
     <string name="home_room_below_dock">Espacio bajo el dock</string>
     <string name="home_room_below_bar">Espacio bajo la barra de búsqueda</string>
     <string name="drag_actions">Mostrar acciones al arrastrar</string>
-    <string name="drop_overlap">Superposición de apps y widgets</string>
-    <string name="drop_overlap_none">No permitido</string>
-    <string name="drop_overlap_widgets">Solo sobre widgets</string>
-    <string name="drop_overlap_anything">Sobre cualquier elemento</string>
-    <string name="drop_overlap_where">%1$s · Páginas de la pantalla de inicio, dock y dock del cajón</string>
+    <string name="drop_overlap">Soltar en un sitio ocupado</string>
+    <string name="drop_overlap_none">Aparta lo que hay</string>
+    <string name="drop_overlap_widgets">Encima solo de widgets</string>
+    <string name="drop_overlap_anything">Encima de todo</string>
+    <string name="drop_overlap_where">%1$s · Páginas de la pantalla de inicio, dock y dock del cajón\nEn la pantalla de inicio, soltar una app en el centro de otra sigue creando una carpeta</string>
     <string name="old_style_as_is">Tal como son</string>
     <string name="index_button_shadow">Sombra de los botones</string>
     <string name="settings_palette">Paleta de los ajustes</string>
@@ -1401,7 +1420,7 @@
     <string name="was_home_room_ends">Margen vertical de las páginas</string>
     <string name="was_home_steps_back">La pantalla de inicio retrocede</string>
     <string name="was_drag_actions">Zonas para soltar al arrastrar</string>
-    <string name="was_drop_overlap">Permitir superponer al colocar, Permitir colocar elementos sobre los widgets, Soltar sobre otros elementos</string>
+    <string name="was_drop_overlap">Permitir superponer al colocar, Permitir colocar elementos sobre los widgets, Soltar sobre otros elementos, Superposición de apps y widgets</string>
     <string name="was_previews_remember">Recordar el diseño de la vista previa</string>
     <string name="was_folder_card_side">La ventana se abre, En la fila de la carpeta, Desplazada una fila</string>
     <string name="was_folder_card_across">A lo ancho de la pantalla, En el icono</string>

@@ -459,7 +459,7 @@
     <string name="import_change_labels">os rótulos dos ícones</string>
     <string name="import_change_icon_pack">o pacote de ícones</string>
     <string name="import_change_search_bar">o lugar da barra de pesquisa</string>
-    <string name="import_change_overlap">a sobreposição de apps e widgets</string>
+    <string name="import_change_overlap">soltar em um lugar ocupado</string>
     <string name="import_count_tabs">Abas da gaveta: %1$d.</string>
     <string name="import_count_folders">Pastas da gaveta: %1$d.</string>
     <string name="import_count_names">Nomes dos apps: %1$d.</string>
@@ -499,7 +499,7 @@
     <string name="hint_swipe_up_drawer">Dica: deslize para cima na tela inicial para ver todos os apps</string>
     <string name="hint_swipe_down_notifications">Dica: deslize para baixo na tela inicial para ver as notificações</string>
     <string name="hint_feed">Dica: seu feed fica logo antes da primeira página; é só deslizar</string>
-    <string name="hint_overlap">Dica: apps e widgets podem se sobrepor</string>
+    <string name="hint_overlap">Dica: o que você solta também pode ficar por cima</string>
     <string name="drawer_dock_note">Uma fileira de apps, pastas, atalhos e widgets na parte de baixo da gaveta</string>
     <string name="drawer_dock_full">O dock da gaveta está cheio</string>
     <string name="settings_group_surfaces">Telas e menus</string>
@@ -807,6 +807,12 @@
     <string name="action_open_the_feed">Abrir o feed</string>
     <string name="action_open_notifications">Abrir notificações</string>
     <string name="action_show_hide_dock">Mostrar ou ocultar o dock</string>
+    <string name="action_expand_dock">Expandir ou recolher o dock</string>
+    <string name="action_dock_no_expand">O dock expansível está desativado</string>
+    <string name="dock_expand_action">Expandir o dock</string>
+    <string name="dock_fold_action">Recolher o dock</string>
+    <string name="dock_expanded_desc">Dock expandido</string>
+    <string name="dock_folded_desc">Dock recolhido</string>
     <string name="action_show_hide_status_bar">Mostrar ou ocultar a barra de status</string>
     <string name="action_feed_is_off">O feed está desativado</string>
     <string name="action_dock_is_off">O dock está desativado</string>
@@ -827,6 +833,19 @@
         <item quantity="other">%d itens não cabem. Eles voltam quando houver espaço.</item>
     </plurals>
     <string name="dock_pages_note">Deslize para os lados no dock para mudar de página</string>
+    <string name="dock_expandable">Dock expansível</string>
+    <string name="dock_expandable_summary">Deslize para cima no dock para ver mais linhas e para baixo para recolher</string>
+    <string name="dock_expandable_all_rows">O dock já mostra todas as cinco linhas</string>
+    <string name="dock_expandable_keywords">dock expansível, dock expandido, expandir, recolher, abrir, fechar, linhas ocultas, deslizar para cima no dock</string>
+    <string name="dock_expanded_rows">Linhas ao expandir</string>
+    <string name="dock_close_on_launch">Fechar ao abrir um app</string>
+    <string name="dock_close_on_launch_summary">Quando desativado, o dock continua expandido quando você volta.</string>
+    <string name="dock_behind">Atrás do dock expandido</string>
+    <string name="dock_behind_dim">Escurecer</string>
+    <string name="dock_behind_blur">Desfocar</string>
+    <string name="dock_behind_dim_full">Escurecer atrás do dock expandido</string>
+    <string name="dock_behind_blur_full">Desfocar atrás do dock expandido</string>
+    <string name="dock_behind_blur_unsupported">Requer o Android 12 ou mais recente</string>
     <string name="dock_remember_page">Lembrar página do dock</string>
     <string name="dock_remember_page_summary">Quando desativado, o dock volta à página principal quando você sai da tela inicial</string>
     <string name="dock_overlay_room">A tela inicial usa a altura toda, então os ícones mais baixos podem ficar atrás do dock</string>
@@ -910,11 +929,11 @@
     <string name="home_room_below_dock">Espaço abaixo do dock</string>
     <string name="home_room_below_bar">Espaço abaixo da barra de pesquisa</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
-    <string name="drop_overlap">Sobreposição de apps e widgets</string>
-    <string name="drop_overlap_none">Não permitido</string>
-    <string name="drop_overlap_widgets">Somente sobre widgets</string>
-    <string name="drop_overlap_anything">Sobre qualquer item</string>
-    <string name="drop_overlap_where">%1$s · Páginas da tela inicial, dock e dock da gaveta</string>
+    <string name="drop_overlap">Soltar em um lugar ocupado</string>
+    <string name="drop_overlap_none">Afasta o item</string>
+    <string name="drop_overlap_widgets">Por cima só de widgets</string>
+    <string name="drop_overlap_anything">Por cima de tudo</string>
+    <string name="drop_overlap_where">%1$s · Páginas da tela inicial, dock e dock da gaveta\nNa tela inicial, soltar um app no meio de outro ainda cria uma pasta</string>
     <string name="old_style_as_is">Como são</string>
     <string name="index_button_shadow">Sombra dos botões</string>
     <string name="settings_palette">Paleta das configurações</string>
@@ -1401,7 +1420,7 @@
     <string name="was_home_room_ends">Margem vertical da página</string>
     <string name="was_home_steps_back">Tela inicial recua</string>
     <string name="was_drag_actions">Opções ao arrastar itens</string>
-    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens</string>
+    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens, Sobreposição de apps e widgets</string>
     <string name="was_previews_remember">Lembrar layout da visão geral</string>
     <string name="was_folder_card_side">Abertura da janela, Na linha da pasta, Uma linha de distância</string>
     <string name="was_folder_card_across">Na largura da tela, No ícone</string>

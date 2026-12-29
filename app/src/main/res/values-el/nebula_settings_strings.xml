@@ -456,7 +456,7 @@
     <string name="import_change_labels">οι ετικέτες εικονιδίων</string>
     <string name="import_change_icon_pack">το πακέτο εικονιδίων</string>
     <string name="import_change_search_bar">η θέση της γραμμής αναζήτησης</string>
-    <string name="import_change_overlap">η επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
+    <string name="import_change_overlap">η απόθεση σε κατειλημμένη θέση</string>
     <string name="import_count_tabs">Καρτέλες συρταριού: %1$d.</string>
     <string name="import_count_folders">Φάκελοι συρταριού: %1$d.</string>
     <string name="import_count_names">Ονόματα εφαρμογών: %1$d.</string>
@@ -495,7 +495,7 @@
     <string name="hint_swipe_up_drawer">Συμβουλή: σύρετε προς τα πάνω στην Αρχική οθόνη για όλες τις εφαρμογές σας</string>
     <string name="hint_swipe_down_notifications">Συμβουλή: σύρετε προς τα κάτω στην Αρχική οθόνη για τις ειδοποιήσεις σας</string>
     <string name="hint_feed">Συμβουλή: η ροή σας βρίσκεται μία σύρση πριν την πρώτη σας σελίδα</string>
-    <string name="hint_overlap">Συμβουλή: οι εφαρμογές και τα γραφικά στοιχεία μπορούν να επικαλύπτονται</string>
+    <string name="hint_overlap">Συμβουλή: ό,τι αποθέτετε μπορεί να μένει από πάνω</string>
     <string name="drawer_dock_note">Μια σειρά με εφαρμογές, φακέλους, συντομεύσεις και γραφικά στοιχεία στο κάτω μέρος του συρταριού</string>
     <string name="drawer_dock_full">Το Dock συρταριού είναι γεμάτο</string>
     <string name="settings_group_surfaces">Οθόνες και μενού</string>
@@ -801,6 +801,12 @@
     <string name="action_open_the_feed">Άνοιγμα της ροής</string>
     <string name="action_open_notifications">Άνοιγμα ειδοποιήσεων</string>
     <string name="action_show_hide_dock">Εμφάνιση ή απόκρυψη του Dock</string>
+    <string name="action_expand_dock">Ανάπτυξη ή σύμπτυξη του Dock</string>
+    <string name="action_dock_no_expand">Το αναπτυσσόμενο Dock είναι ανενεργό</string>
+    <string name="dock_expand_action">Ανάπτυξη του Dock</string>
+    <string name="dock_fold_action">Σύμπτυξη του Dock</string>
+    <string name="dock_expanded_desc">Το Dock είναι ανεπτυγμένο</string>
+    <string name="dock_folded_desc">Το Dock είναι συμπτυγμένο</string>
     <string name="action_show_hide_status_bar">Εμφάνιση ή απόκρυψη της γραμμής κατάστασης</string>
     <string name="action_feed_is_off">Η ροή είναι ανενεργή</string>
     <string name="action_dock_is_off">Το Dock είναι ανενεργό</string>
@@ -819,6 +825,19 @@
         <item quantity="other">%d στοιχεία δεν χωράνε. Θα επιστρέψουν όταν υπάρχει χώρος.</item>
     </plurals>
     <string name="dock_pages_note">Σύρετε κατά μήκος του Dock για αλλαγή σελίδας</string>
+    <string name="dock_expandable">Αναπτυσσόμενο Dock</string>
+    <string name="dock_expandable_summary">Σύρετε προς τα πάνω στο Dock για περισσότερες γραμμές, προς τα κάτω για σύμπτυξη</string>
+    <string name="dock_expandable_all_rows">Το Dock εμφανίζει ήδη και τις πέντε γραμμές</string>
+    <string name="dock_expandable_keywords">αναπτυσσόμενο dock, επέκταση dock, ανάπτυξη, σύμπτυξη, κρυφές γραμμές, σύρσιμο προς τα πάνω στο dock</string>
+    <string name="dock_expanded_rows">Γραμμές σε ανάπτυξη</string>
+    <string name="dock_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
+    <string name="dock_close_on_launch_summary">Όταν είναι ανενεργό, το Dock είναι ακόμα ανεπτυγμένο όταν επιστρέφετε.</string>
+    <string name="dock_behind">Πίσω από το ανεπτυγμένο Dock</string>
+    <string name="dock_behind_dim">Σκίαση</string>
+    <string name="dock_behind_blur">Θόλωμα</string>
+    <string name="dock_behind_dim_full">Σκίαση πίσω από το ανεπτυγμένο Dock</string>
+    <string name="dock_behind_blur_full">Θόλωμα πίσω από το ανεπτυγμένο Dock</string>
+    <string name="dock_behind_blur_unsupported">Απαιτείται Android 12 ή νεότερη έκδοση</string>
     <string name="dock_remember_page">Απομνημόνευση σελίδας Dock</string>
     <string name="dock_remember_page_summary">Όταν είναι ανενεργό, το Dock επιστρέφει στην κύρια σελίδα του όταν φεύγετε από την αρχική οθόνη</string>
     <string name="dock_overlay_room">Η αρχική οθόνη χρησιμοποιεί όλο το ύψος, οπότε τα χαμηλότερα εικονίδιά της μπορεί να βρεθούν πίσω από το Dock</string>
@@ -902,11 +921,11 @@
     <string name="home_room_below_dock">Χώρος κάτω από το Dock</string>
     <string name="home_room_below_bar">Χώρος κάτω από την αναζήτηση</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
-    <string name="drop_overlap">Επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
-    <string name="drop_overlap_none">Δεν επιτρέπεται</string>
+    <string name="drop_overlap">Απόθεση σε κατειλημμένη θέση</string>
+    <string name="drop_overlap_none">Παραμερίζει το στοιχείο</string>
     <string name="drop_overlap_widgets">Μόνο πάνω σε γραφικά στοιχεία</string>
     <string name="drop_overlap_anything">Πάνω σε οτιδήποτε</string>
-    <string name="drop_overlap_where">%1$s · Σελίδες αρχικής οθόνης, Dock και Dock συρταριού</string>
+    <string name="drop_overlap_where">%1$s · Σελίδες αρχικής οθόνης, Dock και Dock συρταριού\nΣτην αρχική οθόνη, μια εφαρμογή που αποτίθεται στο κέντρο μιας άλλης δημιουργεί και πάλι φάκελο</string>
     <string name="old_style_as_is">Ως έχουν</string>
     <string name="index_button_shadow">Σκιά κουμπιού</string>
     <string name="settings_palette">Παλέτα ρυθμίσεων</string>
@@ -1385,7 +1404,7 @@
     <string name="was_home_room_ends">Κατακόρυφο περιθώριο σελίδας</string>
     <string name="was_home_steps_back">Η αρχική οθόνη υποχωρεί</string>
     <string name="was_drag_actions">Στόχοι απόθεσης κατά τη μεταφορά</string>
-    <string name="was_drop_overlap">Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση, Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία, Απόθεση πάνω σε άλλα στοιχεία</string>
+    <string name="was_drop_overlap">Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση, Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία, Απόθεση πάνω σε άλλα στοιχεία, Επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
     <string name="was_previews_remember">Απομνημόνευση διάταξης προεπισκοπήσεων</string>
     <string name="was_folder_card_side">Το παράθυρο ανοίγει, Στη γραμμή του φακέλου, Μετατόπιση μίας γραμμής</string>
     <string name="was_folder_card_across">Κατά πλάτος της οθόνης, Στο εικονίδιο</string>

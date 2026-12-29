@@ -456,7 +456,7 @@
     <string name="import_change_labels">die Icon-Beschriftungen</string>
     <string name="import_change_icon_pack">das Icon-Paket</string>
     <string name="import_change_search_bar">die Position der Suchleiste</string>
-    <string name="import_change_overlap">überlappende Apps und Widgets</string>
+    <string name="import_change_overlap">das Ablegen auf belegten Plätzen</string>
     <string name="import_count_tabs">Drawer-Tabs: %1$d.</string>
     <string name="import_count_folders">Drawer-Ordner: %1$d.</string>
     <string name="import_count_names">App-Namen: %1$d.</string>
@@ -495,7 +495,7 @@
     <string name="hint_swipe_up_drawer">Tipp: Auf dem Startbildschirm nach oben wischen zeigt alle Apps</string>
     <string name="hint_swipe_down_notifications">Tipp: Auf dem Startbildschirm nach unten wischen zeigt deine Benachrichtigungen</string>
     <string name="hint_feed">Tipp: Dein Feed liegt einen Wisch vor der ersten Seite</string>
-    <string name="hint_overlap">Tipp: Apps und Widgets können sich überlappen</string>
+    <string name="hint_overlap">Tipp: Abgelegtes kann stattdessen obenauf liegen</string>
     <string name="drawer_dock_note">Eine Reihe mit Apps, Ordnern, Verknüpfungen und Widgets am unteren Rand des Drawers</string>
     <string name="drawer_dock_full">Das Drawer-Dock ist voll</string>
     <string name="settings_group_surfaces">Bildschirme und Menüs</string>
@@ -801,6 +801,12 @@
     <string name="action_open_the_feed">Feed öffnen</string>
     <string name="action_open_notifications">Benachrichtigungen öffnen</string>
     <string name="action_show_hide_dock">Dock ein- oder ausblenden</string>
+    <string name="action_expand_dock">Dock aus- oder einklappen</string>
+    <string name="action_dock_no_expand">Ausklappbares Dock ist aus</string>
+    <string name="dock_expand_action">Dock ausklappen</string>
+    <string name="dock_fold_action">Dock einklappen</string>
+    <string name="dock_expanded_desc">Dock ausgeklappt</string>
+    <string name="dock_folded_desc">Dock eingeklappt</string>
     <string name="action_show_hide_status_bar">Statusleiste ein- oder ausblenden</string>
     <string name="action_feed_is_off">Der Feed ist aus</string>
     <string name="action_dock_is_off">Das Dock ist aus</string>
@@ -819,6 +825,19 @@
         <item quantity="other">%d Elemente passen nicht hinein. Sie sind wieder da, sobald Platz ist.</item>
     </plurals>
     <string name="dock_pages_note">Über das Dock wischen, um die Seite zu wechseln</string>
+    <string name="dock_expandable">Ausklappbares Dock</string>
+    <string name="dock_expandable_summary">Auf dem Dock nach oben wischen für mehr Zeilen, nach unten zum Einklappen</string>
+    <string name="dock_expandable_all_rows">Das Dock zeigt schon alle fünf Zeilen</string>
+    <string name="dock_expandable_keywords">ausklappbares dock, erweiterbares dock, ausklappen, einklappen, aufklappen, zuklappen, versteckte zeilen, auf dem dock nach oben wischen</string>
+    <string name="dock_expanded_rows">Zeilen im ausgeklappten Dock</string>
+    <string name="dock_close_on_launch">Nach App-Start schließen</string>
+    <string name="dock_close_on_launch_summary">Wenn aus, ist das Dock noch ausgeklappt, wenn du zurückkommst.</string>
+    <string name="dock_behind">Hinter dem ausgeklappten Dock</string>
+    <string name="dock_behind_dim">Abdunkeln</string>
+    <string name="dock_behind_blur">Unschärfe</string>
+    <string name="dock_behind_dim_full">Hinter dem ausgeklappten Dock abdunkeln</string>
+    <string name="dock_behind_blur_full">Unschärfe hinter dem ausgeklappten Dock</string>
+    <string name="dock_behind_blur_unsupported">Erfordert Android 12 oder neuer</string>
     <string name="dock_remember_page">Dock-Seite merken</string>
     <string name="dock_remember_page_summary">Wenn aus, kehrt das Dock zu seiner Hauptseite zurück, sobald du den Startbildschirm verlässt</string>
     <string name="dock_overlay_room">Der Startbildschirm nutzt die volle Höhe, daher können seine untersten Icons hinter dem Dock liegen</string>
@@ -902,11 +921,11 @@
     <string name="home_room_below_dock">Abstand unter dem Dock</string>
     <string name="home_room_below_bar">Abstand unter der Suchleiste</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
-    <string name="drop_overlap">Überlappende Apps und Widgets</string>
-    <string name="drop_overlap_none">Nicht erlaubt</string>
-    <string name="drop_overlap_widgets">Nur über Widgets</string>
-    <string name="drop_overlap_anything">Über allem</string>
-    <string name="drop_overlap_where">%1$s · Startbildschirmseiten, Dock und Drawer-Dock</string>
+    <string name="drop_overlap">Ablegen auf belegtem Platz</string>
+    <string name="drop_overlap_none">Macht Platz</string>
+    <string name="drop_overlap_widgets">Nur auf Widgets legen</string>
+    <string name="drop_overlap_anything">Auf alles legen</string>
+    <string name="drop_overlap_where">%1$s · Startbildschirmseiten, Dock und Drawer-Dock\nAuf dem Startbildschirm entsteht weiterhin ein Ordner, wenn eine App mitten auf einer anderen abgelegt wird</string>
     <string name="old_style_as_is">Unverändert</string>
     <string name="index_button_shadow">Tastenschatten</string>
     <string name="settings_palette">Palette der Einstellungen</string>
@@ -1385,7 +1404,7 @@
     <string name="was_home_room_ends">Vertikaler Abstand der Seiten</string>
     <string name="was_home_steps_back">Startbildschirm tritt zurück</string>
     <string name="was_drag_actions">Ablageziele beim Ziehen</string>
-    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen</string>
+    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen, Überlappende Apps und Widgets</string>
     <string name="was_previews_remember">Layout der Seitenübersicht merken</string>
     <string name="was_folder_card_side">Fenster öffnet sich, Auf der Zeile des Ordners, Eine Zeile versetzt</string>
     <string name="was_folder_card_across">Über den Bildschirm, Beim Icon</string>

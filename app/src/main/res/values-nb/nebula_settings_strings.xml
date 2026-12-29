@@ -476,7 +476,7 @@
     <string name="import_change_labels">ikonetikettene</string>
     <string name="import_change_icon_pack">ikonpakken</string>
     <string name="import_change_search_bar">plasseringen av søkefeltet</string>
-    <string name="import_change_overlap">overlappende apper og moduler</string>
+    <string name="import_change_overlap">slipp på en opptatt plass</string>
     <string name="import_count_tabs">Faner i skuffen: %1$d.</string>
     <string name="import_count_folders">Mapper i skuffen: %1$d.</string>
     <string name="import_count_names">Appnavn: %1$d.</string>
@@ -809,6 +809,12 @@
     <string name="action_open_the_feed">Åpne feeden</string>
     <string name="action_open_notifications">Vis varsler</string>
     <string name="action_show_hide_dock">Vis/skjul dokken</string>
+    <string name="action_expand_dock">Utvid eller fold sammen dokken</string>
+    <string name="action_dock_no_expand">Utvidbar dokk er av</string>
+    <string name="dock_expand_action">Utvid dokken</string>
+    <string name="dock_fold_action">Fold sammen dokken</string>
+    <string name="dock_expanded_desc">Dokken er utvidet</string>
+    <string name="dock_folded_desc">Dokken er foldet sammen</string>
     <string name="action_show_hide_status_bar">Vis/skjul statusfeltet</string>
     <string name="action_feed_is_off">Feeden er av</string>
     <string name="action_dock_is_off">Dokken er av</string>
@@ -829,6 +835,19 @@
         <item quantity="other">%d elementer får ikke plass. De er tilbake når det blir plass.</item>
     </plurals>
     <string name="dock_pages_note">Sveip over dokken for å bytte side</string>
+    <string name="dock_expandable">Utvidbar dokk</string>
+    <string name="dock_expandable_summary">Sveip opp på dokken for flere rader, og ned for å folde den sammen</string>
+    <string name="dock_expandable_all_rows">Dokken viser allerede alle fem radene</string>
+    <string name="dock_expandable_keywords">utvidbar dokk, utvide dokken, folde sammen, folde ut, slå sammen, skjulte rader, sveipe opp på dokken</string>
+    <string name="dock_expanded_rows">Rader når den er utvidet</string>
+    <string name="dock_close_on_launch">Lukk etter at en app åpnes</string>
+    <string name="dock_close_on_launch_summary">Når dette er av, er dokken fortsatt utvidet når du kommer tilbake.</string>
+    <string name="dock_behind">Bak den utvidede dokken</string>
+    <string name="dock_behind_dim">Mørkere</string>
+    <string name="dock_behind_blur">Uskarpt</string>
+    <string name="dock_behind_dim_full">Mørkere bak den utvidede dokken</string>
+    <string name="dock_behind_blur_full">Uskarpt bak den utvidede dokken</string>
+    <string name="dock_behind_blur_unsupported">Trenger Android 12 eller nyere</string>
     <string name="dock_remember_page">Husk siden i dokken</string>
     <string name="dock_remember_page_summary">Når dette er av, går dokken tilbake til hovedsiden når du forlater startskjermen</string>
     <string name="dock_overlay_room">Startskjermen bruker hele høyden, så de nederste ikonene kan havne bak dokken</string>
@@ -924,11 +943,11 @@
     <string name="home_room_below_dock">Avstand under dokken</string>
     <string name="home_room_below_bar">Avstand under søkefeltet</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
-    <string name="drop_overlap">Overlappende apper og moduler</string>
-    <string name="drop_overlap_none">Ikke tillatt</string>
+    <string name="drop_overlap">Slipp på en opptatt plass</string>
+    <string name="drop_overlap_none">Flytter det unna</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
     <string name="drop_overlap_anything">Oppå alt</string>
-    <string name="drop_overlap_where">%1$s · Startskjermsider, dokk og skuffedokk</string>
+    <string name="drop_overlap_where">%1$s · Startskjermsider, dokk og skuffedokk\nPå startskjermen lager en app som slippes midt på en annen, fortsatt en mappe</string>
     <string name="old_style_as_is">Som de er</string>
     <string name="was_old_style_icons">Gammeldagse ikoner, Reshape legacy icons</string>
     <string name="index_button_shadow">Knappeskygge</string>
@@ -984,7 +1003,7 @@
     <string name="hint_swipe_up_drawer">Tips: Sveip opp på startskjermen for alle appene dine</string>
     <string name="hint_swipe_down_notifications">Tips: Sveip ned på startskjermen for varslene dine</string>
     <string name="hint_feed">Tips: Feeden din er ett sveip forbi den første siden</string>
-    <string name="hint_overlap">Tips: Apper og moduler kan overlappe hverandre</string>
+    <string name="hint_overlap">Tips: Det du slipper, kan også legge seg oppå</string>
     <string name="section_launcher_subtitle">Språk, standard startskjermapp, omstart, oppførsel og utseende på Innstillinger</string>
     <string name="group_app_behavior">Appens oppførsel</string>
     <string name="undo_offer">Vis Angre etter fjerning</string>
@@ -1425,7 +1444,7 @@
     <string name="was_home_room_ends">Loddrett sideavstand</string>
     <string name="was_home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="was_drag_actions">Slippmål ved dra</string>
-    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer</string>
+    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer, Overlappende apper og moduler</string>
     <string name="was_previews_remember">Husk visningen av sideoversikten</string>
     <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
     <string name="was_folder_card_across">Bortover skjermen, Ved ikonet</string>
