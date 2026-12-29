@@ -215,13 +215,17 @@
     <string name="update_guide_done_title">Nebula 已准备就绪</string>
     <string name="update_guide_done_summary">你的布局和设置都保持原样。</string>
     <string name="update_guide_home">主屏幕应用</string>
+    <string name="update_guide_home_button">设为我的主屏幕</string>
     <string name="update_guide_home_use">让主屏幕按钮打开 Nebula</string>
     <string name="update_guide_home_chooser">在 Android 的列表中点按“Nebula”，然后点按“始终”。</string>
+    <string name="update_guide_notifications">通知使用权</string>
+    <string name="update_guide_notifications_button">授予通知使用权</string>
     <string name="update_guide_notifications_use">用于角标、长按菜单中的通知和媒体卡片</string>
     <string name="update_guide_accessibility">无障碍服务</string>
     <string name="update_guide_accessibility_use">用于锁定屏幕等手势，以及模糊效果</string>
     <string name="update_guide_to_do">待完成</string>
     <string name="update_guide_accessibility_button">开启无障碍服务</string>
+    <string name="update_guide_device_admin">设备管理应用</string>
     <string name="update_guide_device_admin_use">用于通过手势锁定屏幕</string>
     <string name="update_guide_device_admin_button">开启设备管理应用</string>
     <string name="update_guide_restricted_link"><u>如何允许受限制的访问</u></string>

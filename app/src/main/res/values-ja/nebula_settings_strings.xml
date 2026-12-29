@@ -215,13 +215,17 @@
     <string name="update_guide_done_title">Nebulaの準備ができました</string>
     <string name="update_guide_done_summary">レイアウトと設定は以前のままです。</string>
     <string name="update_guide_home">ホームアプリ</string>
+    <string name="update_guide_home_button">ホーム画面に設定</string>
     <string name="update_guide_home_use">ホームボタンでNebulaを開くため</string>
     <string name="update_guide_home_chooser">Androidの一覧でNebulaをタップし、「常時」をタップしてください。</string>
+    <string name="update_guide_notifications">通知へのアクセス</string>
+    <string name="update_guide_notifications_button">通知へのアクセスを許可</string>
     <string name="update_guide_notifications_use">バッジ、長押しメニューの通知、メディアカードに使います</string>
     <string name="update_guide_accessibility">ユーザー補助サービス</string>
     <string name="update_guide_accessibility_use">画面のロックなどのジェスチャーと、ぼかしに使います</string>
     <string name="update_guide_to_do">未完了</string>
     <string name="update_guide_accessibility_button">ユーザー補助サービスをオンにする</string>
+    <string name="update_guide_device_admin">デバイス管理アプリ</string>
     <string name="update_guide_device_admin_use">ジェスチャーで画面をロックするために使います</string>
     <string name="update_guide_device_admin_button">デバイス管理アプリをオンにする</string>
     <string name="update_guide_restricted_link"><u>制限付きアクセスを許可する方法</u></string>

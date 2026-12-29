@@ -118,6 +118,8 @@ class UpdateGuideActivity : AppCompatActivity() {
         row.root.clipToOutline = true
         row.stepIcon.setImageResource(look.icon)
         row.stepTitle.setText(look.title)
+        // Spoken without the soft hyphens a long word can have.
+        row.stepTitle.contentDescription = getString(look.title).replace(SOFT_HYPHEN, "")
         row.stepUse.setText(look.use)
         row.stepRow.setOnClickListener { run(step) }
         row.stepLink.setOnClickListener { PermissionPrompts.explainRestricted(this) }
@@ -175,21 +177,22 @@ class UpdateGuideActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val SOFT_HYPHEN = "\u00AD"
         val LOOKS = mapOf(
             UpdateGuide.Step.HOME to Look(
                 R.drawable.ic_settings_default, R.string.update_guide_home, R.string.update_guide_home_use,
-                R.string.onboarding_set_home
+                R.string.update_guide_home_button
             ),
             UpdateGuide.Step.NOTIFICATIONS to Look(
-                R.drawable.ic_menu_notification, R.string.permission_notifications,
-                R.string.update_guide_notifications_use, R.string.notification_access_title
+                R.drawable.ic_menu_notification, R.string.update_guide_notifications,
+                R.string.update_guide_notifications_use, R.string.update_guide_notifications_button
             ),
             UpdateGuide.Step.ACCESSIBILITY to Look(
                 R.drawable.ic_settings_gestures, R.string.update_guide_accessibility,
                 R.string.update_guide_accessibility_use, R.string.update_guide_accessibility_button
             ),
             UpdateGuide.Step.DEVICE_ADMIN to Look(
-                R.drawable.ic_menu_lock, R.string.permission_device_admin,
+                R.drawable.ic_menu_lock, R.string.update_guide_device_admin,
                 R.string.update_guide_device_admin_use, R.string.update_guide_device_admin_button
             )
         )

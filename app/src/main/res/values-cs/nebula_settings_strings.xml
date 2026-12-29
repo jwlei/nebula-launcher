@@ -220,13 +220,17 @@
     <string name="update_guide_done_title">Nebula je připravena</string>
     <string name="update_guide_done_summary">Vaše rozvržení a nastavení zůstaly tak, jak jste je nechali.</string>
     <string name="update_guide_home">Domovská aplikace</string>
+    <string name="update_guide_home_button">Nastavit jako plochu</string>
     <string name="update_guide_home_use">Aby tlačítko Domů otevíralo aplikaci Nebula</string>
     <string name="update_guide_home_chooser">Klepněte v seznamu Androidu na Nebula a pak na Vždy.</string>
+    <string name="update_guide_notifications">Přístup k oznámením</string>
+    <string name="update_guide_notifications_button">Povolit přístup k oznámením</string>
     <string name="update_guide_notifications_use">Pro odznaky, oznámení v nabídce po dlouhém stisku a kartu médií</string>
     <string name="update_guide_accessibility">Služba zpřístupnění</string>
     <string name="update_guide_accessibility_use">Pro gesta, jako je uzamčení obrazovky, a pro rozostření</string>
     <string name="update_guide_to_do">Zbývá udělat</string>
     <string name="update_guide_accessibility_button">Zapnout službu zpřístupnění</string>
+    <string name="update_guide_device_admin">Správce zařízení</string>
     <string name="update_guide_device_admin_use">Pro uzamčení obrazovky gestem</string>
     <string name="update_guide_device_admin_button">Zapnout správce zařízení</string>
     <string name="update_guide_restricted_link"><u>Jak povolit omezený přístup</u></string>

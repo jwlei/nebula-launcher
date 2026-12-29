@@ -277,9 +277,14 @@
     <string name="update_guide_done_summary">Your layout and settings are as you left them.</string>
     <!-- Its steps, each a name over what it is for. -->
     <string name="update_guide_home">Home app</string>
+    <!-- Its button. The four buttons stand on one line, so each is short; the step's name over it says the rest. -->
+    <string name="update_guide_home_button">Set as my home screen</string>
     <string name="update_guide_home_use">So the Home button opens Nebula</string>
     <!-- Under it where the button opens Android's own list of home apps, "Select a Home app": Always is that list's button. -->
     <string name="update_guide_home_chooser">Tap Nebula in Android\'s list, then Always.</string>
+    <!-- The name of permission_notifications. In a translation \u00AD is where a word too long for a narrow screen gets its hyphen. -->
+    <string name="update_guide_notifications">Notification access</string>
+    <string name="update_guide_notifications_button">Allow notification access</string>
     <string name="update_guide_notifications_use">For badges, notifications in the long-press menu and the media card</string>
     <string name="update_guide_accessibility">Accessibility service</string>
     <string name="update_guide_accessibility_use">For gestures such as locking the screen, and for blur</string>
@@ -287,7 +292,8 @@
     <string name="update_guide_to_do">To do</string>
     <!-- The button for the accessibility step. -->
     <string name="update_guide_accessibility_button">Turn on accessibility service</string>
-    <!-- The device admin step, shown to who locked the screen that way: what it is for, and its button. -->
+    <!-- The device admin step, shown to who locked the screen that way: the name of permission_device_admin, what it is for, and its button. -->
+    <string name="update_guide_device_admin">Device admin</string>
     <string name="update_guide_device_admin_use">For locking the screen with a gesture</string>
     <string name="update_guide_device_admin_button">Turn on device admin</string>
     <!-- A small link under a step, and the dialog it opens. \u22ee is the menu button's sign. -->

@@ -214,13 +214,17 @@
     <string name="update_guide_done_title">Nebula 已準備就緒</string>
     <string name="update_guide_done_summary">你的版面配置和設定都維持原樣。</string>
     <string name="update_guide_home">主畫面應用程式</string>
+    <string name="update_guide_home_button">設為我的主畫面</string>
     <string name="update_guide_home_use">讓主畫面按鈕開啟 Nebula</string>
     <string name="update_guide_home_chooser">在 Android 的清單中輕觸「Nebula」，然後輕觸「一律採用」。</string>
+    <string name="update_guide_notifications">通知存取權</string>
+    <string name="update_guide_notifications_button">授予通知存取權</string>
     <string name="update_guide_notifications_use">用於標記、長按選單中的通知和媒體卡片</string>
     <string name="update_guide_accessibility">無障礙服務</string>
     <string name="update_guide_accessibility_use">用於鎖定螢幕等手勢，以及模糊效果</string>
     <string name="update_guide_to_do">待完成</string>
     <string name="update_guide_accessibility_button">開啟無障礙服務</string>
+    <string name="update_guide_device_admin">裝置管理員</string>
     <string name="update_guide_device_admin_use">用於透過手勢鎖定螢幕</string>
     <string name="update_guide_device_admin_button">開啟裝置管理員</string>
     <string name="update_guide_restricted_link"><u>如何允許受限制的存取權</u></string>

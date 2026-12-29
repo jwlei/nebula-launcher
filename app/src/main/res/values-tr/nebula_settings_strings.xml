@@ -217,13 +217,17 @@
     <string name="update_guide_done_title">Nebula hazır</string>
     <string name="update_guide_done_summary">Düzeniniz ve ayarlarınız bıraktığınız gibi.</string>
     <string name="update_guide_home">Ana ekran uygulaması</string>
+    <string name="update_guide_home_button">Ana ekranım olarak ayarla</string>
     <string name="update_guide_home_use">Ana ekran düğmesinin Nebula\'yı açması için</string>
     <string name="update_guide_home_chooser">Android\'in listesinde Nebula\'ya, ardından Her zaman seçeneğine dokunun.</string>
+    <string name="update_guide_notifications">Bildirim erişimi</string>
+    <string name="update_guide_notifications_button">Bildirim erişimine izin ver</string>
     <string name="update_guide_notifications_use">Rozetler, uzun basma menüsündeki bildirimler ve medya kartı için</string>
     <string name="update_guide_accessibility">Erişilebilirlik hizmeti</string>
     <string name="update_guide_accessibility_use">Ekranı kilitleme gibi hareketler ve bulanıklık için</string>
     <string name="update_guide_to_do">Yapılacak</string>
     <string name="update_guide_accessibility_button">Erişilebilirlik hizmetini aç</string>
+    <string name="update_guide_device_admin">Cihaz yöneticisi</string>
     <string name="update_guide_device_admin_use">Ekranı bir hareketle kilitlemek için</string>
     <string name="update_guide_device_admin_button">Cihaz yöneticisini aç</string>
     <string name="update_guide_restricted_link"><u>Kısıtlı erişime nasıl izin verilir</u></string>
