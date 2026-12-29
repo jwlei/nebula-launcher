@@ -26,7 +26,7 @@ object WidgetDrag {
     // its offset, rather than a 600th of a cell at a time.
     fun steps(item: LauncherItem, prefs: LauncherPrefs, cellWidth: Float, cellHeight: Float): WidgetUnits.Steps {
         val set = WidgetUnits.steps(
-            item.widgetPrecision ?: prefs.widgetPrecision, prefs.home.subgrid, cellWidth, cellHeight
+            item.widgetPrecision ?: prefs.widgets.widgetPrecision, prefs.home.subgrid, cellWidth, cellHeight
         )
         val own = WidgetUnits.of(item)
         fun axis(set: Int, own: Int) = if (own in WidgetUnits.LEVELS) max(set, own) else set

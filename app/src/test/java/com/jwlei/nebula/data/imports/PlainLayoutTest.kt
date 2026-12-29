@@ -159,7 +159,7 @@ class PlainLayoutTest {
     fun itemsMayLandOnAnyOtherWhereTheyCouldThere() {
         val on = convert(layout(*threePages, settings = flag("allow_widget_overlap", true))).prefs
         assertTrue(on.home.overlapWhenPlacing)
-        assertFalse(on.widgetOverlap)
+        assertFalse(on.widgets.widgetOverlap)
         val off = convert(layout(*threePages, settings = flag("allow_widget_overlap", false))).prefs
         assertFalse(off.home.overlapWhenPlacing)
     }

@@ -91,6 +91,10 @@ class BackupRoundTripTest {
             labelSingleLine = false,
             labelEvenRows = true
         ),
+        widgets = WidgetPrefs(
+            widgetPrecision = 4,
+            widgetCornerRadius = 8
+        ),
         badge = BadgePrefs(
             badges = true,
             badgeStyle = "DYNAMIC",
@@ -160,7 +164,6 @@ class BackupRoundTripTest {
             folderMatchDesktop = true,
             folderShowName = false
         ),
-        widgetPrecision = 4,
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
         lockMethod = LockMethod.DEVICE_ADMIN,
@@ -169,7 +172,6 @@ class BackupRoundTripTest {
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
-        widgetCornerRadius = 8,
         searchWeb = false,
         searchWebProvider = WebProvider.DUCKDUCKGO,
         searchContacts = true,

@@ -20,7 +20,7 @@ data class WidgetRoom(val side: Int, val top: Int, val bottom: Int) {
         // What each side of the surface reads until it is set: a margin the
         // Widget padding setting, a padding none.
         fun unset(prefs: LauncherPrefs): Spacing {
-            val all = prefs.widgetPadding
+            val all = prefs.widgets.widgetPadding
             return Spacing(marginTop = all, marginBottom = all, marginSide = all)
         }
 

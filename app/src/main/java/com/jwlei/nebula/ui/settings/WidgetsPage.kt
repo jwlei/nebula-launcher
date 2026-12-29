@@ -4,6 +4,7 @@ import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.WidgetPrecisionText
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -34,7 +35,7 @@ internal class WidgetsPage(
     // The steps widgets move and resize in (WidgetUnits), each named by the
     // step it snaps to.
     private fun precision(): SettingItem = rows.choiceText(
-        R.string.widget_precision, WidgetPrecisionText.LEVELS, { it.widgetPrecision },
+        R.string.widget_precision, WidgetPrecisionText.LEVELS, { it.widgets.widgetPrecision },
         label = { level -> WidgetPrecisionText.name(context, viewModel.state.value.prefs, level) }
     ) { viewModel.set(Pref.widgetPrecision, it) }.searchableBy(R.string.widget_precision_keywords)
 
@@ -43,10 +44,10 @@ internal class WidgetsPage(
     private fun corner(): SettingItem = SettingItem.Slider(
         R.string.style_corner_radius,
         min = 0, max = Pref.WIDGET_RADIUS_MAX,
-        get = { it.widgetCornerRadius },
+        get = { it.widgets.widgetCornerRadius },
         set = { viewModel.set(Pref.widgetCornerRadius, it) },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = { p, v -> p.copy(widgetCornerRadius = v) }
+        preview = { p, v -> p.withWidgets { copy(widgetCornerRadius = v) } }
     ).searchableBy(R.string.widget_corner_radius)
 
     // The template's fold, found by "Widget padding" too, the setting its

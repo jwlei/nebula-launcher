@@ -9,6 +9,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.WidgetScale
 import com.jwlei.nebula.data.WidgetStacks
 import com.jwlei.nebula.data.ownMargins
+import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.ui.FolderWidgetView
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.settings.preview.ShownStack
@@ -73,7 +74,7 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
     // it and every widget's corners (a Folder widget's: its folder's card),
     // which the first change stores.
     fun look(): BlurPanelConfig =
-        WidgetLooks.lookOf(context, id, provider) ?: BlurPanelConfig.plain(prefs().widgetCornerRadius)
+        WidgetLooks.lookOf(context, id, provider) ?: BlurPanelConfig.plain(prefs().widgets.widgetCornerRadius)
 
     // As drawn: with the colours it takes from elsewhere (LookSource), and
     // the rest of a folder card's look.
@@ -144,10 +145,12 @@ internal fun HeldWidget.shown(prefs: LauncherPrefs): LauncherPrefs {
     val room = WidgetRoom.margin(prefs, item?.ownMargins)
     return SurfaceSpacing.with(prefs, SurfaceId.WIDGETS) {
         it.copy(marginTop = room.top, marginBottom = room.bottom, marginSide = room.side)
-    }.copy(
-        widgetCornerRadius = worn().cornerDp,
-        widgetPrecision = item?.widgetPrecision ?: prefs.widgetPrecision
-    )
+    }.withWidgets {
+        copy(
+            widgetCornerRadius = worn().cornerDp,
+            widgetPrecision = item?.widgetPrecision ?: prefs.widgets.widgetPrecision
+        )
+    }
 }
 
 // Nebula: the widget itself in a preview, in place of the sample
@@ -175,6 +178,6 @@ private fun HeldWidget.shownStack(): ShownStack? = item()?.takeIf(WidgetStacks::
         count = WidgetStacks.of(item).size,
         index = WidgetStacks.of(item).indexOfFirst { it.appWidgetId == id },
         panelColor = WidgetTheme.panelColor(context),
-        cornerDp = prefs().widgetCornerRadius
+        cornerDp = prefs().widgets.widgetCornerRadius
     )
 }

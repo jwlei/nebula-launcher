@@ -432,7 +432,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         val prefs = state.prefs
         return "$items|$stack|${prefs.home.gridRows}x${prefs.home.gridCols}|${prefs.icons.iconScale}|" +
             "${prefs.labels.showLabels}|${prefs.home.subgrid}|${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV}|" +
-            "${WidgetRoom.margin(prefs)},${prefs.widgetCornerRadius}|" +
+            "${WidgetRoom.margin(prefs)},${prefs.widgets.widgetCornerRadius}|" +
             "${prefs.labels.labelSize},${prefs.labels.labelColor},${prefs.labels.labelShadow},${prefs.labels.labelFont},${prefs.labels.labelSingleLine}|" +
             "${prefs.labels.labelShadowColor},${prefs.labels.labelShadowStrength},${LabelConfig.decode(
                 prefs.labels.labelConfig

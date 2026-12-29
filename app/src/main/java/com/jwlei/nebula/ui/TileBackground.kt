@@ -65,7 +65,8 @@ object TileBackground {
                 cornerRadii = FloatArray(corners.size) { corners[it] * density }
             } else {
                 cornerRadius = max(
-                    prefs.widgetCornerRadius * density, tile.resources.getDimension(R.dimen.widget_corner_radius)
+                    prefs.widgets.widgetCornerRadius * density,
+                    tile.resources.getDimension(R.dimen.widget_corner_radius)
                 )
             }
         }

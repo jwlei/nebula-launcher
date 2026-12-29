@@ -1,6 +1,8 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.WidgetPrefs
+import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
@@ -15,7 +17,7 @@ import org.junit.Test
 
 class HomeImportTest {
     private val bars = SearchBarConfig(DesktopSearchBarConfig.FRESH, DrawerSearchBarConfig(enabled = false))
-    private val base = LauncherPrefs(searchBarConfig = bars.encode(), widgetPadding = 12)
+    private val base = LauncherPrefs(widgets = WidgetPrefs(widgetPadding = 12), searchBarConfig = bars.encode())
     private val phone = LayoutConverter.Phone(
         installed = { pkg, _ -> pkg != "missing" },
         widgetPadding = { 8 }
@@ -79,12 +81,12 @@ class HomeImportTest {
     @Test
     fun droppingOntoOtherItemsIsTurnedOnWhereItWasAndNeverOff() {
         val over = convert(prefs = mapOf("widget_overlap" to "true", "widget_overlap_when_placing" to "false")).prefs
-        assertTrue(over.widgetOverlap)
+        assertTrue(over.widgets.widgetOverlap)
         assertFalse(over.home.overlapWhenPlacing)
         assertTrue(convert(prefs = mapOf("widget_overlap_when_placing" to "true")).prefs.home.overlapWhenPlacing)
-        val on = base.copy(widgetOverlap = true)
+        val on = base.withWidgets { copy(widgetOverlap = true) }
         val off = BackupContents(mapOf("favorites" to emptyList()), mapOf("widget_overlap" to "false"))
-        assertTrue(LayoutConverter.convert(BackupLayouts.layout(off)!!, on, phone).prefs.widgetOverlap)
+        assertTrue(LayoutConverter.convert(BackupLayouts.layout(off)!!, on, phone).prefs.widgets.widgetOverlap)
     }
 
     @Test
@@ -96,7 +98,7 @@ class HomeImportTest {
             row(2, 4, provider)
         )
         assertEquals(listOf(8, 0, null), result.items.map { it.widgetPadding })
-        assertEquals(12, result.prefs.widgetPadding)
+        assertEquals(12, result.prefs.widgets.widgetPadding)
     }
 
     @Test

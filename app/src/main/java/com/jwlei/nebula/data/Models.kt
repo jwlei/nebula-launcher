@@ -238,6 +238,7 @@ data class LauncherPrefs(
     val icons: IconPrefs = IconPrefs(),
     val labels: LabelPrefs = LabelPrefs(),
     val badge: BadgePrefs = BadgePrefs(),
+    val widgets: WidgetPrefs = WidgetPrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
@@ -245,12 +246,6 @@ data class LauncherPrefs(
     val privateAppsInSearch: Boolean = false,
     val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
     val gestureBindings: Set<String> = emptySet(),
-    val widgetOverlap: Boolean = false,
-    // Inset in dp applied inside each widget's cell-derived frame.
-    val widgetPadding: Int = 0,
-    // Nebula: Grid precision, steps per cell across for widgets
-    // (WidgetUnits); 0 is Same as icons.
-    val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
     // Expand notifications option (the gear by Swipe down): a tick as
     // a swipe down pulls the shade. On by default.
     val swipeDownHaptic: Boolean = true,
@@ -280,8 +275,6 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
-    // Corner clip radius for widget host views in dp; 0 = no clip.
-    val widgetCornerRadius: Int = 16,
     // Nebula: off, search finds only what is on the phone: no web engine,
     // no "Search with" row, and Enter never leaves for the web.
     val searchWeb: Boolean = true,

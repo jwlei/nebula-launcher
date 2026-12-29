@@ -60,7 +60,7 @@ internal object ImportChanges {
             ImportChange.SEARCH_BAR to was.differs(
                 now, { SearchBarConfig.decode(it.searchBarConfig).desktop.placement }
             ),
-            ImportChange.OVERLAP to was.differs(now, LauncherPrefs::widgetOverlap, { it.home.overlapWhenPlacing })
+            ImportChange.OVERLAP to was.differs(now, { it.widgets.widgetOverlap }, { it.home.overlapWhenPlacing })
         )
         return changed.filterValues { it }.keys
     }

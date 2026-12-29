@@ -839,7 +839,7 @@ class WidgetController(
 
     // Nebula: a stack's look, from its settings or their preview.
     fun styleStack(stack: WidgetStackView, style: com.jwlei.nebula.data.StackStyle) {
-        val corner = activity.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat()
+        val corner = activity.dp(viewModel.state.value.prefs.widgets.widgetCornerRadius).toFloat()
         stack.apply(style, com.jwlei.nebula.widget.WidgetTheme.panelColor(activity), corner)
         stack.speed = { Animations.factor(viewModel.state.value.prefs) }
     }
@@ -926,7 +926,7 @@ class WidgetController(
         // A Blur panel rounds itself, inside its margins.
         val info = (hostView as? AppWidgetHostView)?.appWidgetInfo
         val panel = com.jwlei.nebula.widget.BlurPanels.isPanel(info)
-        val radiusDp = if (panel) 0 else viewModel.state.value.prefs.widgetCornerRadius
+        val radiusDp = if (panel) 0 else viewModel.state.value.prefs.widgets.widgetCornerRadius
         if (hostView is com.jwlei.nebula.widget.NebulaWidgetHostView) {
             hostView.cornerRadiusPx = if (radiusDp > 0) activity.dp(radiusDp).toFloat() else 0f
             return

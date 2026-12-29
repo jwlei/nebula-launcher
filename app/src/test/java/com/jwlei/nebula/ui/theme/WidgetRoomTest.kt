@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.OwnRoom
+import com.jwlei.nebula.data.WidgetPrefs
 import com.jwlei.nebula.data.ownMargins
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,7 +16,7 @@ class WidgetRoomTest {
     // padding setting's, so a home screen from before looks as it did.
     @Test
     fun anUnsetMarginIsTheWidgetPaddingSettings() {
-        val prefs = LauncherPrefs(widgetPadding = 6)
+        val prefs = LauncherPrefs(widgets = WidgetPrefs(widgetPadding = 6))
         assertEquals(WidgetRoom(6, 6, 6), WidgetRoom.margin(prefs))
         val top = SurfaceSpacing.with(prefs, SurfaceId.WIDGETS) { it.copy(marginTop = 20) }
         assertEquals(WidgetRoom(side = 6, top = 20, bottom = 6), WidgetRoom.margin(top))

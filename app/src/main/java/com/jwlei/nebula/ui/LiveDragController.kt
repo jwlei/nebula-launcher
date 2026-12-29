@@ -1069,7 +1069,7 @@ class LiveDragController(
                 if (anchor.width > 0 && anchor.height > 0) {
                     // A snapshot ignores the host view's outline clip, so the
                     // corner radius is cut into the picture by hand.
-                    val radius = context.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat()
+                    val radius = context.dp(viewModel.state.value.prefs.widgets.widgetCornerRadius).toFloat()
                     runLogged("draw drag picture") {
                         DragPicture(roundedCorners(anchor.drawToBitmap(), radius), anchor.screenRect())
                     }

@@ -346,7 +346,7 @@ class LauncherViewModel(
             // Under the look lock: refreshThemedIcons applies the look too,
             // from the main thread.
             preferences.flow.collect { prefs -> lookRefresh.withLock {
-                WorkspaceGeometry.allowWidgetOverlap = prefs.widgetOverlap
+                WorkspaceGeometry.allowWidgetOverlap = prefs.widgets.widgetOverlap
                 WorkspaceGeometry.allowPlacementOverlap = prefs.home.overlapWhenPlacing
                 val packChanged = prefs.icons.iconPack != appliedIconPack
                 val shapeChanged = prefs.icons.iconShape != appliedIconShape ||

@@ -105,7 +105,7 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
             ItemRing(cellsShape(prefs, box, density), box, density)
 
         private fun cellsShape(prefs: LauncherPrefs, box: RectF, density: Float): Path {
-            val round = prefs.widgetCornerRadius * density
+            val round = prefs.widgets.widgetCornerRadius * density
             return Path().apply { addRoundRect(0f, 0f, box.width(), box.height(), round, round, Path.Direction.CW) }
         }
 

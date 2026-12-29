@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.WidgetPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,7 +11,7 @@ import kotlin.test.assertEquals
 class DropOverlapTest {
 
     private fun stored(widgets: Boolean, anything: Boolean) =
-        LauncherPrefs(home = HomePrefs(overlapWhenPlacing = anything), widgetOverlap = widgets)
+        LauncherPrefs(widgets = WidgetPrefs(widgetOverlap = widgets), home = HomePrefs(overlapWhenPlacing = anything))
 
     @Test
     fun theStoredSwitchesReadAsOneChoice() {

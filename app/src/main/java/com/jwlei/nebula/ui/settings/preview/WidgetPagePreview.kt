@@ -115,7 +115,7 @@ internal class WidgetPagePreview private constructor(
             leftMargin = room.side
             topMargin = room.top
         }
-        val corner = prefs.widgetCornerRadius * density
+        val corner = prefs.widgets.widgetCornerRadius * density
         view.cornerRadiusPx = if (BlurPanels.isPanel(info)) 0f else corner
         if (view.lookCornerPx != null) view.lookCornerPx = corner
         (view.background as? BlurPanelDrawable)?.stageOn(screen, BackdropDrawable.StageMap.CENTER)

@@ -107,7 +107,7 @@ class WidgetGridPreview(context: Context) : View(context) {
         val cellH = cellW * shape
         val left = (width - cellW * cols) / 2
         val top = (height - cellH * rows) / 2
-        val steps = WidgetUnits.steps(prefs.widgetPrecision, prefs.home.subgrid, cellW, cellH)
+        val steps = WidgetUnits.steps(prefs.widgets.widgetPrecision, prefs.home.subgrid, cellW, cellH)
 
         grid.set(left, top, left + cellW * cols, top + cellH * rows)
         if (lines) drawLines(canvas, cols, rows, steps)
@@ -118,7 +118,7 @@ class WidgetGridPreview(context: Context) : View(context) {
         val scale = cellW / realCell
         val room = com.jwlei.nebula.ui.theme.WidgetRoom.margin(prefs)
         val inset = dp(room.side) * scale
-        val radius = dp(prefs.widgetCornerRadius) * scale
+        val radius = dp(prefs.widgets.widgetCornerRadius) * scale
         val span = WidgetGridSample.place(cols, steps)
         rect.set(
             left + span.left * cellW + inset,

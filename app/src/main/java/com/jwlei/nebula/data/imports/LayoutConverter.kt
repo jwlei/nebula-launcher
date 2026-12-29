@@ -14,6 +14,7 @@ import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -148,11 +149,7 @@ internal object LayoutConverter {
                 bars.copy(desktop = bars.desktop.copy(placement = placement.name)).encode()
             }
             return iconed
-                .copy(
-                    searchBarConfig = search ?: base.searchBarConfig,
-                    // Nebula: what overlapped there can be put back so here.
-                widgetOverlap = base.widgetOverlap || layout.overlapWidgets
-                )
+                .copy(searchBarConfig = search ?: base.searchBarConfig)
                 .withHome {
                     copy(
                         gridCols = cols,
@@ -166,6 +163,12 @@ internal object LayoutConverter {
                         dockCount = this@Placement.dockCount,
                         dockPages = Pref.dockPages.clamped(dockPages),
                         dockEnabled = base.dock.dockEnabled || dock.isNotEmpty()
+                    )
+                }
+                .withWidgets {
+                    copy(
+                        // Nebula: what overlapped there can be put back so here.
+                        widgetOverlap = base.widgets.widgetOverlap || layout.overlapWidgets
                     )
                 }
                 .withDrawer {

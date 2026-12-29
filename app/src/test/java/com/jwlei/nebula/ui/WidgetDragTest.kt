@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.WidgetPrefs
 import com.jwlei.nebula.data.WidgetUnits
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -45,7 +46,7 @@ class WidgetDragTest {
     // Grid precision is for widgets and larger icons.
     @Test
     fun gridPrecisionLandsWidgetsAndLargerIconsOnItsSteps() {
-        val quarters = LauncherPrefs(widgetPrecision = 4)
+        val quarters = LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 4))
         assertEquals(WidgetUnits.Steps(4, 4), landing(widget, quarters))
         assertEquals(WidgetUnits.Steps(4, 4), landing(largeIcon, quarters))
         assertEquals(WidgetUnits.WHOLES, landing(icon, quarters))

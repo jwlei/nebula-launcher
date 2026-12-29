@@ -100,7 +100,7 @@ class WorkspaceFitTest {
         val wide = ScreenLayouts.switched(main, ScreenKind.WIDE) { "wide${ids++}" }
         val own = ScreenLayouts.onScreen(prefs, wide.screen)
         val shown = WorkspaceGeometry.fitted(
-            wide, own.home.gridCols, own.home.gridRows, own.home.subgrid, own.widgetPrecision
+            wide, own.home.gridCols, own.home.gridRows, own.home.subgrid, own.widgets.widgetPrecision
         )
         assertEquals(
             List(5) { it.toFloat() },

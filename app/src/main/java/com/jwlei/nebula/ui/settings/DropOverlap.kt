@@ -30,7 +30,7 @@ internal enum class DropOverlap(
     companion object {
         fun of(prefs: LauncherPrefs): DropOverlap = when {
             prefs.home.overlapWhenPlacing -> ANYTHING
-            prefs.widgetOverlap -> WIDGETS
+            prefs.widgets.widgetOverlap -> WIDGETS
             else -> NOT_ALLOWED
         }
 

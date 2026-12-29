@@ -681,7 +681,7 @@ class FeedController(
             adapter,
             cardBinder,
             cardHeld = { cardDrag.holding },
-            cornerRadiusPx = { context.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat() }
+            cornerRadiusPx = { context.dp(viewModel.state.value.prefs.widgets.widgetCornerRadius).toFloat() }
         )
             .also {
                 it.attach(pane.feedRecycler, pane.feedHeaderRow)

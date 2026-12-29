@@ -107,7 +107,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
                 if (level == null) {
                     context.getString(
                         R.string.widget_precision_default,
-                        WidgetPrecisionText.step(context, prefs, prefs.widgetPrecision)
+                        WidgetPrecisionText.step(context, prefs, prefs.widgets.widgetPrecision)
                     )
                 } else {
                     WidgetPrecisionText.step(context, prefs, level)

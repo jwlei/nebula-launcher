@@ -34,7 +34,7 @@ object WidgetPrecisionText {
 
     // The row's line, and the Widgets link's: what the level in force does.
     fun summary(context: Context, prefs: LauncherPrefs): String {
-        val level = prefs.widgetPrecision
+        val level = prefs.widgets.widgetPrecision
         val text = if (level == WidgetUnits.SAME_AS_ICONS) {
             R.string.widget_precision_summary_icons
         } else {

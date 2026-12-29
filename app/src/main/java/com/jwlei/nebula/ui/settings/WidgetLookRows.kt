@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.ui.theme.HexColor
 import com.jwlei.nebula.ui.theme.BorderType
 import com.jwlei.nebula.ui.theme.SurfaceBorder
@@ -36,7 +37,7 @@ internal class WidgetLookRows(
         builtInPanel(),
         rows.slider(
             R.string.style_corner_radius, 0..SurfaceTemplate.CORNER_MAX, { held.worn().cornerDp },
-            HeldRows.Shown(rows::dp, live = true) { prefs, dp -> prefs.copy(widgetCornerRadius = dp) }
+            HeldRows.Shown(rows::dp, live = true) { prefs, dp -> prefs.withWidgets { copy(widgetCornerRadius = dp) } }
         ) { dp -> held.edit { it.copy(cornerDp = dp, cornerFollows = false) } }
     ) + border()
 

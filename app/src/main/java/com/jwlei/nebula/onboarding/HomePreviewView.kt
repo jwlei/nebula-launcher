@@ -93,7 +93,7 @@ class HomePreviewView @JvmOverloads constructor(
 
         // Placed as the home screen places them: an item off this grid
         // takes the cell it would be fitted to there.
-        WorkspaceGeometry.fitted(model, cols, rows, prefs.home.subgrid, prefs.widgetPrecision).items
+        WorkspaceGeometry.fitted(model, cols, rows, prefs.home.subgrid, prefs.widgets.widgetPrecision).items
             .filter { it.container == ContainerType.WORKSPACE && it.page == 0 }
             .forEach { item ->
                 val rect = WorkspaceGeometry.itemRect(item, cols, rows)

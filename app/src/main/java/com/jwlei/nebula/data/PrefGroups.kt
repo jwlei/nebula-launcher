@@ -428,6 +428,19 @@ data class BadgePrefs(
     val badgeOnCorner: Boolean = false
 )
 
+// Widgets on the home screen.
+@Serializable
+data class WidgetPrefs(
+    val widgetOverlap: Boolean = false,
+    // Inset in dp applied inside each widget's cell-derived frame.
+    val widgetPadding: Int = 0,
+    // Nebula: Grid precision, steps per cell across for widgets
+    // (WidgetUnits); 0 is Same as icons.
+    val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
+    // Corner clip radius for widget host views in dp; 0 = no clip.
+    val widgetCornerRadius: Int = 16
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -447,3 +460,6 @@ inline fun LauncherPrefs.withIcons(change: IconPrefs.() -> IconPrefs): LauncherP
 inline fun LauncherPrefs.withLabels(change: LabelPrefs.() -> LabelPrefs): LauncherPrefs = copy(labels = labels.change())
 
 inline fun LauncherPrefs.withBadge(change: BadgePrefs.() -> BadgePrefs): LauncherPrefs = copy(badge = badge.change())
+
+inline fun LauncherPrefs.withWidgets(change: WidgetPrefs.() -> WidgetPrefs): LauncherPrefs =
+    copy(widgets = widgets.change())

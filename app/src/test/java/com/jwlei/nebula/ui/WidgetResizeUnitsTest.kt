@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.WidgetPrefs
 import com.jwlei.nebula.data.WidgetUnits
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -40,7 +41,7 @@ class WidgetResizeUnitsTest {
     @Test
     fun theFinerOfItsOwnStepsAndTheSettingsWins() {
         val onHalves = WidgetUnits.withSteps(widget, WidgetUnits.Steps(2, 2))
-        val quarters = LauncherPrefs(widgetPrecision = 4)
+        val quarters = LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 4))
         assertEquals(WidgetUnits.Steps(4, 4), WidgetResizeUnits.of(onHalves, quarters, 100f, 100f))
     }
 
@@ -48,7 +49,10 @@ class WidgetResizeUnitsTest {
     @Test
     fun itsOwnPrecisionGoesFirst() {
         val own = widget.copy(widgetPrecision = 3)
-        assertEquals(WidgetUnits.Steps(3, 3), WidgetResizeUnits.of(own, LauncherPrefs(widgetPrecision = 8), 90f, 90f))
+        assertEquals(
+            WidgetUnits.Steps(3, 3),
+            WidgetResizeUnits.of(own, LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 8)), 90f, 90f)
+        )
     }
 
     // Nebula: a widget placed with Fine positioning counts in 600ths but
@@ -56,7 +60,9 @@ class WidgetResizeUnitsTest {
     @Test
     fun aFinelyPlacedWidgetSnapsToItsPrecision() {
         val placed = WidgetUnits.withSteps(widget, WidgetUnits.Steps(WidgetUnits.FINE, 2))
-        val frame = WidgetResizeUnits.frame(placed, LauncherPrefs(widgetPrecision = 4), 100f, 100f)
+        val frame = WidgetResizeUnits.frame(
+            placed, LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 4)), 100f, 100f
+        )
         assertEquals(WidgetUnits.Steps(600, 4), frame.units)
         assertEquals(WidgetUnits.Steps(4, 4), frame.snaps)
         assertEquals(150, frame.strideX)
@@ -67,7 +73,9 @@ class WidgetResizeUnitsTest {
     @Test
     fun aWidgetOnTwentyFourthsSnapsToItsPrecision() {
         val placed = WidgetUnits.withSteps(widget, WidgetUnits.Steps(24, 24))
-        val frame = WidgetResizeUnits.frame(placed, LauncherPrefs(widgetPrecision = 2), 100f, 100f)
+        val frame = WidgetResizeUnits.frame(
+            placed, LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 2)), 100f, 100f
+        )
         assertEquals(WidgetUnits.Steps(24, 24), frame.units)
         assertEquals(WidgetUnits.Steps(2, 2), frame.snaps)
         assertEquals(12, frame.strideX)
@@ -76,7 +84,7 @@ class WidgetResizeUnitsTest {
     // On its precision's steps nothing changes: a snap is one step.
     @Test
     fun aWidgetOnItsStepsSnapsToThem() {
-        val frame = WidgetResizeUnits.frame(widget, LauncherPrefs(widgetPrecision = 3), 90f, 90f)
+        val frame = WidgetResizeUnits.frame(widget, LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 3)), 90f, 90f)
         assertEquals(frame.units, frame.snaps)
         assertEquals(1, frame.strideX)
     }
@@ -89,7 +97,7 @@ class WidgetResizeUnitsTest {
         val whole = WidgetResizeUnits.frame(icon, LauncherPrefs(), 90f, 90f)
         assertEquals(WidgetUnits.Steps(1, 1), whole.snaps)
         assertEquals(2, whole.strideX)
-        val thirds = WidgetResizeUnits.frame(icon, LauncherPrefs(widgetPrecision = 3), 90f, 90f)
+        val thirds = WidgetResizeUnits.frame(icon, LauncherPrefs(widgets = WidgetPrefs(widgetPrecision = 3)), 90f, 90f)
         assertEquals(WidgetUnits.Steps(3, 3), thirds.snaps)
         assertEquals(WidgetUnits.Steps(6, 6), thirds.units)
     }
