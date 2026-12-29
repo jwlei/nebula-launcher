@@ -1239,7 +1239,6 @@
     <string name="widget_style_title">Widgets · %1$s</string>
     <string name="widget_look_from">De %1$s</string>
     <string name="widget_effects">Efectos</string>
-    <string name="widget_look_content_blur">Desenfoque del contenido</string>
     <string name="widget_look_shadow_color">Color de la sombra</string>
     <string name="widget_style_reset_done">El widget vuelve a sus valores predeterminados</string>
     <string name="widget_style_reset_stack">El widget y su pila vuelven a los valores predeterminados</string>

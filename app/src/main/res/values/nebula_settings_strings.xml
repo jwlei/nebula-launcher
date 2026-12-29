@@ -1601,7 +1601,6 @@
     <string name="widget_style_title">Widgets · %1$s</string>
     <string name="widget_look_from">From %1$s</string>
     <string name="widget_effects">Effects</string>
-    <string name="widget_look_content_blur">Content blur</string>
     <string name="widget_look_shadow_color">Shadow color</string>
     <string name="widget_style_reset_done">Widget back to its defaults</string>
     <string name="widget_style_reset_stack">Widget and its stack back to defaults</string>

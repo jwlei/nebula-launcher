@@ -1226,7 +1226,6 @@
     <string name="widget_style_title">Widget\'lar · %1$s</string>
     <string name="widget_look_from">Kaynak: %1$s</string>
     <string name="widget_effects">Efektler</string>
-    <string name="widget_look_content_blur">İçerik bulanıklığı</string>
     <string name="widget_look_shadow_color">Gölge rengi</string>
     <string name="widget_style_reset_done">Widget varsayılanlarına döndü</string>
     <string name="widget_style_reset_stack">Widget ve yığını varsayılanlara döndü</string>

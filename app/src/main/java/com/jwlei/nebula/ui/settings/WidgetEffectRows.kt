@@ -9,11 +9,10 @@ import com.jwlei.nebula.widget.BlurPanelConfig
 import com.jwlei.nebula.widget.WidgetBorder
 import com.jwlei.nebula.widget.WidgetShadow
 
-// Nebula: what a widget's look does besides its colours, on its page: a blur
-// on its content (from Android 12), a shadow under its background and one
-// under its content (a Clock's text, anything else's from Android 12), each
-// with its colour while it is on. A Background panel has none of them: it has no content, and
-// nothing lifts it.
+// Nebula: what a widget's look does besides its colours, on its page: a shadow
+// under its background and one under its content (a Clock's text, anything
+// else's from Android 12), each with its colour while it is on. A Background
+// panel has none of them: it has no content, and nothing lifts it.
 internal class WidgetEffectRows(
     private val held: HeldWidget,
     private val rows: HeldRows,
@@ -22,18 +21,12 @@ internal class WidgetEffectRows(
     private val context: Context get() = held.context
 
     fun rows(): List<SettingItem> {
-        if (held.panel) return emptyList()
-        // What Android draws effects on a view with (NebulaWidgetHostView).
-        val effects = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val contentShadow = held.clockDefault != null || effects
-        val blur = rows.lookSlider(
-            R.string.widget_look_content_blur, 0..BlurPanelConfig.BLUR_MAX, { held.look().contentBlur },
-            ::blurLabel
-        ) { blur -> held.edit { it.copy(contentBlur = blur) } }.takeIf { effects }
-        val content = shadow(R.string.widget_look_content_shadow, { it.contentShadow }) { l, s ->
-            l.copy(contentShadow = s)
-        }.takeIf { contentShadow }.orEmpty()
-        return listOfNotNull(SettingItem.Header(R.string.widget_effects), blur) + content
+        // A Clock shadows its own text; any other content needs what Android
+        // draws effects on a view with (NebulaWidgetHostView).
+        val contentShadow = held.clockDefault != null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        if (held.panel || !contentShadow) return emptyList()
+        return listOf(SettingItem.Header(R.string.widget_effects)) +
+            shadow(R.string.widget_look_content_shadow, { it.contentShadow }) { l, s -> l.copy(contentShadow = s) }
     }
 
     // Its background's, last in Appearance, after the border it goes round. No
@@ -95,10 +88,6 @@ internal class WidgetEffectRows(
             )
         }
     )
-
-    // As the surfaces' Background blur reads.
-    private fun blurLabel(blur: Int): String =
-        BackdropSettings.label(context, BlurPanelConfig.strength(blur))
 
     private companion object {
         val DEFAULT_ARGB = WidgetShadow().argb()

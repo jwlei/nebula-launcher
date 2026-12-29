@@ -1239,7 +1239,6 @@
     <string name="widget_style_title">Widgets · %1$s</string>
     <string name="widget_look_from">Issues de %1$s</string>
     <string name="widget_effects">Effets</string>
-    <string name="widget_look_content_blur">Flou du contenu</string>
     <string name="widget_look_shadow_color">Couleur de l’ombre</string>
     <string name="widget_style_reset_done">Widget réinitialisé par défaut</string>
     <string name="widget_style_reset_stack">Widget et sa pile réinitialisés par défaut</string>

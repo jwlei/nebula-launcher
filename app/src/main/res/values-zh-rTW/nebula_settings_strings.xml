@@ -1212,7 +1212,6 @@
     <string name="widget_style_title">小工具 · %1$s</string>
     <string name="widget_look_from">來自「%1$s」</string>
     <string name="widget_effects">效果</string>
-    <string name="widget_look_content_blur">內容模糊</string>
     <string name="widget_look_shadow_color">陰影顏色</string>
     <string name="widget_style_reset_done">小工具已恢復預設值</string>
     <string name="widget_style_reset_stack">小工具和所屬堆疊已恢復預設值</string>

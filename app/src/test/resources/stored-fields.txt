@@ -506,7 +506,6 @@ BlurPanelConfig.marginXDp Int = 0
 BlurPanelConfig.marginYDp Int = 0
 BlurPanelConfig.paddingDp Int = 0
 BlurPanelConfig.contentColor String? = null
-BlurPanelConfig.contentBlur Int = 0
 BlurPanelConfig.gradient Boolean = false
 BlurPanelConfig.gradientIndex Int = 0
 BlurPanelConfig.gradientLight Int = 50

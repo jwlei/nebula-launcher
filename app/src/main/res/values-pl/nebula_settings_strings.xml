@@ -1252,7 +1252,6 @@
     <string name="widget_style_title">Widżety · %1$s</string>
     <string name="widget_look_from">Źródło: %1$s</string>
     <string name="widget_effects">Efekty</string>
-    <string name="widget_look_content_blur">Rozmycie zawartości</string>
     <string name="widget_look_shadow_color">Kolor cienia</string>
     <string name="widget_style_reset_done">Przywrócono domyślne ustawienia widżetu</string>
     <string name="widget_style_reset_stack">Przywrócono domyślne ustawienia widżetu i jego stosu</string>

@@ -1252,7 +1252,6 @@
     <string name="widget_style_title">Виджеты · %1$s</string>
     <string name="widget_look_from">Как у «%1$s»</string>
     <string name="widget_effects">Эффекты</string>
-    <string name="widget_look_content_blur">Размытие содержимого</string>
     <string name="widget_look_shadow_color">Цвет тени</string>
     <string name="widget_style_reset_done">Настройки виджета сброшены</string>
     <string name="widget_style_reset_stack">Настройки виджета и его стопки сброшены</string>

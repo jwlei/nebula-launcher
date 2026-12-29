@@ -1213,7 +1213,6 @@
     <string name="widget_style_title">微件 · %1$s</string>
     <string name="widget_look_from">来自“%1$s”</string>
     <string name="widget_effects">效果</string>
-    <string name="widget_look_content_blur">内容模糊</string>
     <string name="widget_look_shadow_color">阴影颜色</string>
     <string name="widget_style_reset_done">微件已恢复默认设置</string>
     <string name="widget_style_reset_stack">微件及其堆叠已恢复默认设置</string>

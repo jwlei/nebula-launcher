@@ -16,8 +16,8 @@ import java.util.WeakHashMap
 // alpha on the wallpaper gradient (WallpaperGradient); blur: 0-100 as the
 // surfaces' Background blur; the corners and the margins inside its cells, in
 // dp. Resizing the widget scales it. For any widget, also: padding between the
-// background and the widget's content, and a tint (its alpha the strength) and
-// a blur on the content itself.
+// background and the widget's content, and a tint (its alpha the strength)
+// on the content itself.
 @Serializable
 data class BlurPanelConfig(
     val color: String = DEFAULT_COLOR,
@@ -27,7 +27,6 @@ data class BlurPanelConfig(
     val marginYDp: Int = 0,
     val paddingDp: Int = 0,
     val contentColor: String? = null,
-    val contentBlur: Int = 0,
     val gradient: Boolean = false,
     // Which of the wallpaper gradients, and how bright (GradientPick).
     val gradientIndex: Int = 0,
@@ -121,8 +120,6 @@ data class BlurPanelConfig(
             blur.coerceIn(0, BLUR_MAX) * com.jwlei.nebula.data.Pref.BG_BLUR_MAX / BLUR_MAX
         const val MARGIN_MAX_DP = 48
         const val PADDING_MAX_DP = 48
-        // The content's blur at 100, in dp.
-        const val CONTENT_BLUR_MAX_DP = 16f
 
         // A widget's look before any is set: nothing behind it, nothing on it.
         fun plain(cornerDp: Int) = BlurPanelConfig(color = CLEAR, blur = 0, cornerDp = cornerDp)
@@ -140,7 +137,6 @@ data class BlurPanelConfig(
         paddingDp = paddingDp.coerceIn(0, PADDING_MAX_DP),
         padding = padding?.bounded(0, PADDING_MAX_DP)?.orNull(),
         borderWidth = borderWidth?.coerceIn(0, com.jwlei.nebula.ui.theme.SurfaceBorder.MAX_DP),
-        contentBlur = contentBlur.coerceIn(0, BLUR_MAX),
         contentShadow = contentShadow.bounded(),
         backShadow = backShadow.bounded()
     )

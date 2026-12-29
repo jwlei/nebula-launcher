@@ -231,7 +231,7 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
                 scaleY = contentScale
             }
         }
-        applyContentBlur()
+        applyContentEffect()
     }
 
     // 8. Nebula: a look's tint on the content (not its background): the
@@ -244,7 +244,7 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             tintPaint.colorFilter = value?.let {
                 android.graphics.PorterDuffColorFilter(it, android.graphics.PorterDuff.Mode.SRC_ATOP)
             }
-            applyContentBlur()
+            applyContentEffect()
             invalidate()
         }
     private val tintPaint = android.graphics.Paint()
@@ -255,7 +255,7 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         set(value) {
             if (field == value) return
             field = value
-            applyContentBlur()
+            applyContentEffect()
             invalidate()
         }
 
@@ -288,15 +288,6 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private val tintInEffect: Boolean
         get() = contentShadow != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
-    // And its blur on the content, in px: Android 12's RenderEffect on each
-    // child, so the background stays sharp. None before Android 12.
-    var contentBlurPx: Float = 0f
-        set(value) {
-            if (field == value) return
-            field = value
-            applyContentBlur()
-        }
-
     // A look's corners, over the launcher's radius for every widget.
     var lookCornerPx: Float? = null
         set(value) {
@@ -305,10 +296,10 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             applyCornerClip()
         }
 
-    private fun applyContentBlur() {
+    private fun applyContentEffect() {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
         val effect = ContentEffects.of(
-            contentTint.takeIf { tintInEffect }, contentShadow, contentBlurPx, resources.displayMetrics.density
+            contentTint.takeIf { tintInEffect }, contentShadow, resources.displayMetrics.density
         )
         for (index in 0 until childCount) getChildAt(index).setRenderEffect(effect)
     }

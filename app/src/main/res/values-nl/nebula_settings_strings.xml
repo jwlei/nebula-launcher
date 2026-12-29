@@ -1225,7 +1225,6 @@
     <string name="widget_style_title">Widgets · %1$s</string>
     <string name="widget_look_from">Van %1$s</string>
     <string name="widget_effects">Effecten</string>
-    <string name="widget_look_content_blur">Vervaging van inhoud</string>
     <string name="widget_look_shadow_color">Schaduwkleur</string>
     <string name="widget_style_reset_done">Standaardinstellingen van widget hersteld</string>
     <string name="widget_style_reset_stack">Standaardinstellingen van widget en stapel hersteld</string>

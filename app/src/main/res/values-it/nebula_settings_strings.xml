@@ -1239,7 +1239,6 @@
     <string name="widget_style_title">Widget · %1$s</string>
     <string name="widget_look_from">Da %1$s</string>
     <string name="widget_effects">Effetti</string>
-    <string name="widget_look_content_blur">Sfocatura del contenuto</string>
     <string name="widget_look_shadow_color">Colore dell’ombra</string>
     <string name="widget_style_reset_done">Widget reimpostato ai valori predefiniti</string>
     <string name="widget_style_reset_stack">Widget e pila reimpostati ai valori predefiniti</string>

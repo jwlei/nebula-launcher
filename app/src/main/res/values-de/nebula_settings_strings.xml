@@ -1226,7 +1226,6 @@
     <string name="widget_style_title">Widgets · %1$s</string>
     <string name="widget_look_from">Von %1$s</string>
     <string name="widget_effects">Effekte</string>
-    <string name="widget_look_content_blur">Unschärfe des Inhalts</string>
     <string name="widget_look_shadow_color">Schattenfarbe</string>
     <string name="widget_style_reset_done">Widget auf Standard zurückgesetzt</string>
     <string name="widget_style_reset_stack">Widget und sein Stapel auf Standard zurückgesetzt</string>

@@ -157,7 +157,7 @@ object WidgetLooks {
         if (content == Content.CLOCK) ClockWidgetProvider.update(context, id)
         if (content == Content.FOLDER) wearText(host, worn, card)
         if (content == Content.WORDS) LookInk.follow(context, id, provider, look)
-        onContent(host, look, content, density)
+        onContent(host, look, content)
         // A faded border leaves no edge to cast one from, as on a surface;
         // glass has no border.
         val fades = worn != null && glass == null && WidgetBorder.outline(worn, followedOutline(id, worn)).fades
@@ -224,11 +224,9 @@ private fun ground(host: NebulaWidgetHostView, look: BlurPanelConfig?, glass: Gl
     }
 }
 
-// The tint, blur and shadow on the content, as far as it takes them as a whole.
-private fun onContent(host: NebulaWidgetHostView, look: BlurPanelConfig?, content: Content, density: Float) {
+// The tint and shadow on the content, as far as it takes them as a whole.
+private fun onContent(host: NebulaWidgetHostView, look: BlurPanelConfig?, content: Content) {
     host.contentTint = look?.contentColor?.let(HexColor::parse)?.takeIf { Color.alpha(it) > 0 && content.tinted }
-    host.contentBlurPx = (look?.contentBlur ?: 0) * BlurPanelConfig.CONTENT_BLUR_MAX_DP * density /
-        BlurPanelConfig.BLUR_MAX
     host.contentShadow = look?.contentShadow?.takeIf { it.shown && content.shadowed }
 }
 

@@ -1226,7 +1226,6 @@
     <string name="widget_style_title">Γραφικά στοιχεία · %1$s</string>
     <string name="widget_look_from">Από: %1$s</string>
     <string name="widget_effects">Εφέ</string>
-    <string name="widget_look_content_blur">Θόλωμα περιεχομένου</string>
     <string name="widget_look_shadow_color">Χρώμα σκιάς</string>
     <string name="widget_style_reset_done">Το γραφικό στοιχείο επανήλθε στις προεπιλογές</string>
     <string name="widget_style_reset_stack">Το γραφικό στοιχείο και η στοίβα του επανήλθαν στις προεπιλογές</string>

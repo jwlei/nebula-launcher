@@ -1225,7 +1225,6 @@
     <string name="widget_style_title">Modulok · %1$s</string>
     <string name="widget_look_from">Forrás: %1$s</string>
     <string name="widget_effects">Effektusok</string>
-    <string name="widget_look_content_blur">Tartalom elmosása</string>
     <string name="widget_look_shadow_color">Árnyék színe</string>
     <string name="widget_style_reset_done">A modul visszaállítva az alapértékekre</string>
     <string name="widget_style_reset_stack">A modul és a kötege visszaállítva az alapértékekre</string>

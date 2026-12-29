@@ -20,12 +20,11 @@ class WidgetLookTest {
     @Test
     fun aPanelStoredBeforeTheLaterFieldsReadsWithoutThem() {
         val old = json.decodeFromString<BlurPanelConfig>(
-            """{"color":"#33FFFFFF","blur":40,"cornerDp":12,"marginXDp":4,"marginYDp":8}"""
+            """{"color":"#33FFFFFF","blur":40,"cornerDp":12,"marginXDp":4,"marginYDp":8,"contentBlur":30}"""
         )
         assertEquals(40, old.blur)
         assertEquals("padding", 0, old.paddingDp)
         assertNull("content colour", old.contentColor)
-        assertEquals("content blur", 0, old.contentBlur)
         assertFalse("content shadow", old.contentShadow.shown)
         assertFalse("background shadow", old.backShadow.shown)
         assertFalse("theme's colours", old.followStyle)
@@ -36,13 +35,12 @@ class WidgetLookTest {
     @Test
     fun aLookIsBroughtInsideItsRanges() {
         val wild = BlurPanelConfig(
-            blur = 500, cornerDp = -3, paddingDp = 999, contentBlur = -1,
+            blur = 500, cornerDp = -3, paddingDp = 999,
             contentShadow = WidgetShadow(strength = 300), backShadow = WidgetShadow(strength = -4)
         ).bounded()
         assertEquals("blur", BlurPanelConfig.BLUR_MAX, wild.blur)
         assertEquals("corners", 0, wild.cornerDp)
         assertEquals("padding", BlurPanelConfig.PADDING_MAX_DP, wild.paddingDp)
-        assertEquals("content blur", 0, wild.contentBlur)
         assertEquals("content shadow", WidgetShadow.MAX, wild.contentShadow.strength)
         assertEquals("background shadow", 0, wild.backShadow.strength)
     }

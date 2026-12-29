@@ -1259,7 +1259,6 @@
     <string name="widget_style_title">Moduler · %1$s</string>
     <string name="widget_look_from">Fra %1$s</string>
     <string name="widget_effects">Effekter</string>
-    <string name="widget_look_content_blur">Uskarphet på innholdet</string>
     <string name="widget_look_shadow_color">Skyggefarge</string>
     <string name="widget_style_reset_done">Modulen er tilbake til standard</string>
     <string name="widget_style_reset_stack">Modulen og stabelen er tilbake til standard</string>

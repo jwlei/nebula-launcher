@@ -1213,7 +1213,6 @@
     <string name="widget_style_title">ウィジェット · %1$s</string>
     <string name="widget_look_from">「%1$s」から取得</string>
     <string name="widget_effects">効果</string>
-    <string name="widget_look_content_blur">内容のぼかし</string>
     <string name="widget_look_shadow_color">影の色</string>
     <string name="widget_style_reset_done">ウィジェットをデフォルトに戻しました</string>
     <string name="widget_style_reset_stack">ウィジェットとそのスタックをデフォルトに戻しました</string>

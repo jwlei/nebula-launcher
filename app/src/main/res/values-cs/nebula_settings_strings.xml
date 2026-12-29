@@ -1251,7 +1251,6 @@
     <string name="widget_style_title">Widgety · %1$s</string>
     <string name="widget_look_from">Podle: %1$s</string>
     <string name="widget_effects">Efekty</string>
-    <string name="widget_look_content_blur">Rozostření obsahu</string>
     <string name="widget_look_shadow_color">Barva stínu</string>
     <string name="widget_style_reset_done">Widget má opět výchozí nastavení</string>
     <string name="widget_style_reset_stack">Widget i jeho stoh mají opět výchozí nastavení</string>
