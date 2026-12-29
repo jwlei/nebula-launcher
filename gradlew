@@ -249,3 +249,4 @@ eval "set -- $(
     )" '"$@"'
 
 exec "$JAVACMD" "$@"
+# Nebula Launcher builds with this Gradle wrapper.
