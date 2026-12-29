@@ -101,26 +101,41 @@ internal object DockRowsFit {
     }
 }
 
-// Nebula: whether Dock rows is what was changed last on the dock's page: its
-// preview then shows the whole dock. Another change, folding the preview or
-// leaving the page brings the real size back.
+// Nebula: whether the dock's rows are what was changed last on the dock's
+// page: its preview then shows the whole of the dock it draws. That is the
+// folded dock, the rows always showing (Dock rows), and the expanded one
+// while Rows when expanded is what was changed, to a size the dock expands
+// to. Another change, folding the preview or leaving the page brings the
+// folded dock at its real size back.
 internal class DockRowsChange {
     private var last: LauncherPrefs? = null
 
     var shown = false
         private set
 
+    var expanded = false
+        private set
+
     fun fold() {
         shown = false
+        expanded = false
     }
+
+    // The rows the preview draws.
+    fun rows(prefs: LauncherPrefs): Int = if (expanded) DockRows.rows(prefs) else DockRows.shown(prefs)
 
     // prefs: what the preview is to draw now, null for another page's.
     fun follow(prefs: LauncherPrefs?) {
         val before = last
         last = prefs
         when {
-            before == null || prefs == null -> shown = false
-            before != prefs -> shown = DockRows.rows(before) != DockRows.rows(prefs)
+            before == null || prefs == null -> fold()
+            before != prefs -> {
+                val folded = DockRows.shown(before) != DockRows.shown(prefs)
+                val whole = DockRows.rows(before) != DockRows.rows(prefs)
+                shown = folded || whole
+                expanded = whole && !folded && DockRows.expandable(prefs)
+            }
         }
     }
 }

@@ -95,7 +95,7 @@ every preset, layout and icon pack.
   lines that show where things land
 - **Fine positioning:** nudge a widget the last bit with arrows
 - **Widgets:** ten of Nebula's own, and stacks of up to four in one spot
-- **Dock:** up to three rows
+- **Dock:** up to five rows, some always showing and the rest on a swipe up
 - **Folder icons:** more than twenty layouts
 - **Gestures:** on the home screen and on every single icon
 - **Launcher styles (beta):** an A to Z list or the letters as your home screen

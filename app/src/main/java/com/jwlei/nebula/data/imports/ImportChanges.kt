@@ -1,5 +1,6 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.ScreenLayouts
@@ -31,7 +32,8 @@ internal object ImportChanges {
                 now, { it.home.gridCols }, { it.home.gridRows }, { it.home.subgrid }
             ),
             ImportChange.DOCK to was.differs(
-                now, { it.dock.dockCount }, { it.dock.dockPages }, { it.dock.dockEnabled }
+                now, { it.dock.dockCount }, DockRows::shown, DockRows::rows, { it.dock.dockPages },
+                { it.dock.dockEnabled }
             ),
             ImportChange.DRAWER_GRID to was.differs(
                 now, { it.drawer.drawerColumns }, { it.drawer.drawerRows },

@@ -1064,6 +1064,16 @@
     </plurals>
     <!-- Under Dock pages, with more than one. -->
     <string name="dock_pages_note">Swipe across the dock to change page</string>
+    <!-- The dock that can expand. Under Dock rows, which is the rows that always show: how many rows the dock has
+         after a swipe up on it. A bar: Off, then each number above Dock rows up to 5. -->
+    <string name="dock_expanded_rows">Rows when expanded</string>
+    <!-- Under Rows when expanded, while it is not Off. -->
+    <string name="dock_expanded_rows_note">Swipe up on the dock to show all its rows, and down to fold it back</string>
+    <!-- Words the settings search finds Rows when expanded by. -->
+    <string name="dock_expanded_rows_keywords">expandable dock, expanding dock, foldable dock, fold, unfold, collapse, hidden rows, swipe up on the dock</string>
+    <!-- Under Rows when expanded: the expanded dock folds to Dock rows when an app is opened from it. -->
+    <string name="dock_close_on_launch">Close after launching</string>
+    <string name="dock_close_on_launch_summary">When off, the dock is still expanded when you come back.</string>
     <string name="dock_remember_page">Remember dock page</string>
     <string name="dock_remember_page_summary">When off, the dock goes back to its main page when you leave the home screen</string>
     <!-- Under Display as overlay. -->

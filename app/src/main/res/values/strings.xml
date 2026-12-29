@@ -1089,7 +1089,7 @@
     <!-- The day, then the time: "Today, 14:00 – 15:00". -->
     <string name="widget_event_when">%1$s, %2$s</string>
     <string name="widget_event_untitled">(No title)</string>
-    <!-- Nebula: rows of icons on each dock page (DockRows). -->
+    <!-- Nebula: rows of icons on each dock page that always show, 1 to 5 (DockRows). Rows when expanded, under it, is in nebula_settings_strings.xml. -->
     <string name="dock_rows">Dock rows</string>
     <!-- Nebula: the phone's own controls (DeviceActions). -->
     <string name="action_flashlight">Flashlight</string>

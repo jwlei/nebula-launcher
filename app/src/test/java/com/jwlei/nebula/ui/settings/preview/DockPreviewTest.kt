@@ -63,4 +63,53 @@ class DockPreviewTest {
         change.follow(one)
         assertFalse(change.shown)
     }
+
+    @Test
+    fun theFoldedDockIsWhatItDraws() {
+        val folded = one.withDock { copy(dockRows = 2, dockExpandedRows = 5) }
+        change.follow(folded)
+        assertEquals(2, change.rows(folded))
+        // Another fold: the whole folded dock, not the expanded one.
+        val higher = folded.withDock { copy(dockRows = 3) }
+        change.follow(higher)
+        assertTrue(change.shown)
+        assertFalse(change.expanded)
+        assertEquals(3, change.rows(higher))
+    }
+
+    @Test
+    fun theExpandedDockShowsWhileItsRowsAreTheLastChange() {
+        val folded = one.withDock { copy(dockRows = 2) }
+        change.follow(folded)
+        val expands = folded.withDock { copy(dockExpandedRows = 4) }
+        change.follow(expands)
+        assertTrue(change.shown)
+        assertTrue(change.expanded)
+        assertEquals(4, change.rows(expands))
+        val other = expands.withDock { copy(dockCount = 6) }
+        change.follow(other)
+        assertFalse(change.expanded)
+        assertEquals(2, change.rows(other))
+    }
+
+    @Test
+    fun aDockSetNotToExpandShowsFolded() {
+        val expands = one.withDock { copy(dockRows = 2, dockExpandedRows = 4) }
+        change.follow(expands)
+        val off = expands.withDock { copy(dockExpandedRows = 0) }
+        change.follow(off)
+        assertTrue(change.shown)
+        assertFalse(change.expanded)
+        assertEquals(2, change.rows(off))
+    }
+
+    @Test
+    fun foldingThePreviewFoldsItsDock() {
+        val folded = one.withDock { copy(dockRows = 2) }
+        change.follow(folded)
+        val expands = folded.withDock { copy(dockExpandedRows = 5) }
+        change.follow(expands)
+        change.fold()
+        assertEquals(2, change.rows(expands))
+    }
 }

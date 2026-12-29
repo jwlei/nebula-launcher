@@ -47,6 +47,13 @@ class ImportChangesTest {
         )
     }
 
+    // Its rows: the ones always showing, and the expanded dock's.
+    @Test
+    fun theDocksRowsNameTheDock() {
+        assertEquals(setOf(ImportChange.DOCK), changes(before.withDock { copy(dockRows = 2) }))
+        assertEquals(setOf(ImportChange.DOCK), changes(before.withDock { copy(dockExpandedRows = 3) }))
+    }
+
     @Test
     fun theDrawerGridAloneIsNamedAlone() {
         assertEquals(setOf(ImportChange.DRAWER_GRID), changes(before.withDrawer {

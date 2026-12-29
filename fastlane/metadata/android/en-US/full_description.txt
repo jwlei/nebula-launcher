@@ -56,7 +56,7 @@
 <ul>
 <li>Adjustable grid, icon size, labels and margins</li>
 <li>Icons and folders resized like widgets, from one cell up to the whole page</li>
-<li>A dock with up to three rows, as a pill, rounded or square</li>
+<li>A dock with up to five rows that can expand on a swipe up, as a pill, rounded or square</li>
 <li>Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame, Screen time and Open folder widgets</li>
 <li>Fine positioning for widgets, and a search bar you can place anywhere on a page</li>
 <li>Folders that open as a window, full screen or edge to edge, with a look set for all or one by one</li>

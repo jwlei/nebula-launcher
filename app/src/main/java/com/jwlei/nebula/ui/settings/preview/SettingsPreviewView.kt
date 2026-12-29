@@ -1207,10 +1207,14 @@ class SettingsPreviewView @JvmOverloads constructor(
                 bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
             )
         }
-        val perPage = com.jwlei.nebula.data.DockRows.perPage(prefs)
+        // Nebula: the folded dock, or the expanded one while its rows are
+        // what is being set (DockRowsChange). A rank is counted by the
+        // columns alone, so the bottom rows are the first slots.
+        val drawn = dockRowsChange.rows(prefs)
+        val perPage = com.jwlei.nebula.data.DockRows.perPage(prefs.dock.dockCount, drawn)
         (dockBar as? com.jwlei.nebula.ui.DockGridLayout)?.apply {
             columns = prefs.dock.dockCount.coerceAtLeast(1)
-            rows = com.jwlei.nebula.data.DockRows.rows(prefs)
+            rows = drawn
         }
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < perPage) VISIBLE else GONE

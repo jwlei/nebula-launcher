@@ -80,7 +80,8 @@ class SearchWordsTest {
             R.string.dock_enabled, R.string.dock_columns, R.string.surface_colors, R.string.dock_rows,
             R.string.dock_infinite, R.string.dock_remember_page, R.string.dock_padding_side, R.string.dock_overlay,
             R.string.dock_hide_on_launch, R.string.dock_padding_top, R.string.dock_padding_bottom,
-            R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom, R.string.dock_labels
+            R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom, R.string.dock_labels,
+            R.string.dock_expanded_rows, R.string.dock_close_on_launch
         ),
         R.string.settings_section_drawer to listOf(
             R.string.drawer_style, R.string.drawer_sort, R.string.drawer_favorites_row, R.string.drawer_tabs_folders,
@@ -200,6 +201,7 @@ class SearchWordsTest {
         R.string.page_indicator to listOf("page dots"),
         R.string.dock_columns to listOf("columns", "number of icons", "icons per row"),
         R.string.dock_overlay to listOf("dock on top"),
+        R.string.dock_expanded_rows to listOf("expandable dock", "foldable dock", "fold dock", "hidden rows"),
         R.string.dock_enabled to listOf("disable dock"),
         R.string.drawer_style to listOf("horizontal pages"),
         R.string.drawer_sort to listOf("most opened", "newest installed"),

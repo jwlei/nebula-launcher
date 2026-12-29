@@ -210,6 +210,8 @@ internal object SearchModel {
         label(R.string.group_layout),
         row(R.string.dock_columns),
         row(R.string.dock_rows),
+        row(R.string.dock_expanded_rows),
+        toggle(R.string.dock_close_on_launch, R.string.dock_close_on_launch_summary),
         row(R.string.dock_pages),
         toggle(R.string.dock_infinite),
         toggle(R.string.dock_remember_page, R.string.dock_remember_page_summary),
