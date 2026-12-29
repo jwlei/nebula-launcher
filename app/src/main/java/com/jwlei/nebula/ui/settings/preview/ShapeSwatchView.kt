@@ -2,13 +2,13 @@ package com.jwlei.nebula.ui.settings.preview
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.withTranslation
 import com.jwlei.nebula.data.CustomShapeSpec
 import com.jwlei.nebula.data.IconShape
+import com.jwlei.nebula.ui.shapeDash
 import kotlin.math.min
 
 // One tile of the icon shape sheet: the shape's own mask, filled in color.
@@ -27,7 +27,7 @@ class ShapeSwatchView @JvmOverloads constructor(
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = STROKE_DP * density
-        pathEffect = DashPathEffect(floatArrayOf(DASH_DP * density, GAP_DP * density), 0f)
+        pathEffect = shapeDash(density)
     }
 
     fun set(shape: IconShape, custom: CustomShapeSpec?, color: Int) {
@@ -57,7 +57,5 @@ class ShapeSwatchView @JvmOverloads constructor(
 
     private companion object {
         const val STROKE_DP = 2f
-        const val DASH_DP = 5f
-        const val GAP_DP = 4f
     }
 }
