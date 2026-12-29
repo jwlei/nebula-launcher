@@ -25,7 +25,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-private const val OLD = "com.jwlei.nebula/com.supernova.launcher.widget."
+private const val OLD = "com.jwlei.nebula/com.jwlei.nebula.widget."
 private const val NEW = "com.jwlei.nebula/com.jwlei.nebula.widget."
 
 // Nebula's own widgets through a backup and back, with all but Android itself:
