@@ -33,6 +33,11 @@ internal data class UpdateGuideState(
             UpdateGuide.Step.ACCESSIBILITY.takeIf { hadAccessibility },
             UpdateGuide.Step.DEVICE_ADMIN.takeIf { hadDeviceAdmin }
         )
+
+    // Whether the home screen opens the guide by itself. Put off, it does only
+    // for the yes to the home app the guide asked for. The one-time tips wait
+    // for it (UpdateGuideEntry.holdsTips).
+    fun opensItself(askedForHome: Boolean): Boolean = !later || askedForHome
 }
 
 // Nebula: the "Finish updating" guide's rules, apart from its screen

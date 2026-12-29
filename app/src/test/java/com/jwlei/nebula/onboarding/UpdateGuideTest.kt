@@ -170,6 +170,15 @@ class UpdateGuideTest {
         assertNull(UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.DEVICE_ADMIN)))
     }
 
+    // And with it the home screen's one-time tips wait.
+    @Test
+    fun `the guide opens itself until put off, then only for the yes to the home app`() {
+        val due = UpdateGuideState(hadAccessibility = true)
+        assertTrue(due.opensItself(askedForHome = false))
+        assertFalse(due.copy(later = true).opensItself(askedForHome = false))
+        assertTrue(due.copy(later = true).opensItself(askedForHome = true))
+    }
+
     @Test
     fun `what is left is kept as it was`() {
         val some = UpdateGuideState(hadAccessibility = true, widgets = OwnWidgets.WAITING, later = true)
