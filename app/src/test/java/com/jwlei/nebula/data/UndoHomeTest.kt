@@ -21,7 +21,7 @@ class UndoHomeTest {
 
     // 5 x 6 with a dock of 5, and 8 x 4 with a dock of 7 held sideways.
     private val prefs = ScreenSettings.edited(
-        LauncherPrefs(home = HomePrefs(gridCols = 5, gridRows = 6), dockCount = 5)
+        LauncherPrefs(home = HomePrefs(gridCols = 5, gridRows = 6), dock = DockPrefs(dockCount = 5))
     ) {
         copy(landscape = true).withGrid(ScreenKind.LANDSCAPE, ScreenGrid(cols = 8, rows = 4, dock = 7))
     }

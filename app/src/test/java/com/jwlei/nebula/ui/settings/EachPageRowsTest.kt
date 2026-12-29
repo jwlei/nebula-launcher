@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
 import kotlin.test.Test
@@ -12,7 +14,13 @@ import kotlin.test.assertNull
 class EachPageRowsTest {
 
     private val shown = LauncherPrefs(
-        showLabels = true, dockEnabled = true, dockLabels = true, drawerLabels = true, folderLabels = true
+        dock = DockPrefs(
+            dockEnabled = true,
+            dockLabels = true
+        ),
+        showLabels = true,
+        drawerLabels = true,
+        folderLabels = true
     )
 
     private fun page(title: Int) = EachPageRows.PAGES.first { it.title == title }
@@ -23,7 +31,7 @@ class EachPageRowsTest {
     fun offFollowingOrItsOwn() {
         val dock = R.string.settings_section_dock
         assertEquals(R.string.page_labels_here, state(dock, shown))
-        assertEquals(R.string.page_labels_off, state(dock, shown.copy(dockLabels = false)))
+        assertEquals(R.string.page_labels_off, state(dock, shown.withDock { copy(dockLabels = false) }))
         val own = shown.copy(labelConfig = LabelConfig(dock = LabelOverride(size = 14)).encode())
         assertEquals(R.string.page_labels_own, state(dock, own))
         assertEquals(R.string.page_labels_here, state(R.string.settings_section_home, own))
@@ -43,7 +51,7 @@ class EachPageRowsTest {
     @Test
     fun anIconSizeIsNamedOnlyWhereItIsThePagesOwn() {
         val dock = page(R.string.settings_section_dock)
-        assertNull(dock.size(shown.copy(dockMatchDesktop = true, dockIconScale = 0.9f)))
-        assertEquals(90, dock.size(shown.copy(dockMatchDesktop = false, dockIconScale = 0.9f)))
+        assertNull(dock.size(shown.withDock { copy(dockMatchDesktop = true, dockIconScale = 0.9f) }))
+        assertEquals(90, dock.size(shown.withDock { copy(dockMatchDesktop = false, dockIconScale = 0.9f) }))
     }
 }

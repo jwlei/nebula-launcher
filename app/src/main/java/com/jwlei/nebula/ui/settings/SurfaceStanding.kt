@@ -42,7 +42,7 @@ internal enum class SurfaceStanding {
         fun of(prefs: LauncherPrefs, surface: SurfaceId): SurfaceStanding {
             val config = StyleConfig.decode(prefs.styleConfig)
             return when {
-                surface == SurfaceId.DOCK && prefs.dockBgStyle == DockBgStyle.NONE -> NO_BACKGROUND
+                surface == SurfaceId.DOCK && prefs.dock.dockBgStyle == DockBgStyle.NONE -> NO_BACKGROUND
                 config.shownAs(surface) != null -> SAME_LOOK
                 config.isOwn(surface) -> OWN
                 config.borderOf(surface) != null -> OWN_BORDER

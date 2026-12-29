@@ -10,13 +10,13 @@ object DockRows {
 
     const val MAX = 3
 
-    fun rows(prefs: LauncherPrefs): Int = prefs.dockRows.coerceIn(1, MAX)
+    fun rows(prefs: LauncherPrefs): Int = prefs.dock.dockRows.coerceIn(1, MAX)
 
-    fun perPage(prefs: LauncherPrefs): Int = perPage(prefs.dockCount, rows(prefs))
+    fun perPage(prefs: LauncherPrefs): Int = perPage(prefs.dock.dockCount, rows(prefs))
 
     fun perPage(count: Int, rows: Int): Int = count.coerceAtLeast(1) * rows.coerceIn(1, MAX)
 
-    fun slots(prefs: LauncherPrefs): Int = perPage(prefs) * prefs.dockPages.coerceAtLeast(1)
+    fun slots(prefs: LauncherPrefs): Int = perPage(prefs) * prefs.dock.dockPages.coerceAtLeast(1)
 
     // The dock's items past its last slot: stored, not drawn, until the dock
     // has room for them again.
@@ -29,7 +29,7 @@ object DockRows {
     // its page, row and column, for a change of columns made elsewhere than at
     // the dock (Quick start). The ones it has always do.
     fun columnsKeeping(model: LauncherModel, prefs: LauncherPrefs, asked: Int): Int {
-        val now = prefs.dockCount
+        val now = prefs.dock.dockCount
         val rows = rows(prefs)
         fun place(rank: Int, count: Int) =
             Triple(rank / perPage(count, rows), rank % perPage(count, rows) / count, rank % count)

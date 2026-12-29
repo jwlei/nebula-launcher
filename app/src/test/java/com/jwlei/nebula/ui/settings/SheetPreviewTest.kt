@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerSearchShow
@@ -21,17 +22,17 @@ class SheetPreviewTest {
 
     @Test
     fun aDockWithoutABackgroundGetsOne() {
-        val prefs = LauncherPrefs(dockBgStyle = DockBgStyle.NONE)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.NONE))
         listOf(false, true).forEach { general ->
             assertEquals(
-                DockBgStyle.ROUNDED, SheetPreview.shownFor(prefs, SurfaceId.DOCK, general).dockBgStyle
+                DockBgStyle.ROUNDED, SheetPreview.shownFor(prefs, SurfaceId.DOCK, general).dock.dockBgStyle
             )
         }
     }
 
     @Test
     fun aDockWithABackgroundIsLeftAsItIs() {
-        val prefs = LauncherPrefs(dockBgStyle = DockBgStyle.SQUARE)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.SQUARE))
         assertSame(prefs, SheetPreview.shownFor(prefs, SurfaceId.DOCK, general = true))
     }
 

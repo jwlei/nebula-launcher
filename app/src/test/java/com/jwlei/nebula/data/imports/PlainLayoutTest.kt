@@ -104,7 +104,7 @@ class PlainLayoutTest {
         // The columns as stored, and from the count of every slot.
         listOf(prefs, prefs + ("pref_hotseatColumns" to "5")).forEach { stored ->
             val result = convert(layout(*rows, prefs = stored))
-            assertEquals(listOf(5, 2), listOf(result.prefs.dockCount, result.prefs.dockPages))
+            assertEquals(listOf(5, 2), listOf(result.prefs.dock.dockCount, result.prefs.dock.dockPages))
             assertEquals(listOf(0, 4, 7), result.items.map { it.rank })
         }
     }

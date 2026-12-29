@@ -134,10 +134,10 @@ class HomePreviewView @JvmOverloads constructor(
     // say, on the navigation bar when it runs edge to edge.
     private fun chromeFor(prefs: LauncherPrefs): Chrome {
         val placement = SearchBarPlacement.onHome(prefs, SearchBarConfig.decode(prefs.searchBarConfig).desktop)
-        val dock = prefs.dockEnabled
-        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val dock = prefs.dock.dockEnabled
+        val bg = prefs.dock.dockBgStyle != DockBgStyle.NONE
         val underBar = dock && placement.underDock
-        val behindNav = bg && prefs.dockBgBehindNav && !underBar
+        val behindNav = bg && prefs.dock.dockBgBehindNav && !underBar
         val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav && !underBar
         val margin = if (behindNav || fullBleed) 0 else dp(SurfaceSpacing.dockBottomMargin(prefs))
         return placed(prefs, placement, homeHeight - bottomInset - margin).apply {
@@ -149,11 +149,11 @@ class HomePreviewView @JvmOverloads constructor(
     // dockFoot: where the dock's icons end when nothing is under it.
     private fun placed(prefs: LauncherPrefs, placement: SearchBarPlacement, dockFoot: Int): Chrome {
         val bottom = homeHeight - bottomInset - dp(BOTTOM_GAP_DP)
-        val bgPad = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PAD_DP)
+        val bgPad = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PAD_DP)
         val dockHeight = (dp(ICON_DP) * dockScale(prefs)).roundToInt() + (dp(DOCK_PAD_DP) + bgPad) * 2
         val barHeight = dp(BAR_HEIGHT_DP)
         val gap = dp(BAR_GAP_DP)
-        val dock = prefs.dockEnabled
+        val dock = prefs.dock.dockEnabled
         if (placement == SearchBarPlacement.TOP) {
             val barTop = topInset + dp(BAR_GAP_DP)
             val dockTop = if (dock) dockFoot - dockHeight else null
@@ -199,7 +199,7 @@ class HomePreviewView @JvmOverloads constructor(
             }
             addAt(plate, frame.margin.toFloat(), top.toFloat(), width.toFloat(), (height + chrome.reach).toFloat())
         }
-        val count = prefs.dockCount.coerceAtLeast(1)
+        val count = prefs.dock.dockCount.coerceAtLeast(1)
         val slot = (width - 2 * frame.padSide) / count.toFloat()
         val start = frame.margin + frame.padSide
         model.items
@@ -208,7 +208,7 @@ class HomePreviewView @JvmOverloads constructor(
             .filter { it.itemType != ItemType.WIDGET }
             .forEach { item ->
                 val view = iconColumn(
-                    item, icons[item.id], prefs, slot, height.toFloat(), prefs.dockLabels, LabelContext.DOCK
+                    item, icons[item.id], prefs, slot, height.toFloat(), prefs.dock.dockLabels, LabelContext.DOCK
                 )
                 addAt(view, start + item.rank * slot, top.toFloat(), slot, height.toFloat())
             }
@@ -306,7 +306,7 @@ class HomePreviewView @JvmOverloads constructor(
 // Nebula: the dock's icons' size, the desktop's while it matches them, as
 // LauncherActivity sizes them. Out of the class, which is full.
 private fun dockScale(prefs: LauncherPrefs): Float =
-    if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale
+    if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale
 
 private fun widgetPlate(context: Context, prefs: LauncherPrefs, radius: Float): View = View(context).apply {
     val look = Styles.resolve(context, prefs).of(SurfaceId.WIDGETS)

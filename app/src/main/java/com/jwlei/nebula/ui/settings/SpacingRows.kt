@@ -27,7 +27,7 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
             ),
         row(
             R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
-            { it.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
+            { it.dock.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
         ),
         row(
             R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
@@ -71,9 +71,9 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     // A background that runs to the screen's edges rests on the navigation
     // bar, or runs under it, so nothing is under it to keep clear of.
     private fun SettingItem.waitsOnFloatingDock(barUnder: (LauncherPrefs) -> Int?): SettingItem {
-        fun free(prefs: LauncherPrefs) = prefs.dockBgStyle != DockBgStyle.NONE && barUnder(prefs) == null
+        fun free(prefs: LauncherPrefs) = prefs.dock.dockBgStyle != DockBgStyle.NONE && barUnder(prefs) == null
         return waitsOn(R.string.dock_bg_margin_side) { free(it) && DockFrame.bgSide(it) == 0 }
-            .waitsOn(R.string.dock_bg_behind_nav) { free(it) && it.dockBgBehindNav }
+            .waitsOn(R.string.dock_bg_behind_nav) { free(it) && it.dock.dockBgBehindNav }
     }
 
     // Each dock bar first writes down what the background and icons show
@@ -105,9 +105,9 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     private fun write(next: LauncherPrefs) = viewModel.setAll(
         listOf(
             PrefWrite(Pref.styleConfig, next.styleConfig),
-            PrefWrite(Pref.dockPaddingH, next.dockPaddingH),
-            PrefWrite(Pref.dockPaddingV, next.dockPaddingV),
-            PrefWrite(Pref.dockMargin, next.dockMargin)
+            PrefWrite(Pref.dockPaddingH, next.dock.dockPaddingH),
+            PrefWrite(Pref.dockPaddingV, next.dock.dockPaddingV),
+            PrefWrite(Pref.dockMargin, next.dock.dockMargin)
         )
     )
 

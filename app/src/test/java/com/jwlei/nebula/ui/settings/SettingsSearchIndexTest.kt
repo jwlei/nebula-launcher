@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlin.test.Test
@@ -479,13 +480,17 @@ class SettingsSearchIndexTest {
             SettingsSearchIndex.Entry(1, row, page, "Label font", "label font ${page.lowercase()}")
         val index = SettingsSearchIndex(
             listOf(
-                font("Dock", toggle().waitsOn(5) { !it.dockLabels }), font("Folders", toggle().blockedWhen { 6 }),
+                font("Dock", toggle().waitsOn(5) { !it.dock.dockLabels }), font("Folders", toggle().blockedWhen { 6 }),
                 font("Icons", toggle()), on("Dock", "Label font size of the dock")
             )
         )
-        val off = index.search("label font", LauncherPrefs(dockLabels = false)).map { it.entry.sectionLabel }
+        val off = index.search(
+            "label font", LauncherPrefs(dock = DockPrefs(dockLabels = false))
+        ).map { it.entry.sectionLabel }
         assertEquals(listOf("Icons", "Dock", "Dock", "Folders"), off)
-        val on = index.search("label font", LauncherPrefs(dockLabels = true)).map { it.entry.sectionLabel }
+        val on = index.search(
+            "label font", LauncherPrefs(dock = DockPrefs(dockLabels = true))
+        ).map { it.entry.sectionLabel }
         assertEquals(listOf("Dock", "Icons", "Dock", "Folders"), on)
     }
 
@@ -513,7 +518,7 @@ class SettingsSearchIndexTest {
     @Test
     fun theChangedListHoldsEachRowOffItsDefaultOnce() {
         val labels = SettingItem.Toggle(4, get = { it.showLabels }, set = {})
-        val count = SettingItem.Slider(5, min = 3, max = 8, get = { it.dockCount }, set = {}, display = { "$it" })
+        val count = SettingItem.Slider(5, min = 3, max = 8, get = { it.dock.dockCount }, set = {}, display = { "$it" })
         // Labels found by two names is two entries of one row.
         val index = SettingsSearchIndex(
             listOf(entry("Labels", labels), entry("Names", labels), entry("Dock icons", count))

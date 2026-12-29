@@ -20,7 +20,7 @@ internal object SampleCorners {
 
     // The dock's radius as LauncherActivity rounds it (DockPill) on a dock
     // heightDp tall, never past a pill.
-    fun dockDp(prefs: LauncherPrefs, heightDp: Float): Float = when (prefs.dockBgStyle) {
+    fun dockDp(prefs: LauncherPrefs, heightDp: Float): Float = when (prefs.dock.dockBgStyle) {
         DockBgStyle.SQUARE -> 0f
         else -> minOf(DockPill.radiusDp(prefs) * heightDp / REAL_DOCK_DP, heightDp / 2)
     }

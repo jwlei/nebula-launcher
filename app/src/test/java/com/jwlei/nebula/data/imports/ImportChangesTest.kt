@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
@@ -32,12 +33,9 @@ class ImportChangesTest {
     @Test
     fun eachSizedSettingIsNamedOnce() {
         val after = before
-            .copy(
-                dockEnabled = !before.dockEnabled,
-                drawerRowsLand = before.drawerRowsLand + 1,
-                folderIconOutline = !before.folderIconOutline
-            )
+            .copy(drawerRowsLand = before.drawerRowsLand + 1, folderIconOutline = !before.folderIconOutline)
             .withHome { copy(gridCols = before.home.gridCols + 1, subgrid = !before.home.subgrid) }
+            .withDock { copy(dockEnabled = !before.dock.dockEnabled) }
         assertEquals(
             setOf(
                 ImportChange.HOME_GRID, ImportChange.DOCK, ImportChange.DRAWER_GRID, ImportChange.FOLDERS
@@ -65,11 +63,11 @@ class ImportChangesTest {
     // The dock's own size is unread while the dock matches the home screen.
     @Test
     fun aSizeThatDoesNotShowIsNotNamed() {
-        val matching = before.copy(dockMatchDesktop = true)
-        val stored = matching.copy(dockIconScale = matching.dockIconScale + 0.1f)
+        val matching = before.withDock { copy(dockMatchDesktop = true) }
+        val stored = matching.withDock { copy(dockIconScale = matching.dock.dockIconScale + 0.1f) }
         assertEquals(emptySet<ImportChange>(), changes(stored, matching))
         assertEquals(
-            setOf(ImportChange.ICON_SIZES), changes(stored.copy(dockMatchDesktop = false), matching)
+            setOf(ImportChange.ICON_SIZES), changes(stored.withDock { copy(dockMatchDesktop = false) }, matching)
         )
     }
 
@@ -91,12 +89,15 @@ class ImportChangesTest {
             id = 1, kind = ForeignKind.APP, place = ForeignPlace.DESKTOP, title = "Clock",
             intent = IntentText.parse("#Intent;component=com.clock/.Main;end")
         )
-        val grid = ForeignGrid(cols = before.home.gridCols, rows = before.home.gridRows, dockSlots = before.dockCount)
+        val grid = ForeignGrid(
+            cols = before.home.gridCols, rows = before.home.gridRows, dockSlots = before.dock.dockCount
+        )
         val plain = ForeignLayout(items = listOf(app), grid = grid)
         assertEquals(emptySet<ImportChange>(), changes(LayoutConverter.convert(plain, before).prefs))
         val whole = plain.copy(
             grid = grid.copy(
-                cols = before.home.gridCols + 1, dockSlots = before.dockCount + 1, drawerCols = before.drawerColumns + 1
+                cols = before.home.gridCols + 1, dockSlots = before.dock.dockCount + 1,
+                drawerCols = before.drawerColumns + 1
             ),
             folderWindow = ForeignFolderWindow(cornerDp = 3),
             iconLook = ForeignIconLook(

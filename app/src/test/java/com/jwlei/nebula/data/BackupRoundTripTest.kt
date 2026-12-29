@@ -60,7 +60,17 @@ class BackupRoundTripTest {
             undoRemove = false,
             overlapWhenPlacing = true
         ),
-        dockCount = 4,
+        dock = DockPrefs(
+            dockCount = 4,
+            dockInfiniteScroll = true,
+            dockMatchDesktop = true,
+            dockOverlay = true,
+            dockAutoClose = true,
+            dockRememberPosition = true,
+            dockPaddingH = 8,
+            dockPaddingV = 4,
+            dockBgBehindNav = true
+        ),
         iconScale = 1.25f,
         showLabels = false,
         iconPack = "com.example.iconpack",
@@ -137,13 +147,6 @@ class BackupRoundTripTest {
         labelConfig = """{"dock":{"size":10},"folder":{"shadow":true}}""",
         labelSingleLine = false,
         labelEvenRows = true,
-        dockInfiniteScroll = true,
-        dockMatchDesktop = true,
-        dockOverlay = true,
-        dockAutoClose = true,
-        dockRememberPosition = true,
-        dockPaddingH = 8,
-        dockPaddingV = 4,
         drawerPaddingH = 16,
         drawerPaddingV = 10,
         searchWeb = false,
@@ -193,7 +196,6 @@ class BackupRoundTripTest {
         folderMatchDesktop = true,
         folderShowName = false,
         drawerMatchDesktop = true,
-        dockBgBehindNav = true,
         feedEnabled = true,
         feedEdgeSwipe = false,
         feedShowSearch = false,
@@ -411,7 +413,7 @@ class BackupRoundTripTest {
         assertEquals(true, decoded.prefs.folderBadges)
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
         assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
-        assertEquals(0, decoded.prefs.dockPaddingH)
+        assertEquals(0, decoded.prefs.dock.dockPaddingH)
         assertEquals(0, decoded.prefs.drawerPaddingH)
         assertEquals(0, decoded.prefs.drawerPaddingV)
         // Not "no work profiles", which would leave them where they are.
@@ -481,12 +483,12 @@ class BackupRoundTripTest {
             target,
             nonDefaultPrefs()
                 .copy(
-                    dockCount = GridLimits.DOCK_BIG,
                     drawerColumns = GridLimits.DRAWER_COLUMNS_BIG,
                     drawerRows = GridLimits.DRAWER_ROWS_BIG,
                     folderColumns = GridLimits.FOLDER_COLUMNS_BIG
                 )
                 .withHome { copy(gridRows = GridLimits.DESKTOP_BIG, gridCols = 16) }
+                .withDock { copy(dockCount = GridLimits.DOCK_BIG) }
         )
         assertEquals(GridLimits.DESKTOP_BIG, target[Pref.gridRows.key])
         assertEquals(16, target[Pref.gridCols.key])

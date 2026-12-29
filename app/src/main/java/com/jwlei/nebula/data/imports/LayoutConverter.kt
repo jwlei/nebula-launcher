@@ -10,6 +10,7 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
 import com.jwlei.nebula.data.SkippedApp
 import com.jwlei.nebula.data.WidgetUnits
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
@@ -90,7 +91,7 @@ internal object LayoutConverter {
         val rows = gridSize(layout.grid.rows ?: base.home.gridRows, onPages.maxOfOrNull { it.y + it.spanY })
         val dockCount = Pref.dockCount.clamped(
             max(
-                layout.grid.dockSlots ?: base.dockCount,
+                layout.grid.dockSlots ?: base.dock.dockCount,
                 dock.maxOfOrNull { DockWidgets.slot(it) + DockWidgets.width(it) } ?: 1
             )
         )
@@ -147,9 +148,6 @@ internal object LayoutConverter {
             return iconed
                 .copy(
                     searchBarConfig = search ?: base.searchBarConfig,
-                    dockCount = dockCount,
-                    dockPages = Pref.dockPages.clamped(dockPages),
-                    dockEnabled = base.dockEnabled || dock.isNotEmpty(),
                     // Nebula: what overlapped there can be put back so here.
                 widgetOverlap = base.widgetOverlap || layout.overlapWidgets,
                     drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawerColumns),
@@ -166,6 +164,13 @@ internal object LayoutConverter {
                         gridRows = rows,
                         subgrid = base.home.subgrid || grid.subgrid || halfCells,
                         overlapWhenPlacing = base.home.overlapWhenPlacing || layout.overlapAnything
+                    )
+                }
+                .withDock {
+                    copy(
+                        dockCount = this@Placement.dockCount,
+                        dockPages = Pref.dockPages.clamped(dockPages),
+                        dockEnabled = base.dock.dockEnabled || dock.isNotEmpty()
                     )
                 }
         }

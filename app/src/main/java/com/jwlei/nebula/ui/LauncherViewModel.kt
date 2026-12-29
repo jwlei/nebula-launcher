@@ -226,9 +226,9 @@ class LauncherViewModel(
         val prefs = preferences.snapshot()
         val from = com.jwlei.nebula.data.DockRows.rows(prefs)
         val countOf = { screen: String ->
-            com.jwlei.nebula.modes.ScreenLayouts.onScreen(prefs, screen).dockCount
+            com.jwlei.nebula.modes.ScreenLayouts.onScreen(prefs, screen).dock.dockCount
         }
-        repository.regridDock(countOf, from, rows, prefs.dockPages)
+        repository.regridDock(countOf, from, rows, prefs.dock.dockPages)
         preferences.set(Pref.dockRows, rows)
     }
 
@@ -886,7 +886,7 @@ class LauncherViewModel(
     fun iconResolution(prefs: com.jwlei.nebula.data.LauncherPrefs): Float {
         val scales = listOf(
             prefs.iconScale,
-            if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale,
+            if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale,
             if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale,
             if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         )

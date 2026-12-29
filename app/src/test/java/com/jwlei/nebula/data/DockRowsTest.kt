@@ -15,10 +15,10 @@ class DockRowsTest {
 
     @Test
     fun `one row means what a rank always meant, more multiply a page's slots`() {
-        val one = LauncherPrefs(dockCount = 5, dockPages = 2)
+        val one = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 2))
         assertEquals("one row, a page", 5, DockRows.perPage(one))
         assertEquals("one row, two pages", 10, DockRows.slots(one))
-        val three = one.copy(dockRows = 3)
+        val three = one.withDock { copy(dockRows = 3) }
         assertEquals("three rows, a page", 15, DockRows.perPage(three))
         assertEquals("three rows, two pages", 30, DockRows.slots(three))
     }
@@ -27,18 +27,20 @@ class DockRowsTest {
     fun `items past the last slot are counted as left out`() {
         val home = LauncherItem(id = "home", itemType = ItemType.APP, rank = 40)
         val model = dock(0, 4, 5, 9).let { it.copy(items = it.items + home) }
-        assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockPages = 2)))
+        assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 2))))
         // One page of five: ranks 5 and 9 wait for the second.
-        assertEquals(2, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockPages = 1)))
+        assertEquals(2, DockRows.leftOut(model, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 1))))
         // A second row makes room for them on the one page.
-        assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
+        assertEquals(
+            0, DockRows.leftOut(model, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
+        )
     }
 
     // Roomy asks for four columns, whatever the dock holds.
     @Test
     fun `on one page more columns are given, and fewer down to the last one with an icon`() {
         fun columns(dock: LauncherModel, now: Int, asked: Int) =
-            DockRows.columnsKeeping(dock, LauncherPrefs(dockCount = now, dockPages = 1), asked)
+            DockRows.columnsKeeping(dock, LauncherPrefs(dock = DockPrefs(dockCount = now, dockPages = 1)), asked)
         assertEquals("five icons in five", 5, columns(dock(0, 1, 2, 3, 4), now = 5, asked = 4))
         assertEquals("an icon in the sixth of seven", 6, columns(dock(0, 5), now = 7, asked = 4))
         assertEquals("three icons in seven", 4, columns(dock(0, 1, 2), now = 7, asked = 4))
@@ -50,11 +52,11 @@ class DockRowsTest {
     // other columns: those docks keep theirs.
     @Test
     fun `a dock with icons on its second page or row keeps its columns`() {
-        val pages = LauncherPrefs(dockCount = 5, dockPages = 2)
+        val pages = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 2))
         assertEquals(5, DockRows.columnsKeeping(dock(0, 5), pages, asked = 4))
         assertEquals(5, DockRows.columnsKeeping(dock(0, 5), pages, asked = 6))
         assertEquals(4, DockRows.columnsKeeping(dock(0, 3), pages, asked = 4))
-        val rows = LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)
+        val rows = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 2, dockPages = 1))
         assertEquals(5, DockRows.columnsKeeping(dock(0, 6), rows, asked = 4))
     }
 
@@ -78,10 +80,14 @@ class DockRowsTest {
     fun `a row taken away and put back brings its icons back`() {
         val full = dock(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
         val one = DockRows.regrid(full, count = 5, from = 2, to = 1, pages = 1)
-        assertEquals(5, DockRows.leftOut(one, LauncherPrefs(dockCount = 5, dockRows = 1, dockPages = 1)))
+        assertEquals(
+            5, DockRows.leftOut(one, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 1, dockPages = 1)))
+        )
         val two = DockRows.regrid(one, count = 5, from = 1, to = 2, pages = 1)
         assertEquals(ranks(full), ranks(two))
-        assertEquals(0, DockRows.leftOut(two, LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
+        assertEquals(
+            0, DockRows.leftOut(two, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
+        )
     }
 
     // One on a page the dock no longer has is no icon of that page.

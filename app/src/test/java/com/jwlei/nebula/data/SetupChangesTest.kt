@@ -36,7 +36,7 @@ class SetupChangesTest {
     @Test
     fun whatADockFolderHoldsIsTheDock() {
         assertEquals(listOf(Part.DOCK), changes(model.copy(items = listOf(home, docked))))
-        assertEquals(listOf(Part.DOCK), changes(prefs = prefs.copy(dockEnabled = false)))
+        assertEquals(listOf(Part.DOCK), changes(prefs = prefs.withDock { copy(dockEnabled = false) }))
     }
 
     @Test

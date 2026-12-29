@@ -27,7 +27,7 @@ internal object DockSpacingFold {
             // search bar under the dock keeps it off the navigation bar.
             val underNav = index != 1 // all but the top padding
             row.hiddenWhen {
-                val behindNav = it.dockBgBehindNav && barUnder(it) == null
+                val behindNav = it.dock.dockBgBehindNav && barUnder(it) == null
                 bgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, underNav && behindNav)
             }
         }.let { it.take(1) to it.drop(1) }
@@ -47,7 +47,7 @@ internal object DockSpacingFold {
     private fun summary(context: Context, prefs: LauncherPrefs): String = SettingsFold.named(
         context,
         R.string.spacing_side to DockSidePadding.of(prefs),
-        R.string.tab_bar_top to prefs.dockPaddingV,
+        R.string.tab_bar_top to prefs.dock.dockPaddingV,
         R.string.tab_bar_bottom to SurfaceSpacing.dockBottomPadding(prefs)
     )
 }

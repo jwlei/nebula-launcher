@@ -63,7 +63,7 @@ object DockFrame {
     // so they don't touch its edges.
     fun of(prefs: LauncherPrefs, density: Float, edgeToEdge: Boolean, behindNav: Boolean): Frame {
         fun px(dp: Int): Int = (dp * density).toInt()
-        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val bg = prefs.dock.dockBgStyle != DockBgStyle.NONE
         val room = if (bg) px(ROOM) else 0
         val iconSide = if (bg) px(iconSide(prefs)) else 0
         return of(
@@ -71,8 +71,8 @@ object DockFrame {
                 background = bg,
                 edgeToEdge = edgeToEdge,
                 behindNav = behindNav,
-                side = Room(iconSide + DockPill.paddingPx(prefs.dockPaddingH, 0, density), px(bgSide(prefs))),
-                top = Room(DockPill.paddingPx(prefs.dockPaddingV, room, density), ownTop(prefs)?.let(::px)),
+                side = Room(iconSide + DockPill.paddingPx(prefs.dock.dockPaddingH, 0, density), px(bgSide(prefs))),
+                top = Room(DockPill.paddingPx(prefs.dock.dockPaddingV, room, density), ownTop(prefs)?.let(::px)),
                 bottom = Room(
                     DockPill.paddingPx(SurfaceSpacing.dockBottomPadding(prefs), room, density),
                     ownBottom(prefs)?.let(::px)
@@ -85,7 +85,7 @@ object DockFrame {
     // the background has a margin of its own it runs edge to edge, its icons
     // with it (the old inset switch on was carried in as that margin).
     fun iconSide(prefs: LauncherPrefs): Int =
-        if (own(prefs).bgMarginSide == null) 0 else prefs.dockMargin
+        if (own(prefs).bgMarginSide == null) 0 else prefs.dock.dockMargin
 
     fun bgSide(prefs: LauncherPrefs): Int =
         (own(prefs).bgMarginSide ?: iconSide(prefs)).coerceIn(0, SurfaceSpacing.MARGIN_MAX)
@@ -96,7 +96,7 @@ object DockFrame {
 
     fun ownBottom(prefs: LauncherPrefs): Int? = own(prefs).bgPaddingBottom?.coerceIn(BG_PADDING_MIN, PADDING_MAX)
 
-    fun bgTop(prefs: LauncherPrefs): Int = ownTop(prefs) ?: (prefs.dockPaddingV + ROOM).coerceAtLeast(0)
+    fun bgTop(prefs: LauncherPrefs): Int = ownTop(prefs) ?: (prefs.dock.dockPaddingV + ROOM).coerceAtLeast(0)
 
     fun bgBottom(prefs: LauncherPrefs): Int =
         ownBottom(prefs) ?: (SurfaceSpacing.dockBottomPadding(prefs) + ROOM).coerceAtLeast(0)
@@ -108,7 +108,7 @@ object DockFrame {
         val top = bgTop(prefs)
         val bottom = bgBottom(prefs)
         val iconSide = iconSide(prefs)
-        val icons = if (iconSide == prefs.dockMargin) prefs else SurfaceSpacing.withDockSideMargin(prefs, iconSide)
+        val icons = if (iconSide == prefs.dock.dockMargin) prefs else SurfaceSpacing.withDockSideMargin(prefs, iconSide)
         return SurfaceSpacing.with(icons, SurfaceId.DOCK) {
             it.copy(bgMarginSide = side, bgPaddingTop = top, bgPaddingBottom = bottom)
         }

@@ -134,9 +134,9 @@ class ItemMoveActions(private val host: Host) {
     private fun grid(state: LauncherUiState) = AccessibleMoves.Grid(
         state.prefs.home.gridCols,
         state.prefs.home.gridRows,
-        if (state.prefs.dockEnabled) DockRows.slots(state.prefs) else 0,
+        if (state.prefs.dock.dockEnabled) DockRows.slots(state.prefs) else 0,
         DockRows.rows(state.prefs),
-        state.prefs.dockPages.coerceAtLeast(1)
+        state.prefs.dock.dockPages.coerceAtLeast(1)
     )
 
     // A desktop icon's steps are Move item's to make: of AccessibleMoves,

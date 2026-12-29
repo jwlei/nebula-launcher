@@ -24,7 +24,7 @@ internal object ActionNeeds {
     fun missing(action: GestureAction, prefs: LauncherPrefs, serviceOn: Boolean): Int? = when {
         !serviceOn && service(action, prefs) -> R.string.gestures_need_accessibility
         action == GestureAction.OPEN_FEED && !prefs.feedEnabled -> R.string.action_feed_is_off
-        action == GestureAction.TOGGLE_DOCK && !prefs.dockEnabled -> R.string.action_dock_is_off
+        action == GestureAction.TOGGLE_DOCK && !prefs.dock.dockEnabled -> R.string.action_dock_is_off
         else -> null
     }
 }

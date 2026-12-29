@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.settings.preview
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -26,36 +28,36 @@ class DockPreviewTest {
     fun theBottomRowAlwaysShows() = assertEquals(1, DockRowsFit.rows(listOf(140, 140), around = 24, most = 104))
 
     private val change = DockRowsChange()
-    private val one = LauncherPrefs(dockRows = 1)
+    private val one = LauncherPrefs(dock = DockPrefs(dockRows = 1))
 
     @Test
     fun theWholeDockShowsWhileItsRowsAreTheLastChange() {
         change.follow(one)
         assertFalse(change.shown)
-        change.follow(one.copy(dockRows = 3))
+        change.follow(one.withDock { copy(dockRows = 3) })
         assertTrue(change.shown)
-        change.follow(one.copy(dockRows = 3))
+        change.follow(one.withDock { copy(dockRows = 3) })
         assertTrue(change.shown)
-        change.follow(one.copy(dockRows = 3, dockCount = 6))
+        change.follow(one.withDock { copy(dockRows = 3, dockCount = 6) })
         assertFalse(change.shown)
     }
 
     @Test
     fun foldingThePreviewEndsIt() {
         change.follow(one)
-        change.follow(one.copy(dockRows = 2))
+        change.follow(one.withDock { copy(dockRows = 2) })
         change.fold()
         assertFalse(change.shown)
-        change.follow(one.copy(dockRows = 2))
+        change.follow(one.withDock { copy(dockRows = 2) })
         assertFalse(change.shown)
-        change.follow(one.copy(dockRows = 3))
+        change.follow(one.withDock { copy(dockRows = 3) })
         assertTrue(change.shown)
     }
 
     @Test
     fun anotherPageEndsIt() {
         change.follow(one)
-        change.follow(one.copy(dockRows = 2))
+        change.follow(one.withDock { copy(dockRows = 2) })
         change.follow(null)
         assertFalse(change.shown)
         change.follow(one)

@@ -96,12 +96,12 @@ internal class PresetSampleView(
     private fun layoutFoot(w: Int, h: Int, iconSize: Float, barHeight: Float): Float {
         val edge = painter.dp(EDGE)
         var foot = h - edge
-        val barAbove = barShown && barAt == SearchBarPlacement.DOCK_ABOVE && worn.dockEnabled
+        val barAbove = barShown && barAt == SearchBarPlacement.DOCK_ABOVE && worn.dock.dockEnabled
         if (barShown && barAt != SearchBarPlacement.TOP && !barAbove) {
             bar.area.set(edge, foot - barHeight, w - edge, foot)
             foot = bar.area.top - h * GAP
         }
-        if (worn.dockEnabled) {
+        if (worn.dock.dockEnabled) {
             val dockHeight = iconSize + 2 * h * DOCK_PAD
             dock.area.set(edge, foot - dockHeight, w - edge, foot)
             dock.radiusDp = SampleCorners.dockDp(worn, dockHeight / resources.displayMetrics.density)
@@ -130,9 +130,9 @@ internal class PresetSampleView(
             painter.plate(this, bar)
             painter.field(this, bar)
         }
-        if (!worn.dockEnabled) return@screen
+        if (!worn.dock.dockEnabled) return@screen
         // A dock with no background shows its apps on the wallpaper alone.
-        if (worn.dockBgStyle != DockBgStyle.NONE) painter.plate(this, dock)
+        if (worn.dock.dockBgStyle != DockBgStyle.NONE) painter.plate(this, dock)
         docked.forEachIndexed { at, app -> icons.icon(this, app, COLUMNS * ROWS + at) }
     }
 

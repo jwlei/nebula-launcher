@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.IndexFill
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,7 +11,7 @@ class SurfaceSpacingTest {
 
     @Test
     fun aDockFromBeforeHasBothSidesAlike() {
-        val prefs = LauncherPrefs(dockPaddingV = 8, dockMargin = 20)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockPaddingV = 8, dockMargin = 20))
         assertEquals(8, SurfaceSpacing.dockBottomPadding(prefs))
         assertEquals(20, SurfaceSpacing.dockBottomMargin(prefs))
     }
@@ -17,12 +19,12 @@ class SurfaceSpacingTest {
     // Moving the icons down from the top edge must not move the bottom one.
     @Test
     fun movingOneSideLeavesTheOther() {
-        val padded = SurfaceSpacing.withDockTopPadding(LauncherPrefs(dockPaddingV = 8), 30)
-        assertEquals(30, padded.dockPaddingV)
+        val padded = SurfaceSpacing.withDockTopPadding(LauncherPrefs(dock = DockPrefs(dockPaddingV = 8)), 30)
+        assertEquals(30, padded.dock.dockPaddingV)
         assertEquals(8, SurfaceSpacing.dockBottomPadding(padded))
 
-        val moved = SurfaceSpacing.withDockSideMargin(padded.copy(dockMargin = 20), 0)
-        assertEquals(0, moved.dockMargin)
+        val moved = SurfaceSpacing.withDockSideMargin(padded.withDock { copy(dockMargin = 20) }, 0)
+        assertEquals(0, moved.dock.dockMargin)
         assertEquals(20, SurfaceSpacing.dockBottomMargin(moved))
         assertEquals(8, SurfaceSpacing.dockBottomPadding(moved))
     }

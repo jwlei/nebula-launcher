@@ -35,7 +35,7 @@ class FirstRunStartTest {
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(started))
         assertEquals(StyleConfig.decode(nebula.styleConfig), styles)
         assertEquals(nebula.drawerBgOpacity, started.drawerBgOpacity)
-        assertEquals(nebula.dockBgStyle, started.dockBgStyle)
+        assertEquals(nebula.dock.dockBgStyle, started.dock.dockBgStyle)
         assertEquals(DockPill.cornerDp(nebula), DockPill.cornerDp(started))
         assertFalse(DrawerExtras.of(started).dock.background)
     }

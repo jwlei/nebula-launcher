@@ -52,7 +52,7 @@ object ColorReset {
         PrefWrite(Pref.drawerScrubberColor, plain.drawerScrubberColor),
         PrefWrite(Pref.drawerAlphabetColor, plain.drawerAlphabetColor),
         PrefWrite(Pref.feedShadeColor, plain.feedShadeColor),
-        PrefWrite(Pref.dockBgOpacity, plain.dockBgOpacity),
+        PrefWrite(Pref.dockBgOpacity, plain.dock.dockBgOpacity),
         PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity),
         PrefWrite(Pref.drawerBgDim, plain.drawerBgDim),
         PrefWrite(Pref.folderGlassBlur, plain.folderGlassBlur),

@@ -4,6 +4,7 @@ import com.jwlei.nebula.Diagnostics
 import com.jwlei.nebula.data.JsonPref
 import com.jwlei.nebula.data.LastRead
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerSort
@@ -72,8 +73,12 @@ data class HomeScreens(
         // gestures for the Gestures page's.
         fun onHome(prefs: LauncherPrefs): LauncherPrefs = when (mode(prefs)) {
             LauncherMode.GRID -> prefs
-            LauncherMode.LIST -> StyleGestures.onHome(prefs, LauncherMode.LIST).copy(dockEnabled = list(prefs).dock)
-            LauncherMode.INDEX -> StyleGestures.onHome(prefs, LauncherMode.INDEX).copy(dockEnabled = false)
+            LauncherMode.LIST -> StyleGestures.onHome(prefs, LauncherMode.LIST).withDock {
+                copy(dockEnabled = list(prefs).dock)
+            }
+            LauncherMode.INDEX -> StyleGestures.onHome(prefs, LauncherMode.INDEX).withDock {
+                copy(dockEnabled = false)
+            }
         }
 
         fun withPreviewsInRow(prefs: LauncherPrefs, inRow: Boolean): LauncherPrefs =

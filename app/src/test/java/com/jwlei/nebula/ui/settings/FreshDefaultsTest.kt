@@ -35,7 +35,7 @@ class FreshDefaultsTest {
         )
         assertEquals(started.styleConfig, fresh.styleConfig)
         assertEquals(started.drawerBgOpacity, fresh.drawerBgOpacity)
-        assertEquals(started.dockBgStyle, fresh.dockBgStyle)
+        assertEquals(started.dock.dockBgStyle, fresh.dock.dockBgStyle)
         assertEquals(started.paletteSource, fresh.paletteSource)
         assertEquals(
             DesktopSearchBarConfig.FRESH.placement,

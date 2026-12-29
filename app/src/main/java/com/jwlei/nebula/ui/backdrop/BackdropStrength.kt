@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.backdrop
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceGroup
@@ -32,7 +33,9 @@ object BackdropStrength {
         SurfaceId.HOME to Held(Pref.homeBgBlur, { it.home.homeBgBlur }) { prefs, to -> prefs.withHome {
             copy(homeBgBlur = to)
         } },
-        SurfaceId.DOCK to Held(Pref.dockBgBlur, { it.dockBgBlur }) { prefs, to -> prefs.copy(dockBgBlur = to) },
+        SurfaceId.DOCK to Held(Pref.dockBgBlur, { it.dock.dockBgBlur }) { prefs, to -> prefs.withDock {
+            copy(dockBgBlur = to)
+        } },
         SurfaceId.FOLDER to
             Held(Pref.folderBgBlur, { it.folderBgBlur }) { prefs, to -> prefs.copy(folderBgBlur = to) },
         SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.popupBgBlur }) { prefs, to -> prefs.copy(popupBgBlur = to) },
@@ -79,7 +82,7 @@ object BackdropStrength {
         // A menu's, as the rest of it is.
         SurfaceId.INDEX_TILE -> prefs.popupBgBlur
         SurfaceId.LETTERS -> prefs.searchBarBgBlur
-        SurfaceId.LIST_PANEL -> prefs.dockBgBlur
+        SurfaceId.LIST_PANEL -> prefs.dock.dockBgBlur
         SurfaceId.LIST_APPS -> prefs.popupBgBlur
         else -> 0
     }

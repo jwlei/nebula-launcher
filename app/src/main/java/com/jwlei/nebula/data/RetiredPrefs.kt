@@ -103,7 +103,7 @@ object RetiredPrefs {
         // the screen's sides, which its own margin now says (DockFrame).
         { p, old ->
             if (old.on("dock_bg_padding") && SurfaceSpacing.of(p, SurfaceId.DOCK).bgMarginSide == null) {
-                SurfaceSpacing.with(p, SurfaceId.DOCK) { it.copy(bgMarginSide = p.dockMargin) }
+                SurfaceSpacing.with(p, SurfaceId.DOCK) { it.copy(bgMarginSide = p.dock.dockMargin) }
             } else {
                 p
             }

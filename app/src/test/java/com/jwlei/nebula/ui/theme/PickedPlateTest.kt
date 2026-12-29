@@ -94,7 +94,7 @@ class PickedPlateTest {
             val config = StyleConfig.decode(prefs.styleConfig)
             val looks = PickedPlate.SURFACES.flatMap { id -> listOf(true, false).map { night -> id to night } }
             for ((id, night) in looks) {
-                val default = if (id == SurfaceId.DOCK) prefs.dockBgOpacity else 1f
+                val default = if (id == SurfaceId.DOCK) prefs.dock.dockBgOpacity else 1f
                 val alpha = MaterialOverrides.worn(config, id).inMode(night).alpha ?: default
                 assertNull(text(id, config, prefs, alpha = alpha, night = night), "$preset, $id, night $night")
             }

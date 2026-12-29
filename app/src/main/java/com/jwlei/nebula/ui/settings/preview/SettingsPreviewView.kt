@@ -839,18 +839,18 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val perPage = com.jwlei.nebula.data.DockRows.perPage(prefs)
         (dockBar as? com.jwlei.nebula.ui.DockGridLayout)?.apply {
-            columns = prefs.dockCount.coerceAtLeast(1)
+            columns = prefs.dock.dockCount.coerceAtLeast(1)
             rows = com.jwlei.nebula.data.DockRows.rows(prefs)
         }
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < perPage) VISIBLE else GONE
         }
         sizeIcons(
-            if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
+            if (prefs.dock.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
         )
         // The dock's own switch alone, as on the real dock, and its colour:
         // the background's text, else the wallpaper's light default.
-        styleLabels(prefs, visible = prefs.dockLabels, onWallpaper = true, context = LabelContext.DOCK)
+        styleLabels(prefs, visible = prefs.dock.dockLabels, onWallpaper = true, context = LabelContext.DOCK)
     }
 
     // Every surface that follows the desktop size draws the desktop's DRAWN
@@ -1519,7 +1519,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // (LauncherActivity.dockFrame), on build and as a bar moves.
     private fun placeDock(bar: View, prefs: LauncherPrefs) {
         val spacing = com.jwlei.nebula.ui.theme.SurfaceSpacing
-        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val bg = prefs.dock.dockBgStyle != DockBgStyle.NONE
         // Nebula: the edges, corners and search bar as the home screen has
         // them (DockShape, BottomChrome).
         val slot = dockBarSlot(prefs)
@@ -1534,8 +1534,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 background = bg,
                 edgeToEdge = edges.toBottom,
                 behindNav = behindNav,
-                side = DockFrame.Room(iconSide + pad(prefs.dockPaddingH, 0), dp(DockFrame.bgSide(prefs))),
-                top = DockFrame.Room(pad(prefs.dockPaddingV, room), DockFrame.ownTop(prefs)?.let { dp(it) }),
+                side = DockFrame.Room(iconSide + pad(prefs.dock.dockPaddingH, 0), dp(DockFrame.bgSide(prefs))),
+                top = DockFrame.Room(pad(prefs.dock.dockPaddingV, room), DockFrame.ownTop(prefs)?.let { dp(it) }),
                 bottom = DockFrame.Room(
                     pad(spacing.dockBottomPadding(prefs), room), DockFrame.ownBottom(prefs)?.let { dp(it) }
                 )
@@ -1584,8 +1584,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     ): Int {
         if (!com.jwlei.nebula.ui.DockShape.screenCornered(prefs, edges, screenCorners())) return 0
         val width = resources.displayMetrics.widthPixels
-        val count = prefs.dockCount.coerceAtLeast(1)
-        val scale = if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
+        val count = prefs.dock.dockCount.coerceAtLeast(1)
+        val scale = if (
+            prefs.dock.dockMatchDesktop
+        ) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
         val slotWidth = (width - 2 * frame.padSide) / count
         val box = IconFitRoom.dockBoxPx((dp(ICON_BASE_DP) * scale).toInt(), slotWidth.coerceAtLeast(1))
         val iconTop = frame.padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
@@ -1712,7 +1714,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         resolved: com.jwlei.nebula.ui.theme.ResolvedSurface,
         edges: com.jwlei.nebula.ui.DockShape.Edges
     ): Drawable? {
-        if (prefs.dockBgStyle == DockBgStyle.NONE) return null
+        if (prefs.dock.dockBgStyle == DockBgStyle.NONE) return null
         val radius = dockRadiusPx(prefs, edges)
         return com.jwlei.nebula.ui.theme.SurfaceShapes.background(
             resolved.surface, com.jwlei.nebula.ui.DockShape.radii(prefs, edges, screenCorners(), radius), radius

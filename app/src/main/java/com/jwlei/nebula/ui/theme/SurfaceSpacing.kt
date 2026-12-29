@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.IndexFill
 import kotlinx.serialization.Serializable
@@ -66,19 +67,19 @@ object SurfaceSpacing {
     // The dock's top padding and side margin are the prefs that set both
     // before; moving one leaves the other where it is.
     fun dockBottomPadding(prefs: LauncherPrefs): Int =
-        (of(prefs, SurfaceId.DOCK).paddingBottom ?: prefs.dockPaddingV).coerceIn(PADDING_MIN, PADDING_MAX)
+        (of(prefs, SurfaceId.DOCK).paddingBottom ?: prefs.dock.dockPaddingV).coerceIn(PADDING_MIN, PADDING_MAX)
 
     fun dockBottomMargin(prefs: LauncherPrefs): Int =
-        (of(prefs, SurfaceId.DOCK).marginBottom ?: prefs.dockMargin).coerceIn(0, MARGIN_MAX)
+        (of(prefs, SurfaceId.DOCK).marginBottom ?: prefs.dock.dockMargin).coerceIn(0, MARGIN_MAX)
 
     fun withDockTopPadding(prefs: LauncherPrefs, dp: Int): LauncherPrefs {
         val bottom = dockBottomPadding(prefs)
-        return with(prefs, SurfaceId.DOCK) { it.copy(paddingBottom = bottom) }.copy(dockPaddingV = dp)
+        return with(prefs, SurfaceId.DOCK) { it.copy(paddingBottom = bottom) }.withDock { copy(dockPaddingV = dp) }
     }
 
     fun withDockSideMargin(prefs: LauncherPrefs, dp: Int): LauncherPrefs {
         val bottom = dockBottomMargin(prefs)
-        return with(prefs, SurfaceId.DOCK) { it.copy(marginBottom = bottom) }.copy(dockMargin = dp)
+        return with(prefs, SurfaceId.DOCK) { it.copy(marginBottom = bottom) }.withDock { copy(dockMargin = dp) }
     }
 
     // Search by index: its sides, the room under it, and between its letters;

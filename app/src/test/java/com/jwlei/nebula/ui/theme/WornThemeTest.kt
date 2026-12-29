@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import java.io.File
 import kotlin.test.Test
@@ -13,7 +14,7 @@ class WornThemeTest {
     private val worn = WornTheme(themes, ThemeNames("My theme"))
 
     private val solid = LauncherPrefs()
-    private val clear = LauncherPrefs(dockBgOpacity = 0.25f)
+    private val clear = LauncherPrefs(dock = DockPrefs(dockBgOpacity = 0.25f))
 
     @Test
     fun theThemeWithTheLookInUseIsNamed() {
@@ -24,7 +25,7 @@ class WornThemeTest {
 
         assertEquals("Day", worn.name(solid))
         assertEquals("Evening", worn.name(clear))
-        assertNull(worn.name(LauncherPrefs(dockBgOpacity = 0.75f)))
+        assertNull(worn.name(LauncherPrefs(dock = DockPrefs(dockBgOpacity = 0.75f))))
     }
 
     // The settings stay as they are through both: only the file tells.

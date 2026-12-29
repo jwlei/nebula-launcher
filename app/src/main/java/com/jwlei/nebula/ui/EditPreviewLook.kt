@@ -190,7 +190,7 @@ object EditPreviewLook {
         val prefs = viewModel.state.value.prefs
         val items = viewModel.dockItems()
         val own = items.firstOrNull { it.id == id } ?: return null
-        val columns = prefs.dockCount.coerceAtLeast(1)
+        val columns = prefs.dock.dockCount.coerceAtLeast(1)
         val perPage = DockRows.perPage(prefs)
         val samples = ItemSamples(context, viewModel)
         val bySlot = items.filter { it.rank / perPage == own.rank / perPage && it.itemType != ItemType.WIDGET }

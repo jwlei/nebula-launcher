@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -14,7 +15,7 @@ class BottomChromeTest {
     @Test
     fun dockWidthFollowsTheCurrentSearchBarAndBackground() {
         // Nebula: room beside the background is its side margin (DockFrame), not a switch.
-        val prefs = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.ROUNDED))
         val inset = SurfaceSpacing.with(prefs, SurfaceId.DOCK) { it.copy(bgMarginSide = 20) }
         val below = BottomChrome.barSlot(DesktopSearchBarConfig.FRESH, dockEnabled = true)
         assertEquals(BarSlot.BELOW_DOCK, below)

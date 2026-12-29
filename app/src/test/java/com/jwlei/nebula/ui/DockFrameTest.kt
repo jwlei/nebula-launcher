@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlin.test.Test
@@ -86,12 +88,12 @@ class DockFrameTest {
     // run edge to edge; with one, the icons take the side margin.
     @Test
     fun theBackgroundRunsEdgeToEdgeUntilSet() {
-        val off = LauncherPrefs(dockMargin = 20)
+        val off = LauncherPrefs(dock = DockPrefs(dockMargin = 20))
         assertEquals(listOf(0, 0), listOf(DockFrame.iconSide(off), DockFrame.bgSide(off)))
         val on = SurfaceSpacing.with(off, SurfaceId.DOCK) { it.copy(bgMarginSide = 20) }
         assertEquals(listOf(20, 20), listOf(DockFrame.iconSide(on), DockFrame.bgSide(on)))
         // And hugs the icons' padding, counted from its 8dp.
-        val padded = on.copy(dockPaddingV = 4)
+        val padded = on.withDock { copy(dockPaddingV = 4) }
         assertEquals(listOf(12, 12), listOf(DockFrame.bgTop(padded), DockFrame.bgBottom(padded)))
     }
 
@@ -99,7 +101,7 @@ class DockFrameTest {
     // icons' bars no longer drag the background.
     @Test
     fun pinningKeepsTheDockAsItWasAndThenApart() {
-        val legacy = LauncherPrefs(dockMargin = 20, dockPaddingV = 4)
+        val legacy = LauncherPrefs(dock = DockPrefs(dockMargin = 20, dockPaddingV = 4))
         val pinned = DockFrame.pin(legacy)
         assertEquals(0, DockFrame.iconSide(pinned))
         assertEquals(listOf(0, 12), listOf(DockFrame.bgSide(pinned), DockFrame.bgTop(pinned)))
@@ -114,10 +116,10 @@ class DockFrameTest {
     // from its settings the same way (DockFrame.of with prefs).
     @Test
     fun theSettingsFrameTheDockInPixels() {
-        val bare = DockFrame.of(LauncherPrefs(dockPaddingH = 6, dockPaddingV = 4), 2f, false, false)
+        val bare = DockFrame.of(LauncherPrefs(dock = DockPrefs(dockPaddingH = 6, dockPaddingV = 4)), 2f, false, false)
         assertEquals(listOf(0, 12, 8, 0), listOf(bare.margin, bare.padSide, bare.padTop, bare.lift))
 
-        val on = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockPaddingV = 4)
+        val on = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockPaddingV = 4))
         val framed = DockFrame.of(on, 2f, false, false)
         // Edge to edge until the background has a margin; 8dp of room over its icons.
         assertEquals(listOf(0, 0, 24), listOf(framed.margin, framed.padSide, framed.padTop))

@@ -891,7 +891,7 @@ class LayoutEditTest {
     fun aBackupRestoresTheLayoutAndSettingsItWasTakenFrom() = runBlocking {
         // A change to each half of what a backup holds.
         graph.repository.setAppOverride(PROBE_APP) { it.copy(customLabel = "layout edit test") }
-        graph.preferences.set(Pref.dockLabels, !prefsBefore.dockLabels)
+        graph.preferences.set(Pref.dockLabels, !prefsBefore.dock.dockLabels)
         assertNotEquals(modelBefore, graph.repository.modelFlow.first())
         assertNotEquals(prefsBefore, graph.preferences.snapshot())
 

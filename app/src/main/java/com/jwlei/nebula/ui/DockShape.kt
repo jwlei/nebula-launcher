@@ -36,8 +36,8 @@ internal object DockShape {
     // bar (sideBySide) or has the bar under it; behind-nav is the stronger
     // of the two, so it wins.
     fun edges(prefs: LauncherPrefs, slot: BarSlot?, sideBySide: Boolean): Edges {
-        val free = !sideBySide && prefs.dockBgStyle != DockBgStyle.NONE && slot != BarSlot.BELOW_DOCK
-        val behindNav = free && prefs.dockBgBehindNav
+        val free = !sideBySide && prefs.dock.dockBgStyle != DockBgStyle.NONE && slot != BarSlot.BELOW_DOCK
+        val behindNav = free && prefs.dock.dockBgBehindNav
         return Edges(behindNav, free && !behindNav && DockFrame.bgSide(prefs) == 0)
     }
 
@@ -51,7 +51,7 @@ internal object DockShape {
     // Behind the navigation bar the dock's bottom corners are the screen's
     // own, unless they are set round (DockPill), as the top ones are.
     fun screenCornered(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners): Boolean =
-        edges.behindNav && corners.hasBottomCorners && !prefs.dockBgPill
+        edges.behindNav && corners.hasBottomCorners && !prefs.dock.dockBgPill
 
     // The rounded dock's Corner radius in dp as a dock with these edges
     // draws it (DockPill.radiusDp): at Full a pill's, unless its bottom

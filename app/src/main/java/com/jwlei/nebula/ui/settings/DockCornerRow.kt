@@ -31,7 +31,7 @@ internal object DockCornerRow {
     fun bottom(viewModel: LauncherViewModel, bgHidden: (LauncherPrefs) -> SettingItem.HiddenBy?): SettingItem =
         SettingItem.Toggle(
             R.string.dock_round_bottom,
-            get = { it.dockBgPill },
+            get = { it.dock.dockBgPill },
             set = { viewModel.setAll(DockPill.bottomWrites(viewModel.state.value.prefs, it)) },
             subtitle = R.string.dock_round_bottom_summary
         ).hiddenWhen { bgHidden(it) ?: needsOn(R.string.dock_bg_behind_nav, !atBottomEdge(it)) }

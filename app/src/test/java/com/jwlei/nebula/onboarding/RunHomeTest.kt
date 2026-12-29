@@ -2,6 +2,7 @@ package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.ContainerType
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
@@ -20,7 +21,9 @@ import kotlin.test.assertEquals
 // inner screen has one of its own, Packed went to the cover screen's.
 class RunHomeTest {
 
-    private val ownWide = ScreenSettings.edited(LauncherPrefs(dockCount = 5, dockPages = 1)) { copy(wide = true) }
+    private val ownWide = ScreenSettings.edited(
+        LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 1))
+    ) { copy(wide = true) }
     private val unfolded = RunHome(isRerun = true, wide = true)
     private val folded = RunHome(isRerun = true, wide = false)
     private val packed = OnboardingChoices.Density.PACKED.writes(DeviceProfile.MEDIUM)
@@ -72,12 +75,12 @@ class RunHomeTest {
         val six = ScreenSettings.edited(ownWide) { withGrid(ScreenKind.WIDE, gridOf(ScreenKind.WIDE).copy(dock = 6)) }
         val after = LauncherPreferences.applied(six, unfolded.writes(roomy, six, behind))
 
-        assertEquals(6, unfolded.shown(after).dockCount)
+        assertEquals(6, unfolded.shown(after).dock.dockCount)
         assertEquals(6, unfolded.layout(six, behind).items.size)
     }
 
     private fun dockItem(rank: Int) =
         LauncherItem(id = "$rank", itemType = ItemType.APP, container = ContainerType.DOCK, rank = rank)
 
-    private fun sizes(prefs: LauncherPrefs) = Triple(prefs.home.gridCols, prefs.home.gridRows, prefs.dockCount)
+    private fun sizes(prefs: LauncherPrefs) = Triple(prefs.home.gridCols, prefs.home.gridRows, prefs.dock.dockCount)
 }

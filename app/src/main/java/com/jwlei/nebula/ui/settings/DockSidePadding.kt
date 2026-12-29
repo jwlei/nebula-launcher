@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
@@ -15,22 +16,24 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 internal object DockSidePadding {
 
     fun of(prefs: LauncherPrefs): Int {
-        val margin = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else DockFrame.iconSide(prefs)
-        return margin + prefs.dockPaddingH.coerceAtLeast(0)
+        val margin = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) 0 else DockFrame.iconSide(prefs)
+        return margin + prefs.dock.dockPaddingH.coerceAtLeast(0)
     }
 
     // The bottom margin, which is dockMargin's too until it is set, is
     // written down first (withDockSideMargin), and the background's own side
     // never came from it, so only the icons move.
     fun with(prefs: LauncherPrefs, dp: Int): LauncherPrefs =
-        SurfaceSpacing.withDockSideMargin(prefs, 0).copy(dockPaddingH = dp)
+        SurfaceSpacing.withDockSideMargin(prefs, 0).withDock { copy(dockPaddingH = dp) }
 
     // For the row's reset and its Undo, which go by the two values: a margin
     // that waits for a background doesn't outlast a reset, and an Undo
     // brings it back.
     fun differs(a: LauncherPrefs, b: LauncherPrefs): Boolean =
-        a.dockPaddingH != b.dockPaddingH || DockFrame.iconSide(a) != DockFrame.iconSide(b)
+        a.dock.dockPaddingH != b.dock.dockPaddingH || DockFrame.iconSide(a) != DockFrame.iconSide(b)
 
     fun copied(from: LauncherPrefs, onto: LauncherPrefs): LauncherPrefs =
-        SurfaceSpacing.withDockSideMargin(onto, DockFrame.iconSide(from)).copy(dockPaddingH = from.dockPaddingH)
+        SurfaceSpacing.withDockSideMargin(onto, DockFrame.iconSide(from)).withDock {
+            copy(dockPaddingH = from.dock.dockPaddingH)
+        }
 }

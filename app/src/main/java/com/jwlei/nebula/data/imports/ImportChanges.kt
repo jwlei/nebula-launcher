@@ -31,7 +31,7 @@ internal object ImportChanges {
                 now, { it.home.gridCols }, { it.home.gridRows }, { it.home.subgrid }
             ),
             ImportChange.DOCK to was.differs(
-                now, LauncherPrefs::dockCount, LauncherPrefs::dockPages, LauncherPrefs::dockEnabled
+                now, { it.dock.dockCount }, { it.dock.dockPages }, { it.dock.dockEnabled }
             ),
             ImportChange.DRAWER_GRID to was.differs(
                 now, LauncherPrefs::drawerColumns, LauncherPrefs::drawerRows,
@@ -48,12 +48,12 @@ internal object ImportChanges {
             // the home screen's.
             ImportChange.ICON_SIZES to was.differs(
                 now, LauncherPrefs::iconScale, LauncherPrefs::iconNormalization,
-                { if (it.dockMatchDesktop) it.iconScale else it.dockIconScale },
+                { if (it.dock.dockMatchDesktop) it.iconScale else it.dock.dockIconScale },
                 { if (it.drawerMatchDesktop) it.iconScale else it.drawerIconScale },
                 { if (it.folderMatchDesktop) it.iconScale else it.folderIconScale }
             ),
             ImportChange.LABELS to was.differs(
-                now, LauncherPrefs::showLabels, LauncherPrefs::dockLabels,
+                now, LauncherPrefs::showLabels, { it.dock.dockLabels },
                 LauncherPrefs::drawerLabels, LauncherPrefs::folderLabels
             ),
             ImportChange.ICON_PACK to was.differs(now, LauncherPrefs::iconPack),

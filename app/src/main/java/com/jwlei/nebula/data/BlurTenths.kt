@@ -29,7 +29,6 @@ object BlurTenths {
     fun fromPercent(prefs: LauncherPrefs): LauncherPrefs = prefs
         .copy(
             drawerBgBlur = fromPercent(prefs.drawerBgBlur),
-            dockBgBlur = fromPercent(prefs.dockBgBlur),
             folderBgBlur = fromPercent(prefs.folderBgBlur),
             popupBgBlur = fromPercent(prefs.popupBgBlur),
             searchBarBgBlur = fromPercent(prefs.searchBarBgBlur),
@@ -38,6 +37,7 @@ object BlurTenths {
             feedBgBlur = fromPercent(prefs.feedBgBlur)
         )
         .withHome { copy(homeBgBlur = fromPercent(prefs.home.homeBgBlur)) }
+        .withDock { copy(dockBgBlur = fromPercent(prefs.dock.dockBgBlur)) }
 
     // A new install has none to convert and is only marked.
     fun convert(values: Preferences): Preferences = values.toMutablePreferences().apply {

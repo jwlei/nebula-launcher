@@ -311,7 +311,7 @@ class DrawerController(
     private val moves = DrawerMoves(
         binding.drawerSheet, binding.drawerSearchRow, binding.drawerListContainer,
         DrawerGround(binding.drawerSheet, binding.dockBar, { sheetCorners.screenBottom }) {
-            viewModel.state.value.prefs.dockBgStyle != DockBgStyle.NONE
+            viewModel.state.value.prefs.dock.dockBgStyle != DockBgStyle.NONE
         },
         DrawerRun { drawFrame(progress) }
     )

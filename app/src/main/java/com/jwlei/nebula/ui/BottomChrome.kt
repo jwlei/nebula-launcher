@@ -29,8 +29,8 @@ internal object BottomChrome {
     fun edgeToEdge(prefs: LauncherPrefs, slot: BarSlot?, sideBySide: Boolean = false): Boolean {
         val bottomRow = !sideBySide && slot != BarSlot.BELOW_DOCK
         // Nebula: no room beside the background is its side margin at 0 (DockFrame).
-        val toEdges = prefs.dockBgBehindNav || DockFrame.bgSide(prefs) == 0
-        return bottomRow && prefs.dockBgStyle != DockBgStyle.NONE && toEdges
+        val toEdges = prefs.dock.dockBgBehindNav || DockFrame.bgSide(prefs) == 0
+        return bottomRow && prefs.dock.dockBgStyle != DockBgStyle.NONE && toEdges
     }
 
     class Spec(

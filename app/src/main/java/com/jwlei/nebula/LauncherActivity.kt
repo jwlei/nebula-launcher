@@ -1900,7 +1900,7 @@ class LauncherActivity :
         IconDoubleTap.cancelPending()
         com.jwlei.nebula.widget.WidgetTapHold.cancelPending()
         homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage)
-        if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
+        if (!viewModel.state.value.prefs.dock.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
         if (::feed.isInitialized) feed.setInFront(false)
         runCatching { unregisterReceiver(dateChangeReceiver) }
@@ -2457,7 +2457,7 @@ class LauncherActivity :
 
     private fun onDockTouchDown(ev: MotionEvent) {
         val prefs = viewModel.state.value.prefs
-        val paged = prefs.dockEnabled && prefs.dockPages > 1 && binding.dockBar.isShown
+        val paged = prefs.dock.dockEnabled && prefs.dock.dockPages > 1 && binding.dockBar.isShown
         val inDock = paged && ev.y >= binding.dockBar.top && ev.y <= binding.dockBar.bottom
         // A drag across a paged dock turns its page; the home swipe
         // left/right bindings fired on the same lift and opened their apps
@@ -2496,8 +2496,8 @@ class LauncherActivity :
 
     private val dockPageDragHost = object : com.jwlei.nebula.ui.DockPageDrag.Host {
         override val dockPage: Int get() = this@LauncherActivity.dockPage
-        override val dockPages: Int get() = viewModel.state.value.prefs.dockPages
-        override val dockWraps: Boolean get() = viewModel.state.value.prefs.dockInfiniteScroll
+        override val dockPages: Int get() = viewModel.state.value.prefs.dock.dockPages
+        override val dockWraps: Boolean get() = viewModel.state.value.prefs.dock.dockInfiniteScroll
         override val settleMs: Long get() = Animations.duration(viewModel.state.value.prefs, DOCK_SLIDE_MS)
         override val touchSlop: Int get() = android.view.ViewConfiguration.get(this@LauncherActivity).scaledTouchSlop
         override val flingVelocity: Float
@@ -2514,7 +2514,7 @@ class LauncherActivity :
         }
 
         override fun landed(page: Int) {
-            if (viewModel.state.value.prefs.dockRememberPosition) viewModel.persistDockPage(page)
+            if (viewModel.state.value.prefs.dock.dockRememberPosition) viewModel.persistDockPage(page)
             // Nebula: the page a turn lands on, read out for a screen reader.
             com.jwlei.nebula.ui.DockPageSpeech.announce(binding.dockBar, page, dockPages)
         }
@@ -3170,9 +3170,9 @@ class LauncherActivity :
     private fun showMainDockPage(animate: Boolean) {
         if (dockPage == 0) return
         val state = viewModel.state.value
-        val direction = com.jwlei.nebula.ui.DockPages.direction(dockPage, 0, state.prefs.dockPages)
+        val direction = com.jwlei.nebula.ui.DockPages.direction(dockPage, 0, state.prefs.dock.dockPages)
         dockPage = 0
-        if (state.prefs.dockRememberPosition) viewModel.persistDockPage(0)
+        if (state.prefs.dock.dockRememberPosition) viewModel.persistDockPage(0)
         // Not yet bindable: the emission that flips iconsReady renders page 0.
         if (state.iconsReady) renderDock(state, slide = if (animate) direction else 0)
     }
@@ -3566,16 +3566,16 @@ class LauncherActivity :
         if (!force && renderedDock == key) return
         renderedDock = key
         val prefs = state.prefs
-        dockSlide.beforeRebuild(slide, prefs.dockEnabled)
+        dockSlide.beforeRebuild(slide, prefs.dock.dockEnabled)
         val leaving = if (dockSlides(slide, prefs)) dockSlide.capture() else null
         binding.dockBar.removeAllViews()
-        if (!prefs.dockEnabled) {
+        if (!prefs.dock.dockEnabled) {
             applyDockChrome(prefs)
             return
         }
 
         // Fewer pages than the one showing: back to the main page.
-        if (dockPage >= prefs.dockPages) dockPage = 0
+        if (dockPage >= prefs.dock.dockPages) dockPage = 0
         // Nebula: each item on the cells it is drawn on, a widget's several
         // (DockSpans), bottom one first (DockLayers). An icon is in its slot;
         // a widget is on a layer over the slots, as is an icon whose slot has
@@ -3586,11 +3586,11 @@ class LauncherActivity :
         val underWidget = com.jwlei.nebula.data.DockLayers.covered(dockBlocks, dockGrid)
         // Nebula: a page of dockRows rows (DockRows), drawn by DockGridLayout.
         val perPage = com.jwlei.nebula.data.DockRows.perPage(prefs)
-        binding.dockBar.columns = prefs.dockCount.coerceAtLeast(1)
+        binding.dockBar.columns = prefs.dock.dockCount.coerceAtLeast(1)
         binding.dockBar.rows = com.jwlei.nebula.data.DockRows.rows(prefs)
         val rankBase = dockPage * perPage
         // Divide the usable width evenly, rounding down to fit the narrowest slot.
-        dockSlotWidthPx = dockContentWidth(prefs) / prefs.dockCount.coerceAtLeast(1)
+        dockSlotWidthPx = dockContentWidth(prefs) / prefs.dock.dockCount.coerceAtLeast(1)
         drawnDockIconBox = dockIconBoxPx(prefs)
         // Every slot is as tall as an icon column with its label at full
         // length, whether it holds an icon or not, so every dock page is the
@@ -3714,7 +3714,7 @@ class LauncherActivity :
         val box = dockIconBoxPx(prefs)
         probe.icon.updateLayoutParams { width = box; height = box }
         probe.root.setPadding(0, dp(DOCK_ITEM_PADDING_V_DP), 0, dp(DOCK_ITEM_PADDING_V_DP))
-        if (prefs.dockLabels) {
+        if (prefs.dock.dockLabels) {
             LabelStyler.apply(
                 probe.label, prefs, onWallpaper = true,
                 context = com.jwlei.nebula.ui.LabelContext.DOCK
@@ -3797,11 +3797,11 @@ class LauncherActivity :
     // A phone (not a tablet) on its side with a dock: the dock and a search
     // bar share one row, when the dock's icons fit beside a usable bar.
     private fun phoneSideBySide(prefs: LauncherPrefs): Boolean =
-        isLandscape && !com.jwlei.nebula.data.DeviceProfile.isWide(this) && prefs.dockEnabled
+        isLandscape && !com.jwlei.nebula.data.DeviceProfile.isWide(this) && prefs.dock.dockEnabled
 
     // The dock's icon box before any slot squeezes it.
     private fun dockBoxPx(prefs: LauncherPrefs): Int =
-        (dp(ICON_BASE_DP) * if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale).toInt()
+        (dp(ICON_BASE_DP) * if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale).toInt()
 
     // A dock slot's width: roomy, about a portrait dock's spacing, or as
     // tight as an icon (and its label) still reads at.
@@ -3825,7 +3825,7 @@ class LauncherActivity :
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right -
             dp(SIDE_BY_SIDE_GAP_DP) * SIDE_BY_SIDE_GAPS
         val padding = 2 * dockFrame(prefs, edgeToEdge = false, behindNav = false).padSide
-        val count = prefs.dockCount.coerceAtLeast(1)
+        val count = prefs.dock.dockCount.coerceAtLeast(1)
         val slot = ((available - dp(SHARED_BAR_MIN_DP) - padding) / count)
             .coerceAtMost(dockSlotPx(prefs, tight = false))
         if (slot < dockSlotPx(prefs, tight = true)) return null
@@ -3842,8 +3842,8 @@ class LauncherActivity :
         if (com.jwlei.nebula.data.DeviceProfile.isWide(this)) return cap
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right
         val padding = 2 * dockFrame(prefs, edgeToEdge = false, behindNav = false).padSide
-        val roomy = prefs.dockCount * dockSlotPx(prefs, tight = false) + padding
-        val tight = prefs.dockCount * dockSlotPx(prefs, tight = true) + padding
+        val roomy = prefs.dock.dockCount * dockSlotPx(prefs, tight = false) + padding
+        val tight = prefs.dock.dockCount * dockSlotPx(prefs, tight = true) + padding
         return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
     }
 
@@ -3859,7 +3859,7 @@ class LauncherActivity :
     // a settings change. The laid-out dock still has the old width then.
     private fun dockContentWidth(prefs: LauncherPrefs): Int {
         val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, bar), prefs.dockEnabled)
+        val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, bar), prefs.dock.dockEnabled)
         val share = slot != null && slot != BarSlot.TOP && phoneSideBySide(prefs)
         val shared = if (share) sharedRowPx(prefs) else null
         // Nebula: the edges and the frame applyDockChrome gives it (DockShape, DockFrame).
@@ -3881,10 +3881,10 @@ class LauncherActivity :
     // box never outgrows its slot - a seven-icon dock hands out slots narrower
     // than the 48dp base, and an oversized icon used to be clipped to them.
     override fun dockIconBoxPx(prefs: LauncherPrefs): Int {
-        val box = if (prefs.dockMatchDesktop) {
+        val box = if (prefs.dock.dockMatchDesktop) {
             desktopDrawnIconBoxPx(prefs)
         } else {
-            (dp(ICON_BASE_DP) * prefs.dockIconScale).toInt()
+            (dp(ICON_BASE_DP) * prefs.dock.dockIconScale).toInt()
         }
         return IconFitRoom.dockBoxPx(box, dockSlotWidthPx)
     }
@@ -3961,17 +3961,17 @@ class LauncherActivity :
 
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
-            prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
-            prefs.dockBgPill, prefs.dockMargin,
-            prefs.dockOverlay, com.jwlei.nebula.ui.EdgeShade.of(prefs),
+            prefs.dock.dockEnabled, prefs.dock.dockBgStyle, prefs.dock.dockBgOpacity, prefs.dock.dockBgRadius,
+            prefs.dock.dockBgPill, prefs.dock.dockMargin,
+            prefs.dock.dockOverlay, com.jwlei.nebula.ui.EdgeShade.of(prefs),
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
             // Nebula: a restored bar widget waiting for its app is tried again as apps come.
             viewModel.state.value.iconGeneration.takeIf { widgets.searchBarWidgetWaits } ?: 0,
-            prefs.dockPaddingH, prefs.dockPaddingV,
-            prefs.dockBgBehindNav,
+            prefs.dock.dockPaddingH, prefs.dock.dockPaddingV,
+            prefs.dock.dockBgBehindNav,
             // What a landscape dock's width is worked out from.
-            prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
+            prefs.dock.dockCount, prefs.iconScale, prefs.dock.dockIconScale, prefs.dock.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.home.pageIndicatorStyle != IndicatorStyle.NONE, prefs.home.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
@@ -3982,7 +3982,7 @@ class LauncherActivity :
         appliedDockChrome = key
 
         binding.dockBar.visibility =
-            if (prefs.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
+            if (prefs.dock.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
         syncSwipeArrow(prefs)
         val shade = com.jwlei.nebula.ui.EdgeShade.of(prefs)
         binding.scrimTop.visibility = if (shade.top) View.VISIBLE else View.GONE
@@ -3993,7 +3993,7 @@ class LauncherActivity :
         // the dock does. WIDGET has no slot: the bar is a piece of a home
         // screen page then (BarPiece).
         val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dockEnabled)
+        val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dock.dockEnabled)
         val topBar = if (slot == BarSlot.TOP) {
             BottomChrome.topBar(resources.displayMetrics.density, systemInsets.top)
         } else {
@@ -4038,7 +4038,7 @@ class LauncherActivity :
         // the top ones are. Its top corners keep the Corner radius, square
         // at 0.
         val screenCornered = com.jwlei.nebula.ui.DockShape.screenCornered(prefs, edges, screenCorners)
-        val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+        val dockRadius = if (prefs.dock.dockBgStyle == DockBgStyle.ROUNDED) {
             dp(com.jwlei.nebula.ui.DockShape.radiusDp(prefs, edges)).toFloat()
         } else {
             0f
@@ -4071,14 +4071,14 @@ class LauncherActivity :
                 density = density,
                 landscape = isLandscape,
                 navInset = systemInsets.bottom,
-                dockEnabled = prefs.dockEnabled,
-                dockOverlay = prefs.dockOverlay,
+                dockEnabled = prefs.dock.dockEnabled,
+                dockOverlay = prefs.dock.dockOverlay,
                 dockBehindNav = dockBehindNav,
                 dockFullBleed = dockFullBleed,
                 dockMargin = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.dockBottomMargin(prefs)),
                 dockHeight = dockHeightPx.takeIf { it > 0 } ?: dp(72),
                 dockIconInset = binding.dockBar.paddingTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
-                dockBare = prefs.dockBgStyle == DockBgStyle.NONE,
+                dockBare = prefs.dock.dockBgStyle == DockBgStyle.NONE,
                 slot = slot,
                 arrowWanted = arrowWanted,
                 arrowHeight = arrow?.intrinsicHeight ?: 0,
@@ -4187,7 +4187,7 @@ class LauncherActivity :
         // radius on their side; its top ones are the Background radius the
         // user set. Where the phone reports none, a square bottom as before.
         val dockRadii = com.jwlei.nebula.ui.DockShape.radii(prefs, edges, screenCorners, dockRadius)
-        binding.dockBar.background = when (prefs.dockBgStyle) {
+        binding.dockBar.background = when (prefs.dock.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
                 com.jwlei.nebula.ui.theme.SurfaceShapes.background(
@@ -4206,7 +4206,9 @@ class LauncherActivity :
         com.jwlei.nebula.ui.theme.SurfaceBorder
             .apply(binding.dockBar, resolvedDock.outline, resources.displayMetrics.density)
         // A moving page is held inside the background, corners and all.
-        binding.dockBar.corners = if (prefs.dockBgStyle == DockBgStyle.NONE) FloatArray(dockRadii.size) else dockRadii
+        binding.dockBar.corners = if (
+            prefs.dock.dockBgStyle == DockBgStyle.NONE
+        ) FloatArray(dockRadii.size) else dockRadii
     }
 
     // Extra top padding that keeps the end icons clear of a behind-nav dock's
@@ -4217,7 +4219,7 @@ class LauncherActivity :
         return com.jwlei.nebula.ui.DockShape.cornerRoomPx(
             topRadius,
             com.jwlei.nebula.ui.DockShape.Row(
-                width, padLeft, padRight, prefs.dockCount, dockIconBoxPx(prefs), iconTop
+                width, padLeft, padRight, prefs.dock.dockCount, dockIconBoxPx(prefs), iconTop
             )
         )
     }
@@ -4634,7 +4636,7 @@ class LauncherActivity :
     // when home is re-entered (onNewIntent/onResume).
     private fun maybeAutoCloseDock() {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.dockEnabled || !prefs.dockOverlay || !prefs.dockAutoClose) return
+        if (!prefs.dock.dockEnabled || !prefs.dock.dockOverlay || !prefs.dock.dockAutoClose) return
         dockAutoClosed = true
         binding.dockBar.visibility = View.GONE
         syncSwipeArrow(prefs)
@@ -4643,7 +4645,7 @@ class LauncherActivity :
     private fun reopenDockIfAutoClosed() {
         if (!dockAutoClosed) return
         dockAutoClosed = false
-        if (viewModel.state.value.prefs.dockEnabled && !dockToggledOff) {
+        if (viewModel.state.value.prefs.dock.dockEnabled && !dockToggledOff) {
             binding.dockBar.visibility = View.VISIBLE
         }
         syncSwipeArrow(viewModel.state.value.prefs)
@@ -4652,7 +4654,7 @@ class LauncherActivity :
     // TOGGLE_DOCK action: transient visibility flip, mirroring the overlay
     // auto-close behavior (reserved margins stay, so no workspace relayout).
     private fun toggleDock() {
-        if (!viewModel.state.value.prefs.dockEnabled) return
+        if (!viewModel.state.value.prefs.dock.dockEnabled) return
         dockToggledOff = !dockToggledOff
         binding.dockBar.visibility =
             if (dockToggledOff || dockAutoClosed) View.GONE else View.VISIBLE
@@ -4662,7 +4664,7 @@ class LauncherActivity :
     // The swipe indicator belongs to a swipe up that opens the drawer, and
     // points at the dock: it is only wanted with both.
     private fun swipeArrowWanted(prefs: LauncherPrefs): Boolean =
-        prefs.drawerSwipeIndicator && prefs.dockEnabled &&
+        prefs.drawerSwipeIndicator && prefs.dock.dockEnabled &&
             GestureDefaults.swipeUpOpensDrawer(prefs.gestureBindings)
 
     // It hides and comes back with the dock (auto-close, the dock toggle),
@@ -7995,7 +7997,7 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         val override = viewModel.overrideFor(item)
         val inDock = item.container == ContainerType.DOCK
-        val labelsOn = if (inDock) prefs.dockLabels else prefs.showLabels
+        val labelsOn = if (inDock) prefs.dock.dockLabels else prefs.showLabels
         // An item's own Hide label (a folder's, or an app or shortcut's
         // Edit) hides the text, not its place: on the home screen the label
         // is laid out unseen, so the icon stays level with its row (#630).
@@ -8534,7 +8536,7 @@ class LauncherActivity :
         // is up. A pixel of growth is dropped, so the swap settles on the
         // smaller icon and the dock is never the row that looks a size up.
         val grew = dockIconBoxPx(state.prefs) - drawnDockIconBox
-        if (state.prefs.dockMatchDesktop && (grew < 0 || grew > 1)) renderDock(state)
+        if (state.prefs.dock.dockMatchDesktop && (grew < 0 || grew > 1)) renderDock(state)
         if (::drawer.isInitialized) drawer.onDesktopRoomChanged()
     }
 

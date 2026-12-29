@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.view.View
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerSearchShow
 import com.jwlei.nebula.ui.IndexTileStyle
@@ -106,8 +107,8 @@ class SheetPreview private constructor(
         // picked for it would have nothing to show on. The home search bar
         // only for the general style, which other bars follow too.
         internal fun shownFor(prefs: LauncherPrefs, surface: SurfaceId, general: Boolean): LauncherPrefs = when {
-            surface == SurfaceId.DOCK && prefs.dockBgStyle == DockBgStyle.NONE ->
-                prefs.copy(dockBgStyle = DockBgStyle.ROUNDED)
+            surface == SurfaceId.DOCK && prefs.dock.dockBgStyle == DockBgStyle.NONE ->
+                prefs.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }
             surface == SurfaceId.SEARCH_BAR && general -> SearchBarPrefs.withDesktopBar(prefs) { bar ->
                 bar.copy(
                     placement = bar.place.name,

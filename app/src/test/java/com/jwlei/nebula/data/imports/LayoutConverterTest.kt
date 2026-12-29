@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.ContainerType
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DockSpans
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
@@ -64,7 +65,7 @@ class LayoutConverterTest {
         assertEquals(4, result.pageCount)
         assertEquals(4, result.prefs.home.gridCols)
         assertEquals(5, result.prefs.home.gridRows)
-        assertEquals(4, result.prefs.dockCount)
+        assertEquals(4, result.prefs.dock.dockCount)
         assertFalse(result.prefs.home.subgrid)
     }
 
@@ -214,13 +215,13 @@ class LayoutConverterTest {
                 docked(4, "com.d/.D", x = 4f)
             ),
             ForeignGrid(dockSlots = 5),
-            LauncherPrefs(dockEnabled = false)
+            LauncherPrefs(dock = DockPrefs(dockEnabled = false))
         )
         val ranks = result.items.associate { it.packageName to it.rank }
         assertEquals(mapOf("com.a" to 0, "com.b" to 4, "com.c" to 7, "com.d" to 3), ranks)
         assertTrue(result.items.all { it.container == ContainerType.DOCK })
-        assertEquals(2, result.prefs.dockPages)
-        assertTrue(result.prefs.dockEnabled)
+        assertEquals(2, result.prefs.dock.dockPages)
+        assertTrue(result.prefs.dock.dockEnabled)
         assertEquals(0, result.skipped)
     }
 
@@ -254,7 +255,7 @@ class LayoutConverterTest {
             5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 4f, spanX = 3f, widgetProvider = "com.w/com.w.P"
         )
         val result = convert(listOf(widget), ForeignGrid(dockSlots = 5))
-        assertEquals(7, result.prefs.dockCount)
+        assertEquals(7, result.prefs.dock.dockCount)
         assertEquals(4 to 3, result.items.single().let { it.rank to it.spanX })
     }
 
@@ -308,7 +309,7 @@ class LayoutConverterTest {
     @Test
     fun dockGrowsForASlotPastItsStatedCount() {
         val result = convert(listOf(docked(1, "com.a/.A", x = 6f)), ForeignGrid(dockSlots = 5))
-        assertEquals(7, result.prefs.dockCount)
+        assertEquals(7, result.prefs.dock.dockCount)
         assertEquals(6, result.items.single().rank)
     }
 

@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -9,7 +11,12 @@ import kotlin.test.assertEquals
 class OwnIconSizePagesTest {
 
     private val following = LauncherPrefs(
-        dockEnabled = true, dockMatchDesktop = true, drawerMatchDesktop = true, folderMatchDesktop = true
+        dock = DockPrefs(
+            dockEnabled = true,
+            dockMatchDesktop = true
+        ),
+        drawerMatchDesktop = true,
+        folderMatchDesktop = true
     )
 
     @Test
@@ -19,7 +26,9 @@ class OwnIconSizePagesTest {
 
     @Test
     fun eachWithASizeOfItsOwnIsNamed() {
-        val own = following.copy(dockMatchDesktop = false, drawerMatchDesktop = false, folderMatchDesktop = false)
+        val own = following
+            .copy(drawerMatchDesktop = false, folderMatchDesktop = false)
+            .withDock { copy(dockMatchDesktop = false) }
 
         assertEquals(
             listOf(R.string.settings_section_dock, R.string.settings_section_drawer, R.string.settings_section_folders),
@@ -29,6 +38,8 @@ class OwnIconSizePagesTest {
 
     @Test
     fun aDockThatIsOffIsNotNamed() {
-        assertEquals(emptyList(), ownIconSizePages(following.copy(dockEnabled = false, dockMatchDesktop = false)))
+        assertEquals(emptyList(), ownIconSizePages(following.withDock {
+            copy(dockEnabled = false, dockMatchDesktop = false)
+        }))
     }
 }

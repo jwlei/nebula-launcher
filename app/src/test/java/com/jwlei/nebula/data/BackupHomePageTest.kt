@@ -25,7 +25,7 @@ class BackupHomePageTest {
             app("first"), app("home", page = 1, x = 3), app("low", ContainerType.DOCK, rank = 1),
             app("high", ContainerType.DOCK, rank = 6), app("next", ContainerType.DOCK, rank = 11)
         )
-        val prefs = LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 2)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 2, dockPages = 2))
         val model = LauncherModel(items = items, pageCount = 2, defaultPage = 1)
         val page = BackupHomePage.of(Setup(model, prefs), emptySet())
         assertEquals(listOf("home"), page.tiles.map { it.item.id })

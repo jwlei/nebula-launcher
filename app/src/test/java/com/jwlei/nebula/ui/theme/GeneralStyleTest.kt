@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import kotlin.test.Test
@@ -61,7 +62,7 @@ class GeneralStyleTest {
     @Test
     fun theGeneralBlurTakesOverWhileASurfaceFollowsIt() {
         val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, SurfaceStyle(blur = 0))
-        val prefs = LauncherPrefs(dockBgBlur = 300, styleConfig = config.encode())
+        val prefs = LauncherPrefs(dock = DockPrefs(dockBgBlur = 300), styleConfig = config.encode())
 
         // Off in the general style means off, whatever the dock's own says.
         assertEquals(0, BackdropStrength.of(prefs, SurfaceId.DOCK))
@@ -73,7 +74,7 @@ class GeneralStyleTest {
     @Test
     fun aGeneralStyleWithoutABlurLeavesTheSurfacesOwn() {
         val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)
-        val prefs = LauncherPrefs(dockBgBlur = 300, styleConfig = config.encode())
+        val prefs = LauncherPrefs(dock = DockPrefs(dockBgBlur = 300), styleConfig = config.encode())
 
         assertEquals(300, BackdropStrength.of(prefs, SurfaceId.DOCK))
     }
@@ -95,7 +96,7 @@ class GeneralStyleTest {
     fun aBlurBeingPickedShowsWhereverTheSurfaceTakesItFrom() {
         val general = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue.copy(blur = 200))
         listOf(general, general.withOwn(SurfaceId.DOCK, true)).forEach { config ->
-            val prefs = LauncherPrefs(dockBgBlur = 300, styleConfig = config.encode())
+            val prefs = LauncherPrefs(dock = DockPrefs(dockBgBlur = 300), styleConfig = config.encode())
             listOf(0, 50).forEach {
                 assertEquals(it, BackdropStrength.of(BackdropStrength.shown(prefs, SurfaceId.DOCK, it), SurfaceId.DOCK))
             }

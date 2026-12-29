@@ -49,7 +49,7 @@ internal class EachPageRows(private val context: Context, private val actions: S
             ),
             Page(
                 R.string.settings_section_dock, R.drawable.ic_settings_dock, R.string.dock_labels,
-                { it.dockLabels }, { percent(it.dockIconScale).takeUnless { _ -> it.dockMatchDesktop } }
+                { it.dock.dockLabels }, { percent(it.dock.dockIconScale).takeUnless { _ -> it.dock.dockMatchDesktop } }
             ),
             Page(
                 R.string.settings_section_drawer, R.drawable.ic_settings_drawer, R.string.drawer_labels,

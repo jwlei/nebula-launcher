@@ -123,7 +123,7 @@ class ScreenLayoutRows(
             ) { copy(rows = it) },
             bar(
                 titles.dock, GridLimits.DOCK, GridLimits.DOCK_BIG, DOCK_MIN,
-                { grid(it).dock ?: it.dockCount }
+                { grid(it).dock ?: it.dock.dockCount }
             ) { copy(dock = it) },
             SettingItem.Row(
                 titles.restart,

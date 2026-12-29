@@ -2,11 +2,13 @@ package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.ContainerType
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -17,7 +19,9 @@ class DensityTest {
         for (profile in listOf(DeviceProfile.PHONE, DeviceProfile.MEDIUM, DeviceProfile.EXPANDED)) {
             for (density in OnboardingChoices.Density.entries) {
                 val prefs = LauncherPreferences.applied(LauncherPrefs(), density.writes(profile))
-                assertEquals(minOf(prefs.home.gridCols, profile.dockCount), prefs.dockCount, "$density on $profile")
+                assertEquals(
+                    minOf(prefs.home.gridCols, profile.dockCount), prefs.dock.dockCount, "$density on $profile"
+                )
                 assertEquals(prefs.home.gridCols, prefs.drawerColumns, "$density on $profile")
                 assertEquals(density, OnboardingChoices.Density.of(prefs, profile))
             }
@@ -30,10 +34,10 @@ class DensityTest {
         val prefs = LauncherPreferences.applied(LauncherPrefs(), writes)
         assertEquals(4, prefs.home.gridCols)
         assertEquals(5, prefs.home.gridRows)
-        assertEquals(4, prefs.dockCount)
+        assertEquals(4, prefs.dock.dockCount)
         assertEquals(4, prefs.drawerColumns)
         assertEquals(1.25f, prefs.iconScale, 0.001f)
-        assertEquals(1.25f, prefs.dockIconScale, 0.001f)
+        assertEquals(1.25f, prefs.dock.dockIconScale, 0.001f)
     }
 
     // Quick start again, over a dock of five: the fifth went at a tap on Roomy.
@@ -45,11 +49,11 @@ class DensityTest {
             }
         )
         val roomy = OnboardingChoices.Density.ROOMY.writes(DeviceProfile.PHONE)
-        val prefs = LauncherPrefs(dockCount = 5, dockPages = 1)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 1))
         val after = LauncherPreferences.applied(prefs, OnboardingChoices.keepingDock(roomy, model, prefs))
 
-        assertEquals(5, after.dockCount)
-        assertEquals(LauncherPreferences.applied(prefs, roomy), after.copy(dockCount = 4))
+        assertEquals(5, after.dock.dockCount)
+        assertEquals(LauncherPreferences.applied(prefs, roomy), after.withDock { copy(dockCount = 4) })
     }
 
     @Test
@@ -68,7 +72,7 @@ class DensityTest {
         val packed = OnboardingChoices.Density.PACKED.writes(DeviceProfile.PHONE)
         val prefs = LauncherPreferences.applied(LauncherPrefs(), packed)
         assertEquals(6, prefs.home.gridCols)
-        assertEquals(5, prefs.dockCount)
+        assertEquals(5, prefs.dock.dockCount)
         assertEquals(1.25f * 4 / 6, prefs.iconScale, 0.001f)
     }
 }

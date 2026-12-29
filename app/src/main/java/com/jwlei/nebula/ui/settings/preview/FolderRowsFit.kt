@@ -118,7 +118,7 @@ internal class FolderRowsFit(private val context: Context) {
             window = now.bounds.height()
             bars = insets.top to insets.bottom
         }
-        val dock = FolderGridRoom.lastDock?.takeIf { folder.overDock && folder.prefs.dockEnabled }
+        val dock = FolderGridRoom.lastDock?.takeIf { folder.overDock && folder.prefs.dock.dockEnabled }
         return FolderGridRoom.Screen(
             metrics.heightPixels, metrics.widthPixels <= metrics.heightPixels,
             window, bars.first, bars.second, dock?.let { window - it }

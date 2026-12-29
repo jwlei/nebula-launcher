@@ -147,7 +147,9 @@ class ScreenLayoutsTest {
         val plain = LauncherPrefs()
 
         val wide = ScreenLayouts.onScreen(set, ScreenKind.WIDE.key)
-        assertEquals(listOf(8, plain.home.gridRows, 7), listOf(wide.home.gridCols, wide.home.gridRows, wide.dockCount))
+        assertEquals(
+            listOf(8, plain.home.gridRows, 7), listOf(wide.home.gridCols, wide.home.gridRows, wide.dock.dockCount)
+        )
         assertEquals(set, ScreenLayouts.onScreen(set, ScreenKind.MAIN.key))
         assertEquals(set, ScreenLayouts.onScreen(set, ScreenKind.LANDSCAPE.key))
     }

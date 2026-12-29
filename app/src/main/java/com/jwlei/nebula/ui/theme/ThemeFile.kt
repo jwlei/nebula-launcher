@@ -102,7 +102,7 @@ data class Corners(
         val home = if (set.any { it.spec == Pref.dockBgRadius }) {
             set
         } else {
-            set + PrefWrite(Pref.dockBgRadius, LauncherPrefs().dockBgRadius)
+            set + PrefWrite(Pref.dockBgRadius, LauncherPrefs().dock.dockBgRadius)
         }
         return home + PartWrite.extras(prefs) {
             copy(
@@ -124,7 +124,7 @@ data class Corners(
                 corner, bars.desktop.radius, bars.drawer.radius,
                 dock.radiusDp, dock.pill, dock.background,
                 // A square dock has no radius for them to take.
-                dockRoundBottom = corner > 0 && prefs.dockBgPill
+                dockRoundBottom = corner > 0 && prefs.dock.dockBgPill
             )
         }
     }

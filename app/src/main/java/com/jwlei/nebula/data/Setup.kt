@@ -17,7 +17,7 @@ class Setup(val model: LauncherModel, val stored: LauncherPrefs) {
     // The dock the home screen draws, in the list's order, which is what
     // lies over what (DockLayers); empty where it draws none.
     val dock: List<LauncherItem>
-        get() = if (HomeScreens.onHome(prefs).dockEnabled) {
+        get() = if (HomeScreens.onHome(prefs).dock.dockEnabled) {
             model.items.filter { it.container == ContainerType.DOCK && it.rank in 0 until DockRows.slots(prefs) }
         } else {
             emptyList()

@@ -3,6 +3,7 @@
 
 package com.jwlei.nebula.data
 
+import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.ScrollEffect
 import kotlinx.serialization.Serializable
@@ -66,6 +67,47 @@ data class HomePrefs(
     val undoRemove: Boolean = true
 )
 
+// The dock.
+@Serializable
+data class DockPrefs(
+    val dockCount: Int = 5,
+    val dockEnabled: Boolean = true,
+    // Dock rank space is page * dockCount + slot; extra pages swipe in place.
+    val dockPages: Int = 1,
+    // Nebula: rows of icons on each dock page, 1 to 3 (DockRows).
+    val dockRows: Int = 1,
+    val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
+    val dockBgOpacity: Float = 0.3f,
+    // The dock background's corner radius, in dp.
+    val dockBgRadius: Int = 14,
+    // Nebula: its bottom corners round too at the bottom edge (DockPill).
+    val dockBgPill: Boolean = false,
+    val dockMargin: Int = 10,
+    // Dock background runs flush to the window's bottom edge (no side or
+    // bottom margins, square bottom corners), meeting the transparent nav
+    // bar the way a draw-behind-navigation option reads. The window
+    // itself is not edge-to-edge, so this is visual, not literal.
+    val dockBgBehindNav: Boolean = false,
+    // Off by default: dock icons go unlabelled.
+    val dockLabels: Boolean = false,
+    val dockIconScale: Float = 1f,
+    // Nebula: the wallpaper's blur behind the dock, 0 = off (ui/backdrop).
+    val dockBgBlur: Int = 0,
+    val dockInfiniteScroll: Boolean = false,
+    // When on, the dock follows iconScale and the dock scale slider hides.
+    // On by default.
+    val dockMatchDesktop: Boolean = true,
+    // The dock draws over the workspace instead of reserving bottom space.
+    val dockOverlay: Boolean = false,
+    val dockAutoClose: Boolean = false,
+    val dockRememberPosition: Boolean = false,
+    // Extra padding inside the dock bar, in dp per axis.
+    val dockPaddingH: Int = 0,
+    val dockPaddingV: Int = 0
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
+
+inline fun LauncherPrefs.withDock(change: DockPrefs.() -> DockPrefs): LauncherPrefs = copy(dock = dock.change())

@@ -28,7 +28,7 @@ class RestoredLayoutTest {
              "appWidgetId":7,"widgetProvider":"com.w/.W"}]}"""
         val model = ModelMigrations.migrate(Json.decodeFromString<LauncherModel>(stored))
         val restored = RestoredLayout.of(model, { _, _ -> true }, { _, _ -> false }).model
-        val prefs = LauncherPrefs(dockCount = 5, dockPages = 2)
+        val prefs = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockPages = 2))
         val widget = DockSpans.shown(restored.items, DockSpans.Grid.of(prefs)).single { it.isWidget }
         assertEquals(listOf(6, 3, 1), listOf(widget.rank, widget.spanX, widget.spanY))
         assertEquals(5, restored.items.single { it.id == "a" }.rank)

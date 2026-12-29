@@ -72,7 +72,7 @@ class IconFitHint(private val context: Context) {
 // Nebula: the pages with Custom icon size on, by their titles; the dock only
 // while there is one.
 internal fun ownIconSizePages(prefs: LauncherPrefs): List<Int> = listOfNotNull(
-    R.string.settings_section_dock.takeIf { prefs.dockEnabled && !prefs.dockMatchDesktop },
+    R.string.settings_section_dock.takeIf { prefs.dock.dockEnabled && !prefs.dock.dockMatchDesktop },
     R.string.settings_section_drawer.takeIf { !prefs.drawerMatchDesktop },
     R.string.settings_section_folders.takeIf { !prefs.folderMatchDesktop }
 )

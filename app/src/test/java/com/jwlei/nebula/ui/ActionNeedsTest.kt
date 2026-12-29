@@ -1,8 +1,10 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.gesture.GestureAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -11,7 +13,9 @@ import org.junit.Test
 // What the action picker says under an action that would do nothing now.
 class ActionNeedsTest {
 
-    private val prefs = LauncherPrefs(feedEnabled = true, dockEnabled = true, lockMethod = LockMethod.ACCESSIBILITY)
+    private val prefs = LauncherPrefs(
+        dock = DockPrefs(dockEnabled = true), feedEnabled = true, lockMethod = LockMethod.ACCESSIBILITY
+    )
 
     private fun missing(action: GestureAction, prefs: LauncherPrefs = this.prefs, serviceOn: Boolean = false) =
         ActionNeeds.missing(action, prefs, serviceOn)
@@ -39,7 +43,9 @@ class ActionNeedsTest {
         assertNull(missing(GestureAction.OPEN_FEED))
         assertNull(missing(GestureAction.TOGGLE_DOCK))
         assertEquals(R.string.action_feed_is_off, missing(GestureAction.OPEN_FEED, prefs.copy(feedEnabled = false)))
-        assertEquals(R.string.action_dock_is_off, missing(GestureAction.TOGGLE_DOCK, prefs.copy(dockEnabled = false)))
+        assertEquals(R.string.action_dock_is_off, missing(GestureAction.TOGGLE_DOCK, prefs.withDock {
+            copy(dockEnabled = false)
+        }))
     }
 
     @Test

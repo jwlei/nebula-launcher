@@ -570,7 +570,7 @@ class OnboardingActivity : AppCompatActivity() {
         val gridMoves = writes.any {
             it.spec == Pref.gridCols && it.value != current.home.gridCols ||
                 it.spec == Pref.gridRows && it.value != current.home.gridRows ||
-                it.spec == Pref.dockCount && it.value != current.dockCount
+                it.spec == Pref.dockCount && it.value != current.dock.dockCount
         }
         viewModel.setAll(writes, replant = gridMoves && !isRerun)
         if (isRerun) rerunChanged = true

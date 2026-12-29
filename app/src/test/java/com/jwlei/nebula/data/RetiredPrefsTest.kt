@@ -82,7 +82,7 @@ class RetiredPrefsTest {
         assertEquals(listOf(0, 0), listOf(DockFrame.iconSide(off), DockFrame.bgSide(off)))
         // A default margin, never stored, is the one carried.
         val default = stored(booleanPreferencesKey("dock_bg_padding") to true)
-        assertEquals(LauncherPrefs().dockMargin, DockFrame.bgSide(default))
+        assertEquals(LauncherPrefs().dock.dockMargin, DockFrame.bgSide(default))
     }
 
     @Test

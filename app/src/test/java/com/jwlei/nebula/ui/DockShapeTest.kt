@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
@@ -13,7 +15,7 @@ import org.junit.Test
 
 class DockShapeTest {
 
-    private val rounded = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED)
+    private val rounded = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.ROUNDED))
     private val inset = SurfaceSpacing.with(rounded, SurfaceId.DOCK) { it.copy(bgMarginSide = 20) }
     private val corners = ScreenCorners(bottomLeft = 40, bottomRight = 44)
 
@@ -34,13 +36,13 @@ class DockShapeTest {
     // shared row or no background allows neither.
     @Test
     fun edgesFollowTheBackgroundAndTheBar() {
-        val behind = inset.copy(dockBgBehindNav = true)
+        val behind = inset.withDock { copy(dockBgBehindNav = true) }
         assertEquals(DockShape.Edges(behindNav = true, fullBleed = false), DockShape.edges(behind, null, false))
         assertEquals(DockShape.Edges(false, fullBleed = true), DockShape.edges(rounded, BarSlot.ABOVE_DOCK, false))
         assertEquals(DockShape.Edges(false, false), DockShape.edges(inset, null, false))
         assertEquals(DockShape.Edges(false, false), DockShape.edges(behind, BarSlot.BELOW_DOCK, false))
         assertEquals(DockShape.Edges(false, false), DockShape.edges(behind, null, sideBySide = true))
-        val bare = behind.copy(dockBgStyle = DockBgStyle.NONE)
+        val bare = behind.withDock { copy(dockBgStyle = DockBgStyle.NONE) }
         assertEquals(DockShape.Edges(false, false), DockShape.edges(bare, null, false))
     }
 
@@ -56,7 +58,7 @@ class DockShapeTest {
         )
         val floating = DockShape.Edges(false, false)
         assertArrayEquals(floatArrayOf(10f, 10f, 10f, 10f), DockShape.radii(rounded, floating, corners, 10f), 0f)
-        val pill = rounded.copy(dockBgPill = true)
+        val pill = rounded.withDock { copy(dockBgPill = true) }
         assertFalse(DockShape.screenCornered(pill, behind, corners))
         assertArrayEquals(floatArrayOf(10f, 10f, 10f, 10f), DockShape.radii(pill, behind, corners, 10f), 0f)
     }
@@ -66,24 +68,24 @@ class DockShapeTest {
     // the screen's own, Full is a corner.
     @Test
     fun fullIsAPillWhereTheBottomIsRoundToo() {
-        val full = rounded.copy(dockBgRadius = DockPill.FULL_DP)
+        val full = rounded.withDock { copy(dockBgRadius = DockPill.FULL_DP) }
         val atEdge = DockShape.Edges(behindNav = false, fullBleed = true)
         val floating = DockShape.Edges(false, false)
         assertTrue(DockShape.radiusDp(full, floating) > DockPill.FULL_DP)
         assertEquals(DockPill.FULL_DP, DockShape.radiusDp(full, atEdge))
         assertEquals(DockPill.FULL_DP, DockShape.radiusDp(full, DockShape.Edges(behindNav = true, fullBleed = false)))
-        assertTrue(DockShape.radiusDp(full.copy(dockBgPill = true), atEdge) > DockPill.FULL_DP)
-        assertEquals(12, DockShape.radiusDp(full.copy(dockBgRadius = 12), atEdge))
+        assertTrue(DockShape.radiusDp(full.withDock { copy(dockBgPill = true) }, atEdge) > DockPill.FULL_DP)
+        assertEquals(12, DockShape.radiusDp(full.withDock { copy(dockBgRadius = 12) }, atEdge))
     }
 
     // What the Dock page's rows go by: a dock that is on, by itself.
     @Test
     fun aDockWithoutASideMarginRunsToTheBottomEdge() {
         assertTrue(DockShape.edgesWhenOn(rounded).toBottom)
-        assertTrue(DockShape.edgesWhenOn(inset.copy(dockBgBehindNav = true)).toBottom)
+        assertTrue(DockShape.edgesWhenOn(inset.withDock { copy(dockBgBehindNav = true) }).toBottom)
         assertFalse(DockShape.edgesWhenOn(inset).toBottom)
-        assertFalse(DockShape.edgesWhenOn(rounded.copy(dockBgStyle = DockBgStyle.NONE)).toBottom)
-        assertTrue(DockShape.edgesWhenOn(rounded.copy(dockEnabled = false)).toBottom)
+        assertFalse(DockShape.edgesWhenOn(rounded.withDock { copy(dockBgStyle = DockBgStyle.NONE) }).toBottom)
+        assertTrue(DockShape.edgesWhenOn(rounded.withDock { copy(dockEnabled = false) }).toBottom)
     }
 
     // The pill's radii are past any dock's: half its height is left of them,

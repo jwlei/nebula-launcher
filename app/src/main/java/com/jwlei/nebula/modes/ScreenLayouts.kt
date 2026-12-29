@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.ScreenLayout
 import com.jwlei.nebula.data.WidgetStacks
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withHome
 import kotlinx.serialization.Serializable
 
@@ -86,10 +87,10 @@ object ScreenLayouts {
     fun onScreen(prefs: LauncherPrefs, screen: String): LauncherPrefs {
         val grid = screen.takeIf { it.isNotEmpty() }?.let { ScreenSettings.of(prefs).grids[it] } ?: return prefs
         return prefs
-            .copy(dockCount = grid.dock ?: prefs.dockCount)
             .withHome {
                 copy(gridCols = grid.cols ?: prefs.home.gridCols, gridRows = grid.rows ?: prefs.home.gridRows)
             }
+            .withDock { copy(dockCount = grid.dock ?: prefs.dock.dockCount) }
     }
 
     // model showing that screen: the one it showed is kept, and that one's

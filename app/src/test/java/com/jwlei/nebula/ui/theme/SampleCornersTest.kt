@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.DockBgStyle
 import org.junit.Assert.assertEquals
@@ -20,11 +22,13 @@ class SampleCornersTest {
 
     @Test
     fun aDockScalesItsRadiusAndStopsAtAPill() {
-        val rounded = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgPill = false, dockBgRadius = 20)
+        val rounded = LauncherPrefs(
+            dock = DockPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgPill = false, dockBgRadius = 20)
+        )
         assertEquals(16f, SampleCorners.dockDp(rounded, 64f), DELTA)
-        val pill = rounded.copy(dockBgPill = true)
+        val pill = rounded.withDock { copy(dockBgPill = true) }
         assertEquals(32f, SampleCorners.dockDp(pill, 64f), DELTA)
-        assertEquals(0f, SampleCorners.dockDp(rounded.copy(dockBgStyle = DockBgStyle.SQUARE), 64f), DELTA)
+        assertEquals(0f, SampleCorners.dockDp(rounded.withDock { copy(dockBgStyle = DockBgStyle.SQUARE) }, 64f), DELTA)
     }
 
     private companion object {

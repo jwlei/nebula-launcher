@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.HomePrefs
@@ -7,6 +8,7 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.modes.Favorite
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.DockBgStyle
@@ -38,7 +40,9 @@ class ThemeFilesTest {
         val listed = HomeScreens.withList(look.copy(styleConfig = config.encode())) {
             copy(letters = letters.copy(color = "#FF112233"))
         }
-        return listed.copy(labelColor = "#FF445566", dockBgOpacity = 0.55f, dockBgStyle = DockBgStyle.ROUNDED)
+        return listed
+            .copy(labelColor = "#FF445566")
+            .withDock { copy(dockBgOpacity = 0.55f, dockBgStyle = DockBgStyle.ROUNDED) }
     }
 
     @Test
@@ -103,13 +107,14 @@ class ThemeFilesTest {
     fun aThemeCarriesTheCorners() {
         val bars = SearchBarConfig.decode(LauncherPrefs().searchBarConfig)
         val dock = DrawerExtras().dock.copy(radiusDp = 6, background = false)
-        val shaped = styled().copy(
-            dockBgPill = false, dockBgRadius = 9,
-            searchBarConfig = bars.copy(
+        val shaped = styled()
+            .copy(
+                searchBarConfig = bars.copy(
                 desktop = bars.desktop.copy(radius = 4), drawer = bars.drawer.copy(radius = 10)
             ).encode(),
-            drawerExtras = DrawerExtras(dock = dock).encode()
-        )
+                drawerExtras = DrawerExtras(dock = dock).encode()
+            )
+            .withDock { copy(dockBgPill = false, dockBgRadius = 9) }
         val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Square")))!!
 
         val after = worn(LauncherPrefs(), theme)
@@ -128,14 +133,16 @@ class ThemeFilesTest {
     // radius, and square ones under a dock at Full.
     @Test
     fun aThemeCarriesTheDocksBottomCorners() {
-        val round = DockPill.withRadius(styled().copy(dockBgPill = true), 18)
-        val square = styled().copy(dockBgPill = false, dockBgRadius = DockPill.FULL_DP)
+        val round = DockPill.withRadius(styled().withDock { copy(dockBgPill = true) }, 18)
+        val square = styled().withDock { copy(dockBgPill = false, dockBgRadius = DockPill.FULL_DP) }
         for (shaped in listOf(round, square)) {
             val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Shape")))!!
             // Over a phone with the other kind's radius set.
-            val mine = DockPill.withRadius(LauncherPrefs(dockBgPill = !shaped.dockBgPill, dockBgRadius = 5), 7)
+            val mine = DockPill.withRadius(
+                LauncherPrefs(dock = DockPrefs(dockBgPill = !shaped.dock.dockBgPill, dockBgRadius = 5)), 7
+            )
             val after = worn(mine, theme)
-            assertEquals(shaped.dockBgPill, after.dockBgPill)
+            assertEquals(shaped.dock.dockBgPill, after.dock.dockBgPill)
             assertEquals(DockPill.cornerDp(shaped), DockPill.cornerDp(after))
         }
     }
@@ -146,14 +153,16 @@ class ThemeFilesTest {
     @Test
     fun aFileWithoutBottomCornersReadsAsItDid() {
         fun file(dock: Int) = """{"nebulaTheme":1,"name":"Old","corners":{"dock":$dock}}"""
-        val pill = worn(LauncherPrefs(dockBgRadius = 9), ThemeFiles.decode(file(DockPill.FULL_DP))!!)
-        assertTrue(pill.dockBgPill)
+        val pill = worn(LauncherPrefs(dock = DockPrefs(dockBgRadius = 9)), ThemeFiles.decode(file(DockPill.FULL_DP))!!)
+        assertTrue(pill.dock.dockBgPill)
         assertEquals(DockPill.FULL_DP, DockPill.cornerDp(pill))
-        val less = worn(LauncherPrefs(dockBgPill = true), ThemeFiles.decode(file(12))!!)
-        assertFalse(less.dockBgPill)
+        val less = worn(LauncherPrefs(dock = DockPrefs(dockBgPill = true)), ThemeFiles.decode(file(12))!!)
+        assertFalse(less.dock.dockBgPill)
         assertEquals(12, DockPill.cornerDp(less))
 
-        for (kept in listOf(styled().copy(dockBgPill = false, dockBgRadius = 12), styled().copy(dockBgPill = true))) {
+        for (kept in listOf(styled().withDock { copy(dockBgPill = false, dockBgRadius = 12) }, styled().withDock {
+            copy(dockBgPill = true)
+        })) {
             assertFalse(ThemeFiles.encode(ThemeFiles.of(kept, "Kept")).contains("dockRoundBottom"))
         }
     }
@@ -161,7 +170,7 @@ class ThemeFilesTest {
     // A file from before corners were a theme's leaves the phone's.
     @Test
     fun aFileWithoutCornersLeavesThem() {
-        val mine = LauncherPrefs(dockBgPill = false, dockBgRadius = 3)
+        val mine = LauncherPrefs(dock = DockPrefs(dockBgPill = false, dockBgRadius = 3))
         val theme = ThemeFiles.of(styled(), "Old").copy(corners = null)
         assertEquals(3, DockPill.cornerDp(worn(mine, theme)))
     }
@@ -194,7 +203,9 @@ class ThemeFilesTest {
     // theme has no business with: each is left as the phone has it.
     @Test
     fun aFilesBadValuesAreLeftOut() {
-        val mine = LauncherPrefs(home = HomePrefs(gridCols = 7), labelColor = "#FF445566", dockBgOpacity = 0.55f)
+        val mine = LauncherPrefs(
+            home = HomePrefs(gridCols = 7), dock = DockPrefs(dockBgOpacity = 0.55f), labelColor = "#FF445566"
+        )
         val theme = ThemeFile(
             nebulaTheme = 1,
             prefs = mapOf(
@@ -209,8 +220,8 @@ class ThemeFilesTest {
 
         assertEquals(7, after.home.gridCols)
         assertEquals("#FF445566", after.labelColor)
-        assertEquals(0.55f, after.dockBgOpacity)
-        assertEquals(mine.dockBgStyle, after.dockBgStyle)
+        assertEquals(0.55f, after.dock.dockBgOpacity)
+        assertEquals(mine.dock.dockBgStyle, after.dock.dockBgStyle)
         assertEquals(mine.badgeColor, after.badgeColor)
     }
 

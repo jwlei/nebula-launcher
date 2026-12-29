@@ -155,7 +155,9 @@ class PrefRegistryTest {
         assertEquals(2f, read.iconScale)
 
         val written = mutablePreferencesOf()
-        LauncherPreferences.writeAll(written, LauncherPrefs(home = HomePrefs(gridRows = 1), dockPages = 9))
+        LauncherPreferences.writeAll(
+            written, LauncherPrefs(home = HomePrefs(gridRows = 1), dock = DockPrefs(dockPages = 9))
+        )
         assertEquals(2, written[Pref.gridRows.key])
         assertEquals(Pref.DOCK_PAGES_MAX, written[Pref.dockPages.key])
     }

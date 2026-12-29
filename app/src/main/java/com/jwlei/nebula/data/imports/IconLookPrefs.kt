@@ -2,6 +2,7 @@ package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withDock
 
 // How icons look in one place (the home pages, the dock, the drawer, an open
 // folder) as a backup states it: their size and whether their names show.
@@ -81,19 +82,24 @@ private fun ForeignCells?.scaleOr(current: Float, home: Float): Float =
 // The settings with the backup's icon sizes, labels and icon pack in place.
 internal fun ForeignIconLook.appliedTo(prefs: LauncherPrefs): LauncherPrefs {
     val home = desktop?.scale?.let(Pref.iconScale::clamped) ?: prefs.iconScale
-    return prefs.copy(
-        iconScale = home,
-        showLabels = desktop?.labels ?: prefs.showLabels,
-        dockIconScale = dock.scaleOr(prefs.dockIconScale, home),
-        dockMatchDesktop = dock?.matchDesktop ?: prefs.dockMatchDesktop,
-        dockLabels = dock?.labels ?: prefs.dockLabels,
-        drawerIconScale = drawer.scaleOr(prefs.drawerIconScale, home),
-        drawerMatchDesktop = drawer?.matchDesktop ?: prefs.drawerMatchDesktop,
-        drawerLabels = drawer?.labels ?: prefs.drawerLabels,
-        folderIconScale = folder.scaleOr(prefs.folderIconScale, home),
-        folderMatchDesktop = folder?.matchDesktop ?: prefs.folderMatchDesktop,
-        folderLabels = folder?.labels ?: prefs.folderLabels,
-        iconNormalization = normalize ?: prefs.iconNormalization,
-        iconPack = iconPack ?: prefs.iconPack
-    )
+    return prefs
+        .copy(
+            iconScale = home,
+            showLabels = desktop?.labels ?: prefs.showLabels,
+            drawerIconScale = drawer.scaleOr(prefs.drawerIconScale, home),
+            drawerMatchDesktop = drawer?.matchDesktop ?: prefs.drawerMatchDesktop,
+            drawerLabels = drawer?.labels ?: prefs.drawerLabels,
+            folderIconScale = folder.scaleOr(prefs.folderIconScale, home),
+            folderMatchDesktop = folder?.matchDesktop ?: prefs.folderMatchDesktop,
+            folderLabels = folder?.labels ?: prefs.folderLabels,
+            iconNormalization = normalize ?: prefs.iconNormalization,
+            iconPack = iconPack ?: prefs.iconPack
+        )
+        .withDock {
+            copy(
+                dockIconScale = dock.scaleOr(prefs.dock.dockIconScale, home),
+                dockMatchDesktop = dock?.matchDesktop ?: prefs.dock.dockMatchDesktop,
+                dockLabels = dock?.labels ?: prefs.dock.dockLabels
+            )
+        }
 }

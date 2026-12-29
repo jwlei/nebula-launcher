@@ -33,7 +33,8 @@ object SetupChanges {
     private fun dock(setup: Setup): List<Any?> {
         val prefs = setup.prefs
         return listOf(
-            compared(docked(setup)), prefs.dockEnabled, prefs.dockCount, DockRows.rows(prefs), prefs.dockPages
+            compared(docked(setup)), prefs.dock.dockEnabled, prefs.dock.dockCount, DockRows.rows(prefs),
+            prefs.dock.dockPages
         )
     }
 
@@ -84,10 +85,6 @@ object SetupChanges {
         val none = LauncherPrefs()
         val left = HomeScreens.withMode(dressed, LauncherMode.GRID)
             .copy(
-                dockEnabled = none.dockEnabled,
-                dockCount = none.dockCount,
-                dockRows = none.dockRows,
-                dockPages = none.dockPages,
                 drawerGroups = none.drawerGroups,
                 drawerExtras = none.drawerExtras,
                 themeMode = none.themeMode,
@@ -97,6 +94,14 @@ object SetupChanges {
                 themedIcons = none.themedIcons
             )
             .withHome { copy(gridCols = none.home.gridCols, gridRows = none.home.gridRows) }
+            .withDock {
+                copy(
+                    dockEnabled = none.dock.dockEnabled,
+                    dockCount = none.dock.dockCount,
+                    dockRows = none.dock.dockRows,
+                    dockPages = none.dock.dockPages
+                )
+            }
         val dock = extras.dock.copy(
             enabled = false, perTab = false, entries = emptyMap(), places = emptyMap(), providers = emptyMap()
         )

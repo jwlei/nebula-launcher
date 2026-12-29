@@ -23,7 +23,7 @@ internal object DockPlate {
         SurfaceId.DRAWER_DOCK -> DrawerExtras.of(prefs).dock
             .takeIf { it.background }
             ?.let { drawerRadiusDp(it) * density }
-        else -> when (prefs.dockBgStyle) {
+        else -> when (prefs.dock.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED -> homeRadiusPx(prefs, density)
             DockBgStyle.SQUARE -> 0f
@@ -34,7 +34,7 @@ internal object DockPlate {
     // the screen's foot may square or reshape its bottom corners
     // (DockShape), which squareBottom says of the dock it is asked for.
     fun homeRadiusPx(prefs: LauncherPrefs, density: Float, squareBottom: Boolean = false): Float =
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+        if (prefs.dock.dockBgStyle == DockBgStyle.ROUNDED) {
             (DockPill.radiusDp(prefs, squareBottom) * density).toInt().toFloat()
         } else {
             0f

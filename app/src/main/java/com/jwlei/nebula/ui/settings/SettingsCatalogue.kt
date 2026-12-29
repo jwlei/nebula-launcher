@@ -18,6 +18,7 @@ import com.jwlei.nebula.data.OwnSettings
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.SearchWindowMode
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withHome
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
@@ -426,7 +427,7 @@ object SettingsCatalogue {
     // The settings rows hide behind (SettingItem.hiddenWhen), shared by
     // every row that waits on them.
     private val dockBgHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
-        needsOn(R.string.dock_bg_style, it.dockBgStyle == DockBgStyle.NONE)
+        needsOn(R.string.dock_bg_style, it.dock.dockBgStyle == DockBgStyle.NONE)
     }
 
     // A whole feature off, by its switch or its None: the rows it governs
@@ -437,7 +438,7 @@ object SettingsCatalogue {
     // Nebula: the dock of the home screen showing. The List style keeps a
     // dock switch of its own (HomeList.dock), and the Dock page is that
     // dock's too, so its rows go by that switch while the list is on.
-    private val dockOn: (LauncherPrefs) -> Boolean = { HomeScreens.onHome(it).dockEnabled }
+    private val dockOn: (LauncherPrefs) -> Boolean = { HomeScreens.onHome(it).dock.dockEnabled }
     private val dockOff: (LauncherPrefs) -> Boolean = { !dockOn(it) }
     // The engine and its chips matter while search reaches the web.
     private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.searchWeb }
@@ -850,7 +851,7 @@ object SettingsCatalogue {
                 // page: its colours, the text's too, show only with one.
                 SettingItem.Toggle(
                     R.string.dock_bg_style,
-                    get = { it.dockBgStyle != DockBgStyle.NONE },
+                    get = { it.dock.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff)
                 // Nebula: whose style it wears, with what wears it: the
@@ -868,7 +869,7 @@ object SettingsCatalogue {
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,
-                    get = { it.dockBgBehindNav },
+                    get = { it.dock.dockBgBehindNav },
                     set = { viewModel.set(Pref.dockBgBehindNav, it) }
                 ).hiddenWhen(dockBgHidden).blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
             ) + listOf(
@@ -902,16 +903,16 @@ object SettingsCatalogue {
                 // Whether it takes room from the home screen at all.
                 SettingItem.Toggle(
                     R.string.dock_overlay,
-                    get = { it.dockOverlay },
+                    get = { it.dock.dockOverlay },
                     set = { viewModel.set(Pref.dockOverlay, it) },
                     subtitle = R.string.dock_overlay_room
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Toggle(
                     R.string.dock_hide_on_launch,
-                    get = { it.dockAutoClose },
+                    get = { it.dock.dockAutoClose },
                     set = { viewModel.set(Pref.dockAutoClose, it) },
                     subtitle = R.string.dock_hide_on_launch_summary
-                ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
+                ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dock.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Nebula: one choice for pages and both docks, on the page of the first.
                 seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.settings_section_home)
@@ -920,29 +921,29 @@ object SettingsCatalogue {
                 // Size before labels, as the other pages have them (#269).
                 SettingItem.Toggle(
                     R.string.icon_size_own,
-                    get = { !it.dockMatchDesktop },
+                    get = { !it.dock.dockMatchDesktop },
                     set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.DOCK, !it) },
-                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.dockMatchDesktop) }
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.dock.dockMatchDesktop) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
                     min = Pref.ICON_PERCENT_MIN, max = 200,
-                    get = { (it.dockIconScale * 100f).roundToInt() },
+                    get = { (it.dock.dockIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.dockIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(dockIconScale = v / 100f) }
-                ).waitsOn(R.string.icon_size_own) { it.dockMatchDesktop }
+                    preview = { p, v -> p.withDock { copy(dockIconScale = v / 100f) } }
+                ).waitsOn(R.string.icon_size_own) { it.dock.dockMatchDesktop }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_labels,
-                    get = { it.dockLabels },
+                    get = { it.dock.dockLabels },
                     set = { viewModel.set(Pref.dockLabels, it) },
                     // Not tied to the desktop's labels: the dock shows its
                     // own whatever those are, and hiding the switch with
                     // them left no way to turn the dock's off.
                 ).waitsOn(R.string.dock_enabled, dockOff),
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
-                    needsOn(R.string.dock_labels, !it.dockLabels)
+                    needsOn(R.string.dock_labels, !it.dock.dockLabels)
                 }.map { it.waitsOn(R.string.dock_enabled, dockOff) }
         ),
         SettingsSection(

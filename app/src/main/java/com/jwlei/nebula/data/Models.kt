@@ -3,7 +3,6 @@ package com.jwlei.nebula.data
 import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.BadgePosition
-import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerPageEffect
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerStyle
@@ -248,7 +247,7 @@ data class HomeLayout(
 @Serializable(with = FlatPrefs::class)
 data class LauncherPrefs(
     val home: HomePrefs = HomePrefs(),
-    val dockCount: Int = 5,
+    val dock: DockPrefs = DockPrefs(),
     val iconScale: Float = 1f,
     val showLabels: Boolean = true,
     val iconPack: String = "",
@@ -269,26 +268,6 @@ data class LauncherPrefs(
     val gestureBindings: Set<String> = emptySet(),
     // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
     val drawerGroups: Set<String> = emptySet(),
-    val dockEnabled: Boolean = true,
-    // Dock rank space is page * dockCount + slot; extra pages swipe in place.
-    val dockPages: Int = 1,
-    // Nebula: rows of icons on each dock page, 1 to 3 (DockRows).
-    val dockRows: Int = 1,
-    val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
-    val dockBgOpacity: Float = 0.3f,
-    // The dock background's corner radius, in dp.
-    val dockBgRadius: Int = 14,
-    // Nebula: its bottom corners round too at the bottom edge (DockPill).
-    val dockBgPill: Boolean = false,
-    val dockMargin: Int = 10,
-    // Dock background runs flush to the window's bottom edge (no side or
-    // bottom margins, square bottom corners), meeting the transparent nav
-    // bar the way a draw-behind-navigation option reads. The window
-    // itself is not edge-to-edge, so this is visual, not literal.
-    val dockBgBehindNav: Boolean = false,
-    // Off by default: dock icons go unlabelled.
-    val dockLabels: Boolean = false,
-    val dockIconScale: Float = 1f,
     val widgetOverlap: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = 0,
@@ -509,8 +488,6 @@ data class LauncherPrefs(
     // the sides and at the top and bottom (12 = the card as it was).
     val folderMarginH: Int = com.jwlei.nebula.ui.FolderSpacing.MARGIN_DEFAULT,
     val folderMarginV: Int = com.jwlei.nebula.ui.FolderSpacing.MARGIN_DEFAULT,
-    // Nebula: the wallpaper's blur behind the dock, 0 = off (ui/backdrop).
-    val dockBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind an open folder's card, 0 = off
     // (ui/backdrop).
     val folderBgBlur: Int = 0,
@@ -591,17 +568,6 @@ data class LauncherPrefs(
     val drawerEvenRows: Boolean = false,
     // Even row spacing, the folders' own (labelEvenRows in labels).
     val folderEvenRows: Boolean = false,
-    val dockInfiniteScroll: Boolean = false,
-    // When on, the dock follows iconScale and the dock scale slider hides.
-    // On by default.
-    val dockMatchDesktop: Boolean = true,
-    // The dock draws over the workspace instead of reserving bottom space.
-    val dockOverlay: Boolean = false,
-    val dockAutoClose: Boolean = false,
-    val dockRememberPosition: Boolean = false,
-    // Extra padding inside the dock bar, in dp per axis.
-    val dockPaddingH: Int = 0,
-    val dockPaddingV: Int = 0,
     // Nebula: off, search finds only what is on the phone: no web engine,
     // no "Search with" row, and Enter never leaves for the web.
     val searchWeb: Boolean = true,

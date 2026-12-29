@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -20,7 +22,8 @@ class DockSidePaddingTest {
         margin: Int = 10,
         ownSide: Int? = 0
     ): LauncherPrefs = SurfaceSpacing.with(
-        LauncherPrefs(dockBgStyle = background, dockPaddingH = padding, dockMargin = margin), SurfaceId.DOCK
+        LauncherPrefs(dock = DockPrefs(dockBgStyle = background, dockPaddingH = padding, dockMargin = margin)),
+        SurfaceId.DOCK
     ) { it.copy(bgMarginSide = ownSide) }
 
     // All of the dock that shows: its frame at two px a dp, its background's
@@ -77,7 +80,7 @@ class DockSidePaddingTest {
         val bare = DockSidePadding.with(dock(background = DockBgStyle.NONE, margin = 20, ownSide = 8), 12)
 
         assertEquals(12, DockSidePadding.of(bare))
-        assertEquals(12, DockSidePadding.of(bare.copy(dockBgStyle = DockBgStyle.ROUNDED)))
+        assertEquals(12, DockSidePadding.of(bare.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }))
     }
 
     // A margin waiting for a background goes with a reset, though the row
@@ -90,10 +93,10 @@ class DockSidePaddingTest {
 
         val reset = DockSidePadding.copied(from = fresh, onto = before)
         assertFalse(DockSidePadding.differs(reset, fresh))
-        assertEquals(0, DockSidePadding.of(reset.copy(dockBgStyle = DockBgStyle.ROUNDED)))
+        assertEquals(0, DockSidePadding.of(reset.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }))
 
         val undone = DockSidePadding.copied(from = before, onto = reset)
-        assertEquals(20, DockSidePadding.of(undone.copy(dockBgStyle = DockBgStyle.ROUNDED)))
+        assertEquals(20, DockSidePadding.of(undone.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }))
         assertEquals(20, SurfaceSpacing.dockBottomMargin(undone))
     }
 }

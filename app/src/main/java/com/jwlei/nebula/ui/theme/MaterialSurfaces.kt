@@ -64,7 +64,7 @@ object MaterialSurfaces {
     // The opacity of a surface whose style sets none: its page's, and for
     // Search by index the drawer's as drawn.
     private fun pageAlpha(id: SurfaceId, config: StyleConfig, prefs: LauncherPrefs): Float = when (id) {
-        SurfaceId.DOCK -> prefs.dockBgOpacity
+        SurfaceId.DOCK -> prefs.dock.dockBgOpacity
         SurfaceId.DRAWER -> prefs.drawerBgOpacity
         SurfaceId.INDEX, SurfaceId.DRAWER_DOCK -> config.effective(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
         else -> 1f

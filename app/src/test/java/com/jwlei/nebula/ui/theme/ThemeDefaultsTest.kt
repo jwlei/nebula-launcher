@@ -59,7 +59,7 @@ class ThemeDefaultsTest {
 
         assertEquals(SurfaceStyle(), ThemeDefaults.style(config, SurfaceId.DOCK))
         assertEquals(SurfaceStyle(), ThemeDefaults.general(config, SurfaceGroup.PANELS))
-        assertEquals(LauncherPrefs().dockBgBlur, ThemeDefaults.blur(config, SurfaceId.DOCK))
+        assertEquals(LauncherPrefs().dock.dockBgBlur, ThemeDefaults.blur(config, SurfaceId.DOCK))
     }
 
     // One picked before its name was kept is told by its styles.

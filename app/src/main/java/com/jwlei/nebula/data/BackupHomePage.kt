@@ -26,7 +26,7 @@ class BackupHomePage private constructor(
             val cols = prefs.home.gridCols.coerceAtLeast(1)
             val rows = prefs.home.gridRows.coerceAtLeast(1)
             val page = setup.model.defaultPage.coerceIn(0, setup.model.pageCount.coerceAtLeast(1) - 1)
-            val columns = prefs.dockCount.coerceAtLeast(1)
+            val columns = prefs.dock.dockCount.coerceAtLeast(1)
             val dockRows = DockRows.rows(prefs)
             fun tile(item: LauncherItem, rect: WorkspaceGeometry.CellRect) =
                 Tile(item, rect, members(setup.model, item, unnamed), item.isIn(unnamed))

@@ -119,7 +119,7 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
         val dock = DockSpans.Grid.of(state.prefs)
         val ranks = slots.map { it.first }
         val inDock = when {
-            !state.prefs.dockEnabled -> emptyList()
+            !state.prefs.dock.dockEnabled -> emptyList()
             // Nebula: a widget takes cells of its own.
             item.itemType == ItemType.WIDGET ->
                 PlacementSpots.dockForWidget(state.model, item, ranks, dock, cols to rows)

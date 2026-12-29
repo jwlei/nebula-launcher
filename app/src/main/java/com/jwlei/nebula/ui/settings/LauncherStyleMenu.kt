@@ -59,7 +59,7 @@ class LauncherStyleMenu(
     fun fitted(link: SettingItem.SectionLink): SettingItem =
         if (link.title == R.string.settings_section_dock) {
             link.hiddenWhen { prefs ->
-                styleMissing(prefs, setOf(LauncherMode.GRID)).takeUnless { HomeScreens.onHome(prefs).dockEnabled }
+                styleMissing(prefs, setOf(LauncherMode.GRID)).takeUnless { HomeScreens.onHome(prefs).dock.dockEnabled }
             }
         } else {
             link

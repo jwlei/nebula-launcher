@@ -184,7 +184,7 @@ internal object SearchModel {
         row(R.string.nav_bar_buttons).waitsOn(R.string.transparent_nav) { false }.nested()
     )
 
-    private val dockOff: (LauncherPrefs) -> Boolean = { !it.dockEnabled }
+    private val dockOff: (LauncherPrefs) -> Boolean = { !it.dock.dockEnabled }
 
     // Every row but the switch waits on it.
     private val dock: List<SettingItem> = listOf(toggle(R.string.dock_enabled)) + listOf(
@@ -209,7 +209,7 @@ internal object SearchModel {
         toggle(R.string.dock_hide_on_launch, R.string.dock_hide_on_launch_summary).nested(),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
-        row(R.string.dock_icon_scale).waitsOn(R.string.icon_size_own) { it.dockMatchDesktop }.nested(),
+        row(R.string.dock_icon_scale).waitsOn(R.string.icon_size_own) { it.dock.dockMatchDesktop }.nested(),
         toggle(R.string.dock_labels),
         *ownLabels().toTypedArray()
     ).map { it.waitsOn(R.string.dock_enabled, dockOff) }

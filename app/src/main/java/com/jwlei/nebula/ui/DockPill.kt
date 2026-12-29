@@ -35,7 +35,7 @@ object DockPill {
     // stops at FULL_DP, the pill's corner on one row: half the height all
     // round would be an arch there.
     fun radiusDp(prefs: LauncherPrefs, squareBottom: Boolean = false): Int {
-        val dp = if (prefs.dockBgPill) ownRadiusDp(prefs) else prefs.dockBgRadius.coerceIn(0, FULL_DP)
+        val dp = if (prefs.dock.dockBgPill) ownRadiusDp(prefs) else prefs.dock.dockBgRadius.coerceIn(0, FULL_DP)
         return if (dp >= FULL_DP && !squareBottom) RADIUS_DP else dp
     }
 
@@ -43,16 +43,16 @@ object DockPill {
     // what was kept before it was one bar: a square dock is 0, a pill its
     // own radius (FULL_DP while it has none), else the background radius.
     fun cornerDp(prefs: LauncherPrefs): Int = when {
-        prefs.dockBgStyle == DockBgStyle.SQUARE -> 0
-        prefs.dockBgPill -> ownRadiusDp(prefs)
-        else -> prefs.dockBgRadius.coerceIn(0, FULL_DP)
+        prefs.dock.dockBgStyle == DockBgStyle.SQUARE -> 0
+        prefs.dock.dockBgPill -> ownRadiusDp(prefs)
+        else -> prefs.dock.dockBgRadius.coerceIn(0, FULL_DP)
     }
 
     // The bar moved: a rounded dock at that radius, its bottom corners as
     // they were set. The bar used to set those too (Full was the pill, round
     // all the way, anything less square at the bottom edge), so one step
     // down from Full squared them.
-    fun cornerWrites(prefs: LauncherPrefs, dp: Int): List<PrefWrite<*>> = writes(prefs, dp, prefs.dockBgPill)
+    fun cornerWrites(prefs: LauncherPrefs, dp: Int): List<PrefWrite<*>> = writes(prefs, dp, prefs.dock.dockBgPill)
 
     // Round bottom corners set: the radius the bar shows goes with it, to
     // where the other kind keeps its own.
@@ -73,7 +73,7 @@ object DockPill {
 
     // A dock that runs to the bottom edge squares its bottom corners, unless
     // they are set round.
-    fun squareBottom(prefs: LauncherPrefs, toBottomEdge: Boolean): Boolean = toBottomEdge && !prefs.dockBgPill
+    fun squareBottom(prefs: LauncherPrefs, toBottomEdge: Boolean): Boolean = toBottomEdge && !prefs.dock.dockBgPill
 
     // paddingDp may be below 0: the background's own room (roomPx) shrinks
     // first, and no further than none.

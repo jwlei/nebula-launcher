@@ -18,7 +18,9 @@ internal fun ownLabelPages(prefs: LauncherPrefs): List<Int> {
     val index = IndexApps.of(prefs)
     return listOfNotNull(
         R.string.settings_section_home.takeIf { own(LabelContext.DESKTOP, prefs.showLabels) },
-        R.string.settings_section_dock.takeIf { own(LabelContext.DOCK, prefs.dockEnabled && prefs.dockLabels) },
+        R.string.settings_section_dock.takeIf {
+            own(LabelContext.DOCK, prefs.dock.dockEnabled && prefs.dock.dockLabels)
+        },
         R.string.settings_section_drawer.takeIf {
             own(LabelContext.DRAWER, prefs.drawerLabels || prefs.drawerStyle == DrawerStyle.VERTICAL_LIST)
         },

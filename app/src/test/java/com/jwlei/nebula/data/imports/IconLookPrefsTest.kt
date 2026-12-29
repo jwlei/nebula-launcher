@@ -1,5 +1,6 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,10 +30,10 @@ class IconLookPrefsTest {
         assertEquals(0.8f, prefs.iconScale, 0.001f)
         assertFalse(prefs.showLabels)
         // The dock and the folder follow the home pages' size.
-        assertEquals(0.8f, prefs.dockIconScale, 0.001f)
-        assertTrue(prefs.dockMatchDesktop)
+        assertEquals(0.8f, prefs.dock.dockIconScale, 0.001f)
+        assertTrue(prefs.dock.dockMatchDesktop)
         assertFalse(prefs.drawerMatchDesktop)
-        assertFalse(prefs.dockLabels)
+        assertFalse(prefs.dock.dockLabels)
         assertEquals(1.1f, prefs.drawerIconScale, 0.001f)
         assertTrue(prefs.drawerLabels)
         assertEquals(0.8f, prefs.folderIconScale, 0.001f)
@@ -66,8 +67,8 @@ class IconLookPrefsTest {
         )
         assertFalse(prefs.iconNormalization)
         assertEquals(0.6f, prefs.iconScale)
-        assertEquals(0.5f, prefs.dockIconScale)
-        assertFalse(prefs.dockMatchDesktop)
+        assertEquals(0.5f, prefs.dock.dockIconScale)
+        assertFalse(prefs.dock.dockMatchDesktop)
         assertTrue(prefs.drawerMatchDesktop)
         assertEquals(0.6f, prefs.drawerIconScale)
     }
@@ -87,10 +88,10 @@ class IconLookPrefsTest {
 
     @Test
     fun whatTheBackupLeavesOutStays() {
-        val base = LauncherPrefs(iconScale = 1.3f, dockLabels = true, iconPack = "com.pack.lines")
+        val base = LauncherPrefs(dock = DockPrefs(dockLabels = true), iconScale = 1.3f, iconPack = "com.pack.lines")
         val prefs = applied(mapOf("drawer_cellspecs" to "1.0:false"), base)
         assertEquals(1.3f, prefs.iconScale, 0.001f)
-        assertTrue(prefs.dockLabels)
+        assertTrue(prefs.dock.dockLabels)
         assertFalse(prefs.drawerLabels)
         assertEquals("com.pack.lines", prefs.iconPack)
     }

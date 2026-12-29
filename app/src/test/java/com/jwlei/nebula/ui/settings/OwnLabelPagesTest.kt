@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
@@ -15,7 +17,13 @@ class OwnLabelPagesTest {
 
     private val own = LabelOverride(size = 14)
     private val shown = LauncherPrefs(
-        showLabels = true, dockEnabled = true, dockLabels = true, drawerLabels = true, folderLabels = true
+        dock = DockPrefs(
+            dockEnabled = true,
+            dockLabels = true
+        ),
+        showLabels = true,
+        drawerLabels = true,
+        folderLabels = true
     )
 
     private fun LauncherPrefs.with(config: LabelConfig) = copy(labelConfig = config.encode())
@@ -52,7 +60,9 @@ class OwnLabelPagesTest {
         val all = shown.with(LabelConfig(dock = own, folder = own, home = own))
 
         assertEquals(
-            emptyList(), ownLabelPages(all.copy(showLabels = false, dockEnabled = false, folderLabels = false))
+            emptyList(), ownLabelPages(all
+                .copy(showLabels = false, folderLabels = false)
+                .withDock { copy(dockEnabled = false) })
         )
     }
 

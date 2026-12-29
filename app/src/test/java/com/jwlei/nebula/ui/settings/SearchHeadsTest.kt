@@ -32,9 +32,9 @@ class SearchHeadsTest {
 
     // As on Dock: every row waits on the page's switch, none is nested under it.
     private val dock: List<SettingItem> = listOf(toggle(20)) +
-        (21..24).map { toggle(it).waitsOn(20) { !it.dockEnabled } } + listOf(
+        (21..24).map { toggle(it).waitsOn(20) { !it.dock.dockEnabled } } + listOf(
             SettingItem.Header(29),
-            toggle(25).waitsOn(20) { !it.dockEnabled },
+            toggle(25).waitsOn(20) { !it.dock.dockEnabled },
             toggle(26).nested(),
             toggle(27).nested(2),
             toggle(28).nested(2),

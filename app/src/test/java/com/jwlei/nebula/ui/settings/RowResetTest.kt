@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.gesture.GestureDefaults
@@ -34,8 +35,8 @@ class RowResetTest {
 
     private fun slider() = SettingItem.Slider(
         2, min = 3, max = 8,
-        get = { it.dockCount },
-        set = { v -> store.value = store.value.copy(dockCount = v) },
+        get = { it.dock.dockCount },
+        set = { v -> store.value = store.value.withDock { copy(dockCount = v) } },
         display = { it.toString() }
     )
 
@@ -47,7 +48,7 @@ class RowResetTest {
 
     @Test
     fun onlyTheRowsThatDifferArePending() {
-        val now = LauncherPrefs().copy(dockCount = 7)
+        val now = LauncherPrefs().withDock { copy(dockCount = 7) }
         val rows = listOf(toggle(), slider())
         assertEquals(listOf(rows[1]), RowReset.pending(rows, now, LauncherPrefs()))
     }
@@ -120,13 +121,13 @@ class RowResetTest {
 
     @Test
     fun resettingThenUndoingWritesEachValueBack() = runTest {
-        val before = LauncherPrefs().copy(showLabels = false, dockCount = 7)
+        val before = LauncherPrefs().copy(showLabels = false).withDock { copy(dockCount = 7) }
         store.value = before
         val rows = listOf(toggle(), slider())
         val changed = RowReset.run(rows, LauncherPrefs(), { store.value }, store)
         assertEquals(2, changed)
         assertEquals(LauncherPrefs().showLabels, store.value.showLabels)
-        assertEquals(LauncherPrefs().dockCount, store.value.dockCount)
+        assertEquals(LauncherPrefs().dock.dockCount, store.value.dock.dockCount)
         // Undo is the same run, to the prefs from before.
         RowReset.run(rows, before, { store.value }, store)
         assertEquals(before, store.value)
@@ -137,13 +138,13 @@ class RowResetTest {
     fun aRowWithADefaultOfItsOwnGoesBackToThat() = runTest {
         val row = slider()
         val plain = requireNotNull(row.reset)
-        row.resettable(RowReset(plain.differs, { _, fresh -> fresh.copy(dockCount = 6) }, plain.apply))
-        store.value = LauncherPrefs().copy(dockCount = 6)
+        row.resettable(RowReset(plain.differs, { _, fresh -> fresh.withDock { copy(dockCount = 6) } }, plain.apply))
+        store.value = LauncherPrefs().withDock { copy(dockCount = 6) }
         assertEquals(emptyList(), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
 
-        store.value = LauncherPrefs().copy(dockCount = 8)
+        store.value = LauncherPrefs().withDock { copy(dockCount = 8) }
         assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
-        assertEquals(6, store.value.dockCount)
+        assertEquals(6, store.value.dock.dockCount)
     }
 
     // A page's Custom labels and the size under it, as the folders' are.
@@ -194,16 +195,16 @@ class RowResetTest {
         // would start from the old value and undo the first.
         fun field(title: Int, bit: Int) = SettingItem.Toggle(
             title,
-            get = { it.dockCount and bit != 0 },
+            get = { it.dock.dockCount and bit != 0 },
             set = { on ->
-                val now = store.value.dockCount
-                store.value = store.value.copy(dockCount = if (on) now or bit else now and bit.inv())
+                val now = store.value.dock.dockCount
+                store.value = store.value.withDock { copy(dockCount = if (on) now or bit else now and bit.inv()) }
             }
         )
-        store.value = LauncherPrefs().copy(dockCount = 0)
-        val target = LauncherPrefs().copy(dockCount = 0b11)
+        store.value = LauncherPrefs().withDock { copy(dockCount = 0) }
+        val target = LauncherPrefs().withDock { copy(dockCount = 0b11) }
         RowReset.run(listOf(field(1, 0b01), field(2, 0b10)), target, { store.value }, store)
-        assertEquals(0b11, store.value.dockCount)
+        assertEquals(0b11, store.value.dock.dockCount)
     }
 
     @Test

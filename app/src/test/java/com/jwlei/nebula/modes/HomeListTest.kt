@@ -1,6 +1,7 @@
 package com.jwlei.nebula.modes
 
 import com.jwlei.nebula.data.ContainerType
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
@@ -134,8 +135,8 @@ class HomeListTest {
         assertEquals(LauncherMode.INDEX, HomeScreens.mode(prefs(on = true)))
         assertEquals(LauncherMode.GRID, HomeScreens.mode(prefs(on = false)))
         assertEquals(LauncherMode.INDEX, HomeScreens.of(prefs(on = false)).mode)
-        assertFalse(HomeScreens.onHome(prefs(on = true)).dockEnabled)
-        assertTrue(HomeScreens.onHome(prefs(on = false)).dockEnabled)
+        assertFalse(HomeScreens.onHome(prefs(on = true)).dock.dockEnabled)
+        assertTrue(HomeScreens.onHome(prefs(on = false)).dock.dockEnabled)
     }
 
     // The list has a dock when it is given one, whatever the grid has.
@@ -143,14 +144,16 @@ class HomeListTest {
     fun theListsDockIsItsOwnSwitch() {
         fun home(dock: Boolean) = HomeScreens.onHome(
             LauncherPrefs(
+                dock = DockPrefs(
+                    dockEnabled = !dock
+                ),
                 home = HomePrefs(
                     homeScreens = HomeScreens(true, LauncherMode.LIST, HomeList(dock = dock)).encode()
-                ),
-                dockEnabled = !dock
+                )
             )
         )
-        assertTrue(home(dock = true).dockEnabled)
-        assertFalse(home(dock = false).dockEnabled)
+        assertTrue(home(dock = true).dock.dockEnabled)
+        assertFalse(home(dock = false).dock.dockEnabled)
     }
 
     @Test

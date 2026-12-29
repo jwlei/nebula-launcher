@@ -73,7 +73,7 @@ object LabelStyler {
             LabelContext.FOLDER -> SurfaceId.FOLDER
             LabelContext.INDEX -> SurfaceId.INDEX
             LabelContext.DOCK ->
-                SurfaceId.DOCK.takeIf { prefs.dockBgStyle != DockBgStyle.NONE }
+                SurfaceId.DOCK.takeIf { prefs.dock.dockBgStyle != DockBgStyle.NONE }
             LabelContext.DESKTOP -> null
         }
         val look = surface?.let { Styles.resolve(view.context, prefs).of(it) }

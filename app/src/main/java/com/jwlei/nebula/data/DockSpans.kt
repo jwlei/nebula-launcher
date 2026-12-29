@@ -56,7 +56,7 @@ object DockSpans {
 
         companion object {
             fun of(prefs: LauncherPrefs): Grid = Grid(
-                prefs.dockCount.coerceAtLeast(1), DockRows.rows(prefs), prefs.dockPages.coerceAtLeast(1),
+                prefs.dock.dockCount.coerceAtLeast(1), DockRows.rows(prefs), prefs.dock.dockPages.coerceAtLeast(1),
                 Overlap.of(prefs)
             )
         }

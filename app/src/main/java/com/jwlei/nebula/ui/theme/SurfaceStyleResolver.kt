@@ -132,7 +132,7 @@ object Styles {
                     prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
                     prefs.settingsColors.name,
                     AccentTheme.accentKey(prefs), prefs.drawerBgOpacity,
-                    prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
+                    prefs.dock.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
                     SystemColors.sample(context),
                     BlurFallback.floored(prefs, BlurFallback.canBlur()),
                     BlurFallback.searchFloored(prefs, BlurFallback.canBlur()),
@@ -293,10 +293,10 @@ object Styles {
             SurfaceId.INDEX to index,
             // As the dock, until a style says otherwise.
             SurfaceId.LIST_PANEL to resolved(
-                SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity, textFor = readable
+                SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dock.dockBgOpacity, textFor = readable
             ),
             SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
-            SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
+            SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dock.dockBgOpacity),
             SurfaceId.DRAWER_DOCK to ownOr(config, styles, SurfaceId.DRAWER_DOCK, drawer) {
                 resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent)
             },

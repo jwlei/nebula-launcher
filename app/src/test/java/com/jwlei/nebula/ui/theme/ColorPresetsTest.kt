@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.IconGlass
@@ -112,14 +113,16 @@ class ColorPresetsTest {
     // since or not.
     @Test
     fun nebulaTakesAPresetsDockOffEvenOnceItWasChanged() {
-        val rounded = ColorPreset.entries.filter { LauncherPrefs().wearing(it).dockBgStyle == DockBgStyle.ROUNDED }
+        val rounded = ColorPreset.entries.filter { LauncherPrefs().wearing(it).dock.dockBgStyle == DockBgStyle.ROUNDED }
         for (preset in rounded) {
             val worn = LauncherPrefs().wearing(preset)
             val changed = worn.copy(
                 styleConfig = worn.styles().withOwn(SurfaceId.POPUP, true)
                     .with(SurfaceId.POPUP, SurfaceStyle(surface = ColorSpec(fixed = "#FF112233"))).encode()
             )
-            assertEquals(LauncherPrefs().dockBgStyle, changed.wearing(ColorPreset.DEFAULT).dockBgStyle, "$preset")
+            assertEquals(
+                LauncherPrefs().dock.dockBgStyle, changed.wearing(ColorPreset.DEFAULT).dock.dockBgStyle, "$preset"
+            )
         }
     }
 
@@ -218,7 +221,7 @@ class ColorPresetsTest {
         val panels = prefs.styles().generalFor(SurfaceGroup.PANELS).surface
         assertEquals(panels, prefs.styles().effective(SurfaceId.DOCK).surface)
         assertNotEquals(red.surface, panels)
-        assertEquals(ColorPresets.onPlain(ColorPreset.BLACK_GRAPHITE).dockBgStyle, prefs.dockBgStyle)
+        assertEquals(ColorPresets.onPlain(ColorPreset.BLACK_GRAPHITE).dock.dockBgStyle, prefs.dock.dockBgStyle)
     }
 
     // A preset's file may hold corners (the dock's, the drawer's search
@@ -304,13 +307,18 @@ class ColorPresetsTest {
     fun aPresetLeavesNothingSetByHandStanding() {
         val styles = LauncherPrefs().styles().withOwn(SurfaceId.DRAWER_DOCK, true).withOwn(SurfaceId.POPUP, true)
         val mine = LauncherPrefs(
-            styleConfig = styles.encode(), popupBgBlur = 40, dockBgOpacity = 0.12f, labelColor = "#FFFF0000",
+            dock = DockPrefs(
+                dockBgOpacity = 0.12f
+            ),
+            styleConfig = styles.encode(),
+            popupBgBlur = 40,
+            labelColor = "#FFFF0000",
             showLabels = false
         )
         val worn = mine.wearing(ColorPreset.BLACK_GRAPHITE)
         val plain = LauncherPrefs()
         assertEquals(plain.popupBgBlur, worn.popupBgBlur)
-        assertEquals(plain.dockBgOpacity, worn.dockBgOpacity)
+        assertEquals(plain.dock.dockBgOpacity, worn.dock.dockBgOpacity)
         assertEquals(plain.labelColor, worn.labelColor)
         assertEquals(false, worn.styles().isOwn(SurfaceId.DRAWER_DOCK))
         assertEquals(false, worn.styles().isOwn(SurfaceId.POPUP))

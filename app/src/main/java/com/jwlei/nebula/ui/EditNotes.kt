@@ -50,7 +50,7 @@ internal object EditNotes {
     // Whether the place shows its icons' names. folder: the look of the
     // folder it is in, null for none of its own.
     fun labelsShown(prefs: LauncherPrefs, place: EditPreviewLook.Place, folder: FolderLook? = null): Boolean = when {
-        place.dock == SurfaceId.DOCK -> prefs.dockLabels
+        place.dock == SurfaceId.DOCK -> prefs.dock.dockLabels
         place.dock == SurfaceId.DRAWER_DOCK -> prefs.drawerLabels && DrawerExtras.of(prefs).dock.labels
         place.folderId != null -> FolderLooks.prefs(prefs, folder).folderLabels
         else -> prefs.showLabels
