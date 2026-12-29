@@ -3,7 +3,8 @@
 Nebula is a fork of [Supernova](https://github.com/tanujnotes/Supernova)
 that keeps taking in its updates. Everything here aims at one thing: keep
 the difference from Supernova small, because every line that differs can
-conflict on the next merge.
+conflict on the next merge. The one large difference is the code's names,
+which git and a script see to ("The code's name", below).
 
 ## What differs from Supernova
 
@@ -394,13 +395,40 @@ conflict on the next merge.
 | With animations off a home page, or a page of the drawer's Horizontal pages, is in place as the finger lifts, and a press while a home page settles is held until it has landed, then played back (#29) | `ui/PageLanding.kt`, `ui/PageSettleHold.kt`, `ui/HeldTouch.kt` (also a drawer tab's, `DrawerController.holdTouch`) |
 | Files of features named above, each by its own header comment: the drawer closing or caught on its own time; how a folder's window opens and what its icon shows of it; the folder window of the Animations preview; the names the settings search finds in the Colors and background sheet | `ui/DrawerRun.kt` (drawn by `DrawerMoves`), `ui/FolderMotion.kt`, `ui/settings/preview/FolderPreviewCard.kt`, `ui/settings/InColorSheet.kt` |
 
-The code namespace stays `com.supernova.launcher` on purpose. Renaming it
-would change the package line and imports of every source file, and then
-nearly every upstream commit would conflict. Users never see it.
 Nebula's icons are new files beside upstream's, never edits to them, so an
 upstream icon change merges cleanly and simply goes unused.
 `NebulaBrandingTest` fails when a merge brings back the Supernova name, its
-icons, or a shortcut that opens the official app.
+icons, a shortcut that opens the official app, or code under its old names.
+
+## The code's name
+
+The code is `com.jwlei.nebula`, as the app is, and what upstream names
+Supernova is named Nebula: `NebulaApp`, `NebulaAccessibilityService`,
+`Theme.Nebula`, `ic_nebula_app.xml`. Up to 0.5.0-dev.1 it had Supernova's names.
+Git finds upstream's files under their new names at a merge
+("Taking in a Supernova release"); `nebula/rename-code.ps1` does the rest.
+
+Android knows an app's parts by class name, and Nebula's store names some of
+them too. So an install from before the rename is brought over, once, and all
+of it can be cut short and run again:
+
+| What | Where |
+|---|---|
+| The files `supernova_store`, `supernova_usage` and `supernova_crash.log`, moved before anything opens them. The backup rules list both names, for a phone set up from an old copy | `data/RenamedFiles.kt` |
+| Nebula's classes, `supernova://action/` and the `supernova:` icon sources, in both stores, in every backup read and in the app list's cache | `data/RenamedClasses.kt` |
+| Nebula's own widgets, which Android drops with their old class: bound anew in their places, with their looks and photos | `data/LostWidgets.kt`, `widget/RenamedWidgets.kt`, `widget/MovedLooks.kt`, started by `NebulaApp.finishRename` |
+| Its actions pinned in other launchers, pointed at the new class | `ActionShortcutActivity.repoint` |
+| What Android asks the user for again (home app, notification access, accessibility) | The Finish updating guide, turned on by `UsageKeys.updatedAcrossRename` |
+
+Keep all of it: someone may update from an old build, or restore an old
+backup, years from now. `RenamedClasses.names` is the fixed list of what had an
+old name, so nothing new is added to it. And a part that is in the manifest now
+(an activity, a service, a receiver, a widget) keeps its class name for good:
+renaming one loses it for every user again.
+
+What keeps Supernova's name beside Nebula's: the action
+`com.supernova.launcher.APPLY_ICON_THEME` and its extra, which icon packs call,
+and the old stored names above, which are only read.
 
 ## Remotes and branches
 
@@ -423,12 +451,16 @@ One-time setup in a fresh clone:
 git remote add upstream https://github.com/tanujnotes/Supernova.git
 git config merge.ours.driver true
 git config rerere.enabled true
+git config merge.directoryRenames true
 ```
 
 The second line turns on the `merge=ours` rule in `.gitattributes`, which
 keeps Nebula's README in every merge. The third makes git remember how each
 conflict was settled and settle it the same way when it comes up again, as it
-does when a sync branch is made a second time.
+does when a sync branch is made a second time. The fourth puts a file upstream
+adds under `com/supernova/launcher` into `com/jwlei/nebula`, where the files
+beside it went; without it git puts it there too, but calls each one a conflict
+("file location").
 
 Two rules on GitHub (Settings > Rules) guard what others build from: `main`
 can't be force-pushed or deleted, and a pushed `nebula-v*` tag can't be moved
@@ -449,19 +481,34 @@ git switch -c sync/upstream-v0.3.4 dev
 git merge upstream/main
 ```
 
+Upstream's code is still `com.supernova.launcher`. Git follows the files that
+moved, so a change upstream makes to one lands in Nebula's. What conflicts more
+than before are the import lines: keep Nebula's, and add what upstream added. A
+file git took for a new one, because Nebula's differs too much from upstream's,
+is left under `com/supernova/launcher`: carry its change into Nebula's file by
+hand and delete it. New files come with the old names inside.
+
 If `strings.xml` conflicts, resolve each conflicted block, not the whole
 file: Nebula has strings of its own, which `git checkout --theirs` would drop.
 A block that only differs by the name takes upstream's side. An action tile
 (`ic_action_*.xml`) takes upstream's side too, but `ic_action_settings.xml` and
-`ic_nebula_app.xml` take Nebula's: their drawings are its own. Then re-apply the
-name and the colours:
+`ic_nebula_app.xml` (upstream's `ic_supernova.xml`) take Nebula's: their
+drawings are its own. Then re-apply the names and the colours:
 
 ```
+powershell -File nebula/rename-code.ps1
 powershell -File nebula/rebrand-strings.ps1
 powershell -File nebula/recolor-icons.ps1
 powershell -File nebula/check-strings.ps1
-git add app/src/main/res
+git add app
 ```
+
+The first one stops at a file that is there under both names, and leaves alone
+what names Supernova on purpose. Look through what upstream added to the
+manifest as well: a new part gets Nebula's name now, or never. The same goes for
+a new file, preference or link that has `supernova` in what it stores: name it
+Nebula's before it is in a build, as the script changes names in code and not
+in texts.
 
 The last one fails if a string Nebula added is gone from a file, which is what
 taking upstream's whole `strings.xml` does. In a translation nothing else would
@@ -481,7 +528,8 @@ Then run the checks, push, and open a pull request into `dev`:
 ```
 
 To take only some upstream commits, cherry-pick them onto a `sync/` branch
-instead: `git cherry-pick -x <sha>` (`-x` records where each one came from).
+instead: `git cherry-pick -x <sha>` (`-x` records where each one came from),
+then `nebula/rename-code.ps1` as after a merge.
 A cherry-picked commit is a copy, so when the full release is merged later,
 git may show the same change twice. Prefer whole merges.
 

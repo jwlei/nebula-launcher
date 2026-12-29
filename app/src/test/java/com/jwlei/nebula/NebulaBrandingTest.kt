@@ -51,6 +51,27 @@ class NebulaBrandingTest {
         assertTrue("Name these Nebula (ui/ExportNames): $left", left.isEmpty())
     }
 
+    // Upstream's files come in under its package, with its class names inside.
+    @Test
+    fun `no code has upstream's package or class names`() {
+        // The two names icon packs call by may stay; what reads an older
+        // install's stored names, and its tests, have them on purpose.
+        val old = Regex(
+            """com\.supernova\.launcher(?!\.(?:APPLY_ICON_THEME|extra\.ICON_THEME_PACKAGE)\b)""" +
+                """|\b[Ss]upernova(?=[A-Z])|\w[._]Supernova(?![A-Za-z0-9])|\bic_supernova\b"""
+        )
+        val onPurpose = setOf(
+            "RenamedClasses.kt", "RenamedClassesTest.kt", "RenamedFiles.kt", "RenamedFilesTest.kt",
+            "UsageRenamedTest.kt", "RenamedStoreTest.kt", "NebulaBrandingTest.kt"
+        )
+        val left = src.walkTopDown()
+            .filter { it.extension in setOf("kt", "java", "xml") && it.name !in onPurpose }
+            .filter { "com/supernova" in it.invariantSeparatorsPath || old.containsMatchIn(it.readText()) }
+            .map { it.relativeTo(src).path }
+            .toList()
+        assertTrue("Run nebula/rename-code.ps1: $left", left.isEmpty())
+    }
+
     // What F-Droid shows: its own name, and short descriptions as it asks for.
     @Test
     fun `the store listing is Nebula's`() {
