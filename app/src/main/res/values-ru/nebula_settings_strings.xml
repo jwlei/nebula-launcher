@@ -909,8 +909,8 @@
     <string name="wallpaper_change">Обои</string>
     <string name="wallpaper_change_summary">Выбрать изображение или приложение с обоями</string>
     <string name="home_room_sides">Место по бокам</string>
-    <string name="home_room_top">Место сверху</string>
-    <string name="home_room_bottom">Место снизу</string>
+    <string name="home_room_top">Место над сеткой</string>
+    <string name="home_room_bottom">Место под сеткой</string>
     <string name="home_room_bottom_note">До док-панели или строки поиска. Индикатор страниц сохраняет своё место.</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Наложение приложений и виджетов</string>

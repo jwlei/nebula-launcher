@@ -915,8 +915,8 @@
     <string name="wallpaper_change">Bakgrunnsbilde</string>
     <string name="wallpaper_change_summary">Velg et bilde eller en bakgrunnsapp</string>
     <string name="home_room_sides">Avstand til venstre og høyre</string>
-    <string name="home_room_top">Avstand oppe</string>
-    <string name="home_room_bottom">Avstand nede</string>
+    <string name="home_room_top">Avstand over rutenettet</string>
+    <string name="home_room_bottom">Avstand under rutenettet</string>
     <string name="home_room_bottom_note">Ned til dokken eller søkefeltet. Sideindikatoren beholder plassen sin.</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">Overlappende apper og moduler</string>

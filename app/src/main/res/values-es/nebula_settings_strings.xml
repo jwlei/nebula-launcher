@@ -901,8 +901,8 @@
     <string name="wallpaper_change">Fondo de pantalla</string>
     <string name="wallpaper_change_summary">Elige una imagen o una app de fondos de pantalla</string>
     <string name="home_room_sides">Espacio a los lados</string>
-    <string name="home_room_top">Espacio arriba</string>
-    <string name="home_room_bottom">Espacio abajo</string>
+    <string name="home_room_top">Espacio sobre la cuadrícula</string>
+    <string name="home_room_bottom">Espacio bajo la cuadrícula</string>
     <string name="home_room_bottom_note">Hasta el dock o la barra de búsqueda. El indicador de página conserva su espacio.</string>
     <string name="drag_actions">Mostrar acciones al arrastrar</string>
     <string name="drop_overlap">Superposición de apps y widgets</string>

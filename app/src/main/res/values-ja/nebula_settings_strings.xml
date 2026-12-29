@@ -885,8 +885,8 @@
     <string name="wallpaper_change">壁紙</string>
     <string name="wallpaper_change_summary">画像または壁紙アプリを選択します</string>
     <string name="home_room_sides">左右の余白</string>
-    <string name="home_room_top">上の余白</string>
-    <string name="home_room_bottom">下の余白</string>
+    <string name="home_room_top">グリッドの上の余白</string>
+    <string name="home_room_bottom">グリッドの下の余白</string>
     <string name="home_room_bottom_note">ドックまたは検索バーまでの間隔です。ページインジケーターの場所は確保されます。</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
     <string name="drop_overlap">アプリとウィジェットの重なり</string>

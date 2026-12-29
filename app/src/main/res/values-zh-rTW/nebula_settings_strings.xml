@@ -884,8 +884,8 @@
     <string name="wallpaper_change">桌布</string>
     <string name="wallpaper_change_summary">選擇圖片或桌布應用程式</string>
     <string name="home_room_sides">左右兩側的空間</string>
-    <string name="home_room_top">頂端的空間</string>
-    <string name="home_room_bottom">底部的空間</string>
+    <string name="home_room_top">網格上方的空間</string>
+    <string name="home_room_bottom">網格下方的空間</string>
     <string name="home_room_bottom_note">到 Dock 或搜尋列的距離。頁面指示器會保留自己的位置。</string>
     <string name="drag_actions">拖曳時顯示操作</string>
     <string name="drop_overlap">應用程式和小工具重疊</string>

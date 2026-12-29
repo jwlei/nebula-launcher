@@ -892,8 +892,8 @@
     <string name="wallpaper_change">Achtergrond</string>
     <string name="wallpaper_change_summary">Kies een afbeelding of een achtergrond-app</string>
     <string name="home_room_sides">Ruimte aan de zijkanten</string>
-    <string name="home_room_top">Ruimte boven</string>
-    <string name="home_room_bottom">Ruimte onder</string>
+    <string name="home_room_top">Ruimte boven het raster</string>
+    <string name="home_room_bottom">Ruimte onder het raster</string>
     <string name="home_room_bottom_note">Tot aan het dock of de zoekbalk. De pagina-indicator houdt zijn eigen ruimte.</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
     <string name="drop_overlap">Overlappende apps en widgets</string>
