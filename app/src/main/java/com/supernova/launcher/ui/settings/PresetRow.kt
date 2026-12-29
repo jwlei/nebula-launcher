@@ -4,6 +4,7 @@ import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.PresetName
 import com.supernova.launcher.ui.theme.SavedThemes
+import com.supernova.launcher.ui.theme.ThemeNames
 import com.supernova.launcher.ui.theme.WornTheme
 
 // Nebula: Presets, first on the Theme page: which one the surfaces wear, its
@@ -15,7 +16,7 @@ object PresetRow {
 
     // Both, asking the same WornTheme.
     fun rows(context: Context, onPresets: () -> Unit, onThemes: () -> Unit): List<SettingItem> {
-        val worn = WornTheme(SavedThemes(context))
+        val worn = WornTheme(SavedThemes(context), ThemeNames(context))
         return listOf(row(context, worn, onPresets), themes(context, worn, onThemes))
     }
 
