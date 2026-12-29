@@ -486,27 +486,27 @@ class DockSpansTest {
         assertEquals(true, DockSpans.Resize.TALLER in high.resizes(folded))
     }
 
-    // From a backup or an import made with another fold.
+    // After the fold moved, or from a backup made with another: nothing is
+    // stored for it, so the height comes back with the room.
     @Test
     fun aStoredWidgetOverTheFoldIsDrawnUpToIt() {
         val stored = model(widget("w", 4, spanY = 3))
         assertEquals(1, stored.block("w", folded).spanY)
+        assertEquals(3, stored.item("w").spanY)
         assertEquals(3, stored.block("w", folded.copy(fold = 5)).spanY)
     }
 
+    // The frame starts from the size drawn (DockResize.cellsOf), and a step
+    // stores what it asks for.
     @Test
-    fun aNewFoldMakesTheWidgetsItWouldCutShorter() {
-        val before = model(
-            widget("low", 0, spanX = 2, spanY = 4), widget("high", 12, spanY = 3), widget("fits", 3, spanY = 2),
-            // Waiting past the last slot: as it is until it has a place.
-            widget("out", 40, spanY = 4), app("a", 2)
-        )
-        val after = DockSpans.inBands(before, folded)
-        assertEquals(0 to 2, after.item("low").rank to after.item("low").spanY)
-        assertEquals(2, after.item("low").spanX)
-        assertEquals("up to the top row", 12 to 2, after.item("high").rank to after.item("high").spanY)
-        assertEquals(4, after.item("out").spanY)
-        assertEquals(before.item("fits"), after.item("fits"))
-        assertSame(after, DockSpans.inBands(after, folded))
+    fun aWidgetDrawnShorterIsResizedFromItsDrawnSize() {
+        val stored = model(widget("w", 0, spanY = 4))
+        val drawn = stored.block("w", folded)
+        assertEquals(2, drawn.spanY)
+        assertEquals(setOf(DockSpans.Resize.WIDER, DockSpans.Resize.SHORTER), drawn.resizes(folded).keys)
+        val wider = DockSpans.placed(
+            stored, "w", DockSpans.Cells(drawn.rank, 2, drawn.spanY), folded, DockSpans.DragStart()
+        ).item("w")
+        assertEquals(2 to 2, wider.spanX to wider.spanY)
     }
 }

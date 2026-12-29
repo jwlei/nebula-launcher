@@ -397,11 +397,10 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    // Nebula: the dock's ranks for a new number of rows (`rows`, from and
-    // to) and its widgets on their side of the new fold (DockRows), on every
+    // Nebula: the dock's ranks for a new number of rows (DockRows), on every
     // screen, each with its own columns (countOf a screen's key).
-    suspend fun reshapeDock(countOf: (String) -> Int, rows: Pair<Int, Int>, fold: Int, pages: Int) {
-        mutate { current -> DockRows.reshapeEvery(current, countOf, rows, fold, pages) }
+    suspend fun regridDock(countOf: (String) -> Int, from: Int, to: Int, pages: Int) {
+        mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
     }
 
     // Nebula: an icon dropped on a docked widget's cells lies over it, or

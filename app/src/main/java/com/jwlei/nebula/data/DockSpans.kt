@@ -220,21 +220,6 @@ object DockSpans {
         return grid.pageRanks(grid.page(rank)).firstOrNull { it !in taken }
     }
 
-    // Every widget the dock draws no taller than what its band has from its
-    // bottom row up, stored so: for a dock whose rows or fold changed
-    // (DockRows.reshapeEvery). It keeps its place and its width. The same
-    // model when all fit.
-    fun inBands(model: LauncherModel, grid: Grid): LauncherModel {
-        fun fitted(item: LauncherItem): LauncherItem {
-            val docked = item.container == ContainerType.DOCK && item.itemType == ItemType.WIDGET
-            if (!docked || item.rank !in 0 until grid.slots) return item
-            val room = grid.bandTop(grid.row(item.rank)) - grid.row(item.rank)
-            return if (item.spanY > room) item.copy(spanY = room) else item
-        }
-        val items = model.items.map(::fitted)
-        return if (items == model.items) model else model.copy(items = items)
-    }
-
     // The cells the item is drawn on in this model, empty when it isn't.
     fun cellsOf(model: LauncherModel, itemId: String, grid: Grid): List<Int> =
         shown(model.items, grid).firstOrNull { it.item.id == itemId }?.cells(grid).orEmpty()

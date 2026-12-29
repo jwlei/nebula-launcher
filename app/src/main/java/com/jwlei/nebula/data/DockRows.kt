@@ -51,22 +51,14 @@ object DockRows {
         return nearest.first { count -> drawn.all { place(it.rank, count) == place(it.rank, now) } }
     }
 
-    // Every home screen's dock for a new size, other styles' and waiting
-    // screens' too, as the rows are prefs for all of them: regridded from
-    // rows.first to rows.second where that differs, then each widget held to
-    // its side of the fold, `fold` rows up (DockSpans.inBands). Each keeps
-    // its own columns (countOf a screen's key, ScreenLayouts.onScreen).
-    fun reshapeEvery(
-        model: LauncherModel,
-        countOf: (String) -> Int,
-        rows: Pair<Int, Int>,
-        fold: Int,
-        pages: Int
-    ): LauncherModel = LauncherModes.onEvery(model) {
-        val columns = countOf(it.screen).coerceAtLeast(1)
-        val grid = DockSpans.Grid(columns, rows.second.coerceIn(1, MAX), pages.coerceAtLeast(1), fold = fold)
-        DockSpans.inBands(regrid(it, columns, rows.first, rows.second, pages), grid)
-    }
+    // Every home screen's dock regridded, other styles' and waiting screens'
+    // too, as the rows are prefs for all of them. Each keeps its own columns
+    // (countOf a screen's key, ScreenLayouts.onScreen). The grid's rows
+    // alone: a widget's stored height stays as it is where the new rows or a
+    // new fold leave it less room, and it is drawn as tall as fits
+    // (DockSpans.shown), so it has its height again with the room.
+    fun regridEvery(model: LauncherModel, countOf: (String) -> Int, from: Int, to: Int, pages: Int): LauncherModel =
+        LauncherModes.onEvery(model) { regrid(it, countOf(it.screen), from, to, pages) }
 
     // Each icon keeps its page, row and column. One on a row that is gone
     // takes the first free slot on any page, else waits past the last one, as
