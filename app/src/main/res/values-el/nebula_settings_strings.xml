@@ -991,7 +991,7 @@
     <string name="translation_ai_summary">Μέρη αυτής της γλώσσας μεταφράστηκαν με AI και μπορεί να αλλάξουν. Πατήστε για να βοηθήσετε στη βελτίωσή της.</string>
     <string name="changed_settings">Αλλαγμένες ρυθμίσεις</string>
     <string name="changed_settings_summary">Κάθε ρύθμιση που διαφέρει από την προεπιλογή της</string>
-    <string name="changed_settings_about">Αυτές οι ρυθμίσεις διαφέρουν από τις προεπιλογές τους. Πατήστε μία για να μεταβείτε σε αυτή.</string>
+    <string name="changed_settings_about">Αυτές οι ρυθμίσεις διαφέρουν από τις προεπιλογές τους. Πατήστε μία για να μεταβείτε σε αυτή ή κρατήστε την πατημένη για επαναφορά.</string>
     <string name="changed_settings_none">Κάθε ρύθμιση είναι στην προεπιλογή της</string>
     <string name="check_updates">Έλεγχος για ενημερώσεις</string>
     <string name="check_updates_summary">Ανοίγει την τελευταία έκδοση στο GitHub. Το Nebula δεν υπάρχει στο Play Store ή στο F-Droid, οπότε χωρίς το Obtainium πρέπει να ελέγχετε μόνοι σας.</string>

@@ -999,7 +999,7 @@
     <string name="translation_ai_summary">Des parties de cette langue ont été traduites par IA et peuvent changer. Appuyez pour aider à l’améliorer.</string>
     <string name="changed_settings">Paramètres modifiés</string>
     <string name="changed_settings_summary">Tous les paramètres qui diffèrent de leur valeur par défaut</string>
-    <string name="changed_settings_about">Ces paramètres diffèrent de leur valeur par défaut. Appuyez sur l’un d’eux pour y accéder.</string>
+    <string name="changed_settings_about">Ces paramètres diffèrent de leur valeur par défaut. Appuyez sur l’un d’eux pour y accéder, ou appuyez longuement pour le réinitialiser.</string>
     <string name="changed_settings_none">Tous les paramètres sont à leur valeur par défaut</string>
     <string name="check_updates">Rechercher des mises à jour</string>
     <string name="check_updates_summary">Ouvre la dernière version sur GitHub. Nebula n’est ni sur le Play Store ni sur F-Droid : sans Obtainium, vous devez vérifier vous-même.</string>

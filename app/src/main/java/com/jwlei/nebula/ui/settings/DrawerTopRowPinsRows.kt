@@ -80,6 +80,8 @@ internal object DrawerTopRowPinsRows {
             }
         },
         onClick = { pick(context, viewModel) }
+    ).resettable(
+        RowReset.of({ DrawerExtras.of(it).topRow.excluded }) { viewModel.editTopRow { copy(excluded = it) } }
     ).searchableBy(R.string.drawer_favorites_row).hiddenWhen {
         rowOff(it) ?: needsOn(R.string.drawer_top_row_fill, !DrawerExtras.of(it).topRow.fill)
     }.nested()

@@ -695,6 +695,7 @@ object SettingsCatalogue {
                 // Nebula: named for what it does here: the home screen has no
                 // surface of its own, only the wallpaper.
                 SurfaceRows.colors(context, actions, SurfaceId.HOME, R.string.home_tint)
+                    .resettable(ColorResets.surface(viewModel, SurfaceId.HOME))
                     .searchableBy(R.string.surface_colors),
                 // Nebula: which edges, over the switch it was (EdgeShade).
                 rows.choice(
@@ -1283,7 +1284,7 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editSearchChips
-                ).waitsOn(R.string.search_web_bar, webSearchOff),
+                ).resettable(SearchRows.sitesReset(viewModel)).waitsOn(R.string.search_web_bar, webSearchOff),
                 // Nebula: in view, as people expect a phone's search to find
                 // them and it is off until asked for.
                 SettingItem.Toggle(
@@ -2001,6 +2002,8 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editBadgedApps
+                ).resettable(
+                    RowReset.of({ it.badge.badgeApps }) { viewModel.set(Pref.badgeApps, it) }
                 ).waitsOn(R.string.badges, badgesOff).nested(),
                 rows.color(
                     R.string.badge_color, { it.badge.badgeColor },
@@ -2468,6 +2471,10 @@ object SettingsCatalogue {
                 },
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
+            ).resettable(
+                RowReset.of({ it.colors.themeScheduleStart to it.colors.themeScheduleEnd }) { (start, end) ->
+                    viewModel.setThemeSchedule(start, end)
+                }
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.colors.themeMode != ThemeMode.SCHEDULE) }
         )
         val launcher = listOf(

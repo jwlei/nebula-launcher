@@ -219,10 +219,13 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     // Nebula: every row that isn't at its default (RowReset.changed), in
     // catalogue order, each once though search finds some by more names:
     // the list a search with nothing typed shows. fresh: a fresh install's.
+    // Only what was set and does something: not a row another setting hides,
+    // greys or holds back, whose value waits unseen, nor one that only follows
+    // the choice over it (SettingItem.movedBy).
     fun changed(prefs: LauncherPrefs, fresh: LauncherPrefs): List<Hit> {
         val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<SettingItem, Boolean>())
         return entries
-            .filter { seen.add(it.row) && RowReset.changed(listOf(it.row), prefs, fresh).isNotEmpty() }
+            .filter { seen.add(it.row) && RowReset.stands(it.row, prefs, fresh) }
             .map { Hit(it, byDescription = false) }
     }
 

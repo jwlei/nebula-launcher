@@ -1858,20 +1858,33 @@ class SettingsActivity : AppCompatActivity() {
             add(noticeRow(getString(about)))
             for (page in SearchGroups.of(hits).pages) {
                 add(SettingItem.Header(page.titleRes))
-                page.hits.forEach { add(hitRow(it, underPage = true)) }
+                page.hits.forEach { add(resetOnHold(it)) }
             }
         }
     }
 
+    // Nebula: a hold on a row of the list offers its reset, for the sliders and
+    // choices, which a tap only leads to.
+    private fun resetOnHold(hit: SettingsSearchIndex.Hit): SettingItem {
+        val row = hitRow(hit, underPage = true)
+        val live = liveRow(hit.entry)?.takeIf { it.reset != null } ?: return row
+        row.hold = SettingItem.Hold(R.string.reset) {
+            menuAnchor?.let { resets.offerRow(live, hit.entry.itemLabel, it) }
+        }
+        return row
+    }
+
     private fun changedHits() = searchIndex.changed(viewModel.state.value.prefs, resets.defaults)
 
-    // Nebula: the rows the Changed list was made with, and whether it shows
-    // without one changed since: an Undo brings back the row a reset took. A
-    // switch put back in the list stays, so it can be flipped again.
+    // Nebula: the rows the Changed list was made with, and whether it is behind:
+    // one changed since isn't in it (an Undo brings back the row a reset took),
+    // or one with a value was reset. A switch put back in the list stays, so
+    // it can be flipped again, as do the rows it holds back meanwhile.
     private var listedChanged: List<SettingItem> = emptyList()
 
     private fun changedListIsOld(): Boolean =
-        ChangedPage.shows(searchActive, typedQuery) && changedHits().any { it.entry.row !in listedChanged }
+        ChangedPage.shows(searchActive, typedQuery) &&
+            ChangedPage.isOld(listedChanged, changedHits().map { it.entry.row }, viewModel.state.value.prefs)
 
     // One hit as a row of the results. The entry's own name: a control found
     // inside a row (the Label card's size) is listed as itself and leads to

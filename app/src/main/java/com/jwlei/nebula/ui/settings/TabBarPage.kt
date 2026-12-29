@@ -94,6 +94,10 @@ internal class TabBarPage(
                     R.string.drawer_default_tab, pick.options, pick.options.indexOf(pick.current), pick::label
                 ) { viewModel.set(Pref.drawerDefaultTab, it) }
             }
+        ).resettable(
+            RowReset.of({ DefaultTabPick.of(context, viewModel, it).current }) {
+                viewModel.set(Pref.drawerDefaultTab, it)
+            }
             // As on a tab's own page (GroupWaits).
         ).hiddenWhen(tabRows.noOwnTabs).blockedWhen {
             R.string.needs_no_remembered_tab.takeIf { _ -> it.drawer.drawerRememberPosition }

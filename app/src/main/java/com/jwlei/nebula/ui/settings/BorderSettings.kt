@@ -127,6 +127,10 @@ object BorderSettings {
                     )
                 )
             }
+        ).resettable(
+            BorderLayer.partReset(viewModel, surface, group, { BorderSides.of(it.borderSides) }) { style, then ->
+                style.copy(borderSides = then.borderSides)
+            }
         ).hiddenWhen { needsBorder(it, surface, group) }.layered(viewModel, surface, group, BorderPart.SIDES)
             .unlessSameLook(surface, group)
     }

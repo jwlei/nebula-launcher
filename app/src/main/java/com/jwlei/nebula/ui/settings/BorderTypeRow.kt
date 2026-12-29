@@ -47,6 +47,10 @@ object BorderTypeRow {
                     )
                 )
             }
+        ).resettable(
+            BorderLayer.partReset(viewModel, surface, group, { BorderType.of(it.borderType) }) { style, then ->
+                style.copy(borderType = then.borderType)
+            }
         ).hiddenWhen { BorderSettings.needsBorder(it, surface, group) ?: needsBlur(it, surface, group) }
             .layered(viewModel, surface, group, BorderPart.TYPE)
             .unlessSameLook(surface, group)

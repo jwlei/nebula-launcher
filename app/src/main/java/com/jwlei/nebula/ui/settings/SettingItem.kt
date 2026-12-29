@@ -173,6 +173,19 @@ sealed class SettingItem {
 
     fun resettable(reset: RowReset): SettingItem = apply { this.reset = reset }
 
+    // Nebula: for a row that a choice over it moves as well (Darken, by Behind
+    // folders): the defaults with that choice made on them as it is now. At
+    // that value the row only follows the choice, which is the one thing that
+    // was changed (SettingsSearchIndex.changed). Null for a row only its own
+    // tap sets.
+    var movedBy: ((now: LauncherPrefs, fresh: LauncherPrefs) -> LauncherPrefs)? = null
+
+    // Nebula: what a hold on the row does (a row of Changed settings offers its
+    // reset), and what a screen reader calls that; null for none.
+    var hold: Hold? = null
+
+    class Hold(@StringRes val label: Int, val action: () -> Unit)
+
     // What the settings search reads as the row's description.
     @get:StringRes
     val searchDescription: Int
@@ -257,19 +270,12 @@ sealed class SettingItem {
         val titleText: CharSequence? = null,
         val look: RowLook = RowLook()
     ) : SettingItem() {
-        // A long press, for a row that also offers it (About's version
-        // copies the device details, #279); null for none.
-        var onLongClick: (() -> Unit)? = null
-            private set
-
         fun withLook(look: RowLook): Row =
             Row(title, subtitle, onClick, visibleIf, titleText, look).also { row ->
                 row.searchTitles = searchTitles
-                row.onLongClick = onLongClick
+                row.hold = hold
                 reset?.let { row.resettable(it) }
             }
-
-        fun onLongPress(action: () -> Unit): Row = apply { onLongClick = action }
     }
 
     // How a Row dresses in its card: the icon in its leading tile, 0 for
@@ -398,6 +404,11 @@ sealed class SettingItem {
         override val title: Int = 0
     }
 }
+
+// Nebula: whether what the row is set to does anything now: no setting hides
+// it, greys it or holds it back.
+internal fun SettingItem.worksIn(prefs: LauncherPrefs): Boolean =
+    shownIn(prefs) && blockedBy(prefs) == null && waitingOn(prefs) == null
 
 class SettingsSection(
     @StringRes val title: Int,

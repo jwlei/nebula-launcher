@@ -991,7 +991,7 @@
     <string name="translation_ai_summary">Bu dilin bazı bölümleri yapay zekâ ile çevrildi ve değişebilir. İyileştirmeye yardım etmek için dokunun.</string>
     <string name="changed_settings">Değiştirilen ayarlar</string>
     <string name="changed_settings_summary">Varsayılanından farklı olan tüm ayarlar</string>
-    <string name="changed_settings_about">Bu ayarlar varsayılanlarından farklı. Gitmek için birine dokunun.</string>
+    <string name="changed_settings_about">Bu ayarlar varsayılanlarından farklı. Gitmek için birine dokunun, sıfırlamak için basılı tutun.</string>
     <string name="changed_settings_none">Tüm ayarlar varsayılan değerinde</string>
     <string name="check_updates">Güncellemeleri denetle</string>
     <string name="check_updates_summary">GitHub\'daki en son sürümü açar. Nebula, Play Store\'da veya F-Droid\'de yok; bu yüzden Obtainium kullanmıyorsanız kendiniz denetlemeniz gerekir.</string>

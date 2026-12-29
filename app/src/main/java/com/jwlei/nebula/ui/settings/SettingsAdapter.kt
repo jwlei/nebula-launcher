@@ -402,7 +402,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         return when (viewType) {
             TYPE_TOGGLE -> ToggleHolder(
                 ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleFold, ::showNeeded
-            )
+            ) { onRowTapped?.invoke(it) }
             TYPE_SLIDER -> SliderHolder(
                 ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showNeeded
             )
@@ -632,7 +632,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (SettingItem) -> Unit,
-        private val onShowNeeded: (SettingItem, NeededRow) -> Unit
+        private val onShowNeeded: (SettingItem, NeededRow) -> Unit,
+        private val onHeld: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
@@ -667,6 +668,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     else -> binding.settingSwitch.toggle()
                 }
             }
+            HoldRow.bind(binding.root, item.hold, onHeld)
             bindNest(item, nest)
             // A row that opens something leaves the switch its own taps; on
             // the rest the whole row is the switch. Set both ways: rows are
@@ -935,17 +937,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.root.setOnClickListener(null)
                 binding.root.isClickable = false
             }
-            val longPress = item.onLongClick
-            if (longPress != null) {
-                binding.root.setOnLongClickListener {
-                    it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    longPress()
-                    true
-                }
-            } else {
-                binding.root.setOnLongClickListener(null)
-                binding.root.isLongClickable = false
-            }
+            HoldRow.bind(binding.root, item.hold, onTap)
             FoldEnd(binding.groupRowChevron, binding.groupRowFold, binding.groupRowFoldDivider, binding.groupRowNest)
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             bindSpoken(item, nest, needed, blocked != null)

@@ -990,7 +990,7 @@
     <string name="translation_ai_summary">A nyelv egyes részeit MI fordította, és változhatnak. Koppintson, ha segítene a javításukban.</string>
     <string name="changed_settings">Módosított beállítások</string>
     <string name="changed_settings_summary">Az alapértéktől eltérő összes beállítás</string>
-    <string name="changed_settings_about">Ezek a beállítások eltérnek az alapértéktől. Koppintson valamelyikre a megnyitásához.</string>
+    <string name="changed_settings_about">Ezek a beállítások eltérnek az alapértéktől. Koppintson valamelyikre a megnyitásához, vagy nyomja meg hosszan a visszaállításához.</string>
     <string name="changed_settings_none">Minden beállítás az alapértéken van</string>
     <string name="check_updates">Frissítések keresése</string>
     <string name="check_updates_summary">Megnyitja a legújabb kiadást a GitHubon. A Nebula nem érhető el a Play Áruházban és az F-Droidon, ezért Obtainium nélkül Önnek kell ellenőriznie.</string>

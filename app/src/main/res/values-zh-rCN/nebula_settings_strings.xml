@@ -983,7 +983,7 @@
     <string name="translation_ai_summary">此语言的部分内容由 AI 翻译，可能会有变动。点按即可帮助改进。</string>
     <string name="changed_settings">已更改的设置</string>
     <string name="changed_settings_summary">所有与默认值不同的设置</string>
-    <string name="changed_settings_about">这些设置与默认值不同。点按即可转到相应设置。</string>
+    <string name="changed_settings_about">这些设置与默认值不同。点按即可转到相应设置，长按可将其重置。</string>
     <string name="changed_settings_none">所有设置均为默认值</string>
     <string name="check_updates">检查更新</string>
     <string name="check_updates_summary">打开 GitHub 上的最新版本。Nebula 未在 Play 商店或 F-Droid 上架，因此如果不使用 Obtainium，需要自行检查更新。</string>

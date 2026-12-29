@@ -58,6 +58,14 @@ class RowReset(
         fun changed(rows: List<SettingItem>, now: LauncherPrefs, fresh: LauncherPrefs): List<SettingItem> =
             rows.filter { pending(listOf(it), now, defaultOf(it, now, fresh)).isNotEmpty() }
 
+        // Whether the row is a change to list: it does something now, isn't at
+        // its default, and isn't only where the choice over it put it.
+        fun stands(row: SettingItem, now: LauncherPrefs, fresh: LauncherPrefs): Boolean {
+            val followed = row.movedBy?.invoke(now, fresh)
+            return row.worksIn(now) && changed(listOf(row), now, fresh).isNotEmpty() &&
+                (followed == null || pending(listOf(row), now, followed).isNotEmpty())
+        }
+
         fun defaultOf(row: SettingItem, now: LauncherPrefs, fresh: LauncherPrefs): LauncherPrefs =
             row.reset?.default?.invoke(now, fresh) ?: fresh
 

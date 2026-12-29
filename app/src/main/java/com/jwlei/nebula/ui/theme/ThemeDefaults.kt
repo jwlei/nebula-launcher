@@ -37,8 +37,16 @@ object ThemeDefaults {
         val preset = ActingPreset.of(config)?.let(ColorPresets::onPlain) ?: plain
         val styles = StyleConfig.decode(preset.colors.styleConfig)
         // Another accent picked over the preset isn't undone by Default.
-        val colored = if (config.general.values.any(::hasAccent)) styles else ColorPresets.recolored(styles)
+        val colored = if (config.general.values.any(::hasAccent)) styles else recolored(styles, config)
         return colored.copy(material = config.material)
+    }
+
+    // A preset can bring an accent for Settings alone, which its kinds don't tell:
+    // still worn, no other was picked over that one.
+    private fun recolored(styles: StyleConfig, now: StyleConfig): StyleConfig {
+        val recolored = ColorPresets.recolored(styles)
+        val kept = hasAccent(now.styleFor(SurfaceId.SETTINGS))
+        return if (kept) recolored.with(SurfaceId.SETTINGS, styles.styleFor(SurfaceId.SETTINGS)) else recolored
     }
 
     private fun hasAccent(style: SurfaceStyle): Boolean =
