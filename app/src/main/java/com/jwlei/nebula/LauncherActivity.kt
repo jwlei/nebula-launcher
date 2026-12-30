@@ -369,7 +369,11 @@ class LauncherActivity :
                     this@LauncherActivity.launchShortcut(packageName, shortcutId, userSerial)
                 override fun launchIntentUri(uri: String) = this@LauncherActivity.launchIntentUri(uri, null)
                 override fun toggleDock() = this@LauncherActivity.toggleDock()
+                // Nebula: not a dock out of sight (Toggle dock, auto-close):
+                // the page went dark for nothing. The drawer gives way to it.
                 override fun toggleDockFold() {
+                    if (binding.dockBar.visibility != View.VISIBLE) return
+                    if (drawer.isVisible && !drawer.isClosing) hideDrawer()
                     dockFold.on(com.jwlei.nebula.ui.DockFold.Event.TOGGLE)
                 }
                 override fun showMainDockPage() =
