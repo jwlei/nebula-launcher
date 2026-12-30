@@ -379,7 +379,7 @@ class FolderPopup(private val context: Context) {
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
-        place.also { place = null }?.putBack(binding.folderGrid.layoutManager)
+        place.also { place = null }?.putBack(binding.folderGrid.layoutManager, scroll.paged)
         adapter.registerAdapterDataObserver(
             object : androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
                 override fun onChanged() = onCountChanged(adapter.itemCount)

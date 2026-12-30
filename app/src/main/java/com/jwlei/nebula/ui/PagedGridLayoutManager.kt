@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.roundToInt
 
 // The horizontally paged folder grid: pages of `columns` x `rows` side by
 // side, each filled row by row, as the folder's preview reads its members.
@@ -32,9 +33,14 @@ class PagedGridLayoutManager(
     // the page in view stays in view.
     private var offset = 0
 
-    // Nebula: the page the first layout opens on (FolderPlace), or the last
+    // Nebula: the page the next layout opens on (FolderPlace), or the last
     // one if there are fewer now. A page, not px: its width may have changed.
-    var startPage: Int? = null
+    // Between two of them for pages that are scrolled.
+    var startPage: Float? = null
+
+    // Nebula: the page it is on, with how much of it is scrolled past: 1.6 is
+    // most of the way from the second to the third.
+    val page: Float get() = startPage ?: if (pageLength > 0) offset / pageLength.toFloat() else 0f
 
     val perPage: Int get() = columns * rows
     private val pageWidth: Int get() = width - paddingLeft - paddingRight
@@ -58,7 +64,7 @@ class PagedGridLayoutManager(
             offset = 0
             return
         }
-        startPage?.let { offset = it * pageLength }
+        startPage?.let { offset = (it * pageLength).roundToInt() }
         startPage = null
         offset = offset.coerceIn(0, maxOffset(state.itemCount))
         fill(recycler, state.itemCount)

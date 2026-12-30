@@ -32,9 +32,19 @@ class FolderBackTest {
 
     @Test
     fun theFolderComesBackWhereItWasScrolledTo() {
-        val place = FolderPlace(scrolled = null, page = 1)
+        val place = FolderPlace(scrolled = null, page = 1f)
         val outer = listOf(OuterFolder("a", place), OuterFolder("b"))
         assertEquals(place, FolderBack.step(outer, among("a"))?.place)
+    }
+
+    // Pages come back whole, also from a tap while one still turned.
+    @Test
+    fun aFolderScrolledSidewaysComesBackBetweenItsPages() {
+        fun startOf(place: FolderPlace, paged: Boolean) =
+            PagedGridLayoutManager(columns = 4, rows = 2).also { place.putBack(it, paged) }.startPage
+        assertEquals(1.4f, startOf(FolderPlace(scrolled = null, page = 1.4f), paged = false))
+        assertEquals(1f, startOf(FolderPlace(scrolled = null, page = 1.4f), paged = true))
+        assertEquals(2f, startOf(FolderPlace(scrolled = null, page = 1.6f), paged = true))
     }
 
     @Test

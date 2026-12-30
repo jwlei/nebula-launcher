@@ -61,14 +61,15 @@ class FolderWidgetScrollTest {
     private fun laid(
         sideways: Boolean = false,
         from: Int = 0,
-        set: FolderWidgetSettings = FolderWidgetSettings()
+        set: FolderWidgetSettings = FolderWidgetSettings(),
+        place: FolderWidgetScroll.Place = FolderWidgetScroll.Place(from)
     ): FolderWidgetScroll {
         val scroll = FolderWidgetScroll(list)
         scroll.sideways = sideways
         scroll.settings = set
         val grid = FolderWidgetGrid(2, 1, CELL, CELL, scrolls = true)
         val page = FolderWidgetGrid.Box(2 * CELL, CELL)
-        scroll.lay(grid, page, FolderWidgetScroll.Place(from), smooth = false)
+        scroll.lay(grid, page, place, smooth = false)
         list.adapter = Tiles()
         around.addView(list, FrameLayout.LayoutParams(2 * CELL, CELL))
         around.measure(
@@ -191,6 +192,18 @@ class FolderWidgetScrollTest {
     fun aPickedPageUpAndDownStaysInViewWhenLaidOutAgain() = instrumentation.runOnMainSync {
         val scroll = laid(from = 3, set = FolderWidgetSettings(scroll = FolderScroll.VERTICAL_PAGES))
         assertEquals(2, scroll.place.icon)
+    }
+
+    // One and a half pages in.
+    @Test
+    fun scrolledSidewaysItStaysBetweenTwoPagesWhenLaidOutAgain() = instrumentation.runOnMainSync {
+        val set = FolderWidgetSettings(scroll = FolderScroll.HORIZONTAL_SCROLL)
+        val before = laid(set = set)
+        list.scrollBy(3 * CELL, 0)
+        val place = before.place
+        around.removeAllViews()
+        laid(set = set, place = place)
+        assertEquals(3 * CELL, list.computeHorizontalScrollOffset())
     }
 
     @Test

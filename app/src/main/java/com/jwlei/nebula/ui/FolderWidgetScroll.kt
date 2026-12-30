@@ -28,20 +28,24 @@ internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
     private val pages: PagedGridLayoutManager? get() = list.layoutManager as? PagedGridLayoutManager
 
     // Where it is scrolled to, for a new layout to start from: the first of
-    // the icons in view, and how far up its row is (0 or less).
-    class Place(val icon: Int, val offset: Int = 0)
+    // the icons in view, and how far up its row is (0 or less). On pages, the
+    // first icon of the page, and how much of that page is scrolled past.
+    class Place(val icon: Int, val offset: Int = 0, val past: Float = 0f) {
+
+        // The page to start from: a whole one, but for pages that are
+        // scrolled, which rest between two as well.
+        fun page(perPage: Int, paged: Boolean): Float = icon / perPage + if (paged) 0f else past
+
+        companion object {
+            fun on(page: Float, perPage: Int) = Place(page.toInt() * perPage, past = page - page.toInt())
+        }
+    }
 
     val place: Place
         get() {
-            val page = pages
-            val icon = if (page != null) {
-                val vertical = page.canScrollVertically()
-                val length = if (vertical) list.height else list.width
-                PagingAxis(list, vertical).offset / length.coerceAtLeast(1) * page.perPage
-            } else {
-                columns.findFirstVisibleItemPosition().coerceAtLeast(0)
-            }
-            return Place(icon, if (page == null) columns.findViewByPosition(icon)?.top ?: 0 else 0)
+            pages?.let { return Place.on(it.page, it.perPage) }
+            val icon = columns.findFirstVisibleItemPosition().coerceAtLeast(0)
+            return Place(icon, columns.findViewByPosition(icon)?.top ?: 0)
         }
 
     init {
@@ -73,7 +77,7 @@ internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
         val way = way
         if (grid.scrolls && way != FolderScroll.VERTICAL) {
             list.layoutManager = PagedGridLayoutManager(grid.columns, grid.rows, way.vertical).apply {
-                startPage = from.icon / perPage
+                startPage = from.page(perPage, way.paged)
             }
             if (way.paged) settleOnPages(if (way.vertical) page.height else page.width, way.vertical, smooth)
         } else {
