@@ -1460,11 +1460,10 @@ class SettingsActivity : AppCompatActivity() {
                 R.string.group_animations
             ),
             R.string.settings_group_app to listOf(
-                R.string.launcher_settings, R.string.settings_section_backup, R.string.permissions, R.string.labs,
-                R.string.about
+                R.string.launcher_settings, R.string.settings_section_backup, R.string.permissions
             )
         )
-        val grouped = groups.flatMap { it.second }.toSet()
+        val grouped = groups.flatMap { it.second }.toSet() + setOf(R.string.about, R.string.labs)
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
             add(updateGuideCard)
@@ -1508,8 +1507,16 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
-            add(UpdateCheck.link(this@SettingsActivity))
+            addAll(aboutCard(shown))
         }
+    }
+
+    // Nebula: what the app is and what is coming to it, a card of its own under
+    // the settings.
+    private fun aboutCard(shown: List<SettingsSection>): List<SettingItem> {
+        fun link(title: Int) = shown.firstOrNull { it.title == title }?.let { styleMenu.fitted(sectionLink(it)) }
+        return listOfNotNull(link(R.string.about), UpdateCheck.link(this), link(R.string.labs))
+            .also { it.first().leadingCard() }
     }
 
     // Nebula: every setting off its default, listed as search results. Its
