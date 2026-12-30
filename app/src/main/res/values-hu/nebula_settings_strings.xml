@@ -48,6 +48,7 @@
     <string name="capture_method">Felvétel módja</string>
     <string name="capture_method_screen">Képernyőfelvétel</string>
     <string name="capture_method_summary">Mi készíti a képet a háttérképről az elmosáshoz</string>
+    <string name="wallpaper_capture_failed">A kép nem készült el. Szüneteltesse a képernyőt sötétítő alkalmazást, és próbálja újra</string>
     <string name="screen_capture_title">Készüljön kép a háttérképről?</string>
     <string name="screen_capture_message">A Nebula képet készít a háttérképről az elmosáshoz, és belsőleg menti. Az Android előbb engedélyt kér a képernyő megosztására.\n\nA kisegítő szolgáltatás ezt automatikusan is elvégzi.</string>
     <string name="palette_one_color">Egy szín</string>

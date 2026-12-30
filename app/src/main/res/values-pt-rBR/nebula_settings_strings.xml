@@ -49,6 +49,7 @@
     <string name="capture_method">Método de captura</string>
     <string name="capture_method_screen">Captura de tela</string>
     <string name="capture_method_summary">O que captura a imagem do seu papel de parede para o desfoque</string>
+    <string name="wallpaper_capture_failed">Não foi possível capturar a imagem. Pause qualquer app que escureça a tela e tente de novo</string>
     <string name="screen_capture_title">Capturar uma imagem do seu papel de parede?</string>
     <string name="screen_capture_message">O Nebula captura uma imagem do papel de parede para o desfoque e a salva internamente. Antes, o Android pergunta se pode compartilhar a tela.\n\nO serviço de acessibilidade pode fazer isso automaticamente.</string>
     <string name="palette_one_color">Uma cor</string>

@@ -8,13 +8,16 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.Window
 import android.view.WindowInsets
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.jwlei.nebula.NebulaAccessibilityService
+import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.HomeWallpaperColors
+import com.jwlei.nebula.ui.PillToast
 
 // Nebula: takes the picture of the wallpaper that Backdrop blurs. A launcher
 // can't read the wallpaper, so the screen is shot with this activity's window
@@ -264,12 +267,17 @@ class BackdropCapture(
 
     // A picture not to be trusted, or that never came: the window is shown, and
     // another asked for, with more time for the screen to settle, unless too
-    // many have gone that way (DropLimit). One asked for by hand is off then.
+    // many have gone that way (DropLimit). One asked for is off then, and the
+    // user told: a screen dimmer's tint over the marks fails every one, and
+    // nothing else says why no picture comes.
     private fun drop() {
         show()
         val wallpaper = BackdropStore.wallpaperId(activity)
         drops.drop(wallpaper)
         if (drops.reached(wallpaper) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (forced && inFront()) {
+                PillToast.makeText(activity, R.string.wallpaper_capture_failed, Toast.LENGTH_LONG).show()
+            }
             callOff()
         } else {
             settle(AGAIN_MS)

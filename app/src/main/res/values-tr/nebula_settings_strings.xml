@@ -48,6 +48,7 @@
     <string name="capture_method">Yakalama yöntemi</string>
     <string name="capture_method_screen">Ekran yakalama</string>
     <string name="capture_method_summary">Bulanıklık için duvar kağıdınızın resmini alan yöntem</string>
+    <string name="wallpaper_capture_failed">Resim alınamadı. Ekranı karartan uygulamaları duraklatıp yeniden deneyin</string>
     <string name="screen_capture_title">Duvar kağıdınızın resmi alınsın mı?</string>
     <string name="screen_capture_message">Nebula, bulanıklık için duvar kağıdının resmini alır ve dahili olarak kaydeder. Android önce ekranı paylaşmak için sorar.\n\nErişilebilirlik hizmeti bunu otomatik olarak yapabilir.</string>
     <string name="palette_one_color">Tek renk</string>

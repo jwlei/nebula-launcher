@@ -50,6 +50,7 @@
     <string name="capture_method">Sposób przechwytywania</string>
     <string name="capture_method_screen">Przechwytywanie ekranu</string>
     <string name="capture_method_summary">Co robi zdjęcie tapety do rozmycia</string>
+    <string name="wallpaper_capture_failed">Nie udało się zrobić zdjęcia. Wstrzymaj aplikację przyciemniającą ekran i spróbuj ponownie</string>
     <string name="screen_capture_title">Zrobić zdjęcie tapety?</string>
     <string name="screen_capture_message">Nebula robi zdjęcie tapety do rozmycia i zapisuje je wewnętrznie. Android najpierw zapyta o udostępnienie ekranu.\n\nUsługa ułatwień dostępu może to robić automatycznie.</string>
     <string name="palette_one_color">Jeden kolor</string>

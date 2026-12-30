@@ -50,6 +50,7 @@
     <string name="capture_method">Способ съёмки</string>
     <string name="capture_method_screen">Захват экрана</string>
     <string name="capture_method_summary">Чем делается снимок обоев для размытия</string>
+    <string name="wallpaper_capture_failed">Не удалось сделать снимок. Приостановите приложение, затемняющее экран, и попробуйте снова</string>
     <string name="screen_capture_title">Сделать снимок обоев?</string>
     <string name="screen_capture_message">Nebula делает снимок обоев для размытия и сохраняет его внутри приложения. Сначала Android спросит о показе экрана.\n\nСервис специальных возможностей может делать это автоматически.</string>
     <string name="palette_one_color">Один цвет</string>

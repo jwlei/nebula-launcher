@@ -48,6 +48,7 @@
     <string name="capture_method">Opnamemethode</string>
     <string name="capture_method_screen">Schermopname</string>
     <string name="capture_method_summary">Waarmee de opname van je achtergrond voor vervaging wordt gemaakt</string>
+    <string name="wallpaper_capture_failed">De opname is niet gelukt. Pauzeer apps die het scherm dimmen en probeer het opnieuw</string>
     <string name="screen_capture_title">Opname van je achtergrond maken?</string>
     <string name="screen_capture_message">Nebula maakt voor vervaging een opname van de achtergrond en bewaart die intern. Android vraagt eerst om je scherm te delen.\n\nDe toegankelijkheidsservice kan dit automatisch doen.</string>
     <string name="palette_one_color">Eén kleur</string>

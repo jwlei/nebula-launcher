@@ -49,6 +49,7 @@
     <string name="capture_method">Método de captura</string>
     <string name="capture_method_screen">Captura de pantalla</string>
     <string name="capture_method_summary">Con qué se toma la imagen de tu fondo de pantalla para el desenfoque</string>
+    <string name="wallpaper_capture_failed">No se pudo tomar la imagen. Pausa cualquier app que oscurezca la pantalla e inténtalo de nuevo</string>
     <string name="screen_capture_title">¿Tomar una imagen de tu fondo de pantalla?</string>
     <string name="screen_capture_message">Nebula toma una imagen del fondo de pantalla para el desenfoque y la guarda internamente. Android pregunta antes si puede compartir la pantalla.\n\nEl servicio de accesibilidad puede hacerlo automáticamente.</string>
     <string name="palette_one_color">Un solo color</string>

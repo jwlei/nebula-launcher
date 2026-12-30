@@ -49,6 +49,7 @@
     <string name="capture_method">Méthode de capture</string>
     <string name="capture_method_screen">Capture d’écran</string>
     <string name="capture_method_summary">Ce qui prend l’image de votre fond d’écran pour le flou</string>
+    <string name="wallpaper_capture_failed">Impossible de prendre l’image. Mettez en pause toute appli qui assombrit l’écran, puis réessayez</string>
     <string name="screen_capture_title">Prendre une image de votre fond d’écran ?</string>
     <string name="screen_capture_message">Nebula prend une image du fond d’écran pour le flou et l’enregistre en interne. Android demande d’abord à partager l’écran.\n\nLe service d’accessibilité peut le faire automatiquement.</string>
     <string name="palette_one_color">Une couleur</string>

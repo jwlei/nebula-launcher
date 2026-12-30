@@ -48,6 +48,7 @@
     <string name="capture_method">Aufnahmemethode</string>
     <string name="capture_method_screen">Bildschirmaufnahme</string>
     <string name="capture_method_summary">Womit das Bild deines Hintergrunds für die Unschärfe aufgenommen wird</string>
+    <string name="wallpaper_capture_failed">Das Bild konnte nicht aufgenommen werden. Pausiere Apps, die den Bildschirm abdunkeln, und versuche es erneut</string>
     <string name="screen_capture_title">Bild deines Hintergrunds aufnehmen?</string>
     <string name="screen_capture_message">Nebula nimmt für die Unschärfe den Hintergrund auf und speichert das Bild intern. Android fragt vorher, ob der Bildschirm geteilt werden darf.\n\nDer Bedienungshilfen-Dienst kann das automatisch.</string>
     <string name="palette_one_color">Eine Farbe</string>

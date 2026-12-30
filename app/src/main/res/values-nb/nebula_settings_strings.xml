@@ -55,6 +55,7 @@
     <string name="capture_method">Opptaksmetode</string>
     <string name="capture_method_screen">Skjermopptak</string>
     <string name="capture_method_summary">Hva som tar bildet av bakgrunnen din til uskarphet</string>
+    <string name="wallpaper_capture_failed">Kunne ikke ta bildet. Sett apper som demper skjermen på pause, og prøv igjen</string>
     <string name="screen_capture_title">Ta et bilde av bakgrunnen din?</string>
     <string name="screen_capture_message">Nebula tar et bilde av bakgrunnen til uskarphet og lagrer det internt. Android spør først om å dele skjermen.\n\nTilgjengelighetstjenesten kan gjøre dette automatisk.</string>
     <string name="palette_one_color">Én farge</string>

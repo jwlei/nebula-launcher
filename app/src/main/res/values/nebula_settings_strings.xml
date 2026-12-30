@@ -74,6 +74,8 @@
     <string name="capture_method">Capture method</string>
     <string name="capture_method_screen">Screen capture</string>
     <string name="capture_method_summary">What takes the picture of your wallpaper for blur</string>
+    <!-- A short message, after a few tries. A screen dimmer: an app that lays a dark tint over the whole screen. -->
+    <string name="wallpaper_capture_failed">Couldn\'t take the picture. Pause any screen dimmer and try again</string>
     <!-- A dialog before Android's own question, shown once; its second button is capture_method. -->
     <string name="screen_capture_title">Take a picture of your wallpaper?</string>
     <string name="screen_capture_message">Nebula takes a picture of the wallpaper for blur and saves it internally. Android asks to share your screen first.\n\nThe accessibility service can do this automatically.</string>

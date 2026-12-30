@@ -49,6 +49,7 @@
     <string name="capture_method">Metodo di acquisizione</string>
     <string name="capture_method_screen">Acquisizione schermo</string>
     <string name="capture_method_summary">Come viene acquisita l’immagine dello sfondo per la sfocatura</string>
+    <string name="wallpaper_capture_failed">Impossibile acquisire l’immagine. Metti in pausa le app che scuriscono lo schermo e riprova</string>
     <string name="screen_capture_title">Acquisire un’immagine dello sfondo?</string>
     <string name="screen_capture_message">Nebula acquisisce un’immagine dello sfondo per la sfocatura e la salva internamente. Prima Android chiede di condividere lo schermo.\n\nIl servizio di accessibilità può farlo automaticamente.</string>
     <string name="palette_one_color">Un solo colore</string>

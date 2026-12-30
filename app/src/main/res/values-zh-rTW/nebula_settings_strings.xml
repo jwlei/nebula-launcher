@@ -47,6 +47,7 @@
     <string name="capture_method">擷取方式</string>
     <string name="capture_method_screen">螢幕擷取</string>
     <string name="capture_method_summary">用什麼方式擷取模糊用的桌布圖片</string>
+    <string name="wallpaper_capture_failed">無法擷取圖片。請暫停調暗螢幕的應用程式，然後再試一次</string>
     <string name="screen_capture_title">要擷取你的桌布圖片嗎？</string>
     <string name="screen_capture_message">Nebula 會擷取一張桌布圖片用於模糊，並儲存在應用程式內部。Android 會先詢問是否分享螢幕畫面。\n\n無障礙服務可以自動完成這項操作。</string>
     <string name="palette_one_color">單一顏色</string>

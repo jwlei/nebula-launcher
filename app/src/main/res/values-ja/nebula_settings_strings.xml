@@ -47,6 +47,7 @@
     <string name="capture_method">取得方法</string>
     <string name="capture_method_screen">画面キャプチャ</string>
     <string name="capture_method_summary">ぼかし用の壁紙画像を取得する方法</string>
+    <string name="wallpaper_capture_failed">画像を取得できませんでした。画面を暗くするアプリを一時停止して、もう一度お試しください</string>
     <string name="screen_capture_title">壁紙の画像を取得しますか？</string>
     <string name="screen_capture_message">ぼかし用に壁紙の画像を取得し、Nebulaの内部に保存します。先に、画面の共有についてAndroidが確認します。\n\nユーザー補助サービスを使うと自動で取得できます。</string>
     <string name="palette_one_color">単色</string>

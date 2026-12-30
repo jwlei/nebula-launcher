@@ -50,6 +50,7 @@
     <string name="capture_method">Způsob snímání</string>
     <string name="capture_method_screen">Záznam obrazovky</string>
     <string name="capture_method_summary">Čím se pořizuje snímek tapety pro rozostření</string>
+    <string name="wallpaper_capture_failed">Snímek se nepodařilo pořídit. Pozastavte aplikaci na ztlumení obrazovky a zkuste to znovu</string>
     <string name="screen_capture_title">Pořídit snímek tapety?</string>
     <string name="screen_capture_message">Nebula pořídí snímek tapety pro rozostření a uloží ho interně. Android se nejdřív zeptá na sdílení obrazovky.\n\nSlužba zpřístupnění to umí automaticky.</string>
     <string name="palette_one_color">Jedna barva</string>

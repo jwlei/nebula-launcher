@@ -48,6 +48,7 @@
     <string name="capture_method">Μέθοδος λήψης</string>
     <string name="capture_method_screen">Καταγραφή οθόνης</string>
     <string name="capture_method_summary">Με τι λαμβάνεται η εικόνα της ταπετσαρίας σας για το θόλωμα</string>
+    <string name="wallpaper_capture_failed">Δεν ήταν δυνατή η λήψη της εικόνας. Διακόψτε τυχόν εφαρμογή που σκουραίνει την οθόνη και δοκιμάστε ξανά</string>
     <string name="screen_capture_title">Λήψη εικόνας της ταπετσαρίας σας;</string>
     <string name="screen_capture_message">Το Nebula λαμβάνει μια εικόνα της ταπετσαρίας για το θόλωμα και την αποθηκεύει εσωτερικά. Το Android ρωτά πρώτα για την κοινή χρήση της οθόνης.\n\nΗ υπηρεσία προσβασιμότητας μπορεί να το κάνει αυτόματα.</string>
     <string name="palette_one_color">Ένα χρώμα</string>
