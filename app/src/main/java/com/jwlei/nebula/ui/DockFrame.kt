@@ -11,6 +11,9 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 // each end, as the dock looks (DockPaddingMove has what they were apart).
 object DockFrame {
 
+    // How far a background's edge comes in over its icons at the most: a
+    // little past the edge of the icon, under the room round it.
+    const val PADDING_MIN = -20
     const val PADDING_MAX = 48
     // The room a background has above and below its icons with no padding set,
     // which the stored padding is counted from. Less than that, its edge comes

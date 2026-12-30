@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.BarWidth
+import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.IndexFill
 import kotlinx.serialization.Serializable
@@ -80,7 +81,8 @@ object SurfaceSpacing {
     // The dock's top padding and side margin are the prefs that set both
     // before; moving one leaves the other where it is.
     fun dockBottomPadding(prefs: LauncherPrefs): Int =
-        (of(prefs, SurfaceId.DOCK).paddingBottom ?: prefs.dock.dockPaddingV).coerceIn(PADDING_MIN, PADDING_MAX)
+        (of(prefs, SurfaceId.DOCK).paddingBottom ?: prefs.dock.dockPaddingV)
+            .coerceIn(DockFrame.PADDING_MIN, PADDING_MAX)
 
     fun dockBottomMargin(prefs: LauncherPrefs): Int =
         (of(prefs, SurfaceId.DOCK).marginBottom ?: prefs.dock.dockMargin).coerceIn(0, MARGIN_MAX)

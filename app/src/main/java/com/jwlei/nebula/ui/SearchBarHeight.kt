@@ -13,15 +13,19 @@ internal object SearchBarHeight {
     const val DEFAULT_DP = BottomChrome.SEARCH_BAR_HEIGHT_DP
     const val MAX_DP = 72
 
-    // A bar's buttons (SearchBarButtons) with this much over and under them.
+    // The thinnest: a bar's icons with as much room over and under them as a
+    // line of text has round it. Its buttons' own empty room reaches past the
+    // edge there, and they are touched past it too (TouchRoom.attachBar).
+    const val MIN_DP = 32
+
+    // Kept clear over and under the text.
     private const val EDGE_DP = 2
-    const val MIN_DP = SearchBarButtons.BUTTON_DP + 2 * EDGE_DP
 
     // A line of text is this much taller than its size.
     private const val LINE = 1.34f
 
     // The thinnest that holds a bar's text too, which the phone's font size
-    // can make taller than the buttons. textDp: its size.
+    // can make taller than the icons. textDp: its size.
     fun leastDp(textDp: Float): Int = (ceil(textDp * LINE).toInt() + 2 * EDGE_DP).coerceIn(MIN_DP, DEFAULT_DP)
 
     fun leastDp(context: Context): Int = leastDp(textDp(context))

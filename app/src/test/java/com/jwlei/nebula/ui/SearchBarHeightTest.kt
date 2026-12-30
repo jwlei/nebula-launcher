@@ -102,8 +102,8 @@ class SearchBarHeightTest {
 
     @Test
     fun aStoredHeightIsHeldToWhatHoldsTheBar() {
-        assertEquals(40, SearchBarHeight.leastDp(TEXT))
-        assertEquals(40, SearchBarHeight.dp(3, TEXT))
+        assertEquals(32, SearchBarHeight.leastDp(TEXT))
+        assertEquals(32, SearchBarHeight.dp(3, TEXT))
         assertEquals(72, SearchBarHeight.dp(500, TEXT))
         // Text at twice its size needs more; never more than the usual height.
         assertEquals(47, SearchBarHeight.dp(40, 2 * TEXT))

@@ -13,6 +13,7 @@ import com.jwlei.nebula.ui.DrawerBarRoom
 import com.jwlei.nebula.ui.DrawerDockHeight
 import com.jwlei.nebula.ui.DrawerDockWidth
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.SearchBarHeight
 import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.editSearchBars
 import com.jwlei.nebula.ui.place
@@ -85,7 +86,7 @@ internal class BarSizeRows(private val context: Context, private val viewModel: 
     ).searchableBy(R.string.surface_margin_side)
 
     val drawerDockHeight: SettingItem = height(
-        range = { DrawerDockHeight.LEAST..DrawerDockHeight.most(it) },
+        range = DrawerDockHeight::range,
         get = DrawerDockHeight::room, with = DrawerDockHeight::with,
         tall = { DockContent.drawerPx(context, it) }, both = DrawerDockHeight::both,
         write = ::writeStyle
@@ -147,7 +148,7 @@ internal class BarSizeRows(private val context: Context, private val viewModel: 
             preview = with,
             measure = Measure.BAR_HEIGHT
         ).apply {
-            minBy = { range(it).first }
+            minBy = { leastRoom(range(it).first, get(it), held.dp(it) + both(it)) }
             maxBy = { range(it).last }
             searchableBy(R.string.dock_height_keywords)
         }
@@ -165,6 +166,12 @@ internal class BarSizeRows(private val context: Context, private val viewModel: 
     }
 
     internal companion object {
+        // The least room a dock's slider goes to: no thinner a bar than a
+        // search bar can be, however small its icons, unless it is already.
+        // room: at each end now, with the dock heightDp tall.
+        fun leastRoom(least: Int, room: Int, heightDp: Int): Int =
+            maxOf(least, minOf(room, room - (heightDp - SearchBarHeight.MIN_DP).floorDiv(2)))
+
         // For a dock's own padding rows: what Height alone made of them, which
         // is no change of theirs (SettingItem.movedBy).
         fun followsDock(row: SettingItem): SettingItem = row.apply {

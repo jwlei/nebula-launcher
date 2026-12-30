@@ -81,7 +81,11 @@ internal object DrawerDockHeight {
     // Both ends of it, for the height as seen.
     fun both(prefs: LauncherPrefs): Int = DrawerDockSpacing.room(prefs).let { it.paddingTop + it.paddingBottom }
 
-    fun most(prefs: LauncherPrefs): Int =
+    // What the slider offers, to as much room as the home dock's.
+    fun range(prefs: LauncherPrefs): IntRange =
+        PADDING.first..maxOf(room(prefs), minOf(DockHeight.MOST, most(prefs)))
+
+    private fun most(prefs: LauncherPrefs): Int =
         room(prefs) + PADDING.last - DrawerDockSpacing.room(prefs).let { maxOf(it.paddingTop, it.paddingBottom) }
 
     fun with(prefs: LauncherPrefs, room: Int): LauncherPrefs {
@@ -96,6 +100,4 @@ internal object DrawerDockHeight {
             )
         }
     }
-
-    val LEAST: Int = PADDING.first
 }

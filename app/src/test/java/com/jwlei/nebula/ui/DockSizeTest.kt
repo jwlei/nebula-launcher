@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.ui.settings.BarSizeRows
 import com.jwlei.nebula.ui.settings.DockSidePadding
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
@@ -108,10 +109,28 @@ class DockSizeTest {
     }
 
     @Test
-    fun heightStopsAtTheIconsAndAtTheMostPaddingThereIs() {
-        val range = DockHeight.range(plain)
-        assertEquals(0, range.first)
-        assertEquals(SurfaceSpacing.PADDING_MAX, DockHeight.with(plain, 999).dock.dockPaddingV)
-        assertEquals(0, DockHeight.room(DockHeight.with(plain, -99)))
+    fun heightGoesInOverTheIconsWithABackgroundOnly() {
+        assertEquals(-12..DockHeight.MOST, DockHeight.range(plain))
+        assertEquals(0..DockHeight.MOST, DockHeight.range(bare))
+        val thin = DockHeight.with(plain, -12)
+        assertEquals(listOf(-12, -12), listOf(frame(thin).padTop, frame(thin).padBottom))
+        assertEquals(plain, DockHeight.with(thin, 8))
+    }
+
+    // A dock its padding rows made taller than the slider goes keeps that.
+    @Test
+    fun aTallerDockKeepsItsHeight() {
+        val tall = plain.withDock { copy(dockPaddingV = 40) }
+        assertEquals(48, DockHeight.range(tall).last)
+        assertEquals(tall, DockHeight.with(tall, 48))
+        assertEquals(tall, DockHeight.withExtra(DockHeight.withExtra(tall, 0), DockHeight.extra(tall)))
+    }
+
+    // However small the icons: 32dp, or as thin as the dock is already.
+    @Test
+    fun noSliderMakesADockThinnerThanASearchBar() {
+        assertEquals(-12, BarSizeRows.leastRoom(-12, room = 8, heightDp = 76))
+        assertEquals(-2, BarSizeRows.leastRoom(-12, room = 8, heightDp = 52))
+        assertEquals(-6, BarSizeRows.leastRoom(-12, room = -6, heightDp = 24))
     }
 }
