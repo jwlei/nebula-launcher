@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.StringRes
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.children
 import androidx.core.view.doOnAttach
 import com.google.android.material.snackbar.Snackbar
 import com.jwlei.nebula.R
@@ -23,10 +24,20 @@ object PillBar {
     fun make(host: View, @StringRes text: Int, duration: Int): Snackbar =
         make(host, host.resources.getText(text), duration)
 
+    // Whether a bar up over `root` is under that point of the screen. It
+    // shows in root itself, or in the window's content around it.
+    fun isAt(root: ViewGroup, x: Int, y: Int): Boolean =
+        listOfNotNull(root, root.parent as? ViewGroup).any { layer ->
+            layer.children.any {
+                it.getTag(R.id.tag_pill_bar) == true && it.isShown && it.screenRect().contains(x, y)
+            }
+        }
+
     // Before the bar is shown, so its params are changed in place: set anew,
     // Material takes them for the bar's resting margins.
     private fun place(bar: Snackbar) {
         val view = bar.view
+        view.setTag(R.id.tag_pill_bar, true)
         val params = view.layoutParams
         params.width = ViewGroup.LayoutParams.WRAP_CONTENT
         when (params) {

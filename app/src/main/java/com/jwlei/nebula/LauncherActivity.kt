@@ -2519,10 +2519,11 @@ class LauncherActivity :
     // Nebula: a press anywhere but on the expanded dock folds it, and the
     // whole stream is dropped so nothing under the finger opens as well
     // (DockFoldTouch). Not while something holds the dock open, nor with a
-    // docked widget's resize frame up: the press is that thing's.
+    // docked widget's resize frame up: the press is that thing's. Nor on a
+    // bar over the page: its Undo took two taps, the first only folding.
     private fun foldsDockFromOutside(ev: MotionEvent): Boolean = when (ev.actionMasked) {
         MotionEvent.ACTION_DOWN -> {
-            val folded = !dockResize.isUp && !pressOnDockBar(ev) && dockFoldTouch.pressOutside()
+            val folded = !dockResize.isUp && pressBesideDock(ev) && dockFoldTouch.pressOutside()
             dockFoldLaunch.pressed(folded, SystemClock.uptimeMillis())
             folded
         }
@@ -2541,8 +2542,13 @@ class LauncherActivity :
         val wasUp = dockResize.isUp
         if (dockResize.track(ev)) return true
         val tookDown = wasUp && !dockResize.isUp && ev.actionMasked == MotionEvent.ACTION_DOWN
-        return tookDown && !pressOnDockBar(ev) && dockFoldTouch.usedOutside()
+        return tookDown && pressBesideDock(ev) && dockFoldTouch.usedOutside()
     }
+
+    // Neither on the dock nor on a bar shown over the home screen.
+    private fun pressBesideDock(ev: MotionEvent): Boolean =
+        !pressOnDockBar(ev) &&
+            !com.jwlei.nebula.ui.PillBar.isAt(binding.root, ev.rawX.toInt(), ev.rawY.toInt())
 
     private fun pressOnDockBar(ev: MotionEvent): Boolean =
         binding.dockBar.isShown && binding.dockBar.screenRect().contains(ev.rawX.toInt(), ev.rawY.toInt())
