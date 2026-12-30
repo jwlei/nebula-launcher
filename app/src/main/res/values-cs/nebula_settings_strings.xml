@@ -960,8 +960,9 @@
     <string name="drawer_room_bottom">Místo pod aplikacemi</string>
     <string name="drawer_room_above_tabs">Místo nad panelem karet</string>
     <string name="drawer_room_below_tabs">Místo pod panelem karet</string>
-    <string name="drawer_bar_order">Pořadí panelů</string>
-    <string name="drawer_bar_order_note">Dok zůstává vždy pod aplikacemi.</string>
+    <string name="arrangement">Uspořádání</string>
+    <string name="arrangement_note">Dok zůstává vždy pod aplikacemi.</string>
+    <string name="arrangement_tabs_move">Na kartách bez doku se panel karet posune dolů. Aby zůstal na místě, umístěte ho pod dok.</string>
     <string name="home_order_note">Dok zůstává vždy pod mřížkou.</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
     <string name="drop_overlap">Překrývání položek</string>
@@ -1492,6 +1493,7 @@
     <string name="was_list_letters_colors">Barvy pozadí</string>
     <string name="was_same_as_letters">Písmena vypadají stejně jako</string>
     <string name="was_list_panel_named">Pozadí celého seznamu</string>
+    <string name="was_bar_order">Pořadí panelů</string>
     <string name="was_list_container">Oblast aplikací</string>
     <string name="colors_keywords">neprůhlednost, průhlednost, průhledné, rozostření, rozmazání</string>
     <string name="theme_mode_keywords">západ slunce, východ slunce, automaticky, noc, noční režim</string>

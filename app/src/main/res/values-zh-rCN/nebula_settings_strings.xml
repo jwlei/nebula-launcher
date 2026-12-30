@@ -934,8 +934,9 @@
     <string name="drawer_room_bottom">应用下方的边距</string>
     <string name="drawer_room_above_tabs">标签栏上方的边距</string>
     <string name="drawer_room_below_tabs">标签栏下方的边距</string>
-    <string name="drawer_bar_order">栏的顺序</string>
-    <string name="drawer_bar_order_note">Dock 栏始终位于应用下方。</string>
+    <string name="arrangement">排列</string>
+    <string name="arrangement_note">Dock 栏始终位于应用下方。</string>
+    <string name="arrangement_tabs_move">在没有 Dock 栏的标签页上，标签栏会下移。将它放到 Dock 栏下方即可保持不动。</string>
     <string name="home_order_note">Dock 栏始终位于网格下方。</string>
     <string name="drag_actions">拖动时显示操作</string>
     <string name="drop_overlap">项目重叠</string>
@@ -1442,6 +1443,7 @@
     <string name="was_list_letters_colors">背景颜色</string>
     <string name="was_same_as_letters">字母的外观相同于</string>
     <string name="was_list_panel_named">整个列表的背景</string>
+    <string name="was_bar_order">栏的顺序</string>
     <string name="was_list_container">应用容器</string>
     <string name="colors_keywords">不透明度, 透明度, 透明, 半透明, 模糊, 毛玻璃</string>
     <string name="theme_mode_keywords">日落, 日出, 自动, 夜间, 夜间模式, 深色模式, 暗色</string>

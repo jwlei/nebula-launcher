@@ -25,6 +25,26 @@ class SettingsFoldTest {
         assertEquals(listOf(1, 2), fold.drop(1).map { it.nestLevel })
     }
 
+    // On a page of its own a fold's rows are still the settings page's, and the
+    // head opens it at the one asked for.
+    @Test
+    fun aHeadOpensItsRowsOnAPage() {
+        val opened = mutableListOf<Int>()
+        val rows = listOf(toggle(R.string.badges), toggle(R.string.badge_size))
+        val fold = SettingsFold.onPage(R.string.home_spacing, rows) { given, at ->
+            assertEquals(rows, given)
+            opened += at
+        }
+
+        val head = fold.first() as SettingItem.Row
+        assertFalse(head.look.folds)
+        head.onClick()
+        head.openAt?.invoke(R.string.badge_size)
+        assertEquals(listOf(0, R.string.badge_size), opened)
+        assertEquals(rows, fold.drop(1))
+        assertEquals(listOf(1, 1), rows.map { it.nestLevel })
+    }
+
     @Test
     fun aLabelTakesNoTapsAndIsNoSearchResult() {
         val label = SettingsFold.label(R.string.dock_spacing_icons) as SettingItem.Row

@@ -53,6 +53,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // and closes them as the Label group does its band (#227).
     private val nests = java.util.IdentityHashMap<SettingItem, List<SettingItem>>()
 
+    // Nebula: the rows of each row that has them on a page of its own
+    // (SettingItem.Row.openAt), which never show here.
+    private val paged = java.util.IdentityHashMap<SettingItem.Row, List<SettingItem>>()
+
     // Each item keeps one id for as long as it is on the page, so a prefs
     // change rebinds every row in its own view. Without them, a rebuild
     // hands the rows out to whichever views come back from the pool, and the
@@ -208,18 +212,27 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         return positionOf(spot).also { if (it < 0) clearHighlight() }
     }
 
+    // Nebula: the row whose own page has the one asked for, null where that is
+    // on this one or hidden.
+    fun pageWith(spot: RowSpot): SettingItem.Row? {
+        val row = rowAt(spot)?.takeIf { it.shownIn(prefs) } ?: return null
+        return paged.entries.firstOrNull { (_, rows) -> rows.any { it === row } }?.key
+    }
+
     // page names the list: a section's title, or 0 for one without
     // accordions. It picks which accordions are open.
     fun submit(items: List<SettingItem>, prefs: LauncherPrefs, @StringRes page: Int = 0, tiled: Boolean = false) {
         this.items = items
         nests.clear()
+        paged.clear()
         for ((index, item) in items.withIndex()) {
             // A switch, or a row (Border, over its sides and colour; a kind's
             // row on Theme, over its surfaces), folds the deeper rows under
             // it, closed until opened.
             if (item !is SettingItem.Toggle && item !is SettingItem.Row && item !is SettingItem.StyleTarget) continue
             val rows = items.drop(index + 1).takeWhile { it.nestLevel > item.nestLevel }
-            if (rows.isNotEmpty()) nests[item] = rows
+            if (item is SettingItem.Row && item.openAt != null) paged[item] = rows
+            else if (rows.isNotEmpty()) nests[item] = rows
         }
         if (checksNests) {
             orphanNests(items).forEach { android.util.Log.w(TAG, "Nested row with no switch over it: ${it.title}") }
@@ -286,6 +299,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             // A switch its page hides can't be opened, so it folds nothing:
             // its rows go by their own conditions.
             if (shown && item in nests && !isOpen(item)) folded = item.nestLevel
+            if (item in paged) folded = item.nestLevel
         }
         val before = visible
         val rows = ScreenOrder.sorted(out, prefs)

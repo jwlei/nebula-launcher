@@ -142,7 +142,7 @@ internal object SearchModel {
         link(R.string.desktop_search_bar),
         link(R.string.widgets_page),
         label(R.string.group_layout),
-        row(R.string.drawer_bar_order).searchableBy(R.string.search_bar_place),
+        row(R.string.arrangement).searchableBy(R.string.search_bar_place),
         row(R.string.home_spacing),
         row(R.string.home_room_sides).nested(),
         row(R.string.home_room_above_bar)
@@ -271,7 +271,7 @@ internal object SearchModel {
         toggle(R.string.drawer_screen_corners, R.string.drawer_screen_corners_summary)
             .searchableBy(R.string.drawer_screen_corners_keywords),
         label(R.string.group_layout),
-        row(R.string.drawer_bar_order).searchableBy(R.string.search_bar_place).searchableBy(R.string.drawer_tab_bar),
+        row(R.string.arrangement).searchableBy(R.string.search_bar_place).searchableBy(R.string.drawer_tab_bar),
         row(R.string.home_spacing),
         row(R.string.home_room_sides).searchableBy(R.string.drawer_padding_h).nested(),
         drawerGap(R.string.home_room_above_bar, DrawerBarPlacement.TOP, R.string.search_bar_top_gap),
@@ -405,7 +405,7 @@ internal object SearchModel {
             .waitsOn(R.string.search_bar_show) { false }
     )
 
-    // The drawer's is in Bar order, on the App drawer page.
+    // The drawer's is in Arrangement, on the App drawer page.
     private fun place(surface: SurfaceId): List<SettingItem> =
         if (surface != SurfaceId.SEARCH_BAR) emptyList()
         else listOf(row(R.string.search_bar_place).waitsOn(R.string.search_bar_show) { false })

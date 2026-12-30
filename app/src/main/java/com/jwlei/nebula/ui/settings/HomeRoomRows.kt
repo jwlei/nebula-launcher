@@ -9,17 +9,22 @@ import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.GridRoom
 import com.jwlei.nebula.ui.LauncherViewModel
 
-// Nebula: the room round the home screen's grid, in a fold: at the sides, over
+// Nebula: the room round the home screen's grid, in Spacing: at the sides, over
 // it, and under it to the dock or the search bar (GridRoom). aboveBar: a
 // search bar's at the top (SearchBarRooms.topGap). more: the rows
 // that go on down the screen from there (HomeChromeRows).
-internal class HomeRoomRows(private val context: Context, private val viewModel: LauncherViewModel) {
+internal class HomeRoomRows(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    openRow: (Int, Int) -> Unit
+) {
 
-    fun fold(aboveBar: SettingItem, more: List<SettingItem>): List<SettingItem> = SettingsFold.of(
-        R.string.home_spacing,
-        summary = { null },
-        rows = listOf(sides, aboveBar, top, bottom) + more
-    )
+    private val page = SpacingPage(PreviewKind.HOME, viewModel, openRow)
+
+    fun onPage(aboveBar: SettingItem, more: List<SettingItem>): List<SettingItem> =
+        SettingsFold.onPage(R.string.home_spacing, listOf(sides, aboveBar, top, bottom) + more) { rows, at ->
+            page.open(context, rows, at)
+        }
 
     private val sides = SettingItem.Slider(
         R.string.home_room_sides, min = 0, max = GridRoom.MAX_DP,

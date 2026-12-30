@@ -13,7 +13,7 @@ import com.jwlei.nebula.data.withSearch
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// Bar order: how the drawer's bars, apps and dock stand down the screen.
+// Arrangement: how the drawer's bars, apps and dock stand down the screen.
 class DrawerStackTest {
 
     private fun prefs(

@@ -288,10 +288,16 @@ sealed class SettingItem {
         val titleText: CharSequence? = null,
         val look: RowLook = RowLook()
     ) : SettingItem() {
+        // Nebula: the rows nested under it are on a page of its own, not under
+        // it here: opens that at the row of a title (SettingsFold.onPage).
+        var openAt: ((Int) -> Unit)? = null
+            internal set
+
         fun withLook(look: RowLook): Row =
             Row(title, subtitle, onClick, visibleIf, titleText, look).also { row ->
                 row.searchTitles = searchTitles
                 row.hold = hold
+                row.openAt = openAt
                 reset?.let { row.resettable(it) }
             }
     }

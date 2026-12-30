@@ -25,6 +25,7 @@ internal class DrawerDockSettings(
     private val viewModel: LauncherViewModel,
     private val template: SurfaceTemplate,
     private val sizes: BarSizeRows,
+    private val tabBarMoves: (LauncherPrefs) -> Boolean,
     private val editEntries: () -> Unit
 ) {
     private val off: (LauncherPrefs) -> Boolean = { !dock(it).enabled }
@@ -40,11 +41,21 @@ internal class DrawerDockSettings(
             SettingItem.Preview(PreviewKind.DRAWER),
             toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_note) { copy(enabled = it) },
             entries().waitsOn(R.string.drawer_dock_show, off),
-            toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
-                withPerTab(it, DrawerDockTabs.of(viewModel))
-            }.waitsOn(R.string.drawer_dock_show, off),
+            perTab().waitsOn(R.string.drawer_dock_show, off),
             overlap.waitsOn(R.string.drawer_dock_show, off)
         ) + (rows(borderColor) + below.nested() + others()).map { it.waitsOn(R.string.drawer_dock_show, off) }
+    )
+
+    // Says too when the tab bar goes up and down with it, while it does.
+    private fun perTab(): SettingItem = SettingItem.Toggle(
+        R.string.drawer_dock_per_tab,
+        get = { dock(it).perTab },
+        set = { on -> viewModel.editDrawerDock { withPerTab(on, DrawerDockTabs.of(viewModel)) } },
+        subtitle = R.string.drawer_dock_per_tab_summary,
+        subtitleText = { prefs ->
+            listOf(R.string.drawer_dock_per_tab_summary, R.string.arrangement_tabs_move)
+                .takeIf { tabBarMoves(prefs) }?.joinToString("\n") { context.getString(it) }
+        }
     )
 
     // What is in the dock, or in the All tab's with one per tab: that tab has

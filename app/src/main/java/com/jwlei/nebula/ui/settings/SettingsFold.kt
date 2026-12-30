@@ -20,6 +20,15 @@ internal object SettingsFold {
     ): List<SettingItem> =
         listOf(head(title, visibleIf, summary)) + rows.map { it.nested(it.nestLevel + 1) }
 
+    // The same rows on a page of its own, which a tap on the head opens, and a
+    // search for one of them opens at that row. They are still the settings
+    // page's, for all that goes through its rows.
+    fun onPage(
+        @StringRes title: Int, rows: List<SettingItem>, open: (rows: List<SettingItem>, at: Int) -> Unit
+    ): List<SettingItem> =
+        listOf(SettingItem.Row(title, onClick = { open(rows, 0) }).apply { openAt = { open(rows, it) } }) +
+            rows.map { it.nested(it.nestLevel + 1) }
+
     // A fold of switches, its summary the names of those on ("Date,
     // Settings"), or Off.
     fun ofSwitches(context: Context, @StringRes title: Int, rows: List<SettingItem>): List<SettingItem> =

@@ -943,8 +943,9 @@
     <string name="drawer_room_bottom">Uygulamaların altındaki boşluk</string>
     <string name="drawer_room_above_tabs">Sekme çubuğunun üstündeki boşluk</string>
     <string name="drawer_room_below_tabs">Sekme çubuğunun altındaki boşluk</string>
-    <string name="drawer_bar_order">Çubukların sırası</string>
-    <string name="drawer_bar_order_note">Dock her zaman uygulamaların altında kalır.</string>
+    <string name="arrangement">Yerleşim</string>
+    <string name="arrangement_note">Dock her zaman uygulamaların altında kalır.</string>
+    <string name="arrangement_tabs_move">Dock\'u olmayan sekmelerde sekme çubuğu aşağı kayar. Sabit kalması için dock\'un altına yerleştirin.</string>
     <string name="home_order_note">Dock her zaman ızgaranın altında kalır.</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
     <string name="drop_overlap">Öğelerin üst üste binmesi</string>
@@ -1459,6 +1460,7 @@
     <string name="was_list_letters_colors">Arka plan renkleri</string>
     <string name="was_same_as_letters">Harfler şununla aynı görünür</string>
     <string name="was_list_panel_named">Tüm liste arka planı</string>
+    <string name="was_bar_order">Çubukların sırası</string>
     <string name="was_list_container">Uygulama kapsayıcısı</string>
     <string name="colors_keywords">opaklık, saydamlık, şeffaf, bulanıklık, blur</string>
     <string name="theme_mode_keywords">gün batımı, gün doğumu, otomatik, gece, karanlık mod</string>

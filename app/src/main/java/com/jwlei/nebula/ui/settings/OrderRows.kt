@@ -17,7 +17,7 @@ import com.jwlei.nebula.ui.settings.groups.DockCardViews
 import com.jwlei.nebula.ui.settings.groups.RowDrag
 
 // Nebula: a few things of a fixed kind dragged into order: what stands down a
-// screen (OrderPage), or edit mode's buttons, in a sheet over their settings
+// screen (ArrangementPage), or edit mode's buttons, in a sheet over their settings
 // page, whose preview follows each drop (show).
 internal class OrderRows<T>(
     private val card: LinearLayout,

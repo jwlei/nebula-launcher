@@ -952,8 +952,9 @@
     <string name="drawer_room_bottom">Espace sous les applis</string>
     <string name="drawer_room_above_tabs">Espace au-dessus des onglets</string>
     <string name="drawer_room_below_tabs">Espace sous les onglets</string>
-    <string name="drawer_bar_order">Ordre des barres</string>
-    <string name="drawer_bar_order_note">Le dock reste toujours sous les applis.</string>
+    <string name="arrangement">Agencement</string>
+    <string name="arrangement_note">Le dock reste toujours sous les applis.</string>
+    <string name="arrangement_tabs_move">La barre d’onglets descend sur les onglets sans dock. Placez-la sous le dock pour qu’elle ne bouge plus.</string>
     <string name="home_order_note">Le dock reste toujours sous la grille.</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
     <string name="drop_overlap">Superposer les éléments</string>
@@ -1476,6 +1477,7 @@
     <string name="was_list_letters_colors">Couleurs de l’arrière-plan</string>
     <string name="was_same_as_letters">Lettres : même apparence que</string>
     <string name="was_list_panel_named">Arrière-plan de la liste entière</string>
+    <string name="was_bar_order">Ordre des barres</string>
     <string name="was_list_container">Conteneur d’applis</string>
     <string name="colors_keywords">opacité, transparent, transparence, flou</string>
     <string name="theme_mode_keywords">coucher du soleil, lever du soleil, automatique, nuit</string>

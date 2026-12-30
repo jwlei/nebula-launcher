@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.ui.DrawerDockTabs
 import com.jwlei.nebula.ui.DrawerIndexButton
 import com.jwlei.nebula.ui.DrawerPageTabs
 import com.jwlei.nebula.ui.DrawerSearchRow
@@ -23,6 +24,7 @@ import com.jwlei.nebula.ui.newApps
 // is in horizontal pages now.
 internal class DrawerTabRows(
     private val has: () -> DrawerTabSet.Has,
+    private val groups: () -> List<String>,
     private val paged: () -> Boolean,
     private val text: (Int) -> CharSequence,
     private val edit: (DrawerExtras.() -> DrawerExtras) -> Unit,
@@ -36,6 +38,7 @@ internal class DrawerTabRows(
                 private = DrawerTabSet.shows(viewModel.privateSpace()), new = viewModel.newApps().isNotEmpty()
             )
         },
+        groups = { viewModel.drawerTabGroups().map { it.id } },
         paged = { inPages(viewModel.state.value.prefs) },
         text = context::getText,
         edit = { viewModel.editDrawerExtras(it) },
@@ -61,10 +64,16 @@ internal class DrawerTabRows(
     }
 
     // Whether the drawer has a tab bar now, or its row for the index button.
-    fun showsBar(prefs: LauncherPrefs): Boolean {
+    fun showsBar(prefs: LauncherPrefs): Boolean = DrawerTabsRow.shows(prefs, hasTabs = tabs(prefs) != null)
+
+    private fun tabs(prefs: LauncherPrefs): DrawerTabSet.Tabs? {
         val now = has().let { it.copy(work = it.work && prefs.drawer.drawerWorkTab) }
-        return DrawerTabsRow.shows(prefs, hasTabs = DrawerTabSet.of(prefs, now, inPages(prefs)) != null)
+        return DrawerTabSet.of(prefs, now, inPages(prefs))
     }
+
+    // Whether the bar is in another place on some tabs, as it is set now.
+    fun barMoves(prefs: LauncherPrefs): Boolean =
+        tabs(prefs)?.let { DrawerDockTabs.moveBar(prefs, DrawerDockTabs.shown(it, groups())) } == true
 
     // Why Loop drawer pages does nothing: pages that go on to the next tab
     // have no end of their own to loop from. As the drawer decides it

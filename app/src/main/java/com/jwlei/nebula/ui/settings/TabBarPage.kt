@@ -30,7 +30,7 @@ internal class TabBarPage(
 
     // groups: the link to Drawer tabs and folders. order, room: those to the
     // bar's place and to the space on both its sides, on the App drawer page
-    // (DrawerBarOrderRow, DrawerRoomRows).
+    // (DrawerArrangementRow, DrawerRoomRows).
     fun section(groups: SettingItem, order: SettingItem, room: List<SettingItem>): SettingsSection = SettingsSection(
         TITLE,
         listOf(SettingItem.Preview(PreviewKind.DRAWER), groups) + bar(order) + room + tabs() + tabRows.swiping()

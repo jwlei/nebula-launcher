@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.view.View
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.settings.preview.LivePreview
 import com.jwlei.nebula.ui.settings.preview.SettingsPreviewView
 
 // Routes uncommitted slider values to whichever Preview header is on screen.
@@ -27,7 +28,7 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     // folder's page shows that folder (FolderStylePage.shown).
     var shown: (LauncherPrefs) -> LauncherPrefs = { it }
 
-    private var attached: SettingsPreviewView? = null
+    private var attached: LivePreview? = null
     private var attachedKind: PreviewKind? = null
 
     // The prefs the attached preview now shows, committed or mid-drag, for
@@ -35,11 +36,17 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     var onShown: ((PreviewKind, LauncherPrefs) -> Unit)? = null
 
     fun attach(view: SettingsPreviewView, kind: PreviewKind) {
-        attached = view
+        attached = LivePreview.OnPage(view)
         attachedKind = kind
         val prefs = shown(latestPrefs)
         view.bind(kind, prefs, viewModel)
         onShown?.invoke(kind, prefs)
+    }
+
+    // Nebula: one its page draws itself (SpacingPage).
+    internal fun attach(preview: LivePreview) {
+        attached = preview
+        attachedKind = null
     }
 
     fun onTick(item: SettingItem.Slider, value: Int) {
@@ -55,7 +62,7 @@ class PreviewController(private val viewModel: LauncherViewModel) {
         val measure = item.measure ?: return
         val prefs = shown(latestPrefs).let { item.preview?.invoke(it, value) ?: it }
         // Not on a preview that has left the screen: its mark would show on its return.
-        attached?.takeIf { it.isAttachedToWindow }?.measuring(measure, prefs)
+        attached?.takeIf { it.isThere }?.measuring(measure, prefs)
         if (!isTracking) measured()
     }
 

@@ -71,7 +71,7 @@ class SearchWordsTest {
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
             R.string.home_room_sides, R.string.home_room_top, R.string.home_room_bottom, R.string.drag_actions,
-            R.string.drawer_bar_order, R.string.home_room_above_bar,
+            R.string.arrangement, R.string.home_room_above_bar,
             R.string.home_room_between, R.string.home_room_below_dock, R.string.home_room_below_bar,
             R.string.home_labels,
             R.string.how_home_page, R.string.launcher_style
@@ -89,7 +89,7 @@ class SearchWordsTest {
         R.string.settings_section_drawer to listOf(
             R.string.drawer_style, R.string.drawer_sort, R.string.drawer_favorites_row, R.string.drawer_tabs_folders,
             R.string.scroller_style, R.string.scroller_hide, R.string.letter_place, R.string.folder_place,
-            R.string.drawer_swipe_vibrate, R.string.drawer_bar_order, R.string.lock_drawer_order,
+            R.string.drawer_swipe_vibrate, R.string.arrangement, R.string.lock_drawer_order,
             R.string.drawer_infinite, R.string.scroller_height, R.string.scroller_width,
             R.string.drawer_close_on_launch, R.string.drawer_bg_dim, R.string.drawer_remember_position,
             R.string.drawer_sort_button, R.string.drawer_tabs_swipe, R.string.letter_first,

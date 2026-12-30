@@ -211,6 +211,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     // App drawer preview: the grid row or list rows the padding bars move,
     // and the list's icons, which have a box of their own.
     private var drawerItems: View? = null
+
+    // Nebula: on the whole screen, what the room under the apps is under.
+    private var drawerFoot: View? = null
     // The drawer's tab bar, null without one, and whether it sits below the
     // list: the vertical padding goes outside it (applyDrawerPadding).
     private var drawerTabsView: View? = null
@@ -474,6 +477,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerFieldPill = null
         drawerFieldIcon = null
         drawerItems = null
+        drawerFoot = null
         drawerTabsView = null
         drawerStack = null
         listIconViews.clear()
@@ -592,6 +596,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     // What of them has an edge to see, worked out once a step.
     private var seenEdges: SeenEdges? = null
 
+    // Nebula: where the stretch is in this picture as prefs has it, for the
+    // whole screen, which marks it itself (ScreenSample).
+    internal fun bandsOf(measure: Measure, prefs: LauncherPrefs): List<Band> {
+        measurePrefs = prefs
+        return measureInPicture(measure).orEmpty()
+    }
+
     fun measuring(measure: Measure, prefs: LauncherPrefs) {
         measurePrefs = prefs
         (measureMark ?: MeasureMark(this, ::fadeEnd).also { measureMark = it }).show(measure)
@@ -706,7 +717,9 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun drawerAround(prefs: LauncherPrefs): BarBands.Drawer? {
         val items = drawerItems?.takeIf { it.width > 0 } ?: return null
-        val apps = drawnBand(items, padded = true)
+        val apps = drawnBand(items, padded = true).let { rows ->
+            drawerFoot?.let { rows.copy(bottom = drawnBand(it).bottom) } ?: rows
+        }
         val tabs = drawerTabsView?.takeIf { it.isShown && it.height > 0 }?.let { drawnBand(it) }
         val scale = drawnScale(items)
         return BarBands.Drawer(
@@ -2687,7 +2700,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         com.jwlei.nebula.ui.DrawerStack.of(prefs).flatMap(pieces::getValue).filterNotNull()
             .forEach { content.addView(it, matchWidth()) }
-        whole?.let { fillScreen(it, listFrame, items) }
+        whole?.let { fillScreen(it, listFrame, items, favoritesLow) }
         listOf(
             DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar,
             DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites
@@ -2701,7 +2714,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun rowsToFill(): Int = whole?.let { it.height / dp(DRAWER_LEAST_ROW_DP) } ?: 0
 
     // Nebula: there the apps take what the bars leave, cut off where they end.
-    private fun fillScreen(screen: ScreenSample.Window, listFrame: View, items: View) {
+    private fun fillScreen(screen: ScreenSample.Window, listFrame: View, items: View, below: View?) {
+        drawerFoot = below ?: listFrame
         listFrame.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         listFrame.outlineProvider = android.view.ViewOutlineProvider.BOUNDS
         listFrame.clipToOutline = true
@@ -3105,6 +3119,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             side + if (left) letters else 0, dp(room.over),
             side + if (left) 0 else letters, dp(room.under) + dp(DRAWER_ROW_GAP_DP)
         )
+        (drawerFoot?.layoutParams as? MarginLayoutParams)?.let { lp ->
+            lp.bottomMargin = dp(room.under)
+            drawerFoot?.layoutParams = lp
+        }
         (tabs?.layoutParams as? MarginLayoutParams)?.let { lp ->
             lp.topMargin = if (drawerTabsBelow) 0 else outside
             lp.bottomMargin = if (drawerTabsBelow) outside else 0

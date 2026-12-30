@@ -16,7 +16,7 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
-// Nebula: every distance down the app drawer, in a fold as the home screen's
+// Nebula: every distance down the app drawer, on a page as the home screen's
 // (HomeRoomRows). One rule for all of them: over and under the apps is the
 // room next to the apps, whatever is there, and each bar has the room on its
 // far side (DrawerAppsRoom, SearchBarRooms.drawerAbove and drawerBelow). A bar
@@ -25,12 +25,14 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 internal class DrawerRoomRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
+    openRow: (Int, Int) -> Unit,
     private val tabs: (LauncherPrefs) -> Boolean
 ) {
 
-    fun fold(aboveBar: SettingItem, belowBar: SettingItem): List<SettingItem> = SettingsFold.of(
+    private val page = SpacingPage(PreviewKind.DRAWER, viewModel, openRow)
+
+    fun onPage(aboveBar: SettingItem, belowBar: SettingItem): List<SettingItem> = SettingsFold.onPage(
         R.string.home_spacing,
-        summary = { null },
         // As they stand down the drawer now (DrawerStack).
         rows = listOf(
             sides,
@@ -42,7 +44,7 @@ internal class DrawerRoomRows(
             tabGap(atBottom = true).standing(DrawerPiece.TABS),
             belowBar.standing(DrawerPiece.SEARCH)
         )
-    )
+    ) { rows, at -> page.open(context, rows, at) }
 
     // The one outside the tab bar and, where the bar is next to the apps, the
     // one between the two, for links from its page.
@@ -54,7 +56,7 @@ internal class DrawerRoomRows(
     private fun apart(prefs: LauncherPrefs, atBottom: Boolean): SettingItem.HiddenBy? {
         val shown = DrawerStack.shown(prefs)
         val beside = shown.indexOf(DrawerPiece.TABS) - shown.indexOf(DrawerPiece.APPS) == if (atBottom) 1 else -1
-        return tabsHidden(prefs, tabs(prefs), atBottom) ?: DrawerBarOrderRow.hides(!beside)
+        return tabsHidden(prefs, tabs(prefs), atBottom) ?: DrawerArrangementRow.hides(!beside)
     }
 
     private val sides = SettingItem.Slider(
@@ -132,6 +134,6 @@ internal class DrawerRoomRows(
         // Why a row about a tab bar at that end isn't there.
         fun tabsHidden(prefs: LauncherPrefs, tabs: Boolean, atBottom: Boolean): SettingItem.HiddenBy? =
             needsOn(R.string.drawer_tab_bar_shown, !tabs, TabBarPage.TITLE)
-                ?: DrawerBarOrderRow.hides(DrawerSearchRow.tabsAtBottom(prefs) != atBottom)
+                ?: DrawerArrangementRow.hides(DrawerSearchRow.tabsAtBottom(prefs) != atBottom)
     }
 }

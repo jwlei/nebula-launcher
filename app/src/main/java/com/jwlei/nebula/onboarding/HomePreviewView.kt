@@ -52,6 +52,10 @@ class HomePreviewView @JvmOverloads constructor(
     // Nebula: what stands how far from what; even ones for the first run.
     internal var gaps = HomeGaps()
 
+    // Nebula: where things stand, as last bound; null before.
+    internal var stands: HomeStands? = null
+        private set
+
     // Nebula: where the page ends and the dock or the search bar starts, as
     // last bound; 0 before.
     var pageBottom = 0
@@ -91,6 +95,12 @@ class HomePreviewView @JvmOverloads constructor(
         val gridTop = (chrome.gridTop ?: topInset) + dp(gaps.over)
         val gridBottom = chrome.top - dp(gaps.under)
         val sidePad = dp(gaps.sides)
+        stands = HomeStands(
+            homeWidth, topInset, homeHeight - bottomInset,
+            gridFrom = chrome.gridTop ?: topInset, grid = gridTop to gridBottom, sides = sidePad,
+            bar = chrome.barTop?.let { it to it + dp(gaps.barHeight) },
+            dock = chrome.dockTop?.let { it to it + chrome.dockHeight }
+        )
         val cols = prefs.home.gridCols.coerceAtLeast(1)
         val rows = prefs.home.gridRows.coerceAtLeast(1)
         val cellW = (homeWidth - 2 * sidePad) / cols.toFloat()

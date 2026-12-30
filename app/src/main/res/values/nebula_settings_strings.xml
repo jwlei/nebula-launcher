@@ -1230,8 +1230,9 @@
     <string name="drawer_room_above_tabs">Space above tab bar</string>
     <string name="drawer_room_below_tabs">Space below tab bar</string>
     <!-- App drawer: the search bar, the tab bar, the apps and the dock, dragged into the order they stand down the drawer, and the home screen's search bar, grid and dock as well; and the line under each list. -->
-    <string name="drawer_bar_order">Bar order</string>
-    <string name="drawer_bar_order_note">The dock always stays below the apps.</string>
+    <string name="arrangement">Arrangement</string>
+    <string name="arrangement_note">The dock always stays below the apps.</string>
+    <string name="arrangement_tabs_move">The tab bar moves down on tabs without a dock. Put it below the dock to keep it still.</string>
     <string name="home_order_note">The dock always stays below the grid.</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: whether an app, folder, shortcut or widget may lie over another item where it is dropped or
@@ -1915,6 +1916,7 @@
     <string name="was_list_letters_colors">Background colors</string>
     <string name="was_same_as_letters">Letters look the same as</string>
     <string name="was_list_panel_named">Whole list background</string>
+    <string name="was_bar_order">Bar order</string>
     <string name="was_list_container">App container</string>
 
     <!-- Words the settings search finds a row by (SearchWords), never shown: what people

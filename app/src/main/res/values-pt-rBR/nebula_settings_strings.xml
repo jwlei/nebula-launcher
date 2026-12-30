@@ -952,8 +952,9 @@
     <string name="drawer_room_bottom">Espaço abaixo dos apps</string>
     <string name="drawer_room_above_tabs">Espaço acima da barra de abas</string>
     <string name="drawer_room_below_tabs">Espaço abaixo da barra de abas</string>
-    <string name="drawer_bar_order">Ordem das barras</string>
-    <string name="drawer_bar_order_note">O dock fica sempre abaixo dos apps.</string>
+    <string name="arrangement">Disposição</string>
+    <string name="arrangement_note">O dock fica sempre abaixo dos apps.</string>
+    <string name="arrangement_tabs_move">A barra de abas desce nas abas sem dock. Coloque-a abaixo do dock para que ela não se mova.</string>
     <string name="home_order_note">O dock fica sempre abaixo da grade.</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
     <string name="drop_overlap">Sobrepor itens</string>
@@ -1476,6 +1477,7 @@
     <string name="was_list_letters_colors">Cores do fundo</string>
     <string name="was_same_as_letters">Letras com o mesmo visual de</string>
     <string name="was_list_panel_named">Fundo da lista inteira</string>
+    <string name="was_bar_order">Ordem das barras</string>
     <string name="was_list_container">Contêiner de apps</string>
     <string name="colors_keywords">opacidade, transparência, transparente, desfoque</string>
     <string name="theme_mode_keywords">pôr do sol, nascer do sol, automático, noite, noturno</string>

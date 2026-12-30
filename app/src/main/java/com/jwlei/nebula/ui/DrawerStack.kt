@@ -6,7 +6,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withSearch
 
-// Nebula: App drawer's Bar order: the search bar, the tab bar, the apps and
+// Nebula: App drawer's Arrangement: the search bar, the tab bar, the apps and
 // the dock, from the top of the drawer down. Which end each bar is at is still
 // the bar's own (DrawerTabBar, DrawerBarPlacement), as Supernova stores it;
 // what comes first at one end is DrawerExtras.bars. Pure, for tests.

@@ -943,8 +943,9 @@
     <string name="drawer_room_bottom">Χώρος κάτω από τις εφαρμογές</string>
     <string name="drawer_room_above_tabs">Χώρος πάνω από τις καρτέλες</string>
     <string name="drawer_room_below_tabs">Χώρος κάτω από τις καρτέλες</string>
-    <string name="drawer_bar_order">Σειρά γραμμών</string>
-    <string name="drawer_bar_order_note">Το dock μένει πάντα κάτω από τις εφαρμογές.</string>
+    <string name="arrangement">Τοποθέτηση</string>
+    <string name="arrangement_note">Το dock μένει πάντα κάτω από τις εφαρμογές.</string>
+    <string name="arrangement_tabs_move">Η γραμμή καρτελών κατεβαίνει στις καρτέλες χωρίς dock. Βάλτε την κάτω από το dock για να μένει σταθερή.</string>
     <string name="home_order_note">Το dock μένει πάντα κάτω από το πλέγμα.</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
     <string name="drop_overlap">Επικάλυψη στοιχείων</string>
@@ -1459,6 +1460,7 @@
     <string name="was_list_letters_colors">Χρώματα φόντου</string>
     <string name="was_same_as_letters">Τα γράμματα έχουν ίδια εμφάνιση με</string>
     <string name="was_list_panel_named">Φόντο ολόκληρης της λίστας</string>
+    <string name="was_bar_order">Σειρά γραμμών</string>
     <string name="was_list_container">Πλαίσιο εφαρμογών</string>
     <string name="colors_keywords">αδιαφάνεια, διαφάνεια, διαφανές, θόλωμα, blur</string>
     <string name="theme_mode_keywords">δύση, ανατολή, αυτόματο, νύχτα</string>

@@ -942,8 +942,9 @@
     <string name="drawer_room_bottom">Ruimte onder de apps</string>
     <string name="drawer_room_above_tabs">Ruimte boven de tabbladbalk</string>
     <string name="drawer_room_below_tabs">Ruimte onder de tabbladbalk</string>
-    <string name="drawer_bar_order">Volgorde van de balken</string>
-    <string name="drawer_bar_order_note">Het dock blijft altijd onder de apps.</string>
+    <string name="arrangement">Rangschikking</string>
+    <string name="arrangement_note">Het dock blijft altijd onder de apps.</string>
+    <string name="arrangement_tabs_move">De tabbladbalk zakt op tabbladen zonder dock. Zet de balk onder het dock om hem op zijn plaats te houden.</string>
     <string name="home_order_note">Het dock blijft altijd onder het raster.</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
     <string name="drop_overlap">Items laten overlappen</string>
@@ -1458,6 +1459,7 @@
     <string name="was_list_letters_colors">Achtergrondkleuren</string>
     <string name="was_same_as_letters">Letters zien eruit als</string>
     <string name="was_list_panel_named">Achtergrond van hele lijst</string>
+    <string name="was_bar_order">Volgorde van de balken</string>
     <string name="was_list_container">App-container</string>
     <string name="colors_keywords">dekking, transparantie, doorzichtig, doorschijnend, vervagen, blur</string>
     <string name="theme_mode_keywords">zonsondergang, zonsopkomst, automatisch, nacht, nachtmodus, thema</string>

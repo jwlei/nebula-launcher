@@ -961,8 +961,9 @@
     <string name="drawer_room_bottom">Место под приложениями</string>
     <string name="drawer_room_above_tabs">Место над панелью вкладок</string>
     <string name="drawer_room_below_tabs">Место под панелью вкладок</string>
-    <string name="drawer_bar_order">Порядок панелей</string>
-    <string name="drawer_bar_order_note">Док-панель всегда остаётся под приложениями.</string>
+    <string name="arrangement">Расположение</string>
+    <string name="arrangement_note">Док-панель всегда остаётся под приложениями.</string>
+    <string name="arrangement_tabs_move">На вкладках без док-панели панель вкладок опускается. Поместите её под док-панель, чтобы она не двигалась.</string>
     <string name="home_order_note">Док-панель всегда остаётся под сеткой.</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Наложение элементов</string>
@@ -1493,6 +1494,7 @@
     <string name="was_list_letters_colors">Цвета фона</string>
     <string name="was_same_as_letters">Вид букв как у</string>
     <string name="was_list_panel_named">Фон всего списка</string>
+    <string name="was_bar_order">Порядок панелей</string>
     <string name="was_list_container">Контейнер приложений</string>
     <string name="colors_keywords">прозрачность, прозрачный, размытие, блюр</string>
     <string name="theme_mode_keywords">закат, рассвет, автоматически, ночь, ночная</string>

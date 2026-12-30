@@ -2202,11 +2202,17 @@ class SettingsActivity : AppCompatActivity() {
             currentSection = sections.firstOrNull { it.title == sectionTitleRes }
             render()
         }
-        val position = adapter.positionOf(spot)
+        // Nebula: a row on a page one of these opens: that opens at it.
+        val opener = if (flash) adapter.pageWith(spot) else null
+        val position = adapter.positionOf(opener?.let { RowSpot(it.title) } ?: spot)
         if (position >= 0) {
             (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
                 ?.scrollToPositionWithOffset(position, dp(72))
-        } else if (flash) {
+        }
+        if (opener != null) {
+            adapter.clearHighlight()
+            opener.openAt?.invoke(spot.title)
+        } else if (position < 0 && flash) {
             // The row is currently hidden by its visibleIf; landing on the
             // section without a flash is the honest outcome.
             adapter.clearHighlight()

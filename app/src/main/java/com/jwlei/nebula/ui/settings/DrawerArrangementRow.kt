@@ -11,19 +11,29 @@ import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.ui.DrawerStack
 import com.jwlei.nebula.ui.LauncherViewModel
 
-// Nebula: Bar order, on the App drawer page: the drawer's bars and its apps in
+// Nebula: Arrangement, on the App drawer page: the drawer's bars and its apps in
 // a list as they stand down the screen, dragged into place (DrawerStack) on a
-// page with the whole drawer over it (OrderPage). The pages of the search bar
+// page with the whole drawer over it (ArrangementPage). The pages of the search bar
 // and the tab bar lead to it. Under it in the page, Spacing has a distance for
 // each, in the same order (DrawerRoomRows).
-internal class DrawerBarOrderRow(private val context: Context, private val viewModel: LauncherViewModel) {
+// tabBarMoves: whether some tabs have the tab bar elsewhere (DrawerTabRows).
+internal class DrawerArrangementRow(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val tabBarMoves: (LauncherPrefs) -> Boolean
+) {
 
-    private val page = OrderPage(
-        PreviewKind.DRAWER, OrderPage.Pieces(::label, ::icon, DrawerStack::shown, DrawerStack::moved), ::write
-    ) { if (DrawerExtras.of(it).dock.enabled) R.string.drawer_bar_order_note else 0 }
+    private val page = ArrangementPage(
+        PreviewKind.DRAWER, ArrangementPage.Pieces(::label, ::icon, DrawerStack::shown, DrawerStack::moved), ::write
+    ) { prefs ->
+        listOfNotNull(
+            R.string.arrangement_note.takeIf { DrawerExtras.of(prefs).dock.enabled },
+            R.string.arrangement_tabs_move.takeIf { tabBarMoves(prefs) }
+        )
+    }
 
     val row: SettingItem = SettingItem.Row(
-        R.string.drawer_bar_order,
+        R.string.arrangement,
         subtitle = { prefs -> DrawerStack.shown(prefs).joinToString { context.getString(label(it)) } },
         onClick = { page.open(context, viewModel) }
     ).resettable(RowReset.of(DrawerStack::of) { write(DrawerStack.with(viewModel.state.value.prefs, it)) })
@@ -42,7 +52,7 @@ internal class DrawerBarOrderRow(private val context: Context, private val viewM
     internal companion object {
         // A row about a bar that the order puts elsewhere.
         fun hides(elsewhere: Boolean): SettingItem.HiddenBy? = SettingItem.HiddenBy(
-            R.string.drawer_bar_order, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_drawer
+            R.string.arrangement, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_drawer
         ).takeIf { elsewhere }
 
         @StringRes

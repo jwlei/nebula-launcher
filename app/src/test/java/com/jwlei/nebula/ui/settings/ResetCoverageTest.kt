@@ -59,6 +59,8 @@ class ResetCoverageTest {
         "SettingsCatalogue.kt title",
         // The head and the label of a fold.
         "SettingsFold.kt title",
+        // Never shown: what the page's rows are nested under.
+        "SpacingPage.kt ",
         "WidgetStylePage.kt reset_to_default",
         "YourWidgets.kt titleText"
     )

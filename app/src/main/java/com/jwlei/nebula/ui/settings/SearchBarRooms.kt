@@ -117,6 +117,6 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         // On the App drawer page: the bar's switch is on its own.
         fun drawerGapHidden(prefs: LauncherPrefs, place: DrawerBarPlacement): SettingItem.HiddenBy? =
             needsOn(R.string.search_bar_show, !DrawerSearchRow.hasField(prefs), R.string.drawer_search_bar)
-                ?: DrawerBarOrderRow.hides(DrawerBarPlacement.of(prefs) != place)
+                ?: DrawerArrangementRow.hides(DrawerBarPlacement.of(prefs) != place)
     }
 }

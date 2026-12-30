@@ -965,8 +965,9 @@
     <string name="drawer_room_bottom">Avstand under appene</string>
     <string name="drawer_room_above_tabs">Avstand over fanelinjen</string>
     <string name="drawer_room_below_tabs">Avstand under fanelinjen</string>
-    <string name="drawer_bar_order">Rekkefølge på linjene</string>
-    <string name="drawer_bar_order_note">Dokken er alltid under appene.</string>
+    <string name="arrangement">Plassering</string>
+    <string name="arrangement_note">Dokken er alltid under appene.</string>
+    <string name="arrangement_tabs_move">Fanelinjen flytter seg ned på faner uten dokk. Legg den under dokken for å holde den i ro.</string>
     <string name="home_order_note">Dokken er alltid under rutenettet.</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">La elementer overlappe</string>
@@ -1499,6 +1500,7 @@
     <string name="was_list_letters_colors">Bakgrunnsfarger</string>
     <string name="was_same_as_letters">Bokstavene ser ut som</string>
     <string name="was_list_panel_named">Bakgrunn bak hele listen</string>
+    <string name="was_bar_order">Rekkefølge på linjene</string>
     <string name="was_list_container">For appbeholderen</string>
     <string name="was_list_container_own_style">Egendefinert stil for appbeholderen</string>
     <string name="was_list_letters_own_style">Egendefinert stil for bokstavene</string>

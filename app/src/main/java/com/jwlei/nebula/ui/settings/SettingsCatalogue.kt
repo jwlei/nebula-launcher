@@ -566,9 +566,9 @@ object SettingsCatalogue {
         val tabRows = DrawerTabRows(context, viewModel)
         val tabOrder = DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs)
         val tabBar = TabBarPage(context, viewModel, actions, rows, tabRows)
-        val drawerRoom = DrawerRoomRows(context, viewModel, tabRows::showsBar)
-        val barOrder = DrawerBarOrderRow(context, viewModel).row
-        val homeOrder = HomeBarOrderRow(context, viewModel).row
+        val drawerRoom = DrawerRoomRows(context, viewModel, actions.openRow, tabRows::showsBar)
+        val barOrder = DrawerArrangementRow(context, viewModel, tabRows::barMoves).row
+        val homeOrder = HomeArrangementRow(context, viewModel).row
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
@@ -588,7 +588,9 @@ object SettingsCatalogue {
             paddingMin = 0,
             parts = SurfaceTemplate.Part.PADDINGS.toSet() + SurfaceTemplate.Part.SHADOW
         )
-        val drawerDock = DrawerDockSettings(context, viewModel, template, sizes, actions.editDrawerDock)
+        val drawerDock = DrawerDockSettings(
+            context, viewModel, template, sizes, tabRows::barMoves, actions.editDrawerDock
+        )
         // Nebula: Search by index on the template: no corner of its own (it
         // fills the drawer), its side and bottom margins in from the drawer's
         // edges as they were, and the gap between its letters.
@@ -626,7 +628,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_layout),
                 // Nebula: what stands where down the screen, and how far apart (I1).
                 homeOrder
-            ) + HomeRoomRows(context, viewModel).fold(searchBars.topGap, homeChrome.all) + listOf(
+            ) + HomeRoomRows(context, viewModel, actions.openRow).onPage(searchBars.topGap, homeChrome.all) + listOf(
                 SettingItem.Row(
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.home.gridCols, it.home.gridRows) },
@@ -1012,7 +1014,7 @@ object SettingsCatalogue {
                 // what stands where down the screen, and how far apart.
                 SettingItem.Header(R.string.group_layout),
                 barOrder
-            ) + drawerRoom.fold(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
+            ) + drawerRoom.onPage(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
                     { it.drawer.drawerStyle }, { EnumLabels.of(it) }
@@ -1457,7 +1459,7 @@ object SettingsCatalogue {
                     { SearchBarPrefs.drawerBar(it).resultsUp },
                     { up -> if (up) R.string.tab_bar_bottom else R.string.tab_bar_top }
                 ) { up -> rows.editDrawerBar { it.copy(resultsUp = up) } }.hiddenWhen {
-                    DrawerBarOrderRow.hides(!DrawerBarPlacement.of(it).atBottom)
+                    DrawerArrangementRow.hides(!DrawerBarPlacement.of(it).atBottom)
                 }.waitsOnDrawerField().searchableBy(R.string.drawer_bar_results_keywords),
                 SettingItem.Header(R.string.group_bar_contents),
                 SettingItem.Toggle(

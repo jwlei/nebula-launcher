@@ -942,8 +942,9 @@
     <string name="drawer_room_bottom">Távolság az appok alatt</string>
     <string name="drawer_room_above_tabs">Távolság a lapsáv felett</string>
     <string name="drawer_room_below_tabs">Távolság a lapsáv alatt</string>
-    <string name="drawer_bar_order">Sávok sorrendje</string>
-    <string name="drawer_bar_order_note">A dokkoló mindig az alkalmazások alatt marad.</string>
+    <string name="arrangement">Elhelyezés</string>
+    <string name="arrangement_note">A dokkoló mindig az alkalmazások alatt marad.</string>
+    <string name="arrangement_tabs_move">A dokkoló nélküli lapokon a lapsáv lejjebb kerül. Tegye a dokkoló alá, hogy a helyén maradjon.</string>
     <string name="home_order_note">A dokkoló mindig a rács alatt marad.</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
     <string name="drop_overlap">Elemek átfedése</string>
@@ -1458,6 +1459,7 @@
     <string name="was_list_letters_colors">Háttérszínek</string>
     <string name="was_same_as_letters">Betűk megjelenése azonos ezzel</string>
     <string name="was_list_panel_named">Teljes lista háttere</string>
+    <string name="was_bar_order">Sávok sorrendje</string>
     <string name="was_list_container">Alkalmazások tárolója</string>
     <string name="colors_keywords">fedettség, átlátszóság, átlátszó, áttetsző, elmosás, homályos</string>
     <string name="theme_mode_keywords">téma, napnyugta, napkelte, automatikus, éjszakai, éjjeli</string>

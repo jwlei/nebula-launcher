@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings.preview
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
@@ -10,6 +11,7 @@ import android.widget.FrameLayout
 import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.RoundOutline
 import com.jwlei.nebula.ui.dp
+import com.jwlei.nebula.ui.settings.Measure
 import kotlin.math.roundToInt
 
 // Nebula: a whole screen in small: content is laid out at the screen's own
@@ -38,6 +40,41 @@ internal class ScreenMiniature(
         content.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
+    // Where in content a measure's stretch is, in its own px.
+    var stretch: (Measure) -> List<Band> = { emptyList() }
+
+    // Drawn over content at the size it has here, so its dots are as large as
+    // on a page's preview.
+    private val mark = MeasureMark(this) { invalidate() }
+
+    fun mark(measure: Measure) {
+        mark.show(measure)
+        placeMark()
+    }
+
+    // Let go of: it fades over ms.
+    fun unmark(ms: Long) = mark.fade(ms)
+
+    private fun placeMark() {
+        val scale = content.scaleX
+        val measure = mark.measure ?: return
+        mark.place(
+            stretch(measure).map {
+                it.copy(it.left * scale, it.top * scale, it.right * scale, it.bottom * scale)
+            }
+        )
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        mark.draw(canvas)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        mark.drop()
+    }
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = true
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -53,8 +90,11 @@ internal class ScreenMiniature(
         setMeasuredDimension((screenWidth * scale).roundToInt(), (screenHeight * scale).roundToInt())
     }
 
-    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) =
+    // The mark follows what a change laid out anew.
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         content.layout(0, 0, content.measuredWidth, content.measuredHeight)
+        placeMark()
+    }
 
     private fun scale(width: Int, height: Int): Float =
         minOf(width / screenWidth.toFloat(), height / screenHeight.toFloat(), 1f)

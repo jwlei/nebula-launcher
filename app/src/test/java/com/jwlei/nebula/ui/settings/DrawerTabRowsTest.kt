@@ -25,6 +25,7 @@ class DrawerTabRowsTest {
     private var prefs = LauncherPrefs()
     private val rows = DrawerTabRows(
         has = { has },
+        groups = { listOf("g") },
         paged = { prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID },
         text = { it.toString() },
         edit = { prefs = DrawerExtras.with(prefs, it) }

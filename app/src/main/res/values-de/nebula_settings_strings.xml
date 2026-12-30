@@ -943,8 +943,9 @@
     <string name="drawer_room_bottom">Abstand unter den Apps</string>
     <string name="drawer_room_above_tabs">Abstand über der Tab-Leiste</string>
     <string name="drawer_room_below_tabs">Abstand unter der Tab-Leiste</string>
-    <string name="drawer_bar_order">Reihenfolge der Leisten</string>
-    <string name="drawer_bar_order_note">Das Dock bleibt immer unter den Apps.</string>
+    <string name="arrangement">Anordnung</string>
+    <string name="arrangement_note">Das Dock bleibt immer unter den Apps.</string>
+    <string name="arrangement_tabs_move">Auf Tabs ohne Dock rückt die Tab-Leiste nach unten. Unter dem Dock bleibt sie an ihrem Platz.</string>
     <string name="home_order_note">Das Dock bleibt immer unter dem Raster.</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
     <string name="drop_overlap">Elemente überlappen lassen</string>
@@ -1459,6 +1460,7 @@
     <string name="was_list_letters_colors">Hintergrundfarben</string>
     <string name="was_same_as_letters">Buchstaben sehen aus wie</string>
     <string name="was_list_panel_named">Hintergrund der ganzen Liste</string>
+    <string name="was_bar_order">Reihenfolge der Leisten</string>
     <string name="was_list_container">App-Bereich</string>
     <string name="colors_keywords">deckkraft, transparent, durchsichtig, unschärfe</string>
     <string name="theme_mode_keywords">sonnenuntergang, sonnenaufgang, automatisch, nacht, dark mode</string>

@@ -952,8 +952,9 @@
     <string name="drawer_room_bottom">Spazio sotto le app</string>
     <string name="drawer_room_above_tabs">Spazio sopra la barra delle schede</string>
     <string name="drawer_room_below_tabs">Spazio sotto la barra delle schede</string>
-    <string name="drawer_bar_order">Ordine delle barre</string>
-    <string name="drawer_bar_order_note">Il dock resta sempre sotto le app.</string>
+    <string name="arrangement">Disposizione</string>
+    <string name="arrangement_note">Il dock resta sempre sotto le app.</string>
+    <string name="arrangement_tabs_move">La barra delle schede si abbassa nelle schede senza dock. Mettila sotto il dock per tenerla ferma.</string>
     <string name="home_order_note">Il dock resta sempre sotto la griglia.</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
     <string name="drop_overlap">Sovrapponi elementi</string>
@@ -1476,6 +1477,7 @@
     <string name="was_list_letters_colors">Colori dello sfondo</string>
     <string name="was_same_as_letters">Lettere: stesso aspetto di</string>
     <string name="was_list_panel_named">Sfondo di tutto l’elenco</string>
+    <string name="was_bar_order">Ordine delle barre</string>
     <string name="was_list_container">Riquadro delle app</string>
     <string name="colors_keywords">opacità, trasparenza, trasparente, sfocatura, blur</string>
     <string name="theme_mode_keywords">tramonto, alba, automatico, notte, modalità scura, dark mode</string>
