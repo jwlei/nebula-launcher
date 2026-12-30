@@ -93,7 +93,7 @@ object PopupRows {
         PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
         PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.NOTIFICATIONS
     )
-    // Pin to favorites tops the menu (MenuPlace.CONTEXT); Drawer groups is
+    // Pin to favorites is by the shortcuts (MenuPlace.CONTEXT); Drawer groups is
     // in Add to, the first row under it.
     val drawerChoices = listOf(
         PopupExtraRow.FAVORITES_ROW, PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK,
@@ -171,9 +171,9 @@ enum class PopupMenuStyle {
 // Where an action goes among a menu's actions, whatever order they are
 // added in: what takes the item away (Remove, Uninstall) always ends them,
 // with App info right before it.
-// Nebula: CONTEXT, over the others with a rule under them: the rows the item
-// has only for where it was held (a tab with the favorites row, the drawer's
-// dock, the New tab, a folder), not for what it is.
+// Nebula: CONTEXT, apart from the others with the app's shortcuts (MenuZone):
+// the rows the item has only for where it was held (a tab with the favorites
+// row, the drawer's dock, the New tab, a folder), not for what it is.
 enum class MenuPlace { CONTEXT, ACTION, APP_INFO, REMOVE }
 
 private const val DIVIDER_MARGIN_DP = 6
@@ -283,6 +283,11 @@ class NebulaPopupMenu(
     // Nebula: the menu's settings' Show arrow, set before show(). Off: the
     // slab has no arrow and takes no room for one.
     var arrow: Boolean = true
+
+    // Nebula: the menu's settings' Position of app shortcuts and Divider, set
+    // before show().
+    var zone: MenuZone = MenuZone.TOP
+    var zoneDivider: Boolean = true
 
     // Nebula: the menu's settings' Scroll hint, set before show(): how it
     // shows that it has more rows than fit, null for not at all.
@@ -411,7 +416,7 @@ class NebulaPopupMenu(
         beginGroup(Group.NOTIFICATION)
         val row = buildRow(line.label, line.icon, sub = true, line.onClick)
         row.contentDescription = line.spoken(context)
-        addGroupRow(row, content)
+        notices += addGroupRow(row, content)
         notificationRows.add(row)
         swipeAway(row, line.onSwipeAway)
         rowCount++
@@ -424,6 +429,11 @@ class NebulaPopupMenu(
     var nextNotification: (() -> NotificationLine?)? = null
 
     private val notificationRows = ArrayList<View>()
+
+    // Nebula: what of `content` holds the notifications, and what the app's
+    // shortcuts: their rows, or the card or tiles these are on.
+    private val notices = LinkedHashSet<View>()
+    private val shortcutViews = LinkedHashSet<View>()
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun swipeAway(row: LinearLayout, onSwipeAway: (() -> Unit)?) {
@@ -553,8 +563,9 @@ class NebulaPopupMenu(
         }
     }
 
-    fun addFold(label: CharSequence, @DrawableRes icon: Int, build: Fold.() -> Unit) {
-        val plan = FoldPlan.of(Fold().apply(build).rows, actionIcons)
+    // always: folded even with one row in it (FoldPlan).
+    fun addFold(label: CharSequence, @DrawableRes icon: Int, always: Boolean = false, build: Fold.() -> Unit) {
+        val plan = FoldPlan.of(Fold().apply(build).rows, actionIcons, always)
         plan.alone?.let { addRow(plan.words(it), it.icon, onClick = it.onClick) }
         if (plan.under.isEmpty()) return
         beginGroup(Group.MAIN)
@@ -729,7 +740,7 @@ class NebulaPopupMenu(
     ) {
         beginGroup(Group.SHORTCUT)
         val art = MenuIcon.Art(icon ?: context.packageManager.defaultActivityIcon)
-        addGroupRow(shortcutRow(label, art, sub = false, onLongPress, onClick), shortcutCard ?: content)
+        shortcutViews += addGroupRow(shortcutRow(label, art, sub = false, onLongPress, onClick), shortcutCard ?: content)
         rowCount++
     }
 
@@ -762,7 +773,7 @@ class NebulaPopupMenu(
             }
             drawn = true
         }
-        (listOf(head) + inner).forEach { addGroupRow(it, shortcutCard ?: content) }
+        (listOf(head) + inner).forEach { shortcutViews += addGroupRow(it, shortcutCard ?: content) }
         rowCount++
     }
 
@@ -802,15 +813,16 @@ class NebulaPopupMenu(
         ).apply {
             leftMargin = context.dp(GROUP_INSET_DP)
             rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = if (content.childCount > 0) context.dp(6) else 0
-            bottomMargin = context.dp(2)
+            topMargin = if (content.childCount > 0) context.dp(SLAB_GAP_DP) else 0
+            bottomMargin = context.dp(SLAB_END_DP)
         }
         content.addView(this)
     }
 
     // A row inside the shortcut card or a tile group gives back the group's
     // inset, so its icon and label line up with the slab's own rows.
-    private fun addGroupRow(row: View, parent: LinearLayout) {
+    // Nebula: returns what of `content` now holds it.
+    private fun addGroupRow(row: View, parent: LinearLayout): View {
         val tiles = tileGroup
         if (tiles != null || parent === shortcutCard) {
             row.setPaddingRelative(
@@ -819,11 +831,12 @@ class NebulaPopupMenu(
         }
         if (tiles == null) {
             parent.addView(row)
-            return
+            return if (parent === content) row else parent
         }
         row.background = GradientDrawable().apply { setColor(MenuPlate.tile(textColor)) }
         (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.isNotEmpty()) context.dp(2) else 0
         tiles.addView(row)
+        return tiles
     }
 
     // The shortcut group's card (cardBackground mode), created on the first
@@ -842,8 +855,8 @@ class NebulaPopupMenu(
         ).apply {
             leftMargin = context.dp(GROUP_INSET_DP)
             rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = context.dp(6)
-            bottomMargin = context.dp(2)
+            topMargin = context.dp(SLAB_GAP_DP)
+            bottomMargin = context.dp(SLAB_END_DP)
         }
         content.addView(this)
         shortcutCard = this
@@ -861,7 +874,7 @@ class NebulaPopupMenu(
     // hintShown: with less room than its rows take, to show its scroll hint.
     fun previewView(hintShown: Boolean = false): View {
         balanceActionStrips()
-        ruleContext()
+        arrange()
         scroller.still = true
         scroller.short = hintShown
         bubble?.takeIf { arrow }?.let { it.point(up = true, tipX = it.inset) }
@@ -873,7 +886,7 @@ class NebulaPopupMenu(
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
         balanceActionStrips()
-        ruleContext()
+        arrange()
 
         // Placed absolutely rather than as a drop-down: showAsDropDown only
         // slides a too-tall popup, it doesn't flip it, so an anchor near the
@@ -979,31 +992,21 @@ class NebulaPopupMenu(
 
     fun dismiss() = popup.dismiss()
 
+    // What the rows of a group go on; what parts the groups is for arrange().
     private fun beginGroup(group: Group) {
-        // Pills separate rows by their own margins; no dividers or cards.
+        // Pills separate rows by their own margins; no cards.
         if (style == PopupMenuStyle.PILLS) {
             lastGroup = group
             return
         }
-        // A tile group stands apart by its own margins: no divider or card.
+        // A tile group stands apart by its own margins: no card.
         if (grouped && group != Group.MAIN) {
             if (lastGroup != group) tileGroup = newTileGroup()
             lastGroup = group
             return
         }
-        val afterTiles = tileGroup != null
         tileGroup = null
-        // Card mode replaces the shortcut group's divider with the card slab.
-        if (cardBackground && group == Group.SHORTCUT) {
-            if (lastGroup != group) ensureShortcutCard()
-            lastGroup = group
-            return
-        }
-        if (lastGroup != null && lastGroup != group && !afterTiles) {
-            // Android 12 spaces groups instead of ruling them apart.
-            val rule = if (style == PopupMenuStyle.BLOCK) divider(context, dividerColor) else gap()
-            content.addView(rule.apply { tag = SEPARATOR })
-        }
+        if (cardBackground && group == Group.SHORTCUT && lastGroup != group) ensureShortcutCard()
         lastGroup = group
     }
 
@@ -1011,17 +1014,40 @@ class NebulaPopupMenu(
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
     }
 
-    // Nebula: the rule under the rows of where the item was held
-    // (MenuPlace.CONTEXT), once every row is in. Pills has no slab to draw it
-    // on and gets a gap. None under icons in a row, where they only come first.
-    // Shorter than the rule between groups, in the middle: these are still the
-    // item's own actions.
-    private fun ruleContext() {
-        if (actionIcons || MenuPlace.CONTEXT !in places.values) return
-        val next = places.entries.firstOrNull { it.value > MenuPlace.CONTEXT }?.key ?: return
-        val rule = if (style == PopupMenuStyle.PILLS) gap() else divider(context, dividerColor, CONTEXT_RULE)
-        content.addView(rule.apply { tag = SEPARATOR }, content.indexOfChild(next))
+    // Nebula: once every row is in, each group to its place (MenuZone), parted
+    // from the next. With the actions as icons the rows of where the item was
+    // held are among those, first, and the shortcuts alone are contextual.
+    private fun arrange() {
+        val held = if (actionIcons) emptyList() else places.filterValues { it == MenuPlace.CONTEXT }.keys.toList()
+        val contextual = shortcutViews + held
+        val base = content.children.filter { it !in notices && it !in contextual }.toList()
+        val over = notices.toList() + listOfNotNull(underNotices().takeIf { rowCount > notificationRows.size })
+        val ordered = zone.order(over, contextual.toList(), base, ::zoneRule)
+        content.removeAllViews()
+        ordered.forEach(content::addView)
+        shortcutViews.filter { it is MenuRows }.forEach { slab ->
+            val margins = slab.layoutParams as LinearLayout.LayoutParams
+            margins.topMargin = if (slab === ordered.first()) 0 else context.dp(SLAB_GAP_DP)
+            margins.bottomMargin = context.dp(if (slab === ordered.last()) SLAB_END_DP else SLAB_GAP_DP)
+        }
     }
+
+    // Android 12 spaces the notifications from the rest instead of ruling them
+    // apart; pills and tiles have their own margins.
+    private fun underNotices(): View? = when {
+        notices.isEmpty() || grouped || style == PopupMenuStyle.PILLS -> null
+        style == PopupMenuStyle.BLOCK -> divider(context, dividerColor)
+        else -> gap()
+    }?.apply { tag = SEPARATOR }
+
+    // Between the contextual rows and the base. Pills has no slab to draw a
+    // rule on and gets a gap. Shorter than the one under the notifications, in
+    // the middle: these are still the item's own actions.
+    private fun zoneRule(): View? = when {
+        style == PopupMenuStyle.PILLS -> gap()
+        zoneDivider -> divider(context, dividerColor, CONTEXT_RULE)
+        else -> null
+    }?.apply { tag = SEPARATOR }
 
     private fun buildRow(
         label: CharSequence,
@@ -1100,6 +1126,9 @@ class NebulaPopupMenu(
         private const val MIN_SIDE_DP = 96
         // How far the shortcut card and tile groups sit in from the edge.
         private const val GROUP_INSET_DP = 8
+        // The room over a card or tile group, and under one that ends the menu.
+        private const val SLAB_GAP_DP = 6
+        private const val SLAB_END_DP = 2
         // Marks the rule or gap between groups, for removeNotificationRow.
         private const val SEPARATOR = "popup-separator"
     }

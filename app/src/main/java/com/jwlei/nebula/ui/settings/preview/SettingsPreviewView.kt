@@ -1684,6 +1684,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.room = com.jwlei.nebula.ui.PopupRoom.of(prefs)
         menu.shadow = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         menu.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).menuArrow
+        menu.zone = com.jwlei.nebula.ui.MenuZone.of(prefs)
+        menu.zoneDivider = com.jwlei.nebula.data.DrawerExtras.of(prefs).menuContextDivider
         menu.hint = com.jwlei.nebula.ui.MenuHintLook.of(prefs)
         menu.entrance.look = com.jwlei.nebula.ui.MenuAnimation.of(prefs)
         popupMenu = menu
@@ -1702,11 +1704,15 @@ class SettingsPreviewView @JvmOverloads constructor(
                 context.getString(R.string.preview_popup_notification)
             ) {}
         }
-        menu.addFold(context.getString(R.string.add_to), R.drawable.ic_menu_add) {
-            PreviewMenuRows.addTo(prefs.menu.popupActionIcons)
-                .forEach { add(context.getString(it), R.drawable.ic_menu_add) {} }
+        shown.rows.forEach { row ->
+            if (row == PreviewMenuRows.Row.ADD_TO) {
+                menu.addFold(context.getString(row.label), row.icon) {
+                    PreviewMenuRows.addTo.forEach { add(context.getString(it), R.drawable.ic_menu_add) {} }
+                }
+            } else {
+                menu.addRow(context.getString(row.label), row.icon, row.place) {}
+            }
         }
-        shown.rows.forEach { menu.addRow(context.getString(it.label), it.icon, it.place) {} }
         if (shown.shortcut) {
             menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
         }

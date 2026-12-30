@@ -5359,6 +5359,8 @@ class LauncherActivity :
         menu.actionIcons = forItem && viewModel.state.value.prefs.menu.popupActionIcons
         menu.room = com.jwlei.nebula.ui.PopupRoom.of(viewModel.state.value.prefs)
         menu.arrow = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).menuArrow
+        menu.zone = com.jwlei.nebula.ui.MenuZone.of(viewModel.state.value.prefs)
+        menu.zoneDivider = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).menuContextDivider
         menu.hint = com.jwlei.nebula.ui.MenuHintLook.of(viewModel.state.value.prefs)
         menu.entrance.look = com.jwlei.nebula.ui.MenuAnimation.of(viewModel.state.value.prefs)
         // Nebula: and its shadow, set on its page (SurfaceShadows).
@@ -6331,7 +6333,7 @@ class LauncherActivity :
             }
             ItemType.APP,
             ItemType.SHORTCUT -> {
-                // Four rows: Widgets, Edit, App info, Remove. Everything
+                // Four rows: Add to, Edit, App info, Remove. Everything
                 // configurable (swipe gestures, label, icon) lives in Edit; the
                 // per-context "extra" rows are opt-in through settings.
                 if (!locked) {
@@ -6339,18 +6341,7 @@ class LauncherActivity :
                         removeItemWithUndo(item)
                     }
                 }
-                if (item.itemType == ItemType.APP && !locked &&
-                    item.packageName?.let { com.jwlei.nebula.ui.WidgetPickerGroups.offersAny(this, it) } == true
-                ) {
-                    menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
-                        widgets.showPickerFor(item.packageName, item.userSerial)
-                    }
-                }
-                if (item.itemType == ItemType.APP && !locked) {
-                    menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
-                        newFolder.around(item)
-                    }
-                }
+                if (item.itemType == ItemType.APP && !locked) addHomeFolderRows(menu, item)
                 if (!locked) addResizeRow(menu, item, anchor)
                 addShortcutToDrawerRow(menu, item)
                 // A launcher action or a picked activity has no package, and
@@ -6388,6 +6379,29 @@ class LauncherActivity :
 
     private fun widgetAppOf(item: LauncherItem): ComponentName? =
         item.widgetProvider?.takeIf { item.homePiece == null }?.let(ComponentName::unflattenFromString)
+
+    // Nebula: a home or dock app's Add to, as a drawer app's: a folder already
+    // there, then a new one. Folded with New folder alone in it too.
+    private fun addHomeFolderRows(menu: NebulaPopupMenu, item: LauncherItem) {
+        menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add, always = true) {
+            val existing = com.jwlei.nebula.ui.ExistingHomeFolder(this@LauncherActivity, viewModel)
+            if (existing.offered()) {
+                val full = getString(R.string.add_to_existing_folder)
+                add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) {
+                    existing.pick(::shownLabel, { itemIcons.folderPreviewDrawable(it) }) { moveIntoFolder(item, it) }
+                }
+            }
+            add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.around(item) }
+        }
+    }
+
+    private fun moveIntoFolder(item: LauncherItem, folder: LauncherItem) {
+        val home = HomePlace.of(viewModel.state.value.model)
+        viewModel.moveIntoFolder(item.id, folder.id)
+        showHomeUndo(getString(R.string.added_to_folder, shownLabel(folder)), listOf(item), home) {
+            viewModel.restoreFolder(listOf(item), home)
+        }
+    }
 
     // Resize, for an icon or folder on the desktop: the widgets' frame, from
     // one cell to the whole grid.
@@ -7123,14 +7137,6 @@ class LauncherActivity :
             }
         }
         member.packageName?.let { pkg ->
-            if (member.itemType == ItemType.APP && !locked &&
-                com.jwlei.nebula.ui.WidgetPickerGroups.offersAny(this, pkg)
-            ) {
-                menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
-                    closeFolder()
-                    widgets.showPickerFor(pkg, member.userSerial)
-                }
-            }
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                 openAppInfo(pkg, member.className, member.userSerial)
             }

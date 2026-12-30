@@ -1,31 +1,18 @@
-Highlights:
-- Widgets can be placed exactly where you want them and styled one by one
-- The search bar can be placed anywhere on a page, at the size you like
-- More control over shadows and the colors of themed icons
-- Improved settings previews, which look more like the real thing
-
-Added:
-- Shadows, with color and strength, for dock, search bars, drawer dock and long-press menu
-- Widgets
-  - Fine positioning: move a widget in tiny steps, also past the edge of the grid
-  - Individual widgets have a style page in Settings
-  - Clock line widget: the time and date in one slim row
-- Themed icons: added more color choices
-- Search bar placement: Placed freely, on one page, where it can be moved and resized
-- Search window style: Window above the keyboard, which grows upward
-- App drawer: hold an app over a tab to move it there
-- App drawer: the page transition animation can differ from the home screen's
-- Long-press menu of apps on the home screen: Uninstall
+New and improved:
+- Fine positioning: put a widget exactly where you want it
+  Move a widget in tiny steps, even a little past the edge of the grid.
+- A search bar you can place anywhere
+  Choose Placed freely, then move and resize the search bar like a widget.
+- Shadows in the color you like
+  The dock, search bars and long-press menu can cast a shadow. You choose its color and how strong it is.
+- Search window above the keyboard
+  Search can open right above the keyboard, with the results growing upward from your thumb.
+- Move an app to another tab by dragging
+  In the app drawer, hold an app over the name of a tab to put it there.
+- Clock line: a new, slim widget
+  It shows the time and date in a single row.
+- Previews that look like the real thing
+  The pictures at the top of each settings page now match your phone more closely.
 
 Fixed:
-- Home screen icons were sometimes left empty
-- Widgets were cut off at the top of the home screen
-- Search results scrolled over the search field
-
-Adjusted:
-- Widget shadows can now fall to any side or corner, or all around
-- Improved accuracy of settings previews: home, dock, drawer, folders, widgets and search
-- App drawer dock: icons can have swipe and double tap gestures, as on the home screen
-- Improved settings pages and the Edit sheet of icons, now simpler and tidier
-- Full-screen search: recent apps and searches stay in place while the app list scrolls
-- Simpler search bar placement: Top, Above dock, Bottom or Placed freely
+Icons on the home screen were sometimes empty. Widgets at the top of the home screen were cut off. Search results slid over the search field.

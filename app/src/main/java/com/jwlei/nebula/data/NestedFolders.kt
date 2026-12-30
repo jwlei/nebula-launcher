@@ -37,6 +37,17 @@ object NestedFolders {
         ItemType.WIDGET -> false
     }
 
+    // Nebula: the folders placed on the home screen, page by page, and then the
+    // dock's while it shows. Those inside another folder are left out.
+    fun onHome(items: List<LauncherItem>, dock: Boolean): List<LauncherItem> {
+        val folders = items.filter { it.itemType == ItemType.FOLDER }
+        val placed = folders.filter { it.container == ContainerType.WORKSPACE }
+            .sortedWith(compareBy({ it.page }, { it.cellY }, { it.cellX }))
+        val docked = folders.filter { dock && it.container == ContainerType.DOCK }
+            .sortedWith(compareBy({ it.page }, { it.rank }))
+        return placed + docked
+    }
+
     // The folders an item sits in, innermost first.
     fun holders(items: List<LauncherItem>, itemId: String): List<LauncherItem> {
         val byId = items.associateBy { it.id }

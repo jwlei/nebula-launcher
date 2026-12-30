@@ -1075,23 +1075,6 @@ class WidgetController(
     }
 
 
-    // The popup-menu "Widgets" row: the same picker narrowed to one app.
-    // Nebula: a private app's widgets are behind its lock, as its App info
-    // is (PackageLock): the picker opens after the unlock.
-    fun showPickerFor(packageName: String?, userSerial: Long = viewModel.appCatalog().ownSerial) {
-        packageName ?: return
-        val again = { showPickerFor(packageName, userSerial) }
-        if (PackageLock.guard(activity, viewModel, userSerial, packageName, again)) return
-        val prefs = viewModel.state.value.prefs
-        val (cellWidth, cellHeight) = host.currentCellSizePx()
-        WidgetPickerSheet.show(
-            activity, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows,
-            filterPackage = packageName, prefs = prefs, onPicked = ::onWidgetPicked,
-            onPickShortcut = host::pickShortcutTarget,
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
-        )
-    }
-
     // A widget picked for the current page: bound at its first free area.
     fun onWidgetPicked(info: AppWidgetProviderInfo) {
         val prefs = viewModel.state.value.prefs

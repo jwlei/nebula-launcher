@@ -46,11 +46,12 @@ class ReleaseNotesTest {
 
     // As release.py writes them (app_notes).
     @Test
-    fun aTestBuildShowsItsOwnChangesThenTheHighlightsAndLinksToTheRest() {
+    fun aTestBuildShowsItsOwnChangesThenTheFeaturesAndLinksToTheRest() {
         val page = ReleaseNotes.page(
-            "New in this build:\n- A dock\n\nHighlights:\n- A drawer\n\nThe rest is on its page."
+            "New in this build:\n- A dock.\n\nNew and improved:\n- A drawer\n  It has tabs.\n\n" +
+                "The rest is on its page."
         )
-        assertEquals(listOf("New in this build", "Highlights"), page.parts.map { it.name })
+        assertEquals(listOf("New in this build", "New and improved"), page.parts.map { it.name })
         assertEquals("The rest is on its page.", page.closing)
         val build = ReleaseNotes.testBuild("0.3.6.1", "", 4911L, "0.5.0-dev.1")
         assertEquals("/releases/tag/nebula-dev", ReleaseNotes.fullListPath(build))
@@ -100,29 +101,22 @@ class ReleaseNotesTest {
     }
 
     @Test
-    fun thePageIsThePartsWithTheirLinesAndTheClosingOne() {
+    fun thePageIsThePartsWithTheirFeaturesAndTheClosingLine() {
         val page = ReleaseNotes.page(
-            "Highlights:\n- New animations\n\nAdded:\n- App drawer\n  - Undo: after a drop\n" +
-                "- Added: a word in a line\n${ReleaseNotes.MINOR}\n\nHappy holidays!\n"
+            "New and improved:\n- Arrangement: put your screen in order\n  Drag the dock.\n" +
+                "- Fixed: a word in a line\n\n" +
+                "Fixed:\nThe clock no longer stops.\n\nHappy holidays!\n"
         )
-        assertEquals(listOf("Highlights", "Added"), page.parts.map { it.name })
+        assertEquals(listOf("New and improved", "Fixed"), page.parts.map { it.name })
         assertEquals(
             listOf(
-                ReleaseNotes.Line("App drawer", topic = 10),
-                ReleaseNotes.Line("Undo: after a drop", nested = true, topic = 4),
-                ReleaseNotes.Line("Added: a word in a line", topic = 5),
-                ReleaseNotes.Line(ReleaseNotes.MINOR, listed = false)
+                ReleaseNotes.Line("Drag the dock.", title = "Arrangement: put your screen in order"),
+                ReleaseNotes.Line("Fixed: a word in a line")
             ),
-            page.parts[1].lines
+            page.parts[0].lines
         )
+        assertEquals(listOf(ReleaseNotes.Line("The clock no longer stops.", listed = false)), page.parts[1].lines)
         assertEquals("Happy holidays!", page.closing)
-    }
-
-    // A sentence with a colon far into it has no topic.
-    @Test
-    fun onlyAShortStartIsATopic() {
-        val text = "Position of the apps while they don't fill the drawer: Top or Bottom"
-        assertEquals(0, ReleaseNotes.page("Added:\n- $text").parts.single().lines.single().topic)
     }
 
     // The card on top of Settings: after an update until it is read or
@@ -135,61 +129,29 @@ class ReleaseNotesTest {
         assertTrue(WhatsNewCard.isUnread(3602L, seen = 3601L, updated = true))
     }
 
-    // Someone who reads only the top knows why to update, and the rest is the
-    // biggest changes, not every one.
+    // A few features, each with a sentence on what it is for, then the fixes
+    // as one paragraph; the rest is in CHANGELOG.md. release.py has the finer
+    // rules (poor_news).
     @Test
-    fun notesStartWithTheHighlightsAndStayShort() {
-        val few = List(HIGHLIGHTS.first) { "- A reason" }
-        val rest = listOf("Added:", "- New animations", "  - Folder opening: Unfold or Fan")
-        assertEquals(emptyList<String>(), shortcomings(listOf("Highlights:") + few + rest))
-        assertEquals(1, shortcomings(rest).size)
-        assertEquals(1, shortcomings(listOf("Highlights:") + few + "Added:" + List(MOST_IN_ALL) { "- One" }).size)
-
-        files().forEach { assertEquals(it.name, emptyList<String>(), shortcomings(it.readLines())) }
-    }
-
-    private fun shortcomings(lines: List<String>): List<String> {
-        val listed = lines.filter { it.trim().startsWith("- ") }
-        val top = lines.dropWhile { it != "Highlights:" }.drop(1).takeWhile { it.startsWith("- ") }
-        return listOfNotNull(
-            "starts with ${top.size} highlights".takeIf { top.size !in HIGHLIGHTS },
-            "lists ${listed.size} lines".takeIf { listed.size > MOST_IN_ALL }
-        )
-    }
-
-    private fun files() = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
-        .filter { (it.nameWithoutExtension.toIntOrNull() ?: 0) > SUPERNOVAS }
-
-    // Each part a few short lines; the details are for the commits. A file may
-    // close with one line of its own, a greeting say, after a blank one.
-    @Test
-    fun everyNoteIsShortLinesUnderAddedFixedAndAdjusted() {
-        val files = files()
+    fun everyNoteIsAFewFeaturesWithASentenceEach() {
+        val files = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
+            .filter { (it.nameWithoutExtension.toIntOrNull() ?: 0) > SUPERNOVAS }
         assertTrue(files.isNotEmpty())
         files.forEach { file ->
-            val all = file.readLines().dropLastWhile(String::isBlank)
-            val closing = all.last().takeIf { all.size > 1 && all[all.size - 2].isBlank() && !it.startsWith("- ") }
-            assertTrue("${file.name} closes with a short line", closing.orEmpty().length <= LONGEST)
-            val lines = (if (closing == null) all else all.dropLast(1)).filter(String::isNotBlank)
-            assertTrue("${file.name} starts with a part", lines.first() in ReleaseNotes.SECTIONS)
-            val headings = lines.filter { it in ReleaseNotes.SECTIONS }
-            val inOrder = ReleaseNotes.SECTIONS.filter { it in headings }
-            assertEquals("${file.name} names each part once, in order", inOrder, headings)
-            val listed = lines.filter { it !in ReleaseNotes.SECTIONS && it != ReleaseNotes.MINOR }
-            assertTrue("${file.name}: $listed", listed.all { it.trimStart().startsWith("- ") && it.length <= LONGEST })
-            var count = 0
-            lines.forEach { line ->
-                count = if (line in ReleaseNotes.SECTIONS) 0 else count + 1
-                assertTrue("${file.name} has more than $MOST lines under one part", count <= MOST)
+            val parts = ReleaseNotes.page(file.readText()).parts
+            val names = parts.map { "${it.name}:" }
+            assertEquals("${file.name} has its parts in order", ReleaseNotes.SECTIONS.filter { it in names }, names)
+            val features = parts.single { it.name == "New and improved" }.lines
+            assertTrue("${file.name} has ${features.size} features", features.size in FEATURES)
+            parts.filter { it.name != "Fixed" }.flatMap { it.lines }.forEach {
+                assertTrue("${file.name}: ${it.text}", it.title.isNotEmpty() && it.text.endsWith("."))
             }
+            parts.filter { it.name == "Fixed" }.forEach { assertFalse(file.name, it.lines.single().listed) }
         }
     }
 
     private companion object {
         const val SUPERNOVAS = 100
-        const val LONGEST = 90
-        const val MOST = 15
-        const val MOST_IN_ALL = 30
-        val HIGHLIGHTS = 3..5
+        val FEATURES = 3..7
     }
 }

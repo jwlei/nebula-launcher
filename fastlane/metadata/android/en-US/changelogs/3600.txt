@@ -1,32 +1,18 @@
-Highlights:
-- Folders can stay open on the home screen or fill the whole screen when opened
-- App drawer: apps can be grouped by letter, and arranged by hand inside folders
-- The search window shows your frequent, recent and new apps before you type
-- Improved settings: clearer names, a tidier order and a better search
-- Improved edit mode and page overview, which show whole home screen pages
-
-Added:
-- Open folder widget: a folder that stays open on the home screen
-- Folder opening style: Full screen, edge to edge
-- App drawer
-  - Apps can be grouped by letter, each group sorted by most opened, newest or name
-  - Apps inside a drawer folder can be reordered by dragging
-  - Wallpaper dim: how dark the wallpaper behind the drawer is, from none to black
-- App animation Open from icon: apps open out of the icon you tap and close back onto it
-- Search window tabs with apps to pick before you type: Frequent, Recent and New/Updated
-- Search: a phone number you type can be called or sent a message
-- Automatic backups can be copied to a folder you pick, and stay if Nebula is removed
-- Languages: Greek, Japanese and Turkish
+New and improved:
+- Open folder: a folder that stays open on your home screen
+  Add it as a widget, and its apps are always one tap away. Other folders can now also fill the whole screen when you open them.
+- App drawer grouped by letter
+  Apps can stand under the letter they start with, so the one you want is quicker to spot.
+- Search shows apps before you type
+  The search window now opens with the apps you use often, your latest ones, and those that are new or updated.
+- Call or text a number from search
+  Type a phone number in the search bar to call it or send it a message.
+- Copies of your backups
+  Pick a folder for copies of the automatic backups. They stay there even if you uninstall Nebula.
+- Easier to arrange your pages
+  When you edit the home screen, you now see whole pages, and can drag them into another order.
+- Settings that are easier to find
+  Names are clearer, and the settings search forgives small typing mistakes.
 
 Fixed:
-- Swipes over some widgets did not open the app drawer or run their gesture
-- The search window sometimes opened without the keyboard
-- Private apps could show in widgets, shortcuts, the feed and the app drawer's dock
-- Restoring or importing a backup lost the dock, links, work apps and drawer dock widgets
-- Many smaller faults with search, widgets, gestures, icons and the feed
-
-Adjusted:
-- Improved settings search: results grouped by page, small typos forgiven, old names found
-- Improved home screen edit mode, with whole pages in view and all actions in one bar
-- Improved overview of home screen pages: a grid, drag to reorder and pinch to open
-- Improved action picker for gestures: one search finds actions, apps and shortcuts
+A swipe that started on some widgets did nothing. The search window sometimes opened without the keyboard. Private apps could show up in widgets and shortcuts. Restoring a backup lost the dock, web links and work apps.

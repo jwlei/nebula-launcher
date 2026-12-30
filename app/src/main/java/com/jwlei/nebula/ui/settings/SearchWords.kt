@@ -126,6 +126,7 @@ internal object SearchWords {
         R.string.popup_rows_keywords to listOf(R.string.popup_menu_rows),
         // The switch that is now one of the items in it.
         R.string.popup_notifications to listOf(R.string.popup_menu_rows),
+        R.string.menu_context_keywords to listOf(R.string.menu_context_at, R.string.menu_context_divider),
         R.string.menu_hint_keywords to listOf(R.string.menu_hint, R.string.menu_hint_look),
         R.string.menu_animation_keywords to listOf(R.string.menu_animation),
         R.string.double_tap_keywords to listOf(R.string.gesture_double_tap),

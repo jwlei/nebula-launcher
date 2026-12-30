@@ -2107,7 +2107,8 @@ object SettingsCatalogue {
                     // Nor has a faded border an edge for it to stand on (MenuBubble).
                     val style = StyleConfig.decode(it.colors.styleConfig).effective(SurfaceId.POPUP)
                     dependsOn(R.string.border_type, SurfaceBorder.fades(SurfaceId.POPUP, style))
-                },
+                }
+            ) + MenuZoneRows.of(context, viewModel, rows) + listOf(
                 // The shape decides whether there is either of these.
                 SettingItem.Toggle(
                     R.string.popup_group_shortcuts,

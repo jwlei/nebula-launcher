@@ -81,6 +81,10 @@ data class DrawerExtras(
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
+    // Position of app shortcuts, and the Divider between them and the rest of
+    // the menu (ui/MenuZone).
+    val menuContextAt: com.jwlei.nebula.ui.MenuZone = com.jwlei.nebula.ui.MenuZone.TOP,
+    val menuContextDivider: Boolean = true,
     // Under Actions as icons, Scroll hint and its Hint style: what shows that
     // the menu has more rows than fit (ui/MenuScroller).
     val menuScrollHint: Boolean = true,

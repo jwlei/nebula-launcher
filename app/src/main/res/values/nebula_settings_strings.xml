@@ -855,6 +855,11 @@
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
+    <!-- Long-press menu: where an app's shortcuts are in it, Top or Bottom (tab_bar_top, tab_bar_bottom), which %1$s is. Remove from folder is remove_from_folder. -->
+    <string name="menu_context_at">Position of app shortcuts</string>
+    <string name="menu_context_at_value">%1$s · with rows such as Remove from folder</string>
+    <string name="menu_context_divider">Divider</string>
+    <string name="menu_context_divider_summary">A line between the app shortcuts and the rest of the menu</string>
     <!-- What shows that the long-press menu has more rows than fit, and its looks. -->
     <string name="menu_hint">Scroll hint</string>
     <string name="menu_hint_summary">Shows when the menu has more rows than there is room for</string>
@@ -1968,6 +1973,7 @@
     <string name="badge_keywords">badge number, notification count, notification dot</string>
     <string name="badge_pops_keywords">badge animation, pop, ring, pulse</string>
     <string name="popup_rows_keywords">context menu, uninstall, app info, close app</string>
+    <string name="menu_context_keywords">context menu, shortcuts first, shortcuts on top, order, separator, line</string>
     <string name="menu_hint_keywords">more rows, overflow, scrollbar, scroll arrow, fade, fading edge</string>
     <string name="menu_animation_keywords">long-press menu, popup, opening, motion, transition, cascade, grow, unroll, roll</string>
     <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>

@@ -52,6 +52,8 @@ internal class PreviewMenuHint {
             R.string.menu_animation to { DrawerExtras.of(it).menuAnimation },
             R.string.popup_shape to { it.menu.popupStyle },
             R.string.popup_arrow to { DrawerExtras.of(it).menuArrow },
+            R.string.menu_context_at to { DrawerExtras.of(it).menuContextAt },
+            R.string.menu_context_divider to { DrawerExtras.of(it).menuContextDivider },
             R.string.popup_group_shortcuts to { it.menu.popupGroupShortcuts },
             R.string.popup_card_bg to { it.menu.popupCardBg },
             R.string.popup_action_icons to { it.menu.popupActionIcons }

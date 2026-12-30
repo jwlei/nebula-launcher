@@ -2,10 +2,11 @@ package com.jwlei.nebula.ui.settings
 
 // Nebula: What's new for the release installed (0.x.x.y): its own note
 // file, named by its versionCode and written
-// in up to four parts: the Highlights, for someone who reads no further, then
-// what it Added, Fixed and Adjusted. Earlier releases are in the full
-// changelog, which the page links to under it (WhatsNewSheet).
-// A test build carries what that build changed instead, over the Highlights
+// in up to three parts: what there is to do after updating, the few features
+// people would update for, each a title over a sentence or two, and a
+// paragraph on what was fixed. Every change, and earlier releases, are in the
+// full changelog, which the page links to under it (WhatsNewSheet).
+// A test build carries what that build changed instead, over the features
 // since the last public release (since-0.x.x.y.txt, -PnebulaNotes in
 // app/build.gradle.kts); the whole list is on the test build's page. A canary
 // is a test build that lists only its own lines, and has no public page.
@@ -15,15 +16,9 @@ object ReleaseNotes {
     // Codes under this are Supernova's own notes (33.txt and before).
     private const val NEBULA_CODES = 100L
 
-    // A note file's parts, each a line of its own over its "- " lines, in
-    // the order they are shown. The first is a test build's only.
-    val SECTIONS = listOf("New in this build:", "Highlights:", "Added:", "Fixed:", "Adjusted:")
-
-    // A note file's last line when the release changed more than it lists.
-    const val MINOR = "Smaller improvements and fixes."
-
-    // What a line is about is set off when it is this short ("App drawer: ...").
-    private const val TOPIC_MOST = 32
+    // A note file's parts, each a line of its own over what it says, in the
+    // order they are shown. The first is a test build's only.
+    val SECTIONS = listOf("New in this build:", "To do after updating:", "New and improved:", "Fixed:")
 
     // What a phone keeps as read is a versionCode times this: test builds once
     // shared a code, and their number was added.
@@ -50,8 +45,9 @@ object ReleaseNotes {
         return Release(code, text.trim(), since.takeIf { canary == null }, canary)
     }
 
-    // topic: how many of the text's first letters say what it is about.
-    data class Line(val text: String, val nested: Boolean = false, val listed: Boolean = true, val topic: Int = 0)
+    // title: what a feature is, over the text that says what it is for; empty
+    // for a line without one. listed: one of several, with a bullet.
+    data class Line(val text: String, val title: String = "", val listed: Boolean = true)
 
     // name: empty for lines that stand under no part.
     data class Part(val name: String, val lines: List<Line>)
@@ -83,7 +79,7 @@ object ReleaseNotes {
 
     fun page(text: String): Page {
         val all = text.trim().lines()
-        val closing = all.last().takeIf { all.size > 1 && all[all.size - 2].isBlank() && !it.isListed() && it != MINOR }
+        val closing = all.last().takeIf { all.size > 1 && all[all.size - 2].isBlank() && !it.isListed() }
         val parts = mutableListOf<Pair<String, MutableList<String>>>()
         (if (closing == null) all else all.dropLast(1)).filter(String::isNotBlank).forEach { line ->
             if (line.trim() in SECTIONS) {
@@ -93,19 +89,21 @@ object ReleaseNotes {
                 parts.last().second += line
             }
         }
-        return Page(parts.map { (name, lines) -> Part(name, lines.mapIndexed { at, _ -> line(lines, at) }) }, closing)
+        return Page(parts.map { (name, lines) -> Part(name, linesOf(lines)) }, closing)
     }
 
-    private fun line(lines: List<String>, at: Int): Line {
-        val raw = lines[at]
-        val text = raw.trim().removePrefix("- ")
-        // A line over lines of its own is their topic whole.
-        val leads = !raw.isNested() && lines.getOrNull(at + 1)?.isNested() == true
-        val topic = if (leads) text.length else text.indexOf(": ")
-        return Line(text, raw.isNested(), raw.isListed(), topic.takeIf { it in 1..TOPIC_MOST } ?: 0)
+    // A "- " line with an indented one under it is that one's title.
+    private fun linesOf(raw: List<String>): List<Line> = raw.mapIndexedNotNull { at, line ->
+        val text = line.trim().removePrefix("- ")
+        val under = raw.getOrNull(at + 1)?.takeIf { it.isUnder() }
+        when {
+            line.isUnder() && raw.getOrNull(at - 1)?.isListed() == true -> null
+            line.isListed() && under != null -> Line(under.trim(), title = text)
+            else -> Line(text, listed = line.isListed())
+        }
     }
 
     private fun String.isListed() = trimStart().startsWith("- ")
 
-    private fun String.isNested() = startsWith(" ") && isListed()
+    private fun String.isUnder() = startsWith(" ") && !isListed()
 }
