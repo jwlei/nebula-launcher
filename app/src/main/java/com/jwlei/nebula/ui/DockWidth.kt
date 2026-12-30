@@ -35,10 +35,25 @@ internal object DockWidth {
         val background = hasBackground(prefs)
         val inset = if (background) inset(prefs) else (side(prefs) - DockFrame.bgSide(prefs)).coerceAtLeast(0)
         val icons = DockSidePadding.with(prefs, if (background) side + inset else side)
+        // One that rested on the navigation bar goes on from there: its
+        // bottom margin is written down as the 0 it was drawn with.
+        val rested = background && DockShape.edgesWhenOn(prefs).fullBleed
         return SurfaceSpacing.with(icons, SurfaceId.DOCK) {
-            it.copy(bgMarginSide = if (background) side else (side - inset).coerceAtLeast(0))
+            it.copy(
+                bgMarginSide = if (background) side else (side - inset).coerceAtLeast(0),
+                bgFloats = if (background) true else it.bgFloats,
+                marginBottom = if (rested) 0 else it.marginBottom
+            )
         }
     }
+
+    // As wide as the screen, whether its background rests on the navigation
+    // bar: one whose Width was set keeps its bottom margin there, so the dock
+    // doesn't drop as the slider comes to its end.
+    fun rests(prefs: LauncherPrefs): Boolean =
+        DockFrame.bgSide(prefs) == 0 && !(floats(prefs) && SurfaceSpacing.dockBottomMargin(prefs) > 0)
+
+    fun floats(prefs: LauncherPrefs): Boolean = SurfaceSpacing.of(prefs, SurfaceId.DOCK).bgFloats == true
 
     // The icons alone, the background staying where it is.
     fun withInset(prefs: LauncherPrefs, inset: Int): LauncherPrefs =

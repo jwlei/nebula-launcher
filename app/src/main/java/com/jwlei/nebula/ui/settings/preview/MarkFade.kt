@@ -67,7 +67,8 @@ internal class MarkFade(private val host: View, private val onShown: (Float) -> 
     }
 
     private companion object {
-        // How long it stays once let go, before it fades.
-        const val HOLD_MS = 700L
+        // How long it stays once let go, before it fades: long enough to
+        // look up from the slider at what it did.
+        const val HOLD_MS = 1600L
     }
 }

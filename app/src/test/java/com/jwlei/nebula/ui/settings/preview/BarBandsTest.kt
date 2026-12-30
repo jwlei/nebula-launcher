@@ -18,6 +18,7 @@ class BarBandsTest {
         )
         assertEquals(listOf(bar), BarBands.bar(Measure.BAR_HEIGHT, bar))
         assertNull(BarBands.bar(Measure.GRID_TOP, bar))
+        assertEquals(emptyList(), BarBands.bar(Measure.BAR_WIDTH, bar, seen = true))
     }
 
     // The tab bar at the top has the room over the apps over it.

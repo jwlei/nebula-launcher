@@ -31,6 +31,28 @@ class DockSizeTest {
         assertEquals(inset.colors.styleConfig, DockWidth.with(moved, 10).colors.styleConfig)
     }
 
+    // The last step to the screen's full width moves the sides and nothing
+    // else: the dock keeps its bottom margin, whichever way it goes.
+    @Test
+    fun fullWidthKeepsTheDockWhereItStands() {
+        val floating = SurfaceSpacing.with(DockWidth.with(plain, 2), SurfaceId.DOCK) { it.copy(marginBottom = 5) }
+        val full = DockWidth.with(floating, 0)
+        assertEquals(5, SurfaceSpacing.dockBottomMargin(full))
+        assertEquals(false, DockShape.edgesWhenOn(full).fullBleed)
+        // With no margin it rests on the navigation bar.
+        val none = SurfaceSpacing.with(full, SurfaceId.DOCK) { it.copy(marginBottom = 0) }
+        assertEquals(true, DockShape.edgesWhenOn(none).fullBleed)
+    }
+
+    // One from before, resting there with a margin it never showed, stays so,
+    // and goes on from there once it is made narrower.
+    @Test
+    fun aDockRestingOnTheNavigationBarStaysDownAsItNarrows() {
+        val resting = SurfaceSpacing.with(plain, SurfaceId.DOCK) { it.copy(bgMarginSide = 0, marginBottom = 10) }
+        assertEquals(true, DockShape.edgesWhenOn(resting).fullBleed)
+        assertEquals(0, SurfaceSpacing.dockBottomMargin(DockWidth.with(resting, 2)))
+    }
+
     @Test
     fun withoutABackgroundWidthIsTheIconsRoom() {
         val moved = DockWidth.with(bare, 30)

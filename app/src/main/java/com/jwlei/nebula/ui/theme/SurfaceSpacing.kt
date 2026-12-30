@@ -35,6 +35,10 @@ data class Spacing(
     val bgMarginSide: Int? = null,
     val bgPaddingTop: Int? = null,
     val bgPaddingBottom: Int? = null,
+    // Whether it keeps its bottom margin as wide as the screen too: set as
+    // Width moves. Unset, as wide as that it rests on the navigation bar,
+    // which is how one from before stays as it was (DockWidth.rests).
+    val bgFloats: Boolean? = null,
     // Nebula: the room every surface built on the template has
     // (SurfaceTemplate), with marginBottom, marginSide and paddingBottom
     // above: out from its edges, and in from them to what it holds.

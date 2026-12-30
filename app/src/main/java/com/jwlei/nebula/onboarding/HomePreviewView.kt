@@ -19,6 +19,7 @@ import com.jwlei.nebula.data.WorkspaceGeometry
 import com.jwlei.nebula.ui.BarWidth
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
+import com.jwlei.nebula.ui.DockWidth
 import com.jwlei.nebula.ui.FadingTextView
 import com.jwlei.nebula.ui.LabelContext
 import com.jwlei.nebula.ui.LabelStyler
@@ -139,7 +140,7 @@ class HomePreviewView @JvmOverloads constructor(
         val bg = prefs.dock.dockBgStyle != DockBgStyle.NONE
         val underBar = dock && placement.underDock
         val behindNav = bg && prefs.dock.dockBgBehindNav && !underBar
-        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav && !underBar
+        val fullBleed = bg && DockWidth.rests(prefs) && !behindNav && !underBar
         val margin = if (behindNav || fullBleed) 0 else dp(SurfaceSpacing.dockBottomMargin(prefs))
         return placed(prefs, placement, homeHeight - bottomInset - margin).apply {
             frame = DockFrame.of(

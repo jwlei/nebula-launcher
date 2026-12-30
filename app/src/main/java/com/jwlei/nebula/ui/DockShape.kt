@@ -11,7 +11,7 @@ import kotlin.math.ceil
 internal object DockShape {
 
     // The background behind the navigation bar to the screen's bottom, or
-    // resting on it across the full width (no side margin).
+    // resting on it across the full width (DockWidth.rests).
     data class Edges(val behindNav: Boolean, val fullBleed: Boolean) {
         val toBottom: Boolean get() = behindNav || fullBleed
     }
@@ -38,7 +38,7 @@ internal object DockShape {
     fun edges(prefs: LauncherPrefs, slot: BarSlot?, sideBySide: Boolean): Edges {
         val free = !sideBySide && prefs.dock.dockBgStyle != DockBgStyle.NONE && slot != BarSlot.BELOW_DOCK
         val behindNav = free && prefs.dock.dockBgBehindNav
-        return Edges(behindNav, free && !behindNav && DockFrame.bgSide(prefs) == 0)
+        return Edges(behindNav, free && !behindNav && DockWidth.rests(prefs))
     }
 
     // The edges of a dock that is on, in a row of its own: what the Dock

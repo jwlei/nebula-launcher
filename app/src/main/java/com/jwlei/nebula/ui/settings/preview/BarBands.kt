@@ -9,8 +9,13 @@ import com.jwlei.nebula.ui.settings.Measure
 internal object BarBands {
 
     // A bar's own edges: the two at its sides for its width, its upper and
-    // lower one for its height.
-    fun bar(measure: Measure, bar: Band): List<Band>? = when (measure) {
+    // lower one for its height. None where the bar itself is seen to end there.
+    fun bar(measure: Measure, bar: Band, seen: Boolean = false): List<Band>? = when (measure) {
+        Measure.BAR_WIDTH, Measure.BAR_HEIGHT -> if (seen) emptyList() else edges(measure, bar)
+        else -> null
+    }
+
+    private fun edges(measure: Measure, bar: Band): List<Band>? = when (measure) {
         Measure.BAR_WIDTH -> listOf(bar.copy(right = bar.left), bar.copy(left = bar.right))
         Measure.BAR_HEIGHT -> listOf(bar)
         else -> null
@@ -32,12 +37,13 @@ internal object BarBands {
     }
 
     // From the end of the screen the drawer's search bar is at to the bar.
-    // row: the whole row it is in, its distances included.
-    fun drawerBar(row: Band, bar: Band, atTop: Boolean): List<Band> = listOf(
+    // row: the whole row it is in, its distances included. seen: whether the
+    // bar's own edge shows.
+    fun drawerBar(row: Band, bar: Band, atTop: Boolean, seen: Boolean = false): List<Band> = listOf(
         if (atTop) {
-            BandPlace.across(row.left, row.right, row.top, bar.top)
+            BandPlace.across(row.left, row.right, row.top, bar.top).copy(far = !seen)
         } else {
-            BandPlace.across(row.left, row.right, bar.bottom, row.bottom)
+            BandPlace.across(row.left, row.right, bar.bottom, row.bottom).copy(near = !seen)
         }
     )
 }

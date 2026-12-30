@@ -4,11 +4,25 @@ import com.jwlei.nebula.ui.BottomChrome
 import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.HomeEnds
 import com.jwlei.nebula.ui.settings.Measure
-import kotlin.math.roundToInt
 
 // Nebula: a rectangle of a preview that a measure marks, in the preview's px.
-// One with no height (or width) is a stretch of 0.
-internal data class Band(val left: Float, val top: Float, val right: Float, val bottom: Float)
+// One with no height (or width) is a stretch of 0. near and far: whether its
+// upper (or left) and its lower (or right) edge need a line to be seen, which
+// one on a border there is to see doesn't.
+internal data class Band(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+    val near: Boolean = true,
+    val far: Boolean = true
+)
+
+// An edge to be drawn, and at which of its ends.
+internal data class EdgeLine(val edge: Band, val atStart: Boolean = true, val atEnd: Boolean = true)
+
+// A dot of one: where, and how much of it shows, 0 to 1.
+internal data class Dot(val x: Float, val y: Float, val shown: Float)
 
 // From one edge to the next along the screen's height, in px from the end of
 // the screen it is counted from. Never backwards: what overlaps is 0 long.
@@ -129,28 +143,43 @@ internal object BandPlace {
 
     // The edges a stretch is shown by, each a band of no width or height: the
     // left and right one of the two sides, the upper and lower one of a band
-    // across. One for a stretch of 0, whose edges are the same.
-    fun edges(lit: List<Band>): List<Band> = lit.flatMap {
-        if (lit.size == 2) {
-            listOf(it.copy(right = it.left), it.copy(left = it.right))
-        } else {
-            listOf(it.copy(bottom = it.top), it.copy(top = it.bottom))
+    // across. One for a stretch of 0, whose edges are the same, and none
+    // where there is a border to see. Two closer than close would run into
+    // each other: the first is then drawn at its start alone and the second
+    // at its end.
+    fun lines(lit: List<Band>, close: Float): List<EdgeLine> = lit.flatMap { band ->
+        val across = lit.size != 2
+        val near = if (across) band.copy(bottom = band.top) else band.copy(right = band.left)
+        val far = if (across) band.copy(top = band.bottom) else band.copy(left = band.right)
+        val length = if (across) band.bottom - band.top else band.right - band.left
+        when {
+            length == 0f -> listOfNotNull(EdgeLine(near).takeIf { band.near && band.far })
+            band.near && band.far && length < close ->
+                listOf(EdgeLine(near, atEnd = false), EdgeLine(far, atStart = false))
+            else -> listOfNotNull(EdgeLine(near).takeIf { band.near }, EdgeLine(far).takeIf { band.far })
         }
-    }.distinct()
+    }
 
-    // x and y of the dots along an edge, one at each end and the rest evenly
-    // between, about a step apart; none outside the card.
-    fun dots(edge: Band, step: Float, card: Band): FloatArray {
+    // The dots along an edge, a step apart, in from its ends and fainter the
+    // further in, so its middle is open; none outside the card.
+    fun dots(line: EdgeLine, step: Float, card: Band): List<Dot> {
+        val edge = line.edge
         val left = edge.left.within(card.left, card.right)
         val right = edge.right.within(card.left, card.right)
         val top = edge.top.within(card.top, card.bottom)
         val bottom = edge.bottom.within(card.top, card.bottom)
-        val gaps = (maxOf(right - left, bottom - top) / step).roundToInt().coerceAtLeast(1)
-        return FloatArray(2 * (gaps + 1)) { at ->
-            val along = (at / 2).toFloat() / gaps
-            if (at % 2 == 0) left + (right - left) * along else top + (bottom - top) * along
-        }
+        val length = maxOf(right - left, bottom - top)
+        val piece = length * END_SHARE
+        val wide = right - left >= bottom - top
+        return List((piece / step).toInt() + 1) { it * step }.flatMap { inward ->
+            val shown = if (piece > 0f) 1f - inward / piece else 1f
+            fun at(along: Float) = if (wide) Dot(left + along, top, shown) else Dot(left, top + along, shown)
+            listOfNotNull(at(inward).takeIf { line.atStart }, at(length - inward).takeIf { line.atEnd })
+        }.filter { it.shown > 0f }.distinct()
     }
+
+    // How much of an edge is drawn in from each of its ends.
+    private const val END_SHARE = 0.25f
 
     private fun Float.within(from: Float, to: Float): Float = coerceIn(from, maxOf(from, to))
 }

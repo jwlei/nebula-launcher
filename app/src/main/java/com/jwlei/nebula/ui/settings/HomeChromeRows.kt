@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.DockShape
+import com.jwlei.nebula.ui.DockWidth
 import com.jwlei.nebula.ui.SearchBarFoot
 import com.jwlei.nebula.ui.SearchBarGap
 import com.jwlei.nebula.ui.SearchBarPlacement
@@ -102,7 +103,8 @@ internal class HomeChromeRows(
 
         // A bar under the dock has the row in the dock's place, and a
         // background behind the navigation bar or from edge to edge rests on
-        // that bar or runs under it, with nothing to keep clear of.
+        // that bar or runs under it, with nothing to keep clear of. One whose
+        // Width was set keeps the row at its full width: it floats there too.
         fun dockNotLowest(prefs: LauncherPrefs): SettingItem.HiddenBy? {
             val edges = DockShape.edgesWhenOn(prefs)
             return dockOff(prefs)
@@ -110,7 +112,7 @@ internal class HomeChromeRows(
                 ?: needsOff(R.string.dock_bg_behind_nav, edges.behindNav, R.string.settings_section_dock)
                 ?: SettingItem.HiddenBy(
                     R.string.bar_width, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_dock
-                ).takeIf { edges.fullBleed }
+                ).takeIf { edges.fullBleed && !DockWidth.floats(prefs) }
         }
     }
 }

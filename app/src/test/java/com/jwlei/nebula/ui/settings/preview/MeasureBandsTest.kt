@@ -340,24 +340,68 @@ class MeasureBandsTest {
     @Test
     fun aStretchIsShownByItsTwoEdges() {
         val across = Band(60f, 30f, 260f, 40f)
-        assertEquals(listOf(Band(60f, 30f, 260f, 30f), Band(60f, 40f, 260f, 40f)), BandPlace.edges(listOf(across)))
+        assertEquals(listOf(Band(60f, 30f, 260f, 30f), Band(60f, 40f, 260f, 40f)), edges(listOf(across)))
         val sides = BandPlace.sides(left = 0f, right = 300f, inset = 24f, top = 10f, bottom = 90f)
-        assertEquals(listOf(0f, 24f, 276f, 300f), BandPlace.edges(sides).map { it.left })
-        assertEquals(listOf(0f, 24f, 276f, 300f), BandPlace.edges(sides).map { it.right })
-        assertEquals(emptyList(), BandPlace.edges(emptyList()))
+        assertEquals(listOf(0f, 24f, 276f, 300f), edges(sides).map { it.left })
+        assertEquals(listOf(0f, 24f, 276f, 300f), edges(sides).map { it.right })
+        assertEquals(emptyList(), edges(emptyList()))
     }
+
+    private fun edges(lit: List<Band>) = BandPlace.lines(lit, close = 5f).map { it.edge }
 
     @Test
     fun aStretchOfNothingIsOneLine() =
-        assertEquals(1, BandPlace.edges(listOf(Band(60f, 30f, 260f, 30f))).size)
+        assertEquals(1, edges(listOf(Band(60f, 30f, 260f, 30f))).size)
+
+    // An edge with a border to see gets no line, and with one at both there
+    // is nothing to draw.
+    @Test
+    fun anEdgeThatIsSeenGetsNoLine() {
+        val across = Band(60f, 30f, 260f, 40f)
+        assertEquals(listOf(40f), edges(listOf(across.copy(near = false))).map { it.top })
+        assertEquals(listOf(30f), edges(listOf(across.copy(far = false))).map { it.top })
+        assertEquals(emptyList(), edges(listOf(across.copy(near = false, far = false))))
+        assertEquals(emptyList(), edges(listOf(across.copy(bottom = 30f, near = false))))
+    }
 
     @Test
-    fun theDotsGoFromEndToEndAndStayInTheCard() {
+    fun linesThatWouldTouchAreDrawnAtDifferentEnds() {
+        val near = BandPlace.lines(listOf(Band(60f, 30f, 260f, 34f)), close = 5f)
+        assertEquals(listOf(true to false, false to true), near.map { it.atStart to it.atEnd })
+        val apart = BandPlace.lines(listOf(Band(60f, 30f, 260f, 35f)), close = 5f)
+        assertEquals(listOf(true to true, true to true), apart.map { it.atStart to it.atEnd })
+    }
+
+    // A dock and a bar with backgrounds have borders at both ends of the gap
+    // between them; a dock without one, or a see-through navigation bar, none.
+    @Test
+    fun theBordersAreThoseThatShow() {
+        val foot = foot(spec(BarSlot.ABOVE_DOCK, barGap = 10))
+        val gap = MeasureBands.dockToBar(foot)!!
+        fun seen(dock: Boolean, nav: Boolean = false) =
+            SeenEdges(dock = dock, bar = true, nav = nav, status = false).atFoot(foot)
+        assertEquals(
+            listOf(true, true), listOf(gap.from, gap.to).map { SeenEdges.isOn(it, seen(dock = true)) }
+        )
+        assertEquals(
+            listOf(false, true), listOf(gap.from, gap.to).map { SeenEdges.isOn(it, seen(dock = false)) }
+        )
+        assertEquals(false, SeenEdges.isOn(NAV, seen(dock = true)))
+        assertEquals(true, SeenEdges.isOn(NAV, seen(dock = true, nav = true)))
+    }
+
+    @Test
+    fun theDotsFadeInFromTheEndsAndStayInTheCard() {
         val card = Band(2f, 2f, 98f, 48f)
-        val across = BandPlace.dots(Band(10f, 20f, 40f, 20f), step = 10f, card = card)
-        assertEquals(listOf(10f, 20f, 20f, 20f, 30f, 20f, 40f, 20f), across.toList())
-        val down = BandPlace.dots(Band(0f, 0f, 0f, 60f), step = 23f, card = card)
-        assertEquals(listOf(2f, 2f, 2f, 25f, 2f, 48f), down.toList())
+        val line = EdgeLine(Band(10f, 20f, 90f, 20f))
+        val across = BandPlace.dots(line, step = 10f, card = card)
+        assertEquals(
+            listOf(Dot(10f, 20f, 1f), Dot(90f, 20f, 1f), Dot(20f, 20f, 0.5f), Dot(80f, 20f, 0.5f)), across
+        )
+        val start = BandPlace.dots(line.copy(atEnd = false), step = 10f, card = card)
+        assertEquals(listOf(10f, 20f), start.map { it.x })
+        val down = BandPlace.dots(EdgeLine(Band(0f, 0f, 0f, 60f)), step = 23f, card = card)
+        assertEquals(listOf(Dot(2f, 2f, 1f), Dot(2f, 48f, 1f)), down)
     }
 
     private companion object {

@@ -578,6 +578,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     // prefs: what the preview shows now, the bar's value in them.
     private var measureMark: MeasureMark? = null
     private var measurePrefs: LauncherPrefs? = null
+        set(value) {
+            field = value
+            seenEdges = value?.let { SeenEdges.of(context, it) }
+        }
+
+    // What of them has an edge to see, worked out once a step.
+    private var seenEdges: SeenEdges? = null
 
     fun measuring(measure: Measure, prefs: LauncherPrefs) {
         measurePrefs = prefs
@@ -619,7 +626,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 strip.top.toFloat(), strip.bottom.toFloat()
             )
             barTop && band != null && bar != null && bar.isVisible ->
-                listOf(BandPlace.across(0f, width.toFloat(), band.bottom.toFloat(), bar.top.toFloat()))
+                listOf(
+                    BandPlace.across(0f, width.toFloat(), band.bottom.toFloat(), bar.top.toFloat())
+                        .copy(near = seenEdges?.status != true, far = seenEdges?.bar != true)
+                )
             // No grid stands over the dock of a page of its own.
             measure != Measure.GRID_BOTTOM -> footBand(measure, this)?.let(::listOf)
             else -> null
@@ -628,9 +638,12 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // A page's own bar, and the drawer's spacing (BarBands).
     private fun barBands(measure: Measure): List<Band>? = when (measure) {
-        Measure.BAR_WIDTH, Measure.BAR_HEIGHT -> pageBar(measure)?.let { BarBands.bar(measure, it) }
+        Measure.BAR_WIDTH, Measure.BAR_HEIGHT ->
+            pageBar(measure)?.let { BarBands.bar(measure, it, seen = pageBarSeen()) }
         Measure.DRAWER_BAR -> drawerField?.takeIf { it.isShown && it.width > 0 }?.let { field ->
-            BarBands.drawerBar(drawnBand(field.parent as View), drawnBand(field), atTop = drawerSearchOnTop)
+            BarBands.drawerBar(
+                drawnBand(field.parent as View), drawnBand(field), atTop = drawerSearchOnTop, seen = pageBarSeen()
+            )
         }
         Measure.DRAWER_SIDES, Measure.DRAWER_TOP, Measure.DRAWER_BOTTOM ->
             measurePrefs?.let(::drawerAround)?.let { BarBands.drawer(measure, it) }
@@ -655,6 +668,19 @@ class SettingsPreviewView @JvmOverloads constructor(
             kind == PreviewKind.SEARCH_BAR -> searchBar?.takeIf { it.isVisible }?.let { drawnBand(it) }
             else -> null
         }
+    }
+
+    // Whether that bar has edges of its own to see (SeenEdges).
+    private fun pageBarSeen(): Boolean {
+        val prefs = measurePrefs ?: return false
+        val bar = when {
+            kind == PreviewKind.DOCK -> SurfaceId.DOCK
+            kind == PreviewKind.SEARCH_BAR -> SurfaceId.SEARCH_BAR
+            drawerField != null && drawerPage.about == DrawerPart.SEARCH -> SurfaceId.DRAWER_SEARCH_BAR
+            else -> SurfaceId.DRAWER_DOCK
+        }
+        val bare = bar == SurfaceId.DRAWER_DOCK && drawerDock?.panel?.background == null
+        return !bare && SeenEdges.shows(context, prefs, bar)
     }
 
     // Where a view is drawn here. padded: without its padding, at its sides,
@@ -702,19 +728,28 @@ class SettingsPreviewView @JvmOverloads constructor(
     // ends on.
     private fun footBand(measure: Measure, of: SettingsPreviewView): Band? {
         val column = of.dockColumn
-        val stretch = of.footNow()?.let { MeasureBands.atFoot(measure, it) }
+        val foot = of.footNow()
+        val stretch = foot?.let { MeasureBands.atFoot(measure, it) }
         if (column == null || stretch == null) return null
+        val borders = seenEdges?.let { it.atFoot(foot) }.orEmpty()
         val upper = drawnAt(column, 0f, (column.height - stretch.to).toFloat())
         val lower = drawnAt(column, column.width.toFloat(), (column.height - stretch.from).toFloat())
-        return Band(upper.x, upper.y, lower.x, lower.y)
+        return Band(
+            upper.x, upper.y, lower.x, lower.y,
+            near = !SeenEdges.isOn(stretch.to, borders), far = !SeenEdges.isOn(stretch.from, borders)
+        )
     }
 
     // And one at the top of the end over this preview (placeHead).
     private fun headBand(measure: Measure, of: SettingsPreviewView, prefs: LauncherPrefs): Band? =
         MeasureBands.atHead(measure, of.headNow(prefs))?.let { stretch ->
+            val borders = seenEdges?.let { it.atHead(of.headNow(prefs)) }.orEmpty()
             val upper = drawnAt(of, 0f, stretch.from.toFloat())
             val lower = drawnAt(of, of.width.toFloat(), stretch.to.toFloat())
-            Band(upper.x, upper.y, lower.x, lower.y)
+            Band(
+                upper.x, upper.y, lower.x, lower.y,
+                near = !SeenEdges.isOn(stretch.from, borders), far = !SeenEdges.isOn(stretch.to, borders)
+            )
         }
 
     // Nebula: the end of the home screen the Home strip shows in its place
@@ -2083,6 +2118,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val barHeight = com.jwlei.nebula.ui.SearchBarHeight.of(context, searchConfig)
         val iconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         dockNavFoot = if (behindNav) nav else 0
+        showNavBand(prefs)
         val padBottom = frame.padBottom + dockNavFoot
         bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
         // Nebula: what stands over the foot counts only at an end of the home
@@ -2118,6 +2154,17 @@ class SettingsPreviewView @JvmOverloads constructor(
         placeDockSearch(bar, slot, chrome, spareOver(prefs, slot, gap, barHeight))
         roundDock(prefs, edges)
         if (end != null) placeFoot(bar, slot)
+    }
+
+    // The phone's navigation bar as it is now, over the foot of the picture.
+    private fun showNavBand(prefs: LauncherPrefs) {
+        val column = dockColumn ?: return
+        val band = column.foreground as? NavBand ?: NavBand(context).also { column.foreground = it }
+        val insets = androidx.core.view.ViewCompat.getRootWindowInsets(this) ?: return
+        val bars = androidx.core.view.WindowInsetsCompat.Type.navigationBars()
+        // Buttons take taps; the gesture handle doesn't.
+        val taps = androidx.core.view.WindowInsetsCompat.Type.tappableElement()
+        band.show(prefs, tall = insets.getInsets(bars).bottom, buttons = insets.getInsets(taps).bottom > 0)
     }
 
     // On the bar's own page what its height and, over the dock, its gap (in
