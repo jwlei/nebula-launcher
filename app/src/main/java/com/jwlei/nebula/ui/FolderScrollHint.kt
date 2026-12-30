@@ -83,17 +83,22 @@ internal object FolderScrollHint {
 
     // A card is used again, so each one is set outright. text: the marks'.
     fun wear(binding: PopupFolderBinding, hint: FolderHint?, scroll: FolderScroll, text: Int) {
-        val grid = binding.folderGrid
-        val fade = grid.context.dp(hint?.fadeDp ?: 0)
-        grid.fadeTop = if (scroll.vertical) fade else 0
-        grid.fadeBottom = grid.fadeTop
-        grid.fadeSides = if (scroll.vertical) 0 else fade
-        grid.strip = grid.context.dp(hint?.stripDp ?: 0)
+        wear(binding.folderGrid, hint, scroll.vertical)
         val drawn = hint != null && (hint.arrow || hint == FolderHint.SCROLLBAR || hint == FolderHint.DOTS)
         val marks = binding.folderGridFrame.findViewById<FolderHintMarks>(R.id.folder_scroll_hint)
             ?: if (drawn) newMarks(binding) else return
         marks.isVisible = drawn
         marks.wear(hint, text)
+    }
+
+    // What a list does itself of the hint; the rest is drawn over it
+    // (FolderHintMarks). fadeDp: how far its apps fade, for a hint that does.
+    fun wear(list: BoundedRecyclerView, hint: FolderHint?, vertical: Boolean, fadeDp: Int = hint?.fadeDp ?: 0) {
+        val fade = if (hint != null && hint.fadeDp > 0) list.context.dp(fadeDp) else 0
+        list.fadeTop = if (vertical) fade else 0
+        list.fadeBottom = list.fadeTop
+        list.fadeSides = if (vertical) 0 else fade
+        list.strip = list.context.dp(hint?.stripDp ?: 0)
     }
 
     private fun newMarks(binding: PopupFolderBinding): FolderHintMarks {

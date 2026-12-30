@@ -85,23 +85,13 @@ internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
             columns.scrolls = grid.scrolls
             columns.scrollToPositionWithOffset(from.icon, from.offset)
         }
-        wearHint(settings.hint.takeIf { grid.scrolls }, way.vertical)
+        FolderScrollHint.wear(list, settings.hint.takeIf { grid.scrolls }, way.vertical, FADE_DP)
     }
 
     private fun settleOnPages(vertical: Boolean, smooth: Boolean) =
         attachColumnPaging(list, smooth, PagingAxis(list, vertical)) { page, count ->
             list.announceForAccessibility(list.context.getString(R.string.page_desc, page + 1, count))
         }
-
-    // What the list does itself of the hint; the rest is drawn over it
-    // (FolderHintMarks).
-    private fun wearHint(hint: FolderHint?, vertical: Boolean) {
-        val fade = if (hint != null && hint.fadeDp > 0) list.context.dp(FADE_DP) else 0
-        list.fadeTop = if (vertical) fade else 0
-        list.fadeBottom = list.fadeTop
-        list.fadeSides = if (vertical) 0 else fade
-        list.strip = list.context.dp(hint?.stripDp ?: 0)
-    }
 
     private class Columns(context: Context) : GridLayoutManager(context, 1) {
         var scrolls = false
