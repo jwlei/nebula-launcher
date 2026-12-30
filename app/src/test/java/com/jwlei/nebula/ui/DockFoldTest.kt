@@ -105,6 +105,18 @@ class DockFoldTest {
         assertEquals(listOf(true, false), told)
     }
 
+    // DockMenu: its row folds the dock its own menu held open, for the menu
+    // lets go before the row runs.
+    @Test
+    fun `the toggle folds a dock its menu has just let go of`() {
+        val dock = expanded()
+        assertTrue(dock.takes(Event.TOGGLE))
+        dock.hold(Hold.ITEM_MENU, up = true)
+        dock.hold(Hold.ITEM_MENU, up = false)
+        assertTrue(dock.on(Event.TOGGLE))
+        assertFalse(dock.expanded)
+    }
+
     @Test
     fun `a hold expands the dock and nothing folds it meanwhile`() {
         Hold.entries.forEach { hold ->

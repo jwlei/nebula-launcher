@@ -971,6 +971,15 @@ class LauncherActivity :
         )
     }
     private val dockFoldLaunch = com.jwlei.nebula.ui.DockFoldLaunch(dockFold)
+    private val dockMenu by lazy {
+        com.jwlei.nebula.ui.DockMenu(this, dockFold) { anchor, rows ->
+            val menu = newItemPopup()
+            rows(menu)
+            drag.activeItemPopup = menu
+            menu.show(anchor, menuTouchX)
+            menu.makeModal()
+        }
+    }
     private val dockFoldHover = com.jwlei.nebula.ui.DockFoldHover(dockFold) { block ->
         val run = Runnable(block)
         binding.dockBar.postDelayed(run, DOCK_HOVER_EXPAND_MS)
@@ -3300,6 +3309,7 @@ class LauncherActivity :
         }
         // Nebula: a paged dock turns with TalkBack's scroll actions too.
         com.jwlei.nebula.ui.DockPageSpeech.attach(binding.dockBar, dockPageDragHost)
+        dockMenu.attachToBar(binding.dockBar)
     }
 
     // A dock height that moved in a layout pass leaves everything spaced off
@@ -3785,6 +3795,7 @@ class LauncherActivity :
                 // An empty slot takes its own taps, so they don't fall
                 // through to whatever lies behind the dock.
                 isClickable = true
+                dockMenu.attach(this)
                 // The drag layer turns "the slot under the finger" into a rank.
                 setTag(R.id.tag_dock_rank, rank)
                 // Nebula: a screen reader finds the widget there, not the slot.
