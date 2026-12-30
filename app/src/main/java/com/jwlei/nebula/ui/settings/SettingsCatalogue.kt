@@ -862,10 +862,16 @@ object SettingsCatalogue {
                         val list = HomeScreens.mode(viewModel.state.value.prefs) == LauncherMode.LIST
                         if (list) viewModel.setListDock(on) else viewModel.set(Pref.dockEnabled, on)
                     },
-                    // Nebula: a bar Above dock has no place without one (DockShape.slot).
+                    // Nebula: on, but out of sight by its action (DockHide); else
+                    // a bar Above dock has no place without one (DockShape.slot).
                     subtitleText = { prefs ->
-                        context.getString(R.string.dock_bar_above_hides)
-                            .takeIf { barByDock(prefs) == SearchBarPlacement.DOCK_ABOVE }
+                        when {
+                            dockOn(prefs) && com.jwlei.nebula.ui.DockHide.hidden ->
+                                context.getString(R.string.dock_hidden_now)
+                            barByDock(prefs) == SearchBarPlacement.DOCK_ABOVE ->
+                                context.getString(R.string.dock_bar_above_hides)
+                            else -> null
+                        }
                     }
                 ),
                 SettingItem.Header(R.string.group_appearance),

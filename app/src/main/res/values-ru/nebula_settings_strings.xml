@@ -822,6 +822,7 @@
     <string name="dock_expanded_desc">Док-панель развёрнута</string>
     <string name="dock_folded_desc">Док-панель свёрнута</string>
     <string name="dock_settings">Настройки док-панели</string>
+    <string name="dock_hidden_now">Сейчас скрыта. Чтобы показать, выключите и снова включите</string>
     <string name="action_show_hide_status_bar">Показать или скрыть строку состояния</string>
     <string name="action_feed_is_off">Лента отключена</string>
     <string name="action_dock_is_off">Док-панель отключена</string>
