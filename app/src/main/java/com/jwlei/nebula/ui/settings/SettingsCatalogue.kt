@@ -858,6 +858,7 @@ object SettingsCatalogue {
                     R.string.dock_enabled,
                     get = dockOn,
                     set = { on ->
+                        com.jwlei.nebula.ui.DockHide.setByHand()
                         val list = HomeScreens.mode(viewModel.state.value.prefs) == LauncherMode.LIST
                         if (list) viewModel.setListDock(on) else viewModel.set(Pref.dockEnabled, on)
                     },

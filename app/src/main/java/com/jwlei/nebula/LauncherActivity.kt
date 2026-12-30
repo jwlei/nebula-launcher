@@ -912,9 +912,6 @@ class LauncherActivity :
     private val widgetStacks by lazy {
         com.jwlei.nebula.ui.WidgetStackMenu(this, viewModel, widgets, binding.dockBar)
     }
-    // Transient dock hide from the TOGGLE_DOCK action; mirrors dockAutoClosed
-    // (visibility only, reserved margins stay), never persisted.
-    private var dockToggledOff = false
 
     // Guard so system-chrome window calls run only when the prefs change.
     private var appliedSystemChrome: List<Any>? = null
@@ -4214,10 +4211,8 @@ class LauncherActivity :
         if (appliedDockChrome == key) return
         appliedDockChrome = key
 
-        binding.dockBar.visibility =
-            if (prefs.dock.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
         binding.dockBar.rowGap = dp(com.jwlei.nebula.ui.DockRowStack.gapDp(prefs))
-        syncSwipeArrow(prefs)
+        syncDockShown(prefs)
         val shade = com.jwlei.nebula.ui.EdgeShade.of(prefs)
         binding.scrimTop.visibility = if (shade.top) View.VISIBLE else View.GONE
         binding.scrimBottom.visibility = if (shade.bottom) View.VISIBLE else View.GONE
@@ -4953,23 +4948,48 @@ class LauncherActivity :
     }
 
     private fun reopenDockIfAutoClosed() {
-        if (!dockAutoClosed) return
         dockAutoClosed = false
-        if (viewModel.state.value.prefs.dock.dockEnabled && !dockToggledOff) {
-            binding.dockBar.visibility = View.VISIBLE
-        }
-        syncSwipeArrow(viewModel.state.value.prefs)
+        // Closed or not: Show dock in Settings brings a hidden dock back with
+        // no setting changed (DockHide).
+        val state = viewModel.state.value
+        if (::binding.isInitialized && state.loaded) syncDockShown(state.prefs)
+    }
+
+    // The dock out of sight or not: off, closed behind the drawer, or hidden
+    // by its action (DockHide). Visibility only, its margins stay.
+    private fun syncDockShown(prefs: LauncherPrefs) {
+        val shown = prefs.dock.dockEnabled && !dockAutoClosed && !com.jwlei.nebula.ui.DockHide.hidden
+        binding.dockBar.visibility = if (shown) View.VISIBLE else View.GONE
+        syncSwipeArrow(prefs)
     }
 
     // TOGGLE_DOCK action: transient visibility flip, mirroring the overlay
     // auto-close behavior (reserved margins stay, so no workspace relayout).
     private fun toggleDock() {
         if (!viewModel.state.value.prefs.dock.dockEnabled) return
-        dockToggledOff = !dockToggledOff
-        if (dockToggledOff) foldDockLeavingHome()
-        binding.dockBar.visibility =
-            if (dockToggledOff || dockAutoClosed) View.GONE else View.VISIBLE
-        syncSwipeArrow(viewModel.state.value.prefs)
+        com.jwlei.nebula.ui.DockHide.toggle()
+        if (com.jwlei.nebula.ui.DockHide.hidden) foldDockLeavingHome()
+        syncDockShown(viewModel.state.value.prefs)
+    }
+
+    // Nebula: a launcher action an icon has, by a swipe or as the icon itself.
+    // An icon in the dock that hides the dock is hidden with it, so the way
+    // back is offered.
+    private fun runIconAction(
+        item: LauncherItem,
+        action: com.jwlei.nebula.gesture.GestureBinding,
+        anchor: View? = null
+    ) {
+        val wasHidden = com.jwlei.nebula.ui.DockHide.hidden
+        actions.run(action, anchor)
+        val hides = !wasHidden && com.jwlei.nebula.ui.DockHide.hidden
+        if (hides && com.jwlei.nebula.ui.DockHide.hidesItself(item, viewModel.state.value.model.items)) offerDockBack()
+    }
+
+    private fun offerDockBack() {
+        val bar = com.jwlei.nebula.ui.PillBar.make(binding.root, R.string.dock_hidden, UNDO_DURATION_MS)
+        bar.setAction(R.string.dock_hidden_show) { if (com.jwlei.nebula.ui.DockHide.hidden) toggleDock() }
+        bar.show()
     }
 
     // The swipe indicator belongs to a swipe up that opens the drawer, and
@@ -5143,7 +5163,7 @@ class LauncherActivity :
                 when {
                     uri != null -> {
                         val action = com.jwlei.nebula.gesture.ActionShortcut.decode(uri)
-                        if (action != null) actions.run(action, anchor) else launchIntentUri(uri, anchor)
+                        if (action != null) runIconAction(item, action, anchor) else launchIntentUri(uri, anchor)
                     }
                     item.packageName != null && item.shortcutId != null ->
                         launchShortcut(item.packageName, item.shortcutId, item.userSerial, anchor)
@@ -8686,7 +8706,7 @@ class LauncherActivity :
         action ?: return
         // A launcher-action uri runs through the shared action dispatcher.
         com.jwlei.nebula.gesture.ActionShortcut.decode(action)?.let {
-            actions.run(it)
+            runIconAction(item, it)
             return
         }
         // An intent an app's shortcut screen made (a direct dial, a route).

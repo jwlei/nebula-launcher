@@ -803,6 +803,8 @@
     <string name="dock_expanded_desc">Dock 已展開</string>
     <string name="dock_folded_desc">Dock 已收合</string>
     <string name="dock_settings">Dock 設定</string>
+    <string name="dock_hidden">Dock 已隱藏</string>
+    <string name="dock_hidden_show">顯示</string>
     <string name="action_show_hide_status_bar">顯示或隱藏狀態列</string>
     <string name="action_feed_is_off">資訊頁已關閉</string>
     <string name="action_dock_is_off">Dock 已關閉</string>

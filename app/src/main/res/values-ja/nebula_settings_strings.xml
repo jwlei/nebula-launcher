@@ -804,6 +804,8 @@
     <string name="dock_expanded_desc">ドックは展開されています</string>
     <string name="dock_folded_desc">ドックは折りたたまれています</string>
     <string name="dock_settings">ドックの設定</string>
+    <string name="dock_hidden">ドックを非表示にしました</string>
+    <string name="dock_hidden_show">表示</string>
     <string name="action_show_hide_status_bar">ステータスバーを表示/非表示</string>
     <string name="action_feed_is_off">フィードはオフです</string>
     <string name="action_dock_is_off">ドックはオフです</string>

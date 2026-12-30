@@ -816,6 +816,8 @@
     <string name="dock_expanded_desc">Dock expandido</string>
     <string name="dock_folded_desc">Dock recolhido</string>
     <string name="dock_settings">Configurações do dock</string>
+    <string name="dock_hidden">Dock oculto</string>
+    <string name="dock_hidden_show">Mostrar</string>
     <string name="action_show_hide_status_bar">Mostrar ou ocultar a barra de status</string>
     <string name="action_feed_is_off">O feed está desativado</string>
     <string name="action_dock_is_off">O dock está desativado</string>
