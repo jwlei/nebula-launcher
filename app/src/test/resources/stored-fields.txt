@@ -649,3 +649,4 @@ DrawerShortcut.packageName String = ""
 DrawerShortcut.id String = ""
 DrawerShortcut.label String = ""
 DrawerShortcut.added Long = 0
+DrawerExtras.bars List<DrawerPiece> = []

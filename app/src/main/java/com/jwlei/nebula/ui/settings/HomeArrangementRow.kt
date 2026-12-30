@@ -5,11 +5,14 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.HomeStack
 import com.jwlei.nebula.ui.HomeStack.Piece
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.editSearchBars
+import com.jwlei.nebula.ui.place
+import com.jwlei.nebula.ui.placedAt
 
 // Nebula: Arrangement on the Home screen page, as the App drawer page's
 // (DrawerArrangementRow): the search bar, the grid and the dock (HomeStack). It
@@ -29,7 +32,11 @@ internal class HomeArrangementRow(private val context: Context, private val view
         .shownFor(LauncherMode.GRID)
         .searchableBy(R.string.search_bar_place)
 
-    private fun write(next: LauncherPrefs) = viewModel.set(Pref.searchBarConfig, next.search.searchBarConfig)
+    // The bar's place alone, on what the store holds.
+    private fun write(next: LauncherPrefs) {
+        val place = SearchBarConfig.decode(next.search.searchBarConfig).desktop.place
+        viewModel.editSearchBars { if (desktop.place == place) this else copy(desktop = desktop.placedAt(place)) }
+    }
 
     @StringRes
     private fun label(piece: Piece): Int = when (piece) {

@@ -6,10 +6,14 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPiece
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.ui.DrawerStack
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.place
+import com.jwlei.nebula.ui.placedAt
 
 // Nebula: Arrangement, on the App drawer page: the drawer's bars and its apps in
 // a list as they stand down the screen, dragged into place (DrawerStack) on a
@@ -41,13 +45,20 @@ internal class DrawerArrangementRow(
             needsOn(R.string.search_bar_show, DrawerStack.shown(it).size < 2, R.string.drawer_search_bar)
         }.searchableBy(R.string.search_bar_place).searchableBy(R.string.drawer_tab_bar)
 
-    private fun write(next: LauncherPrefs) = viewModel.setAll(
-        listOf(
-            PrefWrite(Pref.drawerExtras, next.drawer.drawerExtras),
-            PrefWrite(Pref.drawerTabBar, next.drawer.drawerTabBar),
-            PrefWrite(Pref.searchBarConfig, next.search.searchBarConfig)
+    // The order's own parts of those texts alone, on what the store holds.
+    private fun write(next: LauncherPrefs) {
+        val order = DrawerExtras.of(next).bars
+        val place = SearchBarConfig.decode(next.search.searchBarConfig).drawer.place
+        viewModel.setAll(
+            listOf(
+                PartWrite.extras(next) { copy(bars = order) },
+                PrefWrite(Pref.drawerTabBar, next.drawer.drawerTabBar),
+                PartWrite.searchBars(next) {
+                    if (drawer.place == place) this else copy(drawer = drawer.placedAt(place))
+                }
+            )
         )
-    )
+    }
 
     internal companion object {
         // A row about a bar that the order puts elsewhere.
