@@ -3890,7 +3890,7 @@ class LauncherActivity :
         place: Int,
         prefs: LauncherPrefs
     ): View = dockSlotView().also { layer ->
-        val span = com.jwlei.nebula.ui.DockGridLayout.Span(slotIndex, block.spanX, block.spanY)
+        val span = com.jwlei.nebula.ui.DockGridLayout.Span(slotIndex, block.spanX, block.spanY, block.isWidget)
         layer.setTag(R.id.tag_dock_layer, place)
         layer.setTag(R.id.tag_dock_span, span)
         val itemView = seatDockItem(layer, block.item)
@@ -4265,6 +4265,7 @@ class LauncherActivity :
         val frame = dockFrame(prefs, edgeToEdge = dockBehindNav || dockFullBleed, behindNav = dockBehindNav)
         val padV = frame.padTop
         val padBottom = frame.padBottom
+        binding.dockBar.widgetReach = frame.widgetReach(dp(com.jwlei.nebula.ui.DockFrame.keptDp(prefs)))
         val dockPadLeft = frame.padSide + if (dockBehindNav) systemInsets.left else 0
         val dockPadRight = frame.padSide + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's bottom corners are the

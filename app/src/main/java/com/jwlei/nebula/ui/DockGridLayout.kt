@@ -121,8 +121,25 @@ class DockGridLayout @JvmOverloads constructor(
     }
 
     // The cells a layer is laid out over: from the page's slot `slot`, `x`
-    // across and `y` up.
-    class Span(val slot: Int, val x: Int, val y: Int)
+    // across and `y` up. A widget's reaches past them (widgetReach).
+    class Span(val slot: Int, val x: Int, val y: Int, val widget: Boolean = false)
+
+    // How far a widget as tall as the dock goes over and under its cells,
+    // into the room Height and the paddings add (DockFrame.widgetReach): its
+    // rows alone are only as tall as the icons, too low for many. Not in a
+    // dock that folds, whose rows are not all there at once.
+    var widgetReach: DockFrame.Reach = DockFrame.Reach.NONE
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    // The one it has now.
+    val reachNow: DockFrame.Reach get() = if (folds) DockFrame.Reach.NONE else widgetReach
+
+    private val Span?.reach: DockFrame.Reach
+        get() = if (this?.widget == true && y >= rows) reachNow else DockFrame.Reach.NONE
 
     private fun spanOf(child: View): Span? = child.getTag(R.id.tag_dock_span) as? Span
 
@@ -157,7 +174,7 @@ class DockGridLayout @JvmOverloads constructor(
             val column = i % cols
             val row = rowOf(i, cols)
             val across = cellLeft((column + (span?.x ?: 1)).coerceAtMost(cols), width) - cellLeft(column, width)
-            val up = stack.span(row, span?.y ?: 1)
+            val up = stack.span(row, span?.y ?: 1) + span.reach.run { over + under }
             child.measure(
                 MeasureSpec.makeMeasureSpec(across, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(up, MeasureSpec.EXACTLY)
@@ -186,7 +203,7 @@ class DockGridLayout @JvmOverloads constructor(
             // Row 0 at the bottom: the rows above it come first from the top.
             // A layer over several rows starts at the top of the highest.
             val row = (rowOf(i, cols) + (span?.y ?: 1) - 1).coerceAtMost(DockRows.MAX - 1)
-            val top = paddingTop - tucked + stack.over(row)
+            val top = paddingTop - tucked + stack.over(row) - span.reach.over
             val left = cellLeft(i % cols, width)
             child.layout(left, top, left + child.measuredWidth, top + child.measuredHeight)
         }
@@ -219,4 +236,11 @@ class DockGridLayout @JvmOverloads constructor(
         val inner = width - paddingLeft - paddingRight
         return paddingLeft + inner * column / columns.coerceAtLeast(1)
     }
+}
+
+// Where a widget on cells that come to `box` on screen, `tall` rows, is.
+fun DockGridLayout.widgetOnScreen(box: android.graphics.Rect, tall: Int): android.graphics.Rect {
+    if (tall < rows) return box
+    val reach = reachNow
+    return android.graphics.Rect(box.left, box.top - reach.over, box.right, box.bottom + reach.under)
 }

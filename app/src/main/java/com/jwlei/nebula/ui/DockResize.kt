@@ -148,7 +148,7 @@ class DockResize(
         val first = slotOf(cells.anchor)?.takeIf { it.width > 0 && it.height > 0 }
         val last = slotOf(cells.anchor + (cells.spanY - 1) * grid().columns + cells.spanX - 1)
         if (first == null || last == null) return null
-        return bar.cellOnScreen(first).apply { union(bar.cellOnScreen(last)) }
+        return bar.widgetOnScreen(bar.cellOnScreen(first).apply { union(bar.cellOnScreen(last)) }, cells.spanY)
     }
 
     // The frame: its cells, by their edges while one is dragged (left and

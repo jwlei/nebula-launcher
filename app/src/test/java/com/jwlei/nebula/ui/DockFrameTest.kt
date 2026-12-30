@@ -49,6 +49,21 @@ class DockFrameTest {
         assertEquals(-8, frame(bottom = -8).padBottom)
     }
 
+    // A docked widget grows with the room the dock is given, and keeps clear
+    // of a background's edge by what one has unset (#48).
+    @Test
+    fun aWidgetTakesTheRoomPastWhatABackgroundKeeps() {
+        assertEquals(DockFrame.Reach(8, 12), frame(bottom = 20).widgetReach(kept = DockFrame.ROOM))
+        assertEquals(DockFrame.Reach(16, 16), frame().widgetReach(kept = 0))
+    }
+
+    @Test
+    fun aDockNoTallerThanUnsetLeavesItsWidgetsAsTheyAre() {
+        fun reach(room: Int) = DockFrame.Frame(0, 0, room, room).widgetReach(kept = DockFrame.ROOM)
+        assertEquals(DockFrame.Reach.NONE, reach(DockFrame.ROOM))
+        assertEquals(DockFrame.Reach.NONE, reach(-4))
+    }
+
     @Test
     fun noBackgroundStandsOnTheGrid() {
         val bare = DockFrame.of(

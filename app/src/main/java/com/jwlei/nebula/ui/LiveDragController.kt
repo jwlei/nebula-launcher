@@ -1781,12 +1781,14 @@ class LiveDragController(
         return ItemFrame(content + pad * 2, box + labelHeight + pad * 2, pad + (content - box) / 2, pad)
     }
 
-    // Nebula: the dock cells of these ranks together, on screen; null for none.
+    // Nebula: a widget's place on the dock cells of these ranks, on screen;
+    // null for none.
     private fun dockCellsRect(ranks: List<Int>): RectF? {
         val bar = binding.dockBar
         val boxes = bar.children.filter { it.getTag(R.id.tag_dock_rank) in ranks }.map(bar::cellOnScreen).toList()
         if (boxes.isEmpty()) return null
-        return RectF(Rect(boxes.first()).apply { boxes.forEach(::union) })
+        val cells = Rect(boxes.first()).apply { boxes.forEach(::union) }
+        return RectF(bar.widgetOnScreen(cells, tall = boxes.distinctBy { it.top }.size))
     }
 
     private fun dockIconRect(slot: View, prefs: LauncherPrefs): RectF {

@@ -24,7 +24,23 @@ object DockFrame {
     // where the background's is (null: with the icons').
     class Room(val icons: Int, val background: Int?)
 
-    class Frame(val margin: Int, val padSide: Int, val padTop: Int, val padBottom: Int)
+    class Frame(val margin: Int, val padSide: Int, val padTop: Int, val padBottom: Int) {
+
+        // What a widget as tall as the dock takes of the room over and under
+        // the icons: all of it but what a background keeps (`kept`, in px).
+        fun widgetReach(kept: Int): Reach =
+            Reach((padTop - kept).coerceAtLeast(0), (padBottom - kept).coerceAtLeast(0))
+    }
+
+    // In px, past the rows' top and bottom.
+    data class Reach(val over: Int, val under: Int) {
+        companion object {
+            val NONE = Reach(0, 0)
+        }
+    }
+
+    // The room a widget leaves at each end of the dock, in dp.
+    fun keptDp(prefs: LauncherPrefs): Int = if (prefs.dock.dockBgStyle != DockBgStyle.NONE) ROOM else 0
 
     // side: in from the screen's sides, the icons' padding included. top,
     // bottom: the room over and under the icons. edgeToEdge: the background
