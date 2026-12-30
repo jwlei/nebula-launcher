@@ -216,8 +216,7 @@ object Pref {
     val removeEmptyPages = bool("remove_empty_pages")
     val desktopPaddingH = int("desktop_padding_h", 0..DESKTOP_PADDING_MAX)
     val desktopPaddingV = int("desktop_padding_v", 0..DESKTOP_PADDING_MAX)
-    val desktopPaddingBottom =
-        int("desktop_padding_bottom", com.jwlei.nebula.ui.GridRoom.UNSET..com.jwlei.nebula.ui.GridRoom.STORED_MAX_DP)
+    val desktopPaddingBottom = int("desktop_padding_bottom", com.jwlei.nebula.ui.GridRoom.STORED)
     val desktopLocked = bool("desktop_locked")
     val desktopAutoRelock = bool("desktop_auto_relock")
     val dockEnabled = bool("dock_enabled")
@@ -282,7 +281,7 @@ object Pref {
     val drawerIconScale = float("drawer_icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)
     val drawerPaddingH = int("drawer_padding_h", 0..DESKTOP_PADDING_MAX)
     val drawerPaddingV = int("drawer_padding_v", 0..DESKTOP_PADDING_MAX)
-    val drawerPaddingBottom = int("drawer_padding_bottom", DrawerAppsRoom.UNSET..DrawerAppsRoom.MAX_DP)
+    val drawerPaddingBottom = int("drawer_padding_bottom", DrawerAppsRoom.STORED)
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)

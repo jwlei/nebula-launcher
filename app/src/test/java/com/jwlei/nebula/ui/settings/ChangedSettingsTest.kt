@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.search.CustomSearchChip
@@ -14,6 +15,7 @@ import com.jwlei.nebula.ui.FolderBehindEffect
 import com.jwlei.nebula.ui.FolderBehindParts
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderOver
+import com.jwlei.nebula.ui.GridRoom
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.isShown
 import com.jwlei.nebula.ui.theme.ColorPreset
@@ -210,5 +212,38 @@ class ChangedSettingsTest {
         assertFalse(ChangedPage.isOld(listOf(value), listOf(value), on))
         assertFalse(ChangedPage.isOld(listOf(parent), emptyList(), on))
         assertFalse(ChangedPage.isOld(listOf(parent, waiting), emptyList(), set(parentOn = false)))
+    }
+
+    // Space below grid as HomeRoomRows has it, and Space above grid.
+    private val above = SettingItem.Slider(
+        1, min = 0, max = GridRoom.MAX_DP, get = { it.home.desktopPaddingV }, set = {}, display = { "$it" }
+    )
+    private val below = SettingItem.Slider(
+        2, min = 0, max = GridRoom.MAX_DP, get = GridRoom::bottom, set = {}, display = { "$it" }
+    ).resettable(RowReset.of(GridRoom.reset::own) {}).apply { movedBy = GridRoom.reset::following }
+
+    private fun rooms(prefs: LauncherPrefs) = listed(prefs, "Above" to above, "Below" to below)
+
+    @Test
+    fun `moving the space above the grid is one change`() {
+        val top = fresh.home.desktopPaddingV
+        assertEquals(emptyList(), rooms(fresh))
+        assertEquals(listOf("Above"), rooms(GridRoom.withTop(fresh, top + 9)))
+        assertEquals(listOf("Below"), rooms(GridRoom.withBottom(fresh, top + 3)))
+        assertEquals(emptyList(), rooms(GridRoom.withTop(GridRoom.withTop(fresh, top + 9), top)))
+    }
+
+    // From when the two were one setting: the top alone was moved, and with it
+    // back at its default the bottom is still where that left it.
+    @Test
+    fun `a space below the grid left by the old one setting can be reset`() {
+        val top = fresh.home.desktopPaddingV
+        val both = fresh.withHome { copy(desktopPaddingV = top + 9) }
+        assertEquals(listOf("Above"), rooms(both))
+        val left = GridRoom.withTop(both, top)
+        assertEquals(listOf("Below"), rooms(left))
+        assertEquals(fresh, GridRoom.reset.withOwn(left, GridRoom.reset.own(fresh)))
+        // And back, by Undo.
+        assertEquals(both, GridRoom.reset.withOwn(GridRoom.withTop(fresh, top + 9), GridRoom.reset.own(both)))
     }
 }

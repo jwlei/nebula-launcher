@@ -45,7 +45,8 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
         measure = Measure.GRID_TOP
     )
 
-    // Reset by what is stored: unset, its number goes with the search bar.
+    // Reset by what it is without the search bar, which moves its number while
+    // it is unset; one that only follows the top is no change (RoomUnder).
     private val bottom = SettingItem.Slider(
         R.string.home_room_bottom, min = 0, max = GridRoom.MAX_DP,
         get = GridRoom::bottom,
@@ -56,8 +57,8 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
         measure = Measure.GRID_BOTTOM
     ).apply { maxBy = GridRoom::bottomMax }
         .resettable(
-            RowReset.of({ it.home.desktopPaddingBottom }) { viewModel.set(Pref.desktopPaddingBottom, it) }
-        )
+            RowReset.of(GridRoom.reset::own) { write(GridRoom.reset.withOwn(viewModel.state.value.prefs, it)) }
+        ).apply { movedBy = GridRoom.reset::following }
 
     private fun inDp(dp: Int): String = context.getString(R.string.padding_dp_value, dp)
 

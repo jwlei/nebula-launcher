@@ -46,7 +46,7 @@ internal class DrawerRoomRows(private val context: Context, private val viewMode
         measure = Measure.DRAWER_TOP
     ).searchableBy(R.string.drawer_padding_v)
 
-    // Reset by what is stored: unset, its number goes with the one above.
+    // One that only follows the one above is no change (RoomUnder).
     private val bottom = SettingItem.Slider(
         R.string.drawer_room_bottom, min = 0, max = DrawerAppsRoom.MAX_DP,
         get = DrawerAppsRoom::bottom,
@@ -55,8 +55,8 @@ internal class DrawerRoomRows(private val context: Context, private val viewMode
         preview = DrawerAppsRoom::withBottom,
         measure = Measure.DRAWER_BOTTOM
     ).resettable(
-        RowReset.of({ it.drawer.drawerPaddingBottom }) { viewModel.set(Pref.drawerPaddingBottom, it) }
-    ).searchableBy(R.string.drawer_padding_v)
+        RowReset.of(DrawerAppsRoom.reset::own) { write(DrawerAppsRoom.reset.withOwn(viewModel.state.value.prefs, it)) }
+    ).apply { movedBy = DrawerAppsRoom.reset::following }.searchableBy(R.string.drawer_padding_v)
 
     private fun inDp(dp: Int): String = context.getString(R.string.padding_dp_value, dp)
 

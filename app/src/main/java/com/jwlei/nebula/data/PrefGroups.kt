@@ -68,7 +68,7 @@ data class HomePrefs(
     val desktopPaddingH: Int = 0,
     val desktopPaddingV: Int = 12,
     // Nebula: the room under the grid, apart from the one over it (ui/GridRoom);
-    // -1: not set.
+    // -1: not set, less: not set and held (ui/RoomUnder).
     val desktopPaddingBottom: Int = -1,
     val desktopLocked: Boolean = false,
     // Unlocked from edit mode's padlock or the "locked" message, the layout
@@ -220,7 +220,7 @@ data class DrawerPrefs(
     val drawerPaddingH: Int = 0,
     val drawerPaddingV: Int = 0,
     // Nebula: the room under the apps, apart from the one over them
-    // (ui/DrawerAppsRoom); -1: not set, as much as over them.
+    // (ui/DrawerAppsRoom); -1: not set, as much as over them, less: held.
     val drawerPaddingBottom: Int = -1,
     // When on, the drawer follows iconScale and its scale slider hides. On
     // by default.

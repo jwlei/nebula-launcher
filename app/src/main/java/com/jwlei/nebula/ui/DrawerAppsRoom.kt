@@ -8,19 +8,30 @@ import com.jwlei.nebula.data.withDrawer
 // as it always was. As the home screen's (GridRoom).
 internal object DrawerAppsRoom {
 
-    const val UNSET = -1
+    const val UNSET = RoomUnder.UNSET
     const val MAX_DP = 48
 
+    val STORED = RoomUnder.least(MAX_DP)..MAX_DP
+
     fun bottom(prefs: LauncherPrefs): Int = prefs.drawer.drawerPaddingBottom.let {
-        if (it >= 0) it.coerceAtMost(MAX_DP) else prefs.drawer.drawerPaddingV
+        if (RoomUnder.isSet(it)) it.coerceAtMost(MAX_DP) else RoomUnder.unset(it, prefs.drawer.drawerPaddingV)
     }
 
     // Stored as unset where it is the same, so it goes on following.
     fun withBottom(prefs: LauncherPrefs, dp: Int): LauncherPrefs = prefs.withDrawer {
-        copy(drawerPaddingBottom = dp.takeUnless { it == drawerPaddingV } ?: UNSET)
+        copy(drawerPaddingBottom = RoomUnder.with(drawerPaddingBottom, drawerPaddingV, dp))
     }
 
     // The room under the apps stays where it is.
-    fun withTop(prefs: LauncherPrefs, dp: Int): LauncherPrefs =
-        withBottom(prefs.withDrawer { copy(drawerPaddingV = dp) }, bottom(prefs))
+    fun withTop(prefs: LauncherPrefs, dp: Int): LauncherPrefs = prefs.withDrawer {
+        copy(
+            drawerPaddingV = dp,
+            drawerPaddingBottom = RoomUnder.withTop(drawerPaddingBottom, drawerPaddingV, dp)
+        )
+    }
+
+    val reset = RoomUnderReset(
+        stored = { it.drawer.drawerPaddingBottom }, top = { it.drawer.drawerPaddingV },
+        with = { p, top, stored -> p.withDrawer { copy(drawerPaddingV = top, drawerPaddingBottom = stored) } }
+    )
 }

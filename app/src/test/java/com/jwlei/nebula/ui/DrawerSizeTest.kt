@@ -83,6 +83,8 @@ class DrawerSizeTest {
         assertEquals(listOf(12, 30), listOf(low.drawer.drawerPaddingV, DrawerAppsRoom.bottom(low)))
         val top = DrawerAppsRoom.withTop(before, 4)
         assertEquals(listOf(4, 12), listOf(top.drawer.drawerPaddingV, DrawerAppsRoom.bottom(top)))
+        assertEquals(DrawerAppsRoom.reset.own(before), DrawerAppsRoom.reset.own(top))
+        assertEquals(before, DrawerAppsRoom.withTop(top, 12))
         assertEquals(DrawerAppsRoom.UNSET, DrawerAppsRoom.withBottom(low, 12).drawer.drawerPaddingBottom)
     }
 }
