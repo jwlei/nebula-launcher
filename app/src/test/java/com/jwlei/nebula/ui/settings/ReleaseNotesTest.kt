@@ -40,7 +40,7 @@ class ReleaseNotesTest {
     fun aTestBuildHasWhatIsNewSinceTheLastPublicRelease() {
         assertEquals("0.3.6.1", ReleaseNotes.sinceOf("since-0.3.6.1.txt"))
         assertNull(ReleaseNotes.sinceOf("3601.txt"))
-        val build = ReleaseNotes.testBuild("0.3.6.1", "Added:\n- A dock\n", 4911L)
+        val build = ReleaseNotes.testBuild("0.3.6.1", "Added:\n- A dock\n", 4911L, "0.5.0-dev.1")
         assertEquals(ReleaseNotes.Release(4911L, "Added:\n- A dock", since = "0.3.6.1"), build)
     }
 
@@ -52,9 +52,20 @@ class ReleaseNotesTest {
         )
         assertEquals(listOf("New in this build", "Highlights"), page.parts.map { it.name })
         assertEquals("The rest is on its page.", page.closing)
-        val build = ReleaseNotes.testBuild("0.3.6.1", "", 4911L)
+        val build = ReleaseNotes.testBuild("0.3.6.1", "", 4911L, "0.5.0-dev.1")
         assertEquals("/releases/tag/nebula-dev", ReleaseNotes.fullListPath(build))
         assertEquals("/blob/main/CHANGELOG.md", ReleaseNotes.fullListPath(ReleaseNotes.Release(4912L, "")))
+    }
+
+    // Its lines are its own, not all since the public release, and the page it
+    // is published on is not for everyone.
+    @Test
+    fun aCanaryIsNamedByItsOwnVersionAndLinksNowhere() {
+        val canary = ReleaseNotes.testBuild("0.3.6.2", "Added:\n- A dock\n", 4911L, "0.5.0-canary.1")
+        assertEquals("0.5.0-canary.1", canary.canary)
+        assertNull(canary.since)
+        assertNull(ReleaseNotes.fullListPath(canary))
+        assertEquals("Added:\n- A dock", canary.text)
     }
 
     // Each build has news again: test builds, the release they lead to and a
@@ -63,10 +74,10 @@ class ReleaseNotesTest {
     @Test
     fun everyBuildIsLaterThanTheOneBeforeIt() {
         val orders = listOf(
-            ReleaseNotes.testBuild("0.3.6.2", "", 4901L),
-            ReleaseNotes.testBuild("0.3.6.2", "", 4902L),
+            ReleaseNotes.testBuild("0.3.6.2", "", 4901L, "0.5.0-dev.1"),
+            ReleaseNotes.testBuild("0.3.6.2", "", 4902L, "0.5.0-dev.1"),
             ReleaseNotes.Release(4903L, ""),
-            ReleaseNotes.testBuild("0.5.0", "", 4904L),
+            ReleaseNotes.testBuild("0.5.0", "", 4904L, "0.5.0-dev.1"),
             ReleaseNotes.Release(4905L, "")
         ).map { it.order }
         val seen = 3602L * 10_000 + 3

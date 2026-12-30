@@ -73,7 +73,7 @@ object AboutLinks {
         val code = info?.let(androidx.core.content.pm.PackageInfoCompat::getLongVersionCode) ?: 0L
         val testBuild = files.firstNotNullOfOrNull { name ->
             ReleaseNotes.sinceOf(name)?.let { since ->
-                read(context, name)?.let { ReleaseNotes.testBuild(since, it, code) }
+                read(context, name)?.let { ReleaseNotes.testBuild(since, it, code, info?.versionName.orEmpty()) }
             }
         }
         if (testBuild != null) return testBuild
@@ -86,17 +86,20 @@ object AboutLinks {
     private fun read(context: Context, asset: String): String? =
         runCatching { context.assets.open(asset).bufferedReader().use { it.readText() } }.getOrNull()
 
-    // Nebula: "What's new in 0.3.6.1", or in a test build since it.
+    // Nebula: "What's new in 0.3.6.1", or in a test build since it; a canary
+    // is named whole, "0.5.0-canary.1".
     fun whatsNewTitle(context: Context, release: ReleaseNotes.Release?): String {
         release?.since?.let { return context.getString(R.string.whats_new_since_title, it) }
-        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-        return context.getString(R.string.about_whats_new_title, ReleaseNotes.versionOf(version))
+        val version = release?.canary ?: ReleaseNotes.versionOf(
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        )
+        return context.getString(R.string.about_whats_new_title, version)
     }
 
     // Every release's notes, one after another; for a test build, which is
-    // not in there, the page that lists all it has.
-    fun changelogUrl(context: Context, release: ReleaseNotes.Release?): String =
-        context.getString(R.string.about_source_url) + ReleaseNotes.fullListPath(release)
+    // not in there, the page that lists all it has. Null where there is none.
+    fun changelogUrl(context: Context, release: ReleaseNotes.Release?): String? =
+        ReleaseNotes.fullListPath(release)?.let { context.getString(R.string.about_source_url) + it }
 
     private val NOTES = Regex("""(\d+)\.txt""")
 }

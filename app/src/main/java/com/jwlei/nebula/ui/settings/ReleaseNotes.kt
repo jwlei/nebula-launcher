@@ -7,7 +7,8 @@ package com.jwlei.nebula.ui.settings
 // changelog, which the page links to under it (WhatsNewSheet).
 // A test build carries what that build changed instead, over the Highlights
 // since the last public release (since-0.x.x.y.txt, -PnebulaNotes in
-// app/build.gradle.kts); the whole list is on the test build's page.
+// app/build.gradle.kts); the whole list is on the test build's page. A canary
+// is a test build that lists only its own lines, and has no public page.
 // Pure, for tests: AboutLinks.releaseNotes reads the files.
 object ReleaseNotes {
 
@@ -28,11 +29,13 @@ object ReleaseNotes {
     // shared a code, and their number was added.
     private const val ORDER_STEP = 10_000L
 
+    private const val CANARY = "-canary."
     private val SINCE = Regex("""since-(.+)\.txt""")
 
     // code: the release the notes are of, by its versionCode. since: the
-    // public release a test build's notes start after.
-    data class Release(val code: Long, val text: String, val since: String? = null) {
+    // public release a test build's notes start after. canary: a canary's own
+    // version, which its notes are of instead.
+    data class Release(val code: Long, val text: String, val since: String? = null, val canary: String? = null) {
         // Later for each one that has something new to read: every build,
         // test or public, has a higher versionCode than the one before it.
         val order: Long get() = code * ORDER_STEP
@@ -42,7 +45,10 @@ object ReleaseNotes {
     // file's name; null for any other file.
     fun sinceOf(fileName: String): String? = SINCE.matchEntire(fileName)?.groupValues?.get(1)
 
-    fun testBuild(since: String, text: String, code: Long): Release = Release(code, text.trim(), since)
+    fun testBuild(since: String, text: String, code: Long, versionName: String): Release {
+        val canary = versionName.takeIf { CANARY in it }
+        return Release(code, text.trim(), since.takeIf { canary == null }, canary)
+    }
 
     // topic: how many of the text's first letters say what it is about.
     data class Line(val text: String, val nested: Boolean = false, val listed: Boolean = true, val topic: Int = 0)
@@ -64,9 +70,13 @@ object ReleaseNotes {
         return Release(shown, from.getValue(shown).trim())
     }
 
-    // Where the full list is, under the repo's address.
-    fun fullListPath(release: Release?): String =
-        if (release?.since != null) "/releases/tag/nebula-dev" else "/blob/main/CHANGELOG.md"
+    // Where the full list is, under the repo's address; null for a canary,
+    // which is published where few can look.
+    fun fullListPath(release: Release?): String? = when {
+        release?.canary != null -> null
+        release?.since != null -> "/releases/tag/nebula-dev"
+        else -> "/blob/main/CHANGELOG.md"
+    }
 
     // The version as people know it, without a dev build's number.
     fun versionOf(versionName: String): String = versionName.substringBefore("-")
