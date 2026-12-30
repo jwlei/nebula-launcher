@@ -41,6 +41,7 @@
     <string name="preview_at_normal">Voorbeeld op normale snelheid. Tik voor jouw snelheid.</string>
     <string name="needs_bar_off_dock_bottom">Niet zolang de zoekbalk onderaan staat, onder Zoekbalk op startscherm</string>
     <string name="needs_bar_by_dock">Vereist de zoekbalk boven of onder het dock, onder Zoekbalk op startscherm</string>
+    <string name="needs_bar_to_order">Vereist dat de zoekbalk aan staat en niet vrij is geplaatst, onder Zoekbalk op startscherm</string>
     <string name="backdrop_warning_title">Vervaging kan je achtergrond niet tonen</string>
     <string name="backdrop_warning_service">Vervaging heeft een opname van je achtergrond nodig. Zet de toegankelijkheidsservice van Nebula aan om die te maken. Daarna kun je de service weer uitzetten. Tik om te zien hoe.</string>
     <string name="backdrop_warning_missing">Er is nog geen opname van je achtergrond. Tik om die te maken.</string>
@@ -943,6 +944,7 @@
     <string name="drawer_room_below_tabs">Ruimte onder de tabbladbalk</string>
     <string name="drawer_bar_order">Volgorde van de balken</string>
     <string name="drawer_bar_order_note">Het dock blijft altijd onder de apps.</string>
+    <string name="home_order_note">Het dock blijft altijd onder het raster.</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
     <string name="drop_overlap">Items laten overlappen</string>
     <string name="drop_overlap_none">Nooit</string>
@@ -1517,7 +1519,7 @@
     <string name="whats_new_keywords">changelog, releaseopmerkingen, wijzigingen</string>
     <string name="report_issue_keywords">bug, fout, feedback, contact, probleem</string>
     <string name="redraw_icons_keywords">iconen vernieuwen, kapotte iconen, verkeerde iconen</string>
-    <string name="home_room_keywords">afstand tussen iconen, ruimte tussen iconen, schermrand</string>
+    <string name="home_room_keywords">schermrand</string>
     <string name="search_bar_place_keywords">positie, locatie, boven, onder, zoekbalk verplaatsen</string>
     <string name="lock_layout_keywords">iconen niet verplaatsen, iconen op hun plek houden, herschikken, vastzetten</string>
     <string name="drawer_sort_keywords">meest gebruikt, app-volgorde, volgorde van apps</string>

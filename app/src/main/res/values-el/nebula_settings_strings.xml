@@ -41,6 +41,7 @@
     <string name="preview_at_normal">Προεπισκόπηση σε κανονική ταχύτητα. Πατήστε για τη δική σας ταχύτητα.</string>
     <string name="needs_bar_off_dock_bottom">Όχι όσο η γραμμή αναζήτησης είναι κάτω, στη σελίδα Γραμμή αναζήτησης αρχικής οθόνης</string>
     <string name="needs_bar_by_dock">Χρειάζεται τη γραμμή αναζήτησης πάνω ή κάτω από το Dock, στη σελίδα Γραμμή αναζήτησης αρχικής οθόνης</string>
+    <string name="needs_bar_to_order">Χρειάζεται τη γραμμή αναζήτησης ενεργή και όχι σε ελεύθερη θέση, στη σελίδα Γραμμή αναζήτησης επιφάνειας</string>
     <string name="backdrop_warning_title">Το θόλωμα δεν μπορεί να δείξει την ταπετσαρία σας</string>
     <string name="backdrop_warning_service">Το θόλωμα χρειάζεται μια εικόνα της ταπετσαρίας σας. Ενεργοποιήστε την υπηρεσία προσβασιμότητας του Nebula για τη λήψη της. Μετά μπορείτε να την απενεργοποιήσετε ξανά. Πατήστε για να δείτε πώς.</string>
     <string name="backdrop_warning_missing">Δεν υπάρχει ακόμα εικόνα της ταπετσαρίας σας. Πατήστε για λήψη.</string>
@@ -944,6 +945,7 @@
     <string name="drawer_room_below_tabs">Χώρος κάτω από τις καρτέλες</string>
     <string name="drawer_bar_order">Σειρά γραμμών</string>
     <string name="drawer_bar_order_note">Το dock μένει πάντα κάτω από τις εφαρμογές.</string>
+    <string name="home_order_note">Το dock μένει πάντα κάτω από το πλέγμα.</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
     <string name="drop_overlap">Επικάλυψη στοιχείων</string>
     <string name="drop_overlap_none">Ποτέ</string>
@@ -1518,7 +1520,7 @@
     <string name="whats_new_keywords">αρχείο αλλαγών, σημειώσεις έκδοσης, changelog</string>
     <string name="report_issue_keywords">σφάλμα, σχόλια, επικοινωνία, πρόβλημα, bug</string>
     <string name="redraw_icons_keywords">ανανέωση εικονιδίων, χαλασμένα εικονίδια, λάθος εικονίδια</string>
-    <string name="home_room_keywords">απόσταση εικονιδίων, απόσταση μεταξύ εικονιδίων, άκρη οθόνης, icon spacing</string>
+    <string name="home_room_keywords">άκρη οθόνης</string>
     <string name="search_bar_place_keywords">θέση, τοποθεσία, πάνω, κάτω, μετακίνηση γραμμής αναζήτησης, position</string>
     <string name="lock_layout_keywords">να μην μετακινούνται τα εικονίδια, εικονίδια στη θέση τους, κλείδωμα εικονιδίων, αναδιάταξη, πάγωμα, stop icons moving</string>
     <string name="drawer_sort_keywords">πιο συχνές, πιο χρησιμοποιημένες, σειρά εφαρμογών, most used</string>

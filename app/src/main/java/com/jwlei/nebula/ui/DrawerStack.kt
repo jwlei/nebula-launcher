@@ -12,6 +12,8 @@ import com.jwlei.nebula.data.withSearch
 // what comes first at one end is DrawerExtras.bars. Pure, for tests.
 internal object DrawerStack {
 
+    private val pieces = PieceOrder(DrawerPiece.APPS, DrawerPiece.DOCK)
+
     // How the bars always stood until an order is set.
     private val ON_TOP = listOf(DrawerPiece.SEARCH, DrawerPiece.TABS, DrawerPiece.DOCK)
     private val BELOW = listOf(DrawerPiece.DOCK, DrawerPiece.TABS, DrawerPiece.SEARCH)
@@ -27,16 +29,10 @@ internal object DrawerStack {
     // Those the drawer has now, which are the ones to put in order.
     fun shown(prefs: LauncherPrefs): List<DrawerPiece> = of(prefs).filter { isOn(prefs, it) }
 
-    // piece dragged to a place among those shown. The dock stays under the
-    // apps: dropped over them it lands right below, and they stop right above.
+    // piece dragged to a place among those shown.
     fun moved(prefs: LauncherPrefs, piece: DrawerPiece, to: Int): LauncherPrefs {
         val shown = shown(prefs)
-        if (piece !in shown) return prefs
-        val next = underApps((shown - piece).toMutableList().apply { add(to.coerceIn(0, size), piece) }, piece)
-        // Those turned off keep their places among the others.
-        val left = next.iterator()
-        val all = of(prefs).map { if (it in shown) left.next() else it }
-        return with(prefs, underApps(all, DrawerPiece.DOCK))
+        return if (piece in shown) with(prefs, pieces.moved(of(prefs), shown, piece, to)) else prefs
     }
 
     fun with(prefs: LauncherPrefs, order: List<DrawerPiece>): LauncherPrefs {
@@ -70,14 +66,5 @@ internal object DrawerStack {
         DrawerPiece.TABS -> prefs.drawer.drawerTabBar != DrawerTabBar.NONE
         DrawerPiece.APPS -> true
         DrawerPiece.DOCK -> DrawerExtras.of(prefs).dock.enabled
-    }
-
-    private fun underApps(order: List<DrawerPiece>, moved: DrawerPiece): List<DrawerPiece> {
-        val dock = order.indexOf(DrawerPiece.DOCK)
-        if (dock < 0 || dock > order.indexOf(DrawerPiece.APPS)) return order
-        val (piece, beside, after) =
-            if (moved == DrawerPiece.APPS) Triple(DrawerPiece.APPS, DrawerPiece.DOCK, 0)
-            else Triple(DrawerPiece.DOCK, DrawerPiece.APPS, 1)
-        return (order - piece).toMutableList().apply { add(indexOf(beside) + after, piece) }
     }
 }

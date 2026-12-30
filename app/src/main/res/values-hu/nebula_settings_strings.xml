@@ -41,6 +41,7 @@
     <string name="preview_at_normal">Előnézet normál sebességgel. Koppintson a saját sebességhez.</string>
     <string name="needs_bar_off_dock_bottom">Nem használható, amíg a keresősáv alul van a Kezdőképernyő keresősávja oldalon</string>
     <string name="needs_bar_by_dock">A keresősávnak a dokkoló felett vagy alatt kell lennie, a Kezdőképernyő keresősávja oldalon</string>
+    <string name="needs_bar_to_order">A keresősávnak bekapcsolva kell lennie, nem szabadon elhelyezve, a Kezdőképernyő keresősávja oldalon</string>
     <string name="backdrop_warning_title">Az elmosás nem tudja megjeleníteni a háttérképet</string>
     <string name="backdrop_warning_service">Az elmosáshoz kép kell a háttérképről. Az elkészítéséhez kapcsolja be a Nebula kisegítő szolgáltatását. Utána újra kikapcsolhatja. Koppintson a részletekért.</string>
     <string name="backdrop_warning_missing">Még nincs kép a háttérképről. Koppintson az elkészítéséhez.</string>
@@ -943,6 +944,7 @@
     <string name="drawer_room_below_tabs">Távolság a lapsáv alatt</string>
     <string name="drawer_bar_order">Sávok sorrendje</string>
     <string name="drawer_bar_order_note">A dokkoló mindig az alkalmazások alatt marad.</string>
+    <string name="home_order_note">A dokkoló mindig a rács alatt marad.</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
     <string name="drop_overlap">Elemek átfedése</string>
     <string name="drop_overlap_none">Soha</string>
@@ -1517,7 +1519,7 @@
     <string name="whats_new_keywords">változáslista, változásnapló, kiadási megjegyzések</string>
     <string name="report_issue_keywords">hiba, visszajelzés, kapcsolat, probléma</string>
     <string name="redraw_icons_keywords">ikonok frissítése, hibás ikonok, rossz ikonok</string>
-    <string name="home_room_keywords">ikonok távolsága, ikonok közötti távolság, képernyő széle</string>
+    <string name="home_room_keywords">képernyő széle</string>
     <string name="search_bar_place_keywords">pozíció, elhelyezés, felül, alul, keresősáv áthelyezése</string>
     <string name="lock_layout_keywords">ikonok rögzítése, ikonok a helyükön, átrendezés, befagyasztás</string>
     <string name="drawer_sort_keywords">leggyakrabban használt, alkalmazások sorrendje, sorrend</string>

@@ -16,9 +16,9 @@ import com.jwlei.nebula.ui.settings.groups.DockCardInks
 import com.jwlei.nebula.ui.settings.groups.DockCardViews
 import com.jwlei.nebula.ui.settings.groups.RowDrag
 
-// Nebula: a sheet with a few things of a fixed kind dragged into order (edit
-// mode's buttons, the drawer's bars), over a settings page whose preview
-// follows each drop.
+// Nebula: a few things of a fixed kind dragged into order: what stands down a
+// screen (OrderPage), or edit mode's buttons, in a sheet over their settings
+// page, whose preview follows each drop (show).
 internal class OrderRows<T>(
     private val card: LinearLayout,
     private val label: (T) -> Int,
@@ -59,15 +59,12 @@ internal class OrderRows<T>(
             context: Context,
             viewModel: LauncherViewModel,
             @StringRes title: Int,
-            @StringRes note: Int = 0,
             rows: (LinearLayout) -> Unit
         ) {
             val colors = SettingsContext.of(context, viewModel.state.value.prefs)
             val binding = SheetEditOrderBinding.inflate(LayoutInflater.from(colors))
             binding.orderTitle.setText(title)
             rows(binding.editOrder)
-            if (note != 0) binding.root.getChildAt(0).let { it as LinearLayout }
-                .addView(DockCardViews(colors, DockCardInks.SHEET).hint(note))
             Sheets.open(colors).apply { setContentView(binding.root) }.show()
         }
     }

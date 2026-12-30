@@ -41,6 +41,7 @@
     <string name="preview_at_normal">Vorschau in normalem Tempo. Für dein Tempo tippen.</string>
     <string name="needs_bar_off_dock_bottom">Nicht, solange die Suchleiste unten ist (Seite „Suchleiste auf dem Startbildschirm“)</string>
     <string name="needs_bar_by_dock">Benötigt die Suchleiste über oder unter dem Dock (Seite „Suchleiste auf dem Startbildschirm“)</string>
+    <string name="needs_bar_to_order">Benötigt eine eingeschaltete, nicht frei platzierte Suchleiste (Seite „Suchleiste auf dem Startbildschirm“)</string>
     <string name="backdrop_warning_title">Die Unschärfe kann dein Hintergrundbild nicht zeigen</string>
     <string name="backdrop_warning_service">Die Unschärfe braucht ein Bild deines Hintergrunds. Aktiviere dafür den Bedienungshilfen-Dienst von Nebula. Danach kannst du ihn wieder ausschalten. Tippen, um zu sehen, wie es geht.</string>
     <string name="backdrop_warning_missing">Es gibt noch kein Bild deines Hintergrunds. Zum Aufnehmen tippen.</string>
@@ -944,6 +945,7 @@
     <string name="drawer_room_below_tabs">Abstand unter der Tab-Leiste</string>
     <string name="drawer_bar_order">Reihenfolge der Leisten</string>
     <string name="drawer_bar_order_note">Das Dock bleibt immer unter den Apps.</string>
+    <string name="home_order_note">Das Dock bleibt immer unter dem Raster.</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
     <string name="drop_overlap">Elemente überlappen lassen</string>
     <string name="drop_overlap_none">Nie</string>
@@ -1518,7 +1520,7 @@
     <string name="whats_new_keywords">änderungsprotokoll, changelog, versionshinweise</string>
     <string name="report_issue_keywords">fehler, bug, feedback, kontakt, problem</string>
     <string name="redraw_icons_keywords">icons aktualisieren, kaputte icons, falsche icons</string>
-    <string name="home_room_keywords">icon-abstand, abstand zwischen icons, bildschirmrand, icon spacing</string>
+    <string name="home_room_keywords">bildschirmrand</string>
     <string name="search_bar_place_keywords">position, platz, oben, unten, suchleiste verschieben</string>
     <string name="lock_layout_keywords">verschieben verhindern, icons nicht verschieben, icons fixieren, neu anordnen, einfrieren, stop icons moving</string>
     <string name="drawer_sort_keywords">meistgenutzt, am häufigsten genutzt, app-reihenfolge, reihenfolge der apps, most used</string>

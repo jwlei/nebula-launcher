@@ -39,6 +39,7 @@ data class NeededRow(
             R.string.needs_animations_off to NeededRow(R.string.disable_animations, R.string.group_animations),
             R.string.needs_dock to NeededRow(R.string.dock_enabled, R.string.settings_section_dock),
             R.string.needs_bar_by_dock to NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),
+            R.string.needs_bar_to_order to NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),
             R.string.dock_expandable_all_rows to NeededRow(R.string.dock_rows),
             R.string.needs_bar_off_dock_bottom to
                 NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),

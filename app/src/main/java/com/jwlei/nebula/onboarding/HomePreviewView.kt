@@ -49,6 +49,9 @@ class HomePreviewView @JvmOverloads constructor(
     var topInset = 0
     var bottomInset = 0
 
+    // Nebula: what stands how far from what; even ones for the first run.
+    internal var gaps = HomeGaps()
+
     // Nebula: where the page ends and the dock or the search bar starts, as
     // last bound; 0 before.
     var pageBottom = 0
@@ -85,9 +88,9 @@ class HomePreviewView @JvmOverloads constructor(
         val chrome = chromeFor(prefs)
         pageBottom = chrome.top
         // A bar pinned at the top pushes the grid down under it.
-        val gridTop = (chrome.gridTop ?: topInset) + dp(GRID_TOP_DP)
-        val gridBottom = chrome.top - dp(GRID_GAP_DP)
-        val sidePad = dp(SIDE_PAD_DP)
+        val gridTop = (chrome.gridTop ?: topInset) + dp(gaps.over)
+        val gridBottom = chrome.top - dp(gaps.under)
+        val sidePad = dp(gaps.sides)
         val cols = prefs.home.gridCols.coerceAtLeast(1)
         val rows = prefs.home.gridRows.coerceAtLeast(1)
         val cellW = (homeWidth - 2 * sidePad) / cols.toFloat()
@@ -152,14 +155,14 @@ class HomePreviewView @JvmOverloads constructor(
 
     // dockFoot: where the dock's icons end when nothing is under it.
     private fun placed(prefs: LauncherPrefs, placement: SearchBarPlacement, dockFoot: Int): Chrome {
-        val bottom = homeHeight - bottomInset - dp(BOTTOM_GAP_DP)
+        val bottom = homeHeight - bottomInset - dp(gaps.barFoot)
         val bgPad = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PAD_DP)
         val dockHeight = (dp(ICON_DP) * dockScale(prefs)).roundToInt() + (dp(DOCK_PAD_DP) + bgPad) * 2
-        val barHeight = dp(BAR_HEIGHT_DP)
-        val gap = dp(BAR_GAP_DP)
+        val barHeight = dp(gaps.barHeight)
+        val gap = dp(gaps.barToDock)
         val dock = prefs.dock.dockEnabled
         if (placement == SearchBarPlacement.TOP) {
-            val barTop = topInset + dp(BAR_GAP_DP)
+            val barTop = topInset + dp(gaps.barTop)
             val dockTop = if (dock) dockFoot - dockHeight else null
             return Chrome(dockTop ?: bottom, dockTop, if (dock) dockHeight else 0, barTop, barTop + barHeight)
         }
@@ -227,7 +230,7 @@ class HomePreviewView @JvmOverloads constructor(
         }
         // Nebula: in from the sides as the home screen's (SurfaceSpacing).
         val side = dp(SurfaceSpacing.barSide(prefs, BarWidth.screenDp(context)))
-        addAt(bar, side.toFloat(), top.toFloat(), (homeWidth - 2 * side).toFloat(), dp(BAR_HEIGHT_DP).toFloat())
+        addAt(bar, side.toFloat(), top.toFloat(), (homeWidth - 2 * side).toFloat(), dp(gaps.barHeight).toFloat())
         val surface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         bar.apply(
             SearchBarConfig.decode(prefs.search.searchBarConfig).desktop, surface,
@@ -291,14 +294,8 @@ class HomePreviewView @JvmOverloads constructor(
         const val ICON_DP = 48
         const val ICON_INSET_DP = 8
         const val LABEL_ROOM_DP = 22
-        const val GRID_TOP_DP = 8
-        const val GRID_GAP_DP = 8
-        const val SIDE_PAD_DP = 8
-        const val BOTTOM_GAP_DP = 8
         const val DOCK_PAD_DP = 16
         const val DOCK_BG_PAD_DP = 8
-        const val BAR_HEIGHT_DP = 48
-        const val BAR_GAP_DP = 8
         const val WIDGET_RADIUS_DP = 16
         const val PLACEHOLDER = 0x40FFFFFF
     }

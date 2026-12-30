@@ -42,6 +42,7 @@
     <string name="preview_at_normal">Anteprima a velocità normale. Tocca per la velocità scelta.</string>
     <string name="needs_bar_off_dock_bottom">Non disponibile se la barra di ricerca è in basso, nella pagina “Barra di ricerca della Home”</string>
     <string name="needs_bar_by_dock">Richiede la barra di ricerca sopra o sotto il dock, nella pagina “Barra di ricerca della Home”</string>
+    <string name="needs_bar_to_order">Richiede la barra di ricerca attiva e non posizionata liberamente, nella pagina “Barra di ricerca della Home”</string>
     <string name="backdrop_warning_title">La sfocatura non può mostrare lo sfondo</string>
     <string name="backdrop_warning_service">La sfocatura richiede un’immagine del tuo sfondo. Attiva il servizio di accessibilità di Nebula per acquisirla. Poi puoi disattivarlo di nuovo. Tocca per vedere come.</string>
     <string name="backdrop_warning_missing">Non c’è ancora un’immagine del tuo sfondo. Tocca per acquisirla.</string>
@@ -953,6 +954,7 @@
     <string name="drawer_room_below_tabs">Spazio sotto la barra delle schede</string>
     <string name="drawer_bar_order">Ordine delle barre</string>
     <string name="drawer_bar_order_note">Il dock resta sempre sotto le app.</string>
+    <string name="home_order_note">Il dock resta sempre sotto la griglia.</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
     <string name="drop_overlap">Sovrapponi elementi</string>
     <string name="drop_overlap_none">Mai</string>
@@ -1535,7 +1537,7 @@
     <string name="whats_new_keywords">changelog, note di rilascio, modifiche</string>
     <string name="report_issue_keywords">bug, errore, feedback, contatta, problema</string>
     <string name="redraw_icons_keywords">aggiorna icone, icone rotte, icone sbagliate</string>
-    <string name="home_room_keywords">spaziatura icone, spazio tra le icone, bordo dello schermo, icon spacing</string>
+    <string name="home_room_keywords">bordo dello schermo</string>
     <string name="search_bar_place_keywords">posizione, collocazione, in alto, in basso, sposta la barra di ricerca</string>
     <string name="lock_layout_keywords">non far spostare le icone, tieni ferme le icone, blocca icone, riordinare, congela, stop icons moving</string>
     <string name="drawer_sort_keywords">più usate, ordine delle app, ordine app, most used</string>

@@ -43,7 +43,7 @@ class StyleStage(
         val inset = context.dp(STAGE_INSET_DP)
         // Rounded by its first layer's outline, the picture clipped to it.
         // The picture is a layer, and finds the view it draws on through it.
-        view.background = LayerDrawable(arrayOf(fallback(), wallpaper()))
+        view.background = LayerDrawable(arrayOf(wallpaperColors(context), wallpaper()))
         view.setPadding(inset, inset, inset, inset)
         view.clipToOutline = true
         view.addView(strip, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, params.height))
@@ -70,19 +70,19 @@ class StyleStage(
         stageMap = this@StyleStage.stageMap
     }
 
-    // Before there is a picture: the wallpaper's own colours, top to bottom.
-    private fun fallback(): GradientDrawable {
-        val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        val top = colors?.primaryColor?.toArgb() ?: context.getColor(R.color.background)
-        val bottom = colors?.secondaryColor?.toArgb() ?: top
-        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)).apply {
-            cornerRadius = context.resources.getDimension(R.dimen.radius_card)
-        }
-    }
-
     companion object {
         private const val OPAQUE = 0xFF shl 24
         private const val STAGE_INSET_DP = 16
+
+        // Before there is a picture: the wallpaper's own colours, top to bottom.
+        fun wallpaperColors(context: Context): GradientDrawable {
+            val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            val top = colors?.primaryColor?.toArgb() ?: context.getColor(R.color.background)
+            val bottom = colors?.secondaryColor?.toArgb() ?: top
+            return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)).apply {
+                cornerRadius = context.resources.getDimension(R.dimen.radius_card)
+            }
+        }
 
         // A style sheet as a full page (Sheets.fullPage) in the settings
         // pages' colour, solid. Every colour picker goes through here.

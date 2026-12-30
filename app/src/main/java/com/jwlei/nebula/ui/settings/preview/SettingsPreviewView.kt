@@ -107,6 +107,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // which the Theme page's samples then fill (ThemeSamples.framed).
     var framed = false
 
+    // Nebula: the screen the drawer's preview fills, all of it (ScreenSample);
+    // null for a page's or a sheet's, which are only as tall as they need be.
+    internal var whole: ScreenSample.Window? = null
+
     // The drawer's previews paint the drawer's own surface edge to edge,
     // so the pinned card shows that one colour rather than a strip of it on
     // the card's (SettingsActivity sizes the card around them).
@@ -2634,6 +2638,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         val content = DrawerPreviewStack(context).also { drawerStack = it }
         if (!showsAll) content.rest = ::restInside
+        content.whole = whole
         val list = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
         val columns = drawerColumns(prefs)
         val apps = sampleApps(viewModel, columns)
@@ -2649,10 +2654,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         val headings = PreviewLetters.of(context, prefs, resolved.text).also { drawerHeadings = it }
         if (headings == null) {
             add(apps.take(shown))
+            if (whole != null) sampleApps(viewModel, rowsToFill() * shown).drop(shown).chunked(shown).forEach(add)
             content.leaveOut(items.children.drop(DRAWER_LEAST_ROWS).toList())
         } else {
-            addDrawerLetters(content, headings, headings.sample(viewModel.visibleApps(), shown)) { under ->
-                add(sampleApps(viewModel, shown, under))
+            val sample = headings.sample(viewModel.visibleApps(), shown, rowsToFill())
+            addDrawerLetters(content, headings, sample) { under ->
+                sampleApps(viewModel, under.size, under).chunked(shown).forEach(add)
             }
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
@@ -2680,12 +2687,25 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         com.jwlei.nebula.ui.DrawerStack.of(prefs).flatMap(pieces::getValue).filterNotNull()
             .forEach { content.addView(it, matchWidth()) }
+        whole?.let { fillScreen(it, listFrame, items) }
         listOf(
             DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar,
             DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites
         ).forEach { (part, row) -> row?.let { content.parts[part] = listOf(it) } }
         applyDrawerPadding(prefs)
-        addScreenWide(content)
+        if (whole == null) addScreenWide(content)
+        else addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    // Nebula: enough rows of apps to fill the whole drawer, 0 for a strip of it.
+    private fun rowsToFill(): Int = whole?.let { it.height / dp(DRAWER_LEAST_ROW_DP) } ?: 0
+
+    // Nebula: there the apps take what the bars leave, cut off where they end.
+    private fun fillScreen(screen: ScreenSample.Window, listFrame: View, items: View) {
+        listFrame.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        listFrame.outlineProvider = android.view.ViewOutlineProvider.BOUNDS
+        listFrame.clipToOutline = true
+        items.layoutParams.height = screen.height
     }
 
     // As wide as the screen, drawn smaller to fit the card.
@@ -2746,6 +2766,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             row.addView(iconColumn(icon, app.label, labelLines = 2, keepInsideSlot = true), slotParams())
         }
         repeat(columns - apps.size) { row.addView(android.widget.Space(context), slotParams()) }
+        // Nebula: as far apart as in the drawer (item_drawer_app.xml).
+        if (whole != null) resources.getDimensionPixelSize(R.dimen.space_ms).let { row.setPadding(0, it, 0, it) }
         items.addView(row, matchWidth())
     }
 
@@ -3094,7 +3116,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     // (DrawerColumns), across the screen.
     private fun drawerColumns(prefs: LauncherPrefs): Int {
         val window = com.jwlei.nebula.ui.DrawerColumns.Window.screen(context)
-        return com.jwlei.nebula.ui.DrawerColumns.count(prefs, window)
+        // Nebula: that of the screen it stands for, upright on a turned phone.
+        val shown = whole?.let { window.copy(widthPx = it.width, landscape = it.width > it.height) } ?: window
+        return com.jwlei.nebula.ui.DrawerColumns.count(prefs, shown)
     }
 
     // A list-style row: the icon with its name beside it
@@ -3387,6 +3411,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The drawer dock's apps in the preview, at most.
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
+
+        // The least a row of apps takes, to fill a whole screen with them.
+        const val DRAWER_LEAST_ROW_DP = 56
 
         // The speed pill's own height and the space over it.
         const val MENU_SPEED_ROOM_DP = 36

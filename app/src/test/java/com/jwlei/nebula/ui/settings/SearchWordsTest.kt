@@ -71,6 +71,7 @@ class SearchWordsTest {
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
             R.string.home_room_sides, R.string.home_room_top, R.string.home_room_bottom, R.string.drag_actions,
+            R.string.drawer_bar_order, R.string.home_room_above_bar,
             R.string.home_room_between, R.string.home_room_below_dock, R.string.home_room_below_bar,
             R.string.home_labels,
             R.string.how_home_page, R.string.launcher_style

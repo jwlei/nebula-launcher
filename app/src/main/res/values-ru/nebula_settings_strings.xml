@@ -43,6 +43,7 @@
     <string name="preview_at_normal">Предпросмотр с обычной скоростью. Нажмите, чтобы увидеть вашу.</string>
     <string name="needs_bar_off_dock_bottom">Недоступно, пока строка поиска внизу (страница «Строка поиска на главном экране»)</string>
     <string name="needs_bar_by_dock">Нужна строка поиска над док-панелью или под ней (страница «Строка поиска на главном экране»)</string>
+    <string name="needs_bar_to_order">Нужна включённая строка поиска, не размещённая свободно (страница «Строка поиска на главном экране»)</string>
     <string name="backdrop_warning_title">Размытие не может показать ваши обои</string>
     <string name="backdrop_warning_service">Для размытия нужен снимок ваших обоев. Чтобы его сделать, включите сервис специальных возможностей Nebula. Потом его можно снова выключить. Нажмите, чтобы узнать как.</string>
     <string name="backdrop_warning_missing">Снимка обоев ещё нет. Нажмите, чтобы сделать его.</string>
@@ -962,6 +963,7 @@
     <string name="drawer_room_below_tabs">Место под панелью вкладок</string>
     <string name="drawer_bar_order">Порядок панелей</string>
     <string name="drawer_bar_order_note">Док-панель всегда остаётся под приложениями.</string>
+    <string name="home_order_note">Док-панель всегда остаётся под сеткой.</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Наложение элементов</string>
     <string name="drop_overlap_none">Никогда</string>
@@ -1552,7 +1554,7 @@
     <string name="whats_new_keywords">список изменений, примечания к выпуску</string>
     <string name="report_issue_keywords">баг, ошибка, отзыв, связаться, проблема</string>
     <string name="redraw_icons_keywords">обновить иконки, сломанные иконки, неправильные иконки</string>
-    <string name="home_room_keywords">отступы иконок, расстояние между иконками, край экрана, icon spacing</string>
+    <string name="home_room_keywords">край экрана</string>
     <string name="search_bar_place_keywords">положение, расположение, место, сверху, снизу, вверху, внизу, переместить строку поиска, position</string>
     <string name="lock_layout_keywords">запретить перемещение иконок, чтобы иконки не двигались, закрепить иконки, переставить, заморозить, stop icons moving</string>
     <string name="drawer_sort_keywords">часто используемые, самые используемые, порядок приложений, most used</string>

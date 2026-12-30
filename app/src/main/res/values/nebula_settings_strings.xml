@@ -65,6 +65,7 @@
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is at the bottom, on the Home screen search bar page</string>
     <string name="needs_bar_by_dock">Needs the search bar above or under the dock, on the Home screen search bar page</string>
+    <string name="needs_bar_to_order">Needs the search bar on and not placed freely, on the Home screen search bar page</string>
     <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->
     <string name="backdrop_warning_title">Blur can\'t show your wallpaper</string>
     <string name="backdrop_warning_service">Blur needs a picture of your wallpaper. Turn on Nebula\'s accessibility service to take it. You can turn it off again afterwards. Tap to see how.</string>
@@ -1228,9 +1229,10 @@
     <string name="drawer_room_bottom">Space below apps</string>
     <string name="drawer_room_above_tabs">Space above tab bar</string>
     <string name="drawer_room_below_tabs">Space below tab bar</string>
-    <!-- App drawer: the search bar, the tab bar, the apps and the dock, dragged into the order they stand down the drawer; and the line under that list. -->
+    <!-- App drawer: the search bar, the tab bar, the apps and the dock, dragged into the order they stand down the drawer, and the home screen's search bar, grid and dock as well; and the line under each list. -->
     <string name="drawer_bar_order">Bar order</string>
     <string name="drawer_bar_order_note">The dock always stays below the apps.</string>
+    <string name="home_order_note">The dock always stays below the grid.</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: whether an app, folder, shortcut or widget may lie over another item where it is dropped or
          resized, and the three choices, which read after the title. Never: what is in the spot moves aside, or the
@@ -1981,7 +1983,7 @@
     <string name="whats_new_keywords">changelog, release notes</string>
     <string name="report_issue_keywords">bug, feedback, contact, problem</string>
     <string name="redraw_icons_keywords">refresh icons, broken icons, wrong icons</string>
-    <string name="home_room_keywords">icon spacing, space between icons, screen edge</string>
+    <string name="home_room_keywords">screen edge</string>
     <string name="search_bar_place_keywords">position, location, top, bottom, move search bar</string>
     <string name="lock_layout_keywords">stop icons moving, keep icons in place, rearrange, freeze</string>
     <string name="drawer_sort_keywords">most used, app order, order of apps</string>

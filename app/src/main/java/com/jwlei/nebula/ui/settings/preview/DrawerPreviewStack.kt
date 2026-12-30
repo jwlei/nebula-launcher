@@ -22,6 +22,10 @@ internal class DrawerPreviewStack(context: Context) : LinearLayout(context) {
     // A page's room at rest, in px as this view counts them; null for all.
     var rest: (heightMeasureSpec: Int) -> Int? = { null }
 
+    // Set for the whole drawer on its screen (ScreenSample): it is as tall as
+    // that, between the bars there.
+    var whole: ScreenSample.Window? = null
+
     // The parts that show whatever room they take.
     var needed: Set<DrawerPart> = emptySet()
 
@@ -90,6 +94,7 @@ internal class DrawerPreviewStack(context: Context) : LinearLayout(context) {
         place()
         // With no bar over them the apps would touch the card's edge.
         val bare = children.firstOrNull { it.isVisible }?.let { it === list || list?.parent === it } == true
+        whole?.let { return setPadding(0, it.top, 0, it.bottom) }
         setPadding(0, if (room != null && bare) context.dp(EDGE_DP) else 0, 0, 0)
     }
 

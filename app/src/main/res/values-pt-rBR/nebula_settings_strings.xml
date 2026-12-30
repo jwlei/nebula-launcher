@@ -42,6 +42,7 @@
     <string name="preview_at_normal">Prévia na velocidade normal. Toque para ver na sua velocidade.</string>
     <string name="needs_bar_off_dock_bottom">Não funciona com a barra de pesquisa embaixo, na página Barra de pesquisa da tela inicial</string>
     <string name="needs_bar_by_dock">Requer a barra de pesquisa acima ou abaixo do dock, na página Barra de pesquisa da tela inicial</string>
+    <string name="needs_bar_to_order">Requer a barra de pesquisa ativada e sem posição livre, na página Barra de pesquisa da tela inicial</string>
     <string name="backdrop_warning_title">O desfoque não consegue mostrar seu papel de parede</string>
     <string name="backdrop_warning_service">O desfoque precisa de uma imagem do seu papel de parede. Ative o serviço de acessibilidade do Nebula para capturá-la. Depois, você pode desativá-lo. Toque para ver como.</string>
     <string name="backdrop_warning_missing">Ainda não há uma imagem do seu papel de parede. Toque para capturá-la.</string>
@@ -953,6 +954,7 @@
     <string name="drawer_room_below_tabs">Espaço abaixo da barra de abas</string>
     <string name="drawer_bar_order">Ordem das barras</string>
     <string name="drawer_bar_order_note">O dock fica sempre abaixo dos apps.</string>
+    <string name="home_order_note">O dock fica sempre abaixo da grade.</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
     <string name="drop_overlap">Sobrepor itens</string>
     <string name="drop_overlap_none">Nunca</string>
@@ -1535,7 +1537,7 @@
     <string name="whats_new_keywords">mudanças, changelog, notas da versão</string>
     <string name="report_issue_keywords">bug, erro, feedback, contato, problema</string>
     <string name="redraw_icons_keywords">atualizar ícones, ícones quebrados, ícones errados</string>
-    <string name="home_room_keywords">espaçamento dos ícones, espaço entre ícones, borda da tela, icon spacing</string>
+    <string name="home_room_keywords">borda da tela</string>
     <string name="search_bar_place_keywords">posição, local, topo, em cima, embaixo, mover a barra de pesquisa</string>
     <string name="lock_layout_keywords">impedir que os ícones se movam, manter os ícones no lugar, travar ícones, reorganizar, congelar, stop icons moving</string>
     <string name="drawer_sort_keywords">mais usados, ordem dos apps, ordem dos aplicativos, most used</string>

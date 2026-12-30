@@ -34,8 +34,9 @@ internal class PreviewLetters private constructor(
 
     // Each letter shown with its apps, in two parts where the line between the
     // rows that go first and the rest falls among them. count: the list's
-    // rows, or the grid's columns.
-    fun sample(apps: List<LaunchableApp>, count: Int): List<Pair<String, List<List<LaunchableApp>>>> {
+    // rows, or the grid's columns. fill: the rows of a whole screen to fill
+    // from the top, or 0 for a page's few.
+    fun sample(apps: List<LaunchableApp>, count: Int, fill: Int = 0): List<Pair<String, List<List<LaunchableApp>>>> {
         val list = prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST
         val letters = DrawerLetters.of(prefs)
         val byName = if (prefs.drawer.drawerSort.byName) apps else LabelOrder.sorted(apps) { it.label }
@@ -43,8 +44,12 @@ internal class PreviewLetters private constructor(
         val groups = LetterGroups.of(byName, apps, LetterGroups.First(rows, columns = if (list) 1 else count)) {
             LabelSections.of(it.label)
         }.map { (letter, under) -> letter to if (letters.line) under else under.copy(restAt = null) }
-        return (if (list) rows(groups, count) else tiles(groups, count))
-            .map { (letter, under) -> letter to parts(under) }
+        val shown = when {
+            fill > 0 -> filling(groups, fill, columns = if (list) 1 else count)
+            list -> rows(groups, count)
+            else -> tiles(groups, count)
+        }
+        return shown.map { (letter, under) -> letter to parts(under) }
     }
 
     fun heading(letter: String): View = LetterHeadingText.view(context).apply {
@@ -103,6 +108,16 @@ internal class PreviewLetters private constructor(
                 ?: groups.maxByOrNull { it.second.items.size }
             val count = if (lined == null) columns else columns * 2
             return listOfNotNull(shown).map { (letter, under) -> letter to under.cut(count) }
+        }
+
+        // As many letters, all their apps, as it takes to fill so many rows.
+        fun <T> filling(
+            groups: List<Pair<String, Arranged<T>>>, rows: Int, columns: Int
+        ): List<Pair<String, Arranged<T>>> {
+            var left = rows
+            return groups.takeWhile { (_, under) ->
+                (left > 0).also { left -= (under.items.size + columns - 1) / columns }
+            }
         }
 
         // Its apps before the line and after it, or all of them with no line.

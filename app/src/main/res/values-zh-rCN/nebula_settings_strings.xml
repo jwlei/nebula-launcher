@@ -40,6 +40,7 @@
     <string name="preview_at_normal">以正常速度预览。点按可切换为你的速度。</string>
     <string name="needs_bar_off_dock_bottom">搜索栏位于底部时不可用，可在“主屏幕搜索栏”页面中更改</string>
     <string name="needs_bar_by_dock">需要将搜索栏放在 Dock 栏上方或下方，可在“主屏幕搜索栏”页面中更改</string>
+    <string name="needs_bar_to_order">需要开启搜索栏且不使用自由放置，可在“主屏幕搜索栏”页面中更改</string>
     <string name="backdrop_warning_title">模糊效果无法显示你的壁纸</string>
     <string name="backdrop_warning_service">模糊效果需要你的壁纸图片。请开启 Nebula 的无障碍服务来截取，之后可以再将其关闭。点按可查看方法。</string>
     <string name="backdrop_warning_missing">还没有壁纸图片。点按即可截取。</string>
@@ -935,6 +936,7 @@
     <string name="drawer_room_below_tabs">标签栏下方的边距</string>
     <string name="drawer_bar_order">栏的顺序</string>
     <string name="drawer_bar_order_note">Dock 栏始终位于应用下方。</string>
+    <string name="home_order_note">Dock 栏始终位于网格下方。</string>
     <string name="drag_actions">拖动时显示操作</string>
     <string name="drop_overlap">项目重叠</string>
     <string name="drop_overlap_none">不允许</string>
@@ -1501,7 +1503,7 @@
     <string name="whats_new_keywords">更新日志, 版本说明</string>
     <string name="report_issue_keywords">bug, 错误, 反馈, 联系, 问题</string>
     <string name="redraw_icons_keywords">刷新图标, 图标损坏, 图标错误</string>
-    <string name="home_room_keywords">图标间距, 图标间隔, 屏幕边缘, icon spacing</string>
+    <string name="home_room_keywords">屏幕边缘</string>
     <string name="search_bar_place_keywords">位置, 顶部, 底部, 上方, 下方, 移动搜索栏, position</string>
     <string name="lock_layout_keywords">防止图标移动, 固定图标, 图标不动, 重新排列, 冻结, stop icons moving</string>
     <string name="drawer_sort_keywords">最常用, 应用顺序, 应用排序, most used</string>

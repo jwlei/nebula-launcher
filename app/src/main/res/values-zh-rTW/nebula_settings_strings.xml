@@ -40,6 +40,7 @@
     <string name="preview_at_normal">以正常速度預覽。輕觸即可切換為你的速度。</string>
     <string name="needs_bar_off_dock_bottom">搜尋列位於底部時無法使用，請見「主畫面搜尋列」頁面</string>
     <string name="needs_bar_by_dock">需要將搜尋列放在 Dock 上方或下方，請見「主畫面搜尋列」頁面</string>
+    <string name="needs_bar_to_order">需要開啟搜尋列且不使用自由放置，請見「主畫面搜尋列」頁面</string>
     <string name="backdrop_warning_title">模糊效果無法顯示你的桌布</string>
     <string name="backdrop_warning_service">模糊效果需要你的桌布圖片。請開啟 Nebula 的無障礙服務來擷取，之後可以再關閉。輕觸即可查看做法。</string>
     <string name="backdrop_warning_missing">還沒有你的桌布圖片。輕觸即可擷取。</string>
@@ -934,6 +935,7 @@
     <string name="drawer_room_below_tabs">分頁列下方的空間</string>
     <string name="drawer_bar_order">列的順序</string>
     <string name="drawer_bar_order_note">Dock 一律位於應用程式下方。</string>
+    <string name="home_order_note">Dock 一律位於網格下方。</string>
     <string name="drag_actions">拖曳時顯示操作</string>
     <string name="drop_overlap">項目重疊</string>
     <string name="drop_overlap_none">不允許</string>
@@ -1500,7 +1502,7 @@
     <string name="whats_new_keywords">變更記錄, 更新日誌, 版本資訊</string>
     <string name="report_issue_keywords">錯誤, 意見回饋, 聯絡, 問題, bug</string>
     <string name="redraw_icons_keywords">重新整理圖示, 圖示損壞, 圖示錯誤</string>
-    <string name="home_room_keywords">圖示間距, 圖示之間的空間, 螢幕邊緣</string>
+    <string name="home_room_keywords">螢幕邊緣</string>
     <string name="search_bar_place_keywords">位置, 頂端, 底部, 移動搜尋列</string>
     <string name="lock_layout_keywords">防止圖示移動, 固定圖示, 重新排列, 凍結</string>
     <string name="drawer_sort_keywords">最常使用, 應用程式順序, 應用程式排序</string>

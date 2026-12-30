@@ -81,7 +81,7 @@ class EverydayPhrasesTest {
         "move search bar" to R.string.search_bar_place,
         "search bar closer to the dock" to R.string.home_room_between,
         "distance from dock" to R.string.home_room_between,
-        "distance from top" to R.string.search_bar_top_gap,
+        "distance from top" to R.string.home_room_above_bar,
         "wider search bar" to R.string.bar_width,
         "narrower search bar" to R.string.bar_width,
         "dock width" to R.string.bar_width,

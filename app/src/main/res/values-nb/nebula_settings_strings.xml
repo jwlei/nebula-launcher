@@ -48,6 +48,7 @@
     <string name="preview_at_normal">Forhåndsvisning med normal hastighet. Trykk for din hastighet.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er nederst, under Søkefelt på startskjermen</string>
     <string name="needs_bar_by_dock">Krever søkefeltet over eller under dokken, under Søkefelt på startskjermen</string>
+    <string name="needs_bar_to_order">Krever at søkefeltet er på og ikke fritt plassert, under Søkefelt på startskjermen</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Uskarphet trenger et bilde av bakgrunnen din. Slå på tilgjengelighetstjenesten til Nebula for å ta det. Du kan slå den av igjen etterpå. Trykk for å se hvordan.</string>
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>
@@ -966,6 +967,7 @@
     <string name="drawer_room_below_tabs">Avstand under fanelinjen</string>
     <string name="drawer_bar_order">Rekkefølge på linjene</string>
     <string name="drawer_bar_order_note">Dokken er alltid under appene.</string>
+    <string name="home_order_note">Dokken er alltid under rutenettet.</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">La elementer overlappe</string>
     <string name="drop_overlap_none">Aldri</string>
@@ -1586,7 +1588,7 @@
     <string name="whats_new_keywords">endringslogg, versjonsmerknader</string>
     <string name="report_issue_keywords">feil, tilbakemelding, kontakt</string>
     <string name="redraw_icons_keywords">oppdater ikoner, ødelagte ikoner, feil ikoner</string>
-    <string name="home_room_keywords">ikonavstand, avstand mellom ikoner, marg, skjermkant</string>
+    <string name="home_room_keywords">marg, skjermkant</string>
     <string name="search_bar_place_keywords">posisjon, plass, øverst, nederst, oppe, nede, flytt søkefeltet</string>
     <string name="lock_layout_keywords">hindre at ikoner flyttes, hold ikoner på plass, flytte ikoner, omorganisere, fryse</string>
     <string name="drawer_sort_keywords">mest brukt, rekkefølge på apper, sortere apper</string>

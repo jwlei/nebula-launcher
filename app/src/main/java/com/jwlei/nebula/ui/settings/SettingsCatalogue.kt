@@ -568,6 +568,7 @@ object SettingsCatalogue {
         val tabBar = TabBarPage(context, viewModel, actions, rows, tabRows)
         val drawerRoom = DrawerRoomRows(context, viewModel, tabRows::showsBar)
         val barOrder = DrawerBarOrderRow(context, viewModel).row
+        val homeOrder = HomeBarOrderRow(context, viewModel).row
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
@@ -623,6 +624,9 @@ object SettingsCatalogue {
                 subPages.desktopBar(),
                 subPages.widgets(widgetsPage::summary),
                 SettingItem.Header(R.string.group_layout),
+                // Nebula: what stands where down the screen, and how far apart (I1).
+                homeOrder
+            ) + HomeRoomRows(context, viewModel).fold(searchBars.topGap, homeChrome.all) + listOf(
                 SettingItem.Row(
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.home.gridCols, it.home.gridRows) },
@@ -641,9 +645,6 @@ object SettingsCatalogue {
                         )
                     }
                 ),
-                // Nebula (I1): the page's room, folded; its summary as every
-                // the dock's ("Side 0 · Top 12 · Bottom 12").
-            ) + HomeRoomRows(context, viewModel).fold(homeChrome.all) + listOf(
                 // Nebula: which home screen it is, while Labs has the styles on.
                 LauncherStyleMenu(context, viewModel, actions).picker(),
                 SettingItem.Header(R.string.group_icons_labels),
@@ -1007,8 +1008,11 @@ object SettingsCatalogue {
                 ).searchableBy(R.string.drawer_bg_dim_keywords),
                 DrawerCornersRow.row(viewModel),
                 // Nebula: after its look, what it is (P1), its icons and labels, its
-                // order, what scrolls it or its pages, and how it opens.
+                // order, what scrolls it or its pages, and how it opens. First
+                // what stands where down the screen, and how far apart.
                 SettingItem.Header(R.string.group_layout),
+                barOrder
+            ) + drawerRoom.fold(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
                     { it.drawer.drawerStyle }, { EnumLabels.of(it) }
@@ -1078,7 +1082,7 @@ object SettingsCatalogue {
                     subtitle = R.string.smart_folders_about,
                     onOpen = actions.showSmartGroups
                 ).resettable(RowReset.of({ it.drawer.smartFolders }) { viewModel.setSmartFolders(it) })
-            ) + barOrder + drawerRoom.fold(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
+            ) + listOf(
                 SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
@@ -1390,9 +1394,9 @@ object SettingsCatalogue {
                 HomeBarNotes.noPlace(context),
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID)
             ) + listOf(
-                searchBars.topGap.shownFor(LauncherMode.GRID).nested(),
-                // Nebula: its distance from the dock and from the navigation
+                // Nebula: its distances from the top, the dock and the navigation
                 // bar, where they are set: on the Home screen page.
+                seeAlso.row(searchBars.topGap, R.string.settings_section_home).nested(),
                 seeAlso.row(homeChrome.between, R.string.settings_section_home).nested(),
                 seeAlso.row(homeChrome.belowBar, R.string.settings_section_home).nested()
             ) + listOf(

@@ -15,7 +15,6 @@ import com.jwlei.nebula.ui.settings.SearchBarRooms
 import com.jwlei.nebula.ui.withShown
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // What the search bar's page shows by its bar, and which distance it offers.
@@ -108,13 +107,11 @@ class BarStageTest {
 
     @Test
     fun aDistanceShowsOnlyAtItsPlace() {
-        for (row in listOf(SearchBarPlacement.DOCK_ABOVE, SearchBarPlacement.TOP)) {
-            for (place in SearchBarPlacement.OFFERED) {
-                val by = SearchBarRooms.gapHidden(prefs(place), row)?.setting
-                assertEquals(if (place == row) null else R.string.search_bar_place, by)
-            }
-            assertEquals(R.string.search_bar_show, SearchBarRooms.gapHidden(prefs(row, shown = false), row)?.setting)
+        for (place in SearchBarPlacement.OFFERED) {
+            val by = SearchBarRooms.topHidden(prefs(place))?.setting
+            assertEquals(if (place == SearchBarPlacement.TOP) null else R.string.search_bar_place, by)
         }
-        assertNull(SearchBarRooms.gapHidden(prefs(SearchBarPlacement.TOP), SearchBarPlacement.TOP))
+        val off = prefs(SearchBarPlacement.TOP, shown = false)
+        assertEquals(R.string.search_bar_show, SearchBarRooms.topHidden(off)?.setting)
     }
 }

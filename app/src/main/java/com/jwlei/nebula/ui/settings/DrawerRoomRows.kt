@@ -30,15 +30,7 @@ internal class DrawerRoomRows(
 
     fun fold(aboveBar: SettingItem, belowBar: SettingItem): List<SettingItem> = SettingsFold.of(
         R.string.home_spacing,
-        summary = {
-            val room = DrawerAppsRoom.of(it, tabs(it))
-            SettingsFold.named(
-                context,
-                R.string.spacing_side to it.drawer.drawerPaddingH,
-                R.string.tab_bar_top to room.over,
-                R.string.tab_bar_bottom to room.under
-            )
-        },
+        summary = { null },
         // As they stand down the drawer now (DrawerStack).
         rows = listOf(
             sides,

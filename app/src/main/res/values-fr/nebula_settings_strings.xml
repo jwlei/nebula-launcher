@@ -42,6 +42,7 @@
     <string name="preview_at_normal">Aperçu à la vitesse normale. Appuyez pour votre vitesse.</string>
     <string name="needs_bar_off_dock_bottom">Pas quand la barre de recherche est en bas, sur la page Barre de recherche de l’écran d’accueil</string>
     <string name="needs_bar_by_dock">Nécessite la barre de recherche au-dessus ou en dessous du dock, sur la page Barre de recherche de l’écran d’accueil</string>
+    <string name="needs_bar_to_order">Nécessite la barre de recherche activée et non placée librement, sur la page Barre de recherche de l’écran d’accueil</string>
     <string name="backdrop_warning_title">Le flou ne peut pas afficher votre fond d’écran</string>
     <string name="backdrop_warning_service">Le flou a besoin d’une image de votre fond d’écran. Activez le service d’accessibilité de Nebula pour la prendre. Vous pourrez ensuite le désactiver. Appuyez pour voir comment.</string>
     <string name="backdrop_warning_missing">Il n’y a pas encore d’image de votre fond d’écran. Appuyez pour la prendre.</string>
@@ -953,6 +954,7 @@
     <string name="drawer_room_below_tabs">Espace sous les onglets</string>
     <string name="drawer_bar_order">Ordre des barres</string>
     <string name="drawer_bar_order_note">Le dock reste toujours sous les applis.</string>
+    <string name="home_order_note">Le dock reste toujours sous la grille.</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
     <string name="drop_overlap">Superposer les éléments</string>
     <string name="drop_overlap_none">Jamais</string>
@@ -1535,7 +1537,7 @@
     <string name="whats_new_keywords">journal des modifications, notes de version, changelog</string>
     <string name="report_issue_keywords">bug, avis, commentaires, contact, problème</string>
     <string name="redraw_icons_keywords">actualiser les icônes, icônes cassées, mauvaises icônes</string>
-    <string name="home_room_keywords">espacement des icônes, espace entre les icônes, bord de l\'écran, icon spacing</string>
+    <string name="home_room_keywords">bord de l\'écran</string>
     <string name="search_bar_place_keywords">position, emplacement, haut, bas, déplacer la barre de recherche</string>
     <string name="lock_layout_keywords">empêcher les icônes de bouger, garder les icônes en place, bloquer les icônes, réorganiser, figer, stop icons moving</string>
     <string name="drawer_sort_keywords">les plus utilisées, ordre des applis, ordre des applications, most used</string>

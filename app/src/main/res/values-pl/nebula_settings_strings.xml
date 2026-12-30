@@ -43,6 +43,7 @@
     <string name="preview_at_normal">Podgląd z normalną szybkością. Dotknij, aby zobaczyć swoją.</string>
     <string name="needs_bar_off_dock_bottom">Nie działa, gdy pasek wyszukiwania jest na dole (strona „Pasek wyszukiwania na pulpicie”)</string>
     <string name="needs_bar_by_dock">Wymaga paska wyszukiwania nad dockiem lub pod nim (strona „Pasek wyszukiwania na pulpicie”)</string>
+    <string name="needs_bar_to_order">Wymaga włączonego paska wyszukiwania, który nie jest umieszczony dowolnie (strona „Pasek wyszukiwania na pulpicie”)</string>
     <string name="backdrop_warning_title">Rozmycie nie może pokazać Twojej tapety</string>
     <string name="backdrop_warning_service">Rozmycie potrzebuje zdjęcia Twojej tapety. Włącz usługę ułatwień dostępu Nebula, aby je zrobić. Potem możesz ją znowu wyłączyć. Dotknij, aby zobaczyć, jak to zrobić.</string>
     <string name="backdrop_warning_missing">Nie ma jeszcze zdjęcia Twojej tapety. Dotknij, aby je zrobić.</string>
@@ -962,6 +963,7 @@
     <string name="drawer_room_below_tabs">Odstęp pod paskiem zakładek</string>
     <string name="drawer_bar_order">Kolejność pasków</string>
     <string name="drawer_bar_order_note">Dock zawsze pozostaje pod aplikacjami.</string>
+    <string name="home_order_note">Dock zawsze pozostaje pod siatką.</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
     <string name="drop_overlap">Nakładanie elementów</string>
     <string name="drop_overlap_none">Nigdy</string>
@@ -1552,7 +1554,7 @@
     <string name="whats_new_keywords">lista zmian, changelog, informacje o wersji</string>
     <string name="report_issue_keywords">błąd, opinia, kontakt, problem</string>
     <string name="redraw_icons_keywords">odśwież ikony, zepsute ikony, złe ikony</string>
-    <string name="home_room_keywords">odstępy ikon, odstępy między ikonami, krawędź ekranu, icon spacing</string>
+    <string name="home_room_keywords">krawędź ekranu</string>
     <string name="search_bar_place_keywords">pozycja, położenie, miejsce, góra, dół, na górze, na dole, przenieś pasek wyszukiwania, position</string>
     <string name="lock_layout_keywords">blokada przesuwania ikon, zatrzymaj ikony na miejscu, nie przesuwaj ikon, przestawianie, zamroź, stop icons moving</string>
     <string name="drawer_sort_keywords">najczęściej używane, kolejność aplikacji, most used</string>

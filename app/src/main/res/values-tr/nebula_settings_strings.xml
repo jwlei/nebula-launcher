@@ -41,6 +41,7 @@
     <string name="preview_at_normal">Önizleme normal hızda. Sizin hızınız için dokunun.</string>
     <string name="needs_bar_off_dock_bottom">Ana ekran arama çubuğu sayfasında arama çubuğu alttayken kullanılamaz</string>
     <string name="needs_bar_by_dock">Ana ekran arama çubuğu sayfasında arama çubuğunun Dock\'un üstünde veya altında olması gerekir</string>
+    <string name="needs_bar_to_order">Masaüstü arama çubuğu sayfasında arama çubuğunun açık olması ve serbest yerleştirilmemiş olması gerekir</string>
     <string name="backdrop_warning_title">Bulanıklık duvar kağıdınızı gösteremiyor</string>
     <string name="backdrop_warning_service">Bulanıklık için duvar kağıdınızın bir resmi gerekir. Resmi almak için Nebula\'nın erişilebilirlik hizmetini açın. Sonra yeniden kapatabilirsiniz. Nasıl yapılacağını görmek için dokunun.</string>
     <string name="backdrop_warning_missing">Duvar kağıdınızın henüz resmi yok. Almak için dokunun.</string>
@@ -944,6 +945,7 @@
     <string name="drawer_room_below_tabs">Sekme çubuğunun altındaki boşluk</string>
     <string name="drawer_bar_order">Çubukların sırası</string>
     <string name="drawer_bar_order_note">Dock her zaman uygulamaların altında kalır.</string>
+    <string name="home_order_note">Dock her zaman ızgaranın altında kalır.</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
     <string name="drop_overlap">Öğelerin üst üste binmesi</string>
     <string name="drop_overlap_none">Hiçbir zaman</string>
@@ -1518,7 +1520,7 @@
     <string name="whats_new_keywords">değişiklik günlüğü, sürüm notları</string>
     <string name="report_issue_keywords">hata, geri bildirim, iletişim, sorun</string>
     <string name="redraw_icons_keywords">simgeleri yenile, bozuk simgeler, yanlış simgeler</string>
-    <string name="home_room_keywords">simge aralığı, simgeler arası boşluk, ekran kenarı, icon spacing</string>
+    <string name="home_room_keywords">ekran kenarı</string>
     <string name="search_bar_place_keywords">konum, yer, üst, alt, üstte, altta, arama çubuğunu taşı, position</string>
     <string name="lock_layout_keywords">simgelerin taşınmasını engelle, simgeleri yerinde tut, simgeleri sabitle, yeniden düzenle, dondur, stop icons moving</string>
     <string name="drawer_sort_keywords">en çok kullanılan, uygulama sırası, uygulamaların sırası, most used</string>

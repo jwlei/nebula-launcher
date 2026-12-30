@@ -142,9 +142,11 @@ internal object SearchModel {
         link(R.string.desktop_search_bar),
         link(R.string.widgets_page),
         label(R.string.group_layout),
-        row(R.string.desktop_grid).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.icons_between_cells),
+        row(R.string.drawer_bar_order).searchableBy(R.string.search_bar_place),
         row(R.string.home_spacing),
         row(R.string.home_room_sides).nested(),
+        row(R.string.home_room_above_bar)
+            .searchableBy(R.string.search_bar_top_gap).hiddenWhen { SearchBarRooms.topHidden(it) }.nested(),
         row(R.string.home_room_top).nested(),
         row(R.string.home_room_bottom).nested(),
         // Down the screen from there (HomeChromeRows), each hidden but where it acts.
@@ -154,6 +156,7 @@ internal object SearchModel {
             .hiddenWhen { HomeChromeRows.dockNotLowest(it) }.nested(),
         row(R.string.home_room_below_bar).searchableBy(R.string.search_bar_gap_keywords)
             .hiddenWhen { HomeChromeRows.barNotLowest(it) }.nested(),
+        row(R.string.desktop_grid).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.icons_between_cells),
         link(R.string.launcher_style),
         label(R.string.group_icons_labels),
         link(R.string.settings_section_icons),
@@ -268,6 +271,18 @@ internal object SearchModel {
         toggle(R.string.drawer_screen_corners, R.string.drawer_screen_corners_summary)
             .searchableBy(R.string.drawer_screen_corners_keywords),
         label(R.string.group_layout),
+        row(R.string.drawer_bar_order).searchableBy(R.string.search_bar_place).searchableBy(R.string.drawer_tab_bar),
+        row(R.string.home_spacing),
+        row(R.string.home_room_sides).searchableBy(R.string.drawer_padding_h).nested(),
+        drawerGap(R.string.home_room_above_bar, DrawerBarPlacement.TOP, R.string.search_bar_top_gap),
+        tabGap(R.string.drawer_room_above_tabs, atBottom = false),
+        row(R.string.drawer_room_top).searchableBy(R.string.drawer_padding_v).nested(),
+        row(R.string.drawer_room_bottom).searchableBy(R.string.drawer_padding_v).nested(),
+        row(R.string.home_room_below_dock).searchableBy(R.string.drawer_bar_gap_keywords).hiddenWhen {
+            needsOn(R.string.drawer_dock_show, !DrawerExtras.of(it).dock.enabled, R.string.drawer_dock)
+        }.nested(),
+        tabGap(R.string.drawer_room_below_tabs, atBottom = true),
+        drawerGap(R.string.home_room_below_bar, DrawerBarPlacement.BOTTOM, R.string.was_search_bar_bottom_gap),
         row(R.string.drawer_style),
         row(R.string.drawer_grid).findsInside(
             R.string.grid_rows, R.string.grid_cols, R.string.grid_portrait, R.string.grid_landscape
@@ -285,18 +300,6 @@ internal object SearchModel {
             .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_row_excluded).searchableBy(R.string.drawer_favorites_row).nested(),
         toggle(R.string.smart_folders, R.string.smart_folders_about),
-        row(R.string.drawer_bar_order).searchableBy(R.string.search_bar_place).searchableBy(R.string.drawer_tab_bar),
-        row(R.string.home_spacing),
-        row(R.string.home_room_sides).searchableBy(R.string.drawer_padding_h).nested(),
-        drawerGap(R.string.home_room_above_bar, DrawerBarPlacement.TOP, R.string.search_bar_top_gap),
-        tabGap(R.string.drawer_room_above_tabs, atBottom = false),
-        row(R.string.drawer_room_top).searchableBy(R.string.drawer_padding_v).nested(),
-        row(R.string.drawer_room_bottom).searchableBy(R.string.drawer_padding_v).nested(),
-        row(R.string.home_room_below_dock).searchableBy(R.string.drawer_bar_gap_keywords).hiddenWhen {
-            needsOn(R.string.drawer_dock_show, !DrawerExtras.of(it).dock.enabled, R.string.drawer_dock)
-        }.nested(),
-        tabGap(R.string.drawer_room_below_tabs, atBottom = true),
-        drawerGap(R.string.home_room_below_bar, DrawerBarPlacement.BOTTOM, R.string.was_search_bar_bottom_gap),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
         row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawer.drawerMatchDesktop }.nested(),
@@ -390,7 +393,7 @@ internal object SearchModel {
     // The home screen's and the drawer's: the same rows, each on its page.
     private fun searchBar(surface: SurfaceId, hint: Int): List<SettingItem> = listOf(
         toggle(R.string.search_bar_show)
-    ) + place(surface) + gaps(surface) + listOf(
+    ) + place(surface) + listOf(
         label(R.string.group_bar_contents),
         toggle(hint).waitsOn(R.string.search_bar_show) { false },
         toggle(R.string.search_bar_chip_voice).waitsOn(R.string.search_bar_show) { false },
@@ -406,15 +409,6 @@ internal object SearchModel {
     private fun place(surface: SurfaceId): List<SettingItem> =
         if (surface != SurfaceId.SEARCH_BAR) emptyList()
         else listOf(row(R.string.search_bar_place).waitsOn(R.string.search_bar_show) { false })
-
-    // Each bar's own (SearchBarRooms), each hidden but at its place.
-    private fun gaps(surface: SurfaceId): List<SettingItem> =
-        if (surface != SurfaceId.SEARCH_BAR) emptyList() else listOf(
-            R.string.search_bar_top_gap to SearchBarPlacement.TOP
-        ).map { (title, place) ->
-            row(title).searchableBy(R.string.search_bar_gap_keywords)
-                .hiddenWhen { SearchBarRooms.gapHidden(it, place) }.nested()
-        }
 
     // In the App drawer page's Spacing, each hidden but at the bar's place.
     private fun drawerGap(title: Int, place: DrawerBarPlacement, was: Int): SettingItem =

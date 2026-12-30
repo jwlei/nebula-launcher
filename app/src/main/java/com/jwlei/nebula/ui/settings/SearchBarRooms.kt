@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.DrawerBarPlacement
 import com.jwlei.nebula.ui.DrawerBarRoom
@@ -12,7 +13,6 @@ import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.SearchBarGap
 import com.jwlei.nebula.ui.SearchBarHeight
 import com.jwlei.nebula.ui.SearchBarPlacement
-import com.jwlei.nebula.ui.isShown
 import com.jwlei.nebula.ui.place
 
 // Nebula: what the search bars have of their own on the template
@@ -32,18 +32,19 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
     )
 
-    // Its distance from the top (SearchBarGap), while it is placed there. Its
-    // distances from the dock and from the navigation bar are on the Home
-    // screen page, with the rest of what stands down that screen
-    // (HomeChromeRows).
+    // Its distance from the top (SearchBarGap), while it is placed there: on
+    // the Home screen page, as those from the dock and the navigation bar are
+    // (HomeChromeRows). The bar's page leads to all three.
     val topGap: SettingItem = SettingItem.Slider(
-        R.string.search_bar_top_gap, min = 0, max = SearchBarGap.MAX_DP,
+        R.string.home_room_above_bar, min = 0, max = SearchBarGap.MAX_DP,
         get = { SearchBarGap.top(SearchBarPrefs.desktopBar(it)) },
         set = { v -> rows.editDesktopBar { SearchBarGap.withTop(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } },
         measure = Measure.BAR_TOP
-    ).hiddenWhen { gapHidden(it, SearchBarPlacement.TOP) }.searchableBy(R.string.search_bar_gap_keywords)
+    ).hiddenWhen { topHidden(it) }
+        .shownFor(LauncherMode.GRID)
+        .searchableBy(R.string.search_bar_top_gap)
 
     // How tall each bar is drawn (SearchBarHeight).
     val homeHeight: SettingItem = height(
@@ -109,12 +110,9 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
     )
 
     internal companion object {
-        // What hides the row of a gap the bar has only at place.
-        fun gapHidden(prefs: LauncherPrefs, place: SearchBarPlacement): SettingItem.HiddenBy? {
-            val bar = SearchBarPrefs.desktopBar(prefs)
-            return needsOn(R.string.search_bar_show, !bar.isShown)
-                ?: dependsOn(R.string.search_bar_place, bar.place != place)
-        }
+        // What hides the home bar's distance from the top.
+        fun topHidden(prefs: LauncherPrefs): SettingItem.HiddenBy? = HomeChromeRows.barOff(prefs)
+            ?: HomeChromeRows.barElsewhere(SearchBarPrefs.desktopBar(prefs).place != SearchBarPlacement.TOP)
 
         // On the App drawer page: the bar's switch is on its own.
         fun drawerGapHidden(prefs: LauncherPrefs, place: DrawerBarPlacement): SettingItem.HiddenBy? =
