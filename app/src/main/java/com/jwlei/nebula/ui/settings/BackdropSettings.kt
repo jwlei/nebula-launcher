@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.ui.backdrop.BackdropAge
 import com.jwlei.nebula.ui.backdrop.CaptureMethod
+import com.jwlei.nebula.ui.backdrop.PictureAge.Fault
 import kotlin.math.roundToInt
 
 // Nebula: what a surface's blur (ui/backdrop) shows with it, set in its
@@ -24,9 +25,9 @@ object BackdropSettings {
     fun warning(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Int? {
         return when {
             !Backdrop.supported() || !blurs(prefs) -> null
-            taken(context) -> null
+            fault(context, prefs) == null -> null
             needsService(context, prefs) -> R.string.backdrop_warning_service
-            BackdropAge.missing(context) -> R.string.backdrop_warning_missing
+            fault(context, prefs) == Fault.MISSING -> R.string.backdrop_warning_missing
             else -> R.string.backdrop_warning_outdated
         }
     }
@@ -36,7 +37,8 @@ object BackdropSettings {
             .any { com.jwlei.nebula.ui.backdrop.BackdropStrength.picture(prefs, it) > 0 } ||
             com.jwlei.nebula.widget.BlurPanels.anyBlur
 
-    private fun taken(context: Context): Boolean = !BackdropAge.missing(context) && !BackdropAge.outdated(context)
+    private fun fault(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Fault? =
+        BackdropAge.of(context).fault(CaptureMethod.of(context, prefs))
 
     private fun needsService(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Boolean =
         CaptureMethod.of(context, prefs) == CaptureMethod.SERVICE && !NebulaAccessibilityService.isEnabled(context)
@@ -47,14 +49,14 @@ object BackdropSettings {
         R.string.backdrop_capture,
         subtitle = { context.getString(captureState(context, it)) },
         onClick = capture,
-        look = SettingItem.RowLook(end = 0, positive = { taken(context) })
+        look = SettingItem.RowLook(end = 0, positive = { fault(context, it) == null })
     )
 
     @StringRes
     private fun captureState(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Int = when {
-        taken(context) -> R.string.backdrop_capture_taken
+        fault(context, prefs) == null -> R.string.backdrop_capture_taken
         needsService(context, prefs) -> R.string.backdrop_capture_needs_service
-        BackdropAge.missing(context) -> R.string.backdrop_capture_missing
+        fault(context, prefs) == Fault.MISSING -> R.string.backdrop_capture_missing
         else -> R.string.backdrop_capture_outdated
     }
 

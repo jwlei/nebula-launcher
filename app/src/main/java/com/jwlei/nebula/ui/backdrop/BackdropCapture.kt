@@ -219,7 +219,7 @@ class BackdropCapture(
         // The picture's age is read off the one kept on disk: that is read
         // first, off the main thread, and this is asked again once it is.
         return forced ||
-            (auto && Backdrop.pictureRead(activity) { soon(0) } && BackdropAge.due(activity, changed))
+            (auto && Backdrop.pictureRead(activity) { soon(0) } && BackdropAge.due(activity, changed, method))
     }
 
     // Null while there is nothing to take one with: the service is off, or

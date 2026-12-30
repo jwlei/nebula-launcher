@@ -1013,7 +1013,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val context = binding.root.context
             binding.settingSubtitle.setTextColor(
                 context.getColor(
-                    if (item.look.positive?.invoke() == true) R.color.settingsOk else R.color.settingsTextSecondary
+                    if (item.look.positive?.invoke(prefs) == true) R.color.settingsOk else R.color.settingsTextSecondary
                 )
             )
             binding.groupRowSwatch.visibility = if (swatch != null && trailing) View.VISIBLE else View.GONE

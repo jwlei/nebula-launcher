@@ -297,7 +297,7 @@ sealed class SettingItem {
         // (opens something), another (Copy), or 0 for none.
         @DrawableRes val end: Int = com.jwlei.nebula.R.drawable.ic_settings_chevron,
         val warn: Boolean = false,
-        val positive: (() -> Boolean)? = null,
+        val positive: ((LauncherPrefs) -> Boolean)? = null,
         val role: RowRole = RowRole.PLAIN
     ) {
         val tappable: Boolean get() = role == RowRole.PLAIN || role == RowRole.FOLD

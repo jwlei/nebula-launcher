@@ -14,7 +14,7 @@ import android.widget.Space
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.jwlei.nebula.R
-import com.jwlei.nebula.ui.backdrop.BackdropAge
+import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.databinding.SheetSampleCarouselBinding
 import com.jwlei.nebula.databinding.SheetSamplesBinding
 import com.jwlei.nebula.ui.AppTraySheet
@@ -137,9 +137,9 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
     // (Nebula) the phone is too old for Nebula to blur at all, which the
     // note then says in place of pointing at a service that would not help.
     private fun blurNote(note: TextView) {
-        val can = com.jwlei.nebula.ui.backdrop.Backdrop.supported()
+        val can = Backdrop.supported()
         if (!can) note.setText(R.string.presets_no_blur_note)
-        note.isVisible = !can || BackdropAge.missing(context)
+        note.isVisible = !can || Backdrop.saved(context) == null
     }
 
     private fun showPick(button: View, tiles: List<Pair<Sample, View>>, pick: SamplePick) {

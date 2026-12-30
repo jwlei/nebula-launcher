@@ -12,11 +12,14 @@ import androidx.annotation.RequiresApi
 // before showing it (PreviewWallpaper).
 object BackdropAge {
 
-    // True when there is no capture for the screen as it is now: none yet,
-    // or one taken at another size (turned sideways, another display).
-    fun missing(context: Context): Boolean {
-        val saved = Backdrop.saved(context) ?: return true
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !covers(saved, screen(context))
+    internal fun of(context: Context): PictureAge {
+        val saved = Backdrop.saved(context) ?: return PictureAge(taken = false)
+        return PictureAge(
+            taken = true,
+            fits = Build.VERSION.SDK_INT < Build.VERSION_CODES.R || covers(saved, screen(context)),
+            earlier = outdated(context),
+            oldFill = saved.barFill != BackdropStore.BAR_FILL
+        )
     }
 
     // True when the capture is of an earlier wallpaper: set since, even
@@ -44,15 +47,12 @@ object BackdropAge {
     fun sameWallpaper(taken: Int, now: Int): Boolean =
         taken == BackdropStore.NO_ID || now == BackdropStore.NO_ID || taken == now
 
-    private fun oldFill(context: Context): Boolean =
-        Backdrop.saved(context)?.barFill != BackdropStore.BAR_FILL
-
     // Whether the home screen should take a picture by itself: blur is on
     // and there is none for this screen, or one with its bars painted over
     // the earlier way (BarFill), or it is of an earlier wallpaper
     // (changed: since the home screen came up) and the new-wallpaper
     // notification can't ask instead.
-    fun due(context: Context, changed: Boolean): Boolean =
+    fun due(context: Context, changed: Boolean, method: () -> CaptureMethod): Boolean =
         Backdrop.wanted() &&
-            (missing(context) || oldFill(context) || ((changed || outdated(context)) && !WallpaperNotice.post(context)))
+            (of(context).unfit(method()) || ((changed || outdated(context)) && !WallpaperNotice.post(context)))
 }
