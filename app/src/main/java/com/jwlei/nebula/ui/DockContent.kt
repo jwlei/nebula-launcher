@@ -41,7 +41,17 @@ internal object DockContent {
 
     // The home dock's rows that always show, on a screen as wide as this one
     // upright.
-    fun homePx(context: Context, prefs: LauncherPrefs): Int {
+    fun homePx(context: Context, prefs: LauncherPrefs): Int = home(context, prefs).height
+
+    // Its icons' size, one row's height and the gap between two, in px.
+    class Home(val icon: Int, val row: Int, val gap: Int, val rows: Int) {
+        val height: Int get() = rows * row + (rows - 1) * gap
+
+        // How far down a row starts; row 0 is the bottom one (DockRows).
+        fun top(at: Int): Int = (rows - 1 - at) * (row + gap)
+    }
+
+    fun home(context: Context, prefs: LauncherPrefs): Home {
         val density = context.resources.displayMetrics.density
         val screen = BarWidth.screenDp(context)
         val frame = DockFrame.of(prefs, density, edgeToEdge = false, behindNav = false, screen)
@@ -58,8 +68,7 @@ internal object DockContent {
         }
         val icon = IconFitRoom.dockBoxPx(box, slot)
         val row = columnPx(context, prefs, icon, slot) + 2 * context.dp(SLOT_PADDING_V_DP)
-        val rows = DockRows.shown(prefs)
-        return rows * row + (rows - 1) * context.dp(DockRowStack.gapDp(prefs))
+        return Home(icon, row, context.dp(DockRowStack.gapDp(prefs)), DockRows.shown(prefs))
     }
 
     // The drawer dock's one row, with the room the row keeps itself.

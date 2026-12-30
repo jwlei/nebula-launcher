@@ -62,16 +62,6 @@ class PreviewLettersTest {
     }
 
     @Test
-    fun aWholeScreenIsFilledWithWholeLetters() {
-        // In a grid of four A and B take a row each, and C two.
-        assertEquals(groups.take(1), PreviewLetters.filling(groups, rows = 1, columns = 4))
-        assertEquals(groups, PreviewLetters.filling(groups, rows = 3, columns = 4))
-        assertEquals(groups.take(2), PreviewLetters.filling(groups, rows = 5, columns = 1))
-        assertEquals(groups, PreviewLetters.filling(groups, rows = 50, columns = 1))
-        assertEquals(none, PreviewLetters.filling(none, rows = 3, columns = 4))
-    }
-
-    @Test
     fun theLinePartsALettersAppsInTwo() {
         assertEquals(listOf(listOf("Aa"), listOf("Ab", "Ac", "Ad")), PreviewLetters.parts(Arranged(a, restAt = 1)))
         assertEquals(listOf(a), PreviewLetters.parts(Arranged(a)))

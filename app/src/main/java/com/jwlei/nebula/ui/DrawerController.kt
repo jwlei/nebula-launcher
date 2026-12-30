@@ -624,6 +624,9 @@ class DrawerController(
     private var peekIndex = -1
     // Nebula: the line under each letter's first rows, in both lists.
     private val restLines = DrawerRestLines()
+
+    // Nebula: what each tab lists.
+    private val tabList = DrawerTabList(viewModel) { hiddenAppsShown }
     // Nebula: the drawer's effect on the list and its neighbour.
     private val tabEffect = TabSwipeEffect()
     // The All tab's list header height (top row, sort strip), as last laid
@@ -3471,22 +3474,7 @@ class DrawerController(
         runLogged("start intent sender") { PendingStarts.start(activity, sender) }
     }
 
-    private fun appsForTab(tab: Any?): List<LaunchableApp> = when (tab) {
-        null -> {
-            // Show hidden apps: every app but the private space's, hidden
-            // ones too.
-            val pool = if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
-            val all = if (workTabActive()) pool.filterNot { it.work } else pool
-            val isolated = viewModel.isolatedTabKeys() - peekedHiddenKeys()
-            if (isolated.isEmpty()) all else all.filterNot { viewModel.hiddenKey(it) in isolated }
-        }
-        // Paused work apps give way to the card that turns them back on.
-        WorkTab -> if (viewModel.workPaused()) emptyList() else viewModel.workApps()
-        PrivateTab -> viewModel.privateApps()
-        NewTab -> viewModel.newApps()
-        is DrawerGroup -> viewModel.appsInGroup(storedTab(tab))
-        else -> viewModel.visibleApps()
-    }
+    private fun appsForTab(tab: Any?): List<LaunchableApp> = tabList.apps(dockKey(tab))
 
     // The same tab by what it shows: a rebuilt bar holds new group objects.
     private fun sameTab(a: Any?, b: Any?): Boolean =
@@ -3543,11 +3531,6 @@ class DrawerController(
 
     private var otherTabsPrefs: Pair<LauncherPrefs, LauncherPrefs>? = null
 
-    // The view model lists apps in All's sort: in the tab's, where it has another.
-    private fun List<LaunchableApp>.inSortOf(prefs: LauncherPrefs): List<LaunchableApp> =
-        if (prefs.drawer.drawerSort == viewModel.state.value.prefs.drawer.drawerSort) this
-        else viewModel.sortedApps(this, prefs.drawer.drawerSort)
-
     // Nebula: another tab picked, whose letters take another room: before its
     // apps are laid out in it.
     private fun fitLetterRoom() {
@@ -3569,43 +3552,14 @@ class DrawerController(
     // What a tab lists: the drawer's list for the tab showing, and the
     // neighbour beside it while a swipe moves the list (bindTabPeek).
     private fun tabContent(tab: Any?, prefs: LauncherPrefs): TabContent {
-        // FOLDER-type groups render on the All (or Personal) list and in the
-        // tabs that hold them (TabFolders); a tab that takes its apps out of
-        // the main list takes its folders too.
-        val shownFolders = when (tab) {
-            null -> viewModel.drawerFoldersFor(null)
-            is DrawerGroup -> viewModel.drawerFoldersFor(storedTab(tab))
-            else -> emptyList()
-        }.filterNot { docked(tab, it) }
-        val folders = shownFolders.mapNotNull { group ->
+        val key = dockKey(tab)
+        val folders = tabList.folders(key).map { group ->
             val members = viewModel.drawerFolderApps(group)
-            // Shown while it has an app, or a folder inside it that has one.
-            if (!viewModel.drawerFolderHasContent(group)) {
-                null
-            } else {
-                AppDrawerAdapter.FolderEntry(
-                    group, buildFolderIcon(group, members, ::onLateIcons.takeUnless { lateRebuild }), members
-                )
-            }
+            AppDrawerAdapter.FolderEntry(
+                group, buildFolderIcon(group, members, ::onLateIcons.takeUnless { lateRebuild }), members
+            )
         }
-        // On the main list a folder's apps leave the flat list and live inside
-        // it, unless it keeps its apps in the main list too - also while a tab
-        // holds the folder. Nebula: in a tab, the apps its folders show are in
-        // them, not beside them as well.
-        val excluded = if (tab == null) {
-            viewModel.drawerFolderGroups()
-                .filter { viewModel.leavesMainList(it) }
-                .flatMapTo(mutableSetOf()) { it.members } - peekedHiddenKeys()
-        } else {
-            folders.flatMapTo(mutableSetOf()) { it.members.map(viewModel::hiddenKey) }
-        }
-        val apps = if (excluded.isEmpty()) {
-            appsForTab(tab)
-        } else {
-            appsForTab(tab).filterNot {
-                "${it.userSerial}/${it.packageName}/${it.className}" in excluded
-            }
-        }
+        val apps = tabList.beside(key, folders.flatMap { it.members }, prefs)
         val emptyState = (tab as? DrawerGroup)?.let { group ->
             val surface = Styles.resolve(binding.root.context, prefs).of(SurfaceId.DRAWER)
             AppDrawerAdapter.EmptyState(
@@ -3616,7 +3570,7 @@ class DrawerController(
                 surface.accent
             ) { onSelectTabApps(storedTab(group)) }
         }
-        return TabContent(apps.inSortOf(prefs), folders, emptyState)
+        return TabContent(apps, folders, emptyState)
     }
 
     // Nebula: a tab's own order, under the Custom sort. A drag's new one
@@ -3863,20 +3817,11 @@ class DrawerController(
         return columnAt(row, dockColumns(), drop.rawX - IntArray(2).also(row::getLocationOnScreen)[0])
     }
 
-    private fun listOrder(prefs: LauncherPrefs): AppDrawerAdapter.Order =
-        when (prefs.drawer.drawerSort) {
-            DrawerSort.ALPHA, DrawerSort.CUSTOM -> AppDrawerAdapter.Order.A_Z
-            DrawerSort.ALPHA_REVERSE -> AppDrawerAdapter.Order.Z_A
-            // Already in order, and no letters to scroll by.
-            DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED,
-            DrawerSort.RECENTLY_USED -> AppDrawerAdapter.Order.UNSORTED
-        }
+    private fun listOrder(prefs: LauncherPrefs) = AppDrawerAdapter.Order.of(prefs.drawer.drawerSort)
 
     // Nebula: how a tab's list goes by its letters, the one showing's and a
     // swiped one's alike.
-    private fun letterList(prefs: LauncherPrefs) = DrawerLetterList(prefs) {
-        (if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()).inSortOf(prefs)
-    }
+    private fun letterList(prefs: LauncherPrefs) = tabList.letters(prefs)
 
     // The top row above the list: All tab only, hidden while a query
     // filters, rebound only when its membership or the icons change.
@@ -3897,12 +3842,6 @@ class DrawerController(
         NewTab -> com.jwlei.nebula.data.NewApps.NEW_TAB
         is DrawerGroup -> tab.id
         else -> null
-    }
-
-    // Whether the dock holds a folder for the tab given, so its list leaves it out.
-    private fun docked(tab: Any?, group: DrawerGroup): Boolean {
-        val dock = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).dock
-        return dock.enabled && dock.holds(dockKey(tab), com.jwlei.nebula.data.DrawerDock.folderKey(group.id))
     }
 
     // The drawer's columns, so the dock's menus know when it is full.
@@ -4320,21 +4259,9 @@ class DrawerController(
 
     // Nebula: as many as its rows hold: the pinned apps, then the newest.
     private fun topRowApps(prefs: LauncherPrefs, tab: Any? = selectedTab): List<LaunchableApp> =
-        viewModel.topRowApps(prefs, columnCount(prefs), dockKey(tab)) { rowAppsOf(tab) }
+        tabList.row(dockKey(tab), prefs, columnCount(prefs))
 
-    // Nebula: what a tab's row takes its apps from: the ones it lists, in its
-    // folders too.
-    private fun rowAppsOf(tab: Any?): Set<LaunchableApp> {
-        val folders = (tab as? DrawerGroup)?.let { viewModel.drawerFoldersFor(storedTab(it)) }.orEmpty()
-        return appsForTab(tab).toHashSet().apply {
-            folders.forEach { addAll(viewModel.drawerFolderBadgeApps(it, viewModel.drawerFolderApps(it))) }
-        }
-    }
-
-    // Nebula: whether a tab has the row: All, and with Show on at Every tab
-    // the others, but for the private space's, whose apps it never shows.
-    private fun tabHasRow(tab: Any?, prefs: LauncherPrefs): Boolean =
-        prefs.drawer.drawerFrequentRow && (tab == null || (tab !== PrivateTab && DrawerExtras.of(prefs).topRow.perTab))
+    private fun tabHasRow(tab: Any?, prefs: LauncherPrefs): Boolean = tabList.hasRow(dockKey(tab), prefs)
 
     // Nebula: whose row an app is pinned to now, by its dock's key: the tab
     // showing, or All with the drawer closed.
@@ -4345,7 +4272,7 @@ class DrawerController(
     fun rowTakes(app: LaunchableApp): Boolean {
         val prefs = viewModel.state.value.prefs
         if (!isVisible || !tabHasRow(selectedTab, prefs)) return false
-        return !DrawerExtras.of(prefs).topRow.perTab || app in rowAppsOf(selectedTab)
+        return !DrawerExtras.of(prefs).topRow.perTab || app in tabList.rowPool(dockTab)
     }
 
     // Nebula: whether the view is one of the top rows' cells (TopRowMenu).
@@ -4365,10 +4292,8 @@ class DrawerController(
     // (TopRowPins.leftOut): the ones that row has the room to show.
     private fun pinsLeftOut(tab: Any?): Set<String> {
         val prefs = viewModel.state.value.prefs
-        val topRow = DrawerExtras.of(prefs).topRow
-        if (topRow.keepInList || !tabHasRow(tab, prefs)) return emptySet()
         val places = if (topRowsHaveRoom()) topRows.fitting * columnCount(prefs) else 0
-        return topRow.forTab(dockKey(tab)).leftOut(topRowApps(prefs, tab).map(TopRowPins::keyOf), places)
+        return tabList.leftToRow(dockKey(tab), prefs, columnCount(prefs), places)
     }
 
     // The list anew when what it leaves out is another: a pin or its room came
@@ -4559,12 +4484,6 @@ class DrawerController(
         private set
 
     fun toggleHiddenApps() = showHiddenApps(!hiddenAppsShown)
-
-    // While shown, a hidden app stays on the All list even when a folder or
-    // an isolated tab holds it: those list visible apps only, so it would
-    // show nowhere and could never be unhidden from the drawer (#137).
-    private fun peekedHiddenKeys(): Set<String> =
-        if (hiddenAppsShown) viewModel.state.value.prefs.privacy.hiddenApps else emptySet()
 
     private fun showHiddenApps(show: Boolean) {
         if (show == hiddenAppsShown) return
@@ -5656,22 +5575,9 @@ class DrawerController(
     // measure and leaves them as they were: the search window's tiles
     // follow them (AppDrawerAdapter.tileLook).
     private fun shareGridRows(list: AppDrawerAdapter, prefs: LauncherPrefs, height: Int): Boolean {
-        val rows = setRows(prefs)
-        val shared = rows > 0 && height > 0
-        val empty = shared && list.measuredFrom == null
-        val measured = if (shared && !empty) list.measureTile(binding.drawerRecycler) else null
-        val content = measured?.get(0) ?: 0
-        val compact = measured?.get(1) ?: 0
         // A portrait count standing in for landscape keeps the floor.
         val floored = isLandscape() && !landRowsSet(prefs)
-        val rowHeight = if (measured == null) 0 else DrawerTileFit.rowHeight(height, rows, compact, floored)
-        val same = rowHeight == list.tileHeightPx && content == list.tileContentPx && compact == list.tileCompactPx
-        if (empty || same) return false
-        list.tileHeightPx = rowHeight
-        list.tileContentPx = content
-        list.tileCompactPx = compact
-        list.notifyItemRangeChanged(0, list.itemCount)
-        return true
+        return list.shareRows(binding.drawerRecycler, setRows(prefs), height, floored)
     }
 
     // The height the rows share out. A keyboard pushing the list up (a

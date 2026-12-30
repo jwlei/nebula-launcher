@@ -3,7 +3,10 @@ package com.jwlei.nebula.onboarding
 import android.content.Context
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockBgStyle
+import com.jwlei.nebula.ui.DockContent
+import com.jwlei.nebula.ui.DockHeight
 import com.jwlei.nebula.ui.GridRoom
+import com.jwlei.nebula.ui.IconFitRoom
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchBarFoot
@@ -26,15 +29,20 @@ internal data class HomeGaps(
     companion object {
         private const val EVEN = 8
 
-        // The dock's own padding, which a bare dock's gap is counted across.
-        private const val BARE_DP = 16
+        // A dock icon's own room in its slot, which a bare dock's gap is
+        // counted across with the dock's padding.
+        private const val ICON_ROOM_DP = DockContent.SLOT_PADDING_V_DP + IconFitRoom.PADDING_DP
 
         // What the page indicator keeps under the grid (BottomChrome).
         private const val INDICATOR_DP = 16
 
+        // The dock's own room at the end the search bar is at.
+        private fun dockRoom(prefs: LauncherPrefs): Int =
+            if (SearchBarFoot.isUnderDock(prefs)) DockHeight.bottom(prefs) else DockHeight.top(prefs)
+
         fun of(context: Context, prefs: LauncherPrefs): HomeGaps {
             val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
-            val bare = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) BARE_DP else 0
+            val bare = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) ICON_ROOM_DP + dockRoom(prefs) else 0
             val indicator = if (prefs.home.pageIndicatorStyle == IndicatorStyle.NONE) 0 else INDICATOR_DP
             return HomeGaps(
                 barTop = SearchBarGap.top(bar),

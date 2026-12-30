@@ -77,6 +77,7 @@ internal abstract class ScreenSample(context: Context, content: View, window: Wi
             home.standFor(window.width to window.height)
             home.topInset = window.top
             home.bottomInset = window.bottom
+            home.stage = view
             view.background = LayerDrawable(arrayOf(StyleStage.wallpaperColors(context), behind))
             view.stretch = ::bands
             dialog.lifecycleScope.launch {
@@ -124,6 +125,8 @@ internal abstract class ScreenSample(context: Context, content: View, window: Wi
             drawer.whole = window
             view.background = LayerDrawable(arrayOf(StyleStage.wallpaperColors(context), behind, dim))
             view.stretch = { drawer.bandsOf(it, marked) }
+            view.tappable = { drawer.tabBar }
+            drawer.onTabs = view::offer
         }
 
         override fun show(prefs: LauncherPrefs) {

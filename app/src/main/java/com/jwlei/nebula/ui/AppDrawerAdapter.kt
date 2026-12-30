@@ -122,7 +122,19 @@ class AppDrawerAdapter(
 
     // How the apps arrive: by label either way, or by something else
     // (install date, launches) where a folder has no place by name.
-    enum class Order { A_Z, Z_A, UNSORTED }
+    enum class Order {
+        A_Z, Z_A, UNSORTED;
+
+        companion object {
+            fun of(sort: DrawerSort): Order = when (sort) {
+                DrawerSort.ALPHA, DrawerSort.CUSTOM -> A_Z
+                DrawerSort.ALPHA_REVERSE -> Z_A
+                // Already in order, and no letters to scroll by.
+                DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED, DrawerSort.RECENTLY_USED -> UNSORTED
+            }
+        }
+    }
+
     // What actually renders: FolderEntry and Entry rows interleaved.
     private val displayItems = mutableListOf<Any>()
     private var query = ""
@@ -189,6 +201,26 @@ class AppDrawerAdapter(
         val content = measured()
         LabelStyler.capLines(binding.appLabel, 1)
         return intArrayOf(content, measured())
+    }
+
+    // Nebula: so many rows sharing `height` out, 0 rows for the tiles' own
+    // height; true when that changed the tiles. An empty tab has none to
+    // measure and leaves them as they were: the search window's tiles follow
+    // them (tileLook). floored: DrawerTileFit.rowHeight's landscape.
+    fun shareRows(parent: ViewGroup, rows: Int, height: Int, floored: Boolean): Boolean {
+        val shared = rows > 0 && height > 0
+        val empty = shared && measuredFrom == null
+        val measured = if (shared && !empty) measureTile(parent) else null
+        val content = measured?.get(0) ?: 0
+        val compact = measured?.get(1) ?: 0
+        val rowHeight = if (measured == null) 0 else DrawerTileFit.rowHeight(height, rows, compact, floored)
+        val same = rowHeight == tileHeightPx && content == tileContentPx && compact == tileCompactPx
+        if (empty || same) return false
+        tileHeightPx = rowHeight
+        tileContentPx = content
+        tileCompactPx = compact
+        notifyItemRangeChanged(0, itemCount)
+        return true
     }
 
     private fun longestLabelled(): Any? = DrawerTileFit.longest(allEntries, folderEntries, ::drawnLabel)

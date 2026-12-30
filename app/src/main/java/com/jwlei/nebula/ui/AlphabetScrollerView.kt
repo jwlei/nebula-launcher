@@ -231,7 +231,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
             paddingTop.toFloat(), (height - paddingBottom).toFloat(),
             resources.displayMetrics.heightPixels.toFloat(), look.heightFraction
         )
-    private val litAtRest: Int get() = if (cropped) 0 else current
+    private val litAtRest: Int get() = if (cropped || list == null) 0 else current
     private val centreX: Float get() = if (onLeft) edgeInset else width - edgeInset
 
     override fun onDraw(canvas: Canvas) {

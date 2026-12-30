@@ -17,7 +17,9 @@ import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.WorkspaceGeometry
 import com.jwlei.nebula.ui.BarWidth
+import com.jwlei.nebula.ui.BottomChrome
 import com.jwlei.nebula.ui.DockBgStyle
+import com.jwlei.nebula.ui.DockContent
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.DockWidth
 import com.jwlei.nebula.ui.FadingTextView
@@ -26,6 +28,8 @@ import com.jwlei.nebula.ui.LabelStyler
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.SearchBarView
+import com.jwlei.nebula.ui.backdrop.BackdropDrawable
+import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceBorder
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -51,6 +55,11 @@ class HomePreviewView @JvmOverloads constructor(
 
     // Nebula: what stands how far from what; even ones for the first run.
     internal var gaps = HomeGaps()
+
+    // Nebula: the view that stands for the screen, by which the dock and the
+    // search bar find their part of the wallpaper to blur; null where the real
+    // wallpaper shows through (the first run).
+    internal var stage: View? = null
 
     // Nebula: where things stand, as last bound; null before.
     internal var stands: HomeStands? = null
@@ -115,7 +124,8 @@ class HomePreviewView @JvmOverloads constructor(
                 val view = if (item.itemType == ItemType.WIDGET) {
                     widgetPlate(context, prefs, dp(WIDGET_RADIUS_DP).toFloat())
                 } else {
-                    iconColumn(item, icons[item.id], prefs, cellW, cellH, prefs.labels.showLabels, LabelContext.DESKTOP)
+                    val size = desktopIcon(context, prefs, cellW, cellH)
+                    iconColumn(item, icons[item.id], prefs, size, prefs.labels.showLabels, LabelContext.DESKTOP)
                 }
                 addAt(
                     view, sidePad + rect.left * cellW, gridTop + rect.top * cellH,
@@ -125,6 +135,7 @@ class HomePreviewView @JvmOverloads constructor(
 
         chrome.dockTop?.let { dockTop -> addDock(prefs, model, icons, dockTop, chrome) }
         chrome.barTop?.let { barTop -> addBar(prefs, barTop) }
+        for (i in 0 until childCount) (getChildAt(i).background as? BackdropDrawable)?.stage = stage
     }
 
     // Where the dock and the search bar sit, from the bottom up, as the home
@@ -139,7 +150,8 @@ class HomePreviewView @JvmOverloads constructor(
         val barTop: Int?,
         val gridTop: Int? = null
     ) {
-        var frame = DockFrame.Frame(0, 0, 0, 0)
+        lateinit var frame: DockFrame.Frame
+        lateinit var rows: DockContent.Home
         var reach = 0
     }
 
@@ -155,26 +167,28 @@ class HomePreviewView @JvmOverloads constructor(
         val behindNav = bg && prefs.dock.dockBgBehindNav && !underBar
         val fullBleed = bg && DockWidth.rests(prefs) && !behindNav && !underBar
         val margin = if (behindNav || fullBleed) 0 else dp(SurfaceSpacing.dockBottomMargin(prefs))
-        return placed(prefs, placement, homeHeight - bottomInset - margin).apply {
-            frame = DockFrame.of(
-                prefs, resources.displayMetrics.density, behindNav || fullBleed, behindNav, BarWidth.screenDp(context)
-            )
+        val frame = DockFrame.of(
+            prefs, resources.displayMetrics.density, behindNav || fullBleed, behindNav, BarWidth.screenDp(context)
+        )
+        val rows = DockContent.home(context, prefs)
+        val dockHeight = rows.height + frame.padTop + frame.padBottom
+        return placed(prefs, placement, homeHeight - bottomInset - margin, dockHeight).apply {
+            this.frame = frame
+            this.rows = rows
             reach = if (behindNav) bottomInset else 0
         }
     }
 
     // dockFoot: where the dock's icons end when nothing is under it.
-    private fun placed(prefs: LauncherPrefs, placement: SearchBarPlacement, dockFoot: Int): Chrome {
+    private fun placed(prefs: LauncherPrefs, placement: SearchBarPlacement, dockFoot: Int, dockHeight: Int): Chrome {
         val bottom = homeHeight - bottomInset - dp(gaps.barFoot)
-        val bgPad = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PAD_DP)
-        val dockHeight = (dp(ICON_DP) * dockScale(prefs)).roundToInt() + (dp(DOCK_PAD_DP) + bgPad) * 2
         val barHeight = dp(gaps.barHeight)
         val gap = dp(gaps.barToDock)
         val dock = prefs.dock.dockEnabled
         if (placement == SearchBarPlacement.TOP) {
-            val barTop = topInset + dp(gaps.barTop)
+            val bar = BottomChrome.topBar(resources.displayMetrics.density, topInset, gaps.barTop, gaps.barHeight)
             val dockTop = if (dock) dockFoot - dockHeight else null
-            return Chrome(dockTop ?: bottom, dockTop, if (dock) dockHeight else 0, barTop, barTop + barHeight)
+            return Chrome(dockTop ?: bottom, dockTop, if (dock) dockHeight else 0, bar.barTop, bar.pagerTop)
         }
         return when {
             dock && placement.underDock -> {
@@ -219,15 +233,15 @@ class HomePreviewView @JvmOverloads constructor(
         val count = prefs.dock.dockCount.coerceAtLeast(1)
         val slot = (width - 2 * frame.padSide) / count.toFloat()
         val start = frame.margin + frame.padSide
+        val rows = chrome.rows
         model.items
             // Nebula: a docked widget has no icon to draw here; its slot stays empty.
-            .filter { it.container == ContainerType.DOCK && it.rank in 0 until count }
+            .filter { it.container == ContainerType.DOCK && it.rank in 0 until count * rows.rows }
             .filter { it.itemType != ItemType.WIDGET }
             .forEach { item ->
-                val view = iconColumn(
-                    item, icons[item.id], prefs, slot, height.toFloat(), prefs.dock.dockLabels, LabelContext.DOCK
-                )
-                addAt(view, start + item.rank * slot, top.toFloat(), slot, height.toFloat())
+                val view = iconColumn(item, icons[item.id], prefs, rows.icon, prefs.dock.dockLabels, LabelContext.DOCK)
+                val rowTop = top + frame.padTop + rows.top(item.rank / count)
+                addAt(view, start + item.rank % count * slot, rowTop.toFloat(), slot, rows.row.toFloat())
             }
     }
 
@@ -248,15 +262,14 @@ class HomePreviewView @JvmOverloads constructor(
         )
     }
 
-    // An icon and its label, as item_icon.xml builds one: the icon at the
-    // icon size, shrunk to fit its cell, and the label under it.
+    // An icon and its label, as item_icon.xml builds one: the icon at size,
+    // and the label under it.
     @Suppress("LongParameterList")
     private fun iconColumn(
         item: LauncherItem,
         icon: Drawable?,
         prefs: LauncherPrefs,
-        cellW: Float,
-        cellH: Float,
+        size: Int,
         labels: Boolean,
         labelContext: LabelContext
     ): View {
@@ -264,10 +277,6 @@ class HomePreviewView @JvmOverloads constructor(
         column.orientation = LinearLayout.VERTICAL
         column.gravity = Gravity.CENTER
         column.clipChildren = false
-        val labelRoom = if (labels) dp(LABEL_ROOM_DP) else 0
-        val scale = if (labelContext == LabelContext.DOCK) dockScale(prefs) else prefs.icons.iconScale
-        val size = minOf(dp(ICON_DP) * scale, cellW - dp(ICON_INSET_DP), cellH - labelRoom - dp(ICON_INSET_DP))
-            .roundToInt().coerceAtLeast(1)
         val image = ImageView(context)
         if (icon != null) {
             image.setImageDrawable(icon)
@@ -301,24 +310,26 @@ class HomePreviewView @JvmOverloads constructor(
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
     private companion object {
-        const val ICON_DP = 48
-        const val ICON_INSET_DP = 8
-        const val LABEL_ROOM_DP = 22
-        const val DOCK_PAD_DP = 16
-        const val DOCK_BG_PAD_DP = 8
         const val WIDGET_RADIUS_DP = 16
         const val PLACEHOLDER = 0x40FFFFFF
     }
 }
 
+// An icon on the page: at the icon size, shrunk to fit its cell.
+private fun desktopIcon(context: Context, prefs: LauncherPrefs, cellW: Float, cellH: Float): Int {
+    val labelRoom = if (prefs.labels.showLabels) context.dp(LABEL_ROOM_DP) else 0
+    val inset = context.dp(ICON_INSET_DP)
+    return minOf(context.dp(ICON_DP) * prefs.icons.iconScale, cellW - inset, cellH - labelRoom - inset)
+        .roundToInt().coerceAtLeast(1)
+}
+
+private const val ICON_DP = 48
+private const val ICON_INSET_DP = 8
+private const val LABEL_ROOM_DP = 22
+
 // Nebula: a widget's place, in the widgets' look, their colour, corners and
 // border, as a widget the launcher draws wears it. radius: when its style
 // sets none.
-// Nebula: the dock's icons' size, the desktop's while it matches them, as
-// LauncherActivity sizes them. Out of the class, which is full.
-private fun dockScale(prefs: LauncherPrefs): Float =
-    if (prefs.dock.dockMatchDesktop) prefs.icons.iconScale else prefs.dock.dockIconScale
-
 private fun widgetPlate(context: Context, prefs: LauncherPrefs, radius: Float): View = View(context).apply {
     val look = Styles.resolve(context, prefs).of(SurfaceId.WIDGETS)
     val density = resources.displayMetrics.density

@@ -7,12 +7,14 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.children
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.ItemType
@@ -21,6 +23,7 @@ import com.jwlei.nebula.data.DrawerPiece
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.BadgeLook
 import com.jwlei.nebula.ui.DockBgStyle
+import com.jwlei.nebula.ui.DrawerTabSet
 import com.jwlei.nebula.ui.DrawerTabSlot
 import com.jwlei.nebula.ui.newApps
 import com.jwlei.nebula.ui.topRowApps
@@ -211,6 +214,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     // App drawer preview: the grid row or list rows the padding bars move,
     // and the list's icons, which have a box of their own.
     private var drawerItems: View? = null
+
+    // Nebula: the tab shown, and on its whole screen that tab's list and what
+    // hears of the tabs as they are drawn: their names, the one shown, and what
+    // a tap on one does.
+    private val drawerTabs = DrawerPreviewTabs()
+    private var drawerTab: String? = null
+    private var drawerList: DrawerListSample? = null
+    var onTabs: (List<CharSequence>, Int, (Int) -> Unit) -> Unit = { _, _, _ -> }
+    val tabBar: View? get() = drawerTabsView
 
     // Nebula: on the whole screen, what the room under the apps is under.
     private var drawerFoot: View? = null
@@ -1591,6 +1603,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         drawerLetters?.look = letterLook(prefs)
         drawerHeadings?.tick(prefs)
+        drawerList?.tick(scale, drawerListPrefs(prefs))
     }
 
     // A few icons as the home screen draws them, one badged and one with a
@@ -2655,29 +2668,17 @@ class SettingsPreviewView @JvmOverloads constructor(
         val list = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
         val columns = drawerColumns(prefs)
         val apps = sampleApps(viewModel, columns)
-        val items = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            clipChildren = false
-        }
+        val slots = drawerTabs.slots(prefs, viewModel)
+        val tabAt = drawerTabs.shownAt(slots, prefs.drawer.drawerDefaultTab)
+        val key = DrawerPreviewTabs.keyOf(slots.getOrNull(tabAt))
+        val screen = whole
+        val favorites = if (screen == null) drawerFavoritesRow(prefs, viewModel, columns)
+        else wholeFavorites(prefs, viewModel, key, columns)
+        val items = if (screen == null) drawerRows(content, prefs, viewModel, resolved.text)
+        else wholeList(drawerList ?: DrawerListSample(context, viewModel, screen), prefs, key, resolved, favorites)
         drawerItems = items
-        content.list = items
-        val shown = if (list) DRAWER_LIST_ROWS else columns
-        val add = { from: List<Pair<LaunchableApp, Drawable>> -> addDrawerApps(items, from, list, columns) }
-        // Nebula: under their letters while the list is by letter.
-        val headings = PreviewLetters.of(context, prefs, resolved.text).also { drawerHeadings = it }
-        if (headings == null) {
-            add(apps.take(shown))
-            if (whole != null) sampleApps(viewModel, rowsToFill() * shown).drop(shown).chunked(shown).forEach(add)
-            content.leaveOut(items.children.drop(DRAWER_LEAST_ROWS).toList())
-        } else {
-            val sample = headings.sample(viewModel.visibleApps(), shown, rowsToFill())
-            addDrawerLetters(content, headings, sample) { under ->
-                sampleApps(viewModel, under.size, under).chunked(shown).forEach(add)
-            }
-        }
-        val listFrame = drawerListFrame(prefs, resolved, items)
-        val dock = drawerDockRow(prefs, viewModel, apps, columns)
-        val favorites = drawerFavoritesRow(prefs, viewModel, columns)
+        val listFrame = drawerListFrame(drawerListPrefs(prefs), resolved, items)
+        val dock = drawerDockRow(prefs, viewModel, apps, columns, key)
         val favoritesLow = favorites?.takeIf { com.jwlei.nebula.data.TopRowPlace.atBottom(prefs) }
 
         // Top to bottom as DrawerController stacks the sheet: the search row,
@@ -2689,37 +2690,110 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerSearchOnTop = placement == com.jwlei.nebula.ui.DrawerBarPlacement.TOP
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.jwlei.nebula.ui.DrawerBarPlacement.HIDDEN }
-        val tabBar = drawerTabs(prefs, viewModel, resolved)
+        val tabBar = drawerTabBar(prefs, viewModel, resolved, slots, tabAt)
         val tabs = drawerTabsRow(prefs, tabBar, resolved.text).also { drawerTabsView = it }
         drawerTabsBelow = com.jwlei.nebula.ui.DrawerSearchRow.tabsAtBottom(prefs)
         val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
         val pieces = mapOf(
             DrawerPiece.SEARCH to listOf(searchRow), DrawerPiece.TABS to listOf(tabs), DrawerPiece.DOCK to listOf(dock),
-            DrawerPiece.APPS to
-                listOf(favorites.takeIf { favoritesLow == null }, sortBar, listFrame, favoritesLow)
+            // Nebula: on the whole screen the list has them in it (wholeList).
+            DrawerPiece.APPS to listOf(
+                favorites.takeIf { favoritesLow == null && it?.parent == null }, sortBar, listFrame, favoritesLow
+            )
         )
         com.jwlei.nebula.ui.DrawerStack.of(prefs).flatMap(pieces::getValue).filterNotNull()
             .forEach { content.addView(it, matchWidth()) }
-        whole?.let { fillScreen(it, listFrame, items, favoritesLow) }
+        if (screen != null) fillScreen(listFrame, favoritesLow)
         listOf(
             DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar,
-            DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites
+            DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites?.takeIf { it.parent === content }
         ).forEach { (part, row) -> row?.let { content.parts[part] = listOf(it) } }
         applyDrawerPadding(prefs)
-        if (whole == null) addScreenWide(content)
+        if (screen == null) addScreenWide(content)
         else addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    // Nebula: enough rows of apps to fill the whole drawer, 0 for a strip of it.
-    private fun rowsToFill(): Int = whole?.let { it.height / dp(DRAWER_LEAST_ROW_DP) } ?: 0
+    // Nebula: the apps on a page's preview: one row of the grid, or a few of the
+    // list, under their letters while it goes by them.
+    private fun drawerRows(
+        content: DrawerPreviewStack, prefs: LauncherPrefs, viewModel: LauncherViewModel, ink: Int
+    ): View {
+        val list = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
+        val columns = drawerColumns(prefs)
+        val items = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+        }
+        content.list = items
+        val shown = if (list) DRAWER_LIST_ROWS else columns
+        val add = { from: List<Pair<LaunchableApp, Drawable>> -> addDrawerApps(items, from, list, columns) }
+        val headings = PreviewLetters.of(context, prefs, ink).also { drawerHeadings = it }
+        if (headings == null) {
+            add(sampleApps(viewModel, shown))
+            content.leaveOut(items.children.drop(DRAWER_LEAST_ROWS).toList())
+        } else {
+            addDrawerLetters(content, headings, headings.sample(viewModel.visibleApps(), shown)) { under ->
+                sampleApps(viewModel, under.size, under).chunked(shown).forEach(add)
+            }
+        }
+        return items
+    }
+
+    // Nebula: the whole screen's list, the drawer's own for the tab shown. It
+    // is kept from one tab to the next, with the height its rows share out.
+    private fun wholeList(
+        list: DrawerListSample, prefs: LauncherPrefs, key: String?,
+        resolved: com.jwlei.nebula.ui.theme.ResolvedSurface, favorites: ViewGroup?
+    ): View {
+        drawerList = list
+        (list.view.parent as? ViewGroup)?.removeView(list.view)
+        drawerTab = key
+        val low = favorites?.takeIf { com.jwlei.nebula.data.TopRowPlace.atBottom(prefs) }
+        list.foot = { low?.height ?: 0 }
+        val places = (favorites?.childCount ?: 0) * drawerColumns(prefs)
+        val paged = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID
+        val header = favorites.takeIf { low == null && !paged }?.let { favoritesHeader(it, resolved.text) }
+        list.show(DrawerListSample.Tab(key, drawerListPrefs(prefs), places, header), resolved)
+        return list.view
+    }
+
+    // Nebula: the rows as they go with the list, between its sides, over the
+    // rule there (activity_launcher.xml's drawerFrequentDivider).
+    private fun favoritesHeader(rows: ViewGroup, ink: Int): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        clipChildren = false
+        rows.setPadding(0, 0, 0, 0)
+        addView(rows, matchWidth())
+        val rule = com.jwlei.nebula.ui.DrawerRule(context)
+        (rule.background.mutate() as? GradientDrawable)
+            ?.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(ink, RULE_ALPHA))
+        val gap = resources.getDimensionPixelSize(R.dimen.space_ms)
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, this@SettingsPreviewView.dp(2))
+        params.gravity = Gravity.CENTER_HORIZONTAL
+        params.setMargins(0, gap, 0, gap)
+        addView(rule, params)
+    }
+
+    // Nebula: what the list shown goes by: the tab's own order and scrollbar.
+    private fun drawerListPrefs(prefs: LauncherPrefs): LauncherPrefs =
+        if (whole == null) prefs else com.jwlei.nebula.ui.DrawerTabOrder.shown(prefs, drawerTab)
+
+    // Nebula: every favorites row of the tab shown.
+    private fun wholeFavorites(
+        prefs: LauncherPrefs, viewModel: LauncherViewModel, key: String?, columns: Int
+    ): ViewGroup? {
+        val lists = com.jwlei.nebula.ui.DrawerTabList(viewModel)
+        val from = if (lists.hasRow(key, prefs)) lists.row(key, prefs, columns) else emptyList()
+        return favoritesRows(sampleApps(viewModel, from.size, from), prefs, columns)
+    }
 
     // Nebula: there the apps take what the bars leave, cut off where they end.
-    private fun fillScreen(screen: ScreenSample.Window, listFrame: View, items: View, below: View?) {
+    private fun fillScreen(listFrame: View, below: View?) {
         drawerFoot = below ?: listFrame
         listFrame.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         listFrame.outlineProvider = android.view.ViewOutlineProvider.BOUNDS
         listFrame.clipToOutline = true
-        items.layoutParams.height = screen.height
+        drawerItems?.layoutParams?.height = LayoutParams.MATCH_PARENT
     }
 
     // As wide as the screen, drawn smaller to fit the card.
@@ -2787,17 +2861,20 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: the first of the favorites rows, the All tab's, while the row is
     // on: the pinned apps and the recent ones that fill it.
-    private fun drawerFavoritesRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, columns: Int): View? {
+    private fun drawerFavoritesRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, columns: Int): ViewGroup? {
         val from = if (!prefs.drawer.drawerFrequentRow) emptyList() else
             viewModel.topRowApps(prefs, columns, null, viewModel::visibleApps)
-        val apps = sampleApps(viewModel, columns, from).ifEmpty { return null }
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            clipChildren = false
-            val side = this@SettingsPreviewView.dp(prefs.drawer.drawerPaddingH)
-            setPadding(side, 0, side, 0)
-            addDrawerApps(this, apps, list = false, columns)
-        }
+        return favoritesRows(sampleApps(viewModel, columns, from), prefs, columns)
+    }
+
+    private fun favoritesRows(
+        apps: List<Pair<LaunchableApp, Drawable>>, prefs: LauncherPrefs, columns: Int
+    ): ViewGroup? = if (apps.isEmpty()) null else LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        clipChildren = false
+        val side = this@SettingsPreviewView.dp(prefs.drawer.drawerPaddingH)
+        setPadding(side, 0, side, 0)
+        apps.chunked(columns).forEach { addDrawerApps(this, it, list = false, columns) }
     }
 
     // Nebula: the drawer dock, while it is on: the entries put in it for
@@ -2808,14 +2885,17 @@ class SettingsPreviewView @JvmOverloads constructor(
         prefs: LauncherPrefs,
         viewModel: LauncherViewModel,
         apps: List<Pair<LaunchableApp, Drawable>>,
-        columns: Int
+        columns: Int,
+        tab: String?
     ): View? {
         drawerDock = null
         drawerDockIcons.clear()
         val dock = com.jwlei.nebula.data.DrawerExtras.of(prefs).dock
-        if (!dock.enabled) return null
-        val tab = prefs.drawer.drawerDefaultTab.takeIf { id -> viewModel.drawerTabGroups().any { it.id == id } }
-        val shown = PreviewDockCells.of(context, viewModel, dock, tab, columns) ?: PreviewDockCells.Shown(
+        val cells = PreviewDockCells.of(context, viewModel, dock, tab, columns)
+        // On its whole screen a tab with none has no dock, as in the drawer.
+        val none = cells == null && whole != null && dock.entries.values.any { it.isNotEmpty() }
+        if (!dock.enabled || none) return null
+        val shown = cells ?: PreviewDockCells.Shown(
             apps.reversed().take(DRAWER_DOCK_APPS.coerceAtMost(columns)).map { (app, icon) ->
                 PreviewDockCells.Cell(app.label, icon)
             },
@@ -2886,7 +2966,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (com.jwlei.nebula.ui.AlphabetLook.lettered(prefs)) {
             val column = com.jwlei.nebula.ui.AlphabetScrollerView(context).apply {
                 onLeft = left
-                cropped = true
+                cropped = whole == null
                 val pad = dp(FAST_SCROLL_PAD_DP)
                 setPadding(0, pad, 0, pad)
                 val alphabet = com.jwlei.nebula.ui.LabelSections.alphabet()
@@ -2900,7 +2980,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 val icon = com.jwlei.nebula.ui.FastScrollMath.Section(
                     com.jwlei.nebula.ui.SectionMark.FOLDERS, 0
                 ).takeIf { com.jwlei.nebula.ui.DrawerLetters.marksFolders(prefs) }
-                sections = { listOfNotNull(icon) + all }
+                sections = { drawerList?.sections() ?: (listOfNotNull(icon) + all) }
                 setColors(
                     LabelStyler.parseColor(prefs.drawer.drawerAlphabetColor, resolved.text), accent,
                     com.jwlei.nebula.ui.FastScrollMath.bubbleInk(accent)
@@ -3002,20 +3082,14 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The group tabs as DrawerController styles them, or none while the bar
     // is off or there is nothing to put on it.
-    private fun drawerTabs(
+    private fun drawerTabBar(
         prefs: LauncherPrefs,
         viewModel: LauncherViewModel,
-        resolved: com.jwlei.nebula.ui.theme.ResolvedSurface
+        resolved: com.jwlei.nebula.ui.theme.ResolvedSurface,
+        slots: List<DrawerTabSlot<com.jwlei.nebula.data.DrawerGroup>>,
+        shownAt: Int
     ): View? {
-        // Nebula: the tabs the drawer will have, Private included (DrawerTabSet).
-        val sets = com.jwlei.nebula.ui.DrawerTabSet
-        val groups = viewModel.drawerTabGroups()
-        val has = com.jwlei.nebula.ui.DrawerTabSet.Has(
-            groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace()),
-            new = viewModel.newApps().isNotEmpty()
-        )
-        val set = sets.of(prefs, has, prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID)
-            ?: return null
+        if (slots.isEmpty()) return null
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.jwlei.nebula.ui.DrawerTabs
         styleTabs(tabs, prefs, resolved)
@@ -3023,14 +3097,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         // in the drawer's order (DrawerTabSlot).
         val glyph = com.jwlei.nebula.ui.TabIcons
         val icons = com.jwlei.nebula.ui.ItemIcons(context, viewModel)
-        val tabGroups = if (set.groups) groups else emptyList()
         val allTab = com.jwlei.nebula.data.DrawerExtras.of(prefs).allTab
-        val allAt = allTab.placeAmong(tabGroups.map { it.id })
-        val slots = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private, allAt) +
-            listOfNotNull(DrawerTabSlot.New.takeIf { set.new })
         val entries = slots.map { slot ->
             when (slot) {
-                DrawerTabSlot.All -> Pair(sets.allName(context, prefs)) { icons.allTabIcon(allTab) }
+                DrawerTabSlot.All -> Pair(DrawerTabSet.allName(context, prefs)) { icons.allTabIcon(allTab) }
                 is DrawerTabSlot.Group -> Pair(slot.group.name) { groupTabIcon(icons, slot.group) }
                 DrawerTabSlot.Work ->
                     Pair(context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
@@ -3048,8 +3118,29 @@ class SettingsPreviewView @JvmOverloads constructor(
             tabs.addTab(tab, false)
         }
         tabs.press(resolved.text)
-        tabs.getTabAt(sets.opensOn(slots, prefs.drawer.drawerDefaultTab) { it.id })?.select()
+        tabs.getTabAt(shownAt)?.select()
+        if (whole != null) switchTabs(tabs, slots, entries.map { it.first }, shownAt)
         return tabs
+    }
+
+    // Nebula: on its whole screen a tap shows the tab: its list, its dock and
+    // its favorites row, and so where the bar is then.
+    private fun switchTabs(
+        tabs: com.jwlei.nebula.ui.DrawerTabs,
+        slots: List<DrawerTabSlot<com.jwlei.nebula.data.DrawerGroup>>,
+        names: List<CharSequence>,
+        shownAt: Int
+    ) {
+        val pick = { at: Int ->
+            drawerTabs.pick(DrawerPreviewTabs.keyOf(slots.getOrNull(at)))
+            bound?.let { (prefs, viewModel) -> bind(PreviewKind.DRAWER, prefs, viewModel) }
+            Unit
+        }
+        // A bar just made is at its start: the tab shown is brought into sight.
+        tabs.doOnNextLayout { tabs.setScrollPosition(shownAt, 0f, true) }
+        // Posted: the bar is made anew, not from inside its own tap.
+        tabs.onPicked { at -> post { pick(at) } }
+        onTabs(names, shownAt, pick)
     }
 
     // Nebula: a group tab's icon as the drawer draws it: the picture picked
@@ -3113,11 +3204,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         val room = com.jwlei.nebula.ui.DrawerAppsRoom.of(prefs, tabs != null)
         val outside = dp(room.tabs)
         // Beside the letter column, as in the drawer.
-        val letters = dp(com.jwlei.nebula.ui.AlphabetLook.roomDp(prefs))
+        val letters = dp(com.jwlei.nebula.ui.AlphabetLook.roomDp(drawerListPrefs(prefs)))
         val left = prefs.drawer.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
         drawerItems?.setPadding(
             side + if (left) letters else 0, dp(room.over),
-            side + if (left) 0 else letters, dp(room.under) + dp(DRAWER_ROW_GAP_DP)
+            side + if (left) 0 else letters, if (whole == null) dp(room.under) + dp(DRAWER_ROW_GAP_DP) else 0
         )
         (drawerFoot?.layoutParams as? MarginLayoutParams)?.let { lp ->
             lp.bottomMargin = dp(room.under)
@@ -3133,10 +3224,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The drawer's own column count, as the drawer works it out
     // (DrawerColumns), across the screen.
     private fun drawerColumns(prefs: LauncherPrefs): Int {
-        val window = com.jwlei.nebula.ui.DrawerColumns.Window.screen(context)
-        // Nebula: that of the screen it stands for, upright on a turned phone.
-        val shown = whole?.let { window.copy(widthPx = it.width, landscape = it.width > it.height) } ?: window
-        return com.jwlei.nebula.ui.DrawerColumns.count(prefs, shown)
+        return com.jwlei.nebula.ui.DrawerColumns.count(prefs, DrawerListSample.columnsWindow(context, whole))
     }
 
     // A list-style row: the icon with its name beside it
@@ -3429,9 +3517,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The drawer dock's apps in the preview, at most.
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
-
-        // The least a row of apps takes, to fill a whole screen with them.
-        const val DRAWER_LEAST_ROW_DP = 56
+        // The rule under the favorites row.
+        const val RULE_ALPHA = 0x33
 
         // The speed pill's own height and the space over it.
         const val MENU_SPEED_ROOM_DP = 36

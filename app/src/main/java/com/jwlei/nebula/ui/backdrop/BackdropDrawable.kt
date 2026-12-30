@@ -71,8 +71,9 @@ open class BackdropDrawable(
 
     // The view this draws on: host, else the end of its callbacks' chain: a
     // layer (the Style sheet's stage, a colour sheet's preview) calls back to
-    // its LayerDrawable, not to the view.
-    internal val view: View?
+    // its LayerDrawable, not to the view. Not named view: in an apply on this
+    // drawable that name would hide the caller's own.
+    internal val drawnOn: View?
         get() {
             var at: Callback? = callback
             while (at is Drawable) at = at.callback
@@ -109,7 +110,7 @@ open class BackdropDrawable(
         // The ends as the styles' resolve read them; else off the view.
         val pick = if (own == null) SurfaceGradients.pick(surface) else own()
         val ends = pick?.let {
-            WallpaperGradient.known(it, argb) ?: view?.let { v -> WallpaperGradient.ends(v.context, it, argb) }
+            WallpaperGradient.known(it, argb) ?: drawnOn?.let { v -> WallpaperGradient.ends(v.context, it, argb) }
         }
         if (pick != null && ends != null) {
             orientation = GradientDirection.orientation(pick.direction)
@@ -136,7 +137,7 @@ open class BackdropDrawable(
     private val screenToStage = Matrix()
 
     override fun draw(canvas: Canvas) {
-        val view = view
+        val view = drawnOn
         if (view != null) Backdrop.track(view)
         val blur = blur
         whole.set(bounds)
@@ -162,7 +163,7 @@ open class BackdropDrawable(
 
     // The blur alone, in this shape, for a subclass that draws its own.
     protected fun drawBlur(canvas: Canvas, shape: Path) {
-        val view = view
+        val view = drawnOn
         if (view != null) Backdrop.track(view)
         clip.set(shape)
         drawPicture(canvas, view, blur)
