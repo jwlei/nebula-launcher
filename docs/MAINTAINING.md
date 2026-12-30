@@ -631,6 +631,30 @@ So the open issues are what is still wrong or still to be decided.
 A security problem comes in through GitHub's private reports instead
 (`SECURITY.md`), and is fixed and released before it is written about.
 
+### How a reply on GitHub is written
+
+For every comment on an issue, a discussion or a pull request. The rules of
+"How a changelog is written" hold here too: whole sentences, everyday words,
+Nebula's own names explained, where to find it, no "it" or "that" that could
+mean two things. And for a reply:
+
+1. **Answer first.** The first sentence says what came of what they asked:
+   fixed, added, solved another way, or not planned.
+2. **In the reporter's own words.** If they wrote "the bar at the bottom", say
+   that, then the setting's name.
+3. **Every step to it,** from Settings on: "In Settings, open App drawer, then
+   Spacing".
+4. **What they do now** is plain: install the test build, answer one question,
+   or nothing.
+5. **Every point is answered,** when the report has more than one.
+
+**One cold reader** reads it before it is posted: someone who gets the report
+and the reply, and nothing else about Nebula. They say, as the reporter, what
+came of the request, where to find it and what to do now, and quote each
+sentence they had to guess at. Whoever writes the reply judges the answer:
+anything misread, missing or impossible to place is written again, and a
+remark on taste is not. A reply that was largely rewritten gets a new reader.
+
 ## Releasing
 
 Nebula has a version of its own: from 0.5.0 on it does not follow Supernova's.
