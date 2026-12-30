@@ -26,6 +26,19 @@ internal class PictureAge(
         else -> null
     }
 
-    // Whether one is to be taken without the user, whatever its wallpaper.
-    fun unfit(method: CaptureMethod): Boolean = missing(method) || oldFill
+    // What the home screen does about it. TAKE: a new one, by itself. NOTICE:
+    // the new wallpaper's notification asks (WallpaperNotice).
+    enum class Step { NONE, NOTICE, TAKE }
+
+    // changed: another wallpaper since the home screen came up. The screen
+    // capture takes none by itself, so whatever else is wrong with the picture,
+    // a new wallpaper is asked about.
+    fun step(method: CaptureMethod, changed: Boolean): Step {
+        val replaced = taken && (earlier || changed)
+        return when {
+            method == CaptureMethod.SERVICE && (missing(method) || oldFill) -> Step.TAKE
+            replaced -> Step.NOTICE
+            else -> Step.NONE
+        }
+    }
 }

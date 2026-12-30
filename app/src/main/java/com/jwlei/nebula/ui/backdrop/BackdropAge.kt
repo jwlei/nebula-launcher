@@ -48,11 +48,13 @@ object BackdropAge {
         taken == BackdropStore.NO_ID || now == BackdropStore.NO_ID || taken == now
 
     // Whether the home screen should take a picture by itself: blur is on
-    // and there is none for this screen, or one with its bars painted over
-    // the earlier way (BarFill), or it is of an earlier wallpaper
-    // (changed: since the home screen came up) and the new-wallpaper
-    // notification can't ask instead.
+    // and the picture calls for it (PictureAge.step), or for the new-wallpaper
+    // notification, which can't be posted. The screen capture then takes none
+    // either (BackdropCapture.shutter): Settings' warning is left.
     fun due(context: Context, changed: Boolean, method: () -> CaptureMethod): Boolean =
-        Backdrop.wanted() &&
-            (of(context).unfit(method()) || ((changed || outdated(context)) && !WallpaperNotice.post(context)))
+        Backdrop.wanted() && when (of(context).step(method(), changed)) {
+            PictureAge.Step.NONE -> false
+            PictureAge.Step.NOTICE -> !WallpaperNotice.post(context)
+            PictureAge.Step.TAKE -> true
+        }
 }
