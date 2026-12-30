@@ -198,7 +198,8 @@ object SettingsCatalogue {
         // Fired on a genuine user enable, so the activity can run the
         // READ_CONTACTS runtime request when it isn't granted yet.
         val onSearchContactsEnabled: () -> Unit = {},
-        val editPopupRows: () -> Unit = {},
+        // Nebula: Notifications was ticked in Long-press menu items.
+        val onMenuNotifications: () -> Unit = {},
         // Feed page: contextual permission requests on genuine enables (the
         // contacts-search pattern), the custom-cards manager, and the
         // notification-access deep link for the media card note row.
@@ -582,6 +583,7 @@ object SettingsCatalogue {
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
+        val menuItems = MenuItemsPage(context, viewModel, actions.onMenuNotifications)
         val searchBars = SearchBarRooms(context, rows)
         val sizes = BarSizeRows(context, viewModel)
         // Nebula: what stands down the home screen under its grid, set in the
@@ -617,6 +619,8 @@ object SettingsCatalogue {
         widgetsPage.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
         // Nebula: edit mode's page, opened from Home screen's.
         editMode.section(),
+        // Nebula: the ticks for its rows, opened from Long-press menu.
+        menuItems.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.
         drawerDock.section(
             borderColor, seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.settings_section_home)
@@ -2065,28 +2069,11 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.ICON_ROW),
                 // Nebula: what the page is opened for, first: what is in it.
                 SettingItem.Header(R.string.group_menu_items),
-                SettingItem.Row(
-                    R.string.popup_menu_rows,
-                    subtitle = { prefs ->
-                        val popupRows = com.jwlei.nebula.ui.PopupRows
-                        context.getString(
-                            R.string.popup_items_summary, popupRows.homeCount(prefs), popupRows.drawerCount(prefs)
-                        )
-                    },
-                    onClick = actions.editPopupRows
-                ).resettable(
-                    RowReset({ a, b -> com.jwlei.nebula.ui.PopupRows.differ(a, b) }) {
-                        viewModel.setAll(
-                            listOf(
-                                PrefWrite(Pref.popupNotifications, it.menu.popupNotifications),
-                                PrefWrite(Pref.popupItemsHome, it.menu.popupItemsHome),
-                                PrefWrite(Pref.popupItemsDrawer, it.menu.popupItemsDrawer)
-                            )
-                        )
-                    }
-                ),
+                menuItems.link(actions),
                 // Nebula: Notifications is one of the items above, no row of its own.
-                rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.menu.popupNotifications },
+                rows.needsNotificationAccess(R.string.popup_needs_access_summary) {
+                    com.jwlei.nebula.ui.PopupMenus.of(it).notifies
+                },
                 SettingItem.Toggle(
                     R.string.popup_action_icons,
                     get = { it.menu.popupActionIcons },

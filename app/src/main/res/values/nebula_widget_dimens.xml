@@ -4,4 +4,7 @@
 <resources>
     <dimen name="widget_corner_radius">20dp</dimen>
     <dimen name="widget_padding">14dp</dimen>
+    <!-- Long-press menu items: a column of ticks, and its name. -->
+    <dimen name="menu_item_column">72dp</dimen>
+    <dimen name="text_menu_item_place">12sp</dimen>
 </resources>

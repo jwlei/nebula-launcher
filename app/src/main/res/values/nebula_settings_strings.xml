@@ -881,6 +881,8 @@
     <string name="popup_items_summary">Optional: %1$d on Home · %2$d in the drawer</string>
     <string name="popup_items_note">An app\'s menu always has Edit and App info. The rest of its rows depend on what you press and where. Pin to favorites shows in tabs that have the favorites row, and always on the apps in that row.</string>
     <string name="popup_items_all">All menus</string>
+    <string name="popup_items_drawer_only">Only in the app drawer</string>
+    <string name="popup_items_drawer_bars">Drawer tabs and search bar</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="was_popup_shape">Long-press menu style</string>
     <string name="was_popup_card_bg">Group shortcuts in a card</string>
@@ -1304,7 +1306,7 @@
     <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the app drawer</string>
     <string name="drawer_locked_toast">App drawer is locked</string>
     <string name="drawer_unlocked_until_launch">App drawer unlocked until you open an app or turn off the screen</string>
-    <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again with Lock layout, on the Home screen page)</string>
+    <string name="desktop_auto_relock_stays">The layout stays unlocked</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
     <string name="color_name_red">Red</string>

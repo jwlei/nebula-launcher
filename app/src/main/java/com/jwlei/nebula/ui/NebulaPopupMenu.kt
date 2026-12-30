@@ -65,7 +65,12 @@ enum class PopupExtraRow {
     LOCK,
 
     // Nebula: Pin to favorites, on an app outside that row (TopRowMenu).
-    FAVORITES_ROW;
+    FAVORITES_ROW,
+
+    // Nebula: what waits in the app's notifications, and Lock app drawer in the
+    // drawer's own menus: a tab's and the search bar's (#42).
+    NOTIFICATIONS,
+    DRAWER_LOCK;
 
     companion object {
         fun fromName(name: String): PopupExtraRow? =
@@ -86,12 +91,13 @@ object PopupRows {
     // Uninstall ends the actions (MenuPlace) and the shortcuts come last.
     val homeChoices = listOf(
         PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
-        PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS
+        PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.NOTIFICATIONS
     )
     // Pin to favorites tops the menu (MenuPlace.CONTEXT); Drawer groups is
     // in Add to, the first row under it.
     val drawerChoices = listOf(
-        PopupExtraRow.FAVORITES_ROW, PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK
+        PopupExtraRow.FAVORITES_ROW, PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK,
+        PopupExtraRow.DRAWER_LOCK
     ) + homeChoices
 
     // Nebula: the rows that work on this Android. From 14 on it ends no other
@@ -104,14 +110,14 @@ object PopupRows {
     private val endOtherApps = setOf(PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH)
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
-    // the workspace menu had no extras but the app's shortcuts.
-    val homeDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.SHORTCUTS)
+    // the workspace menu had no extras but the app's shortcuts and notifications.
+    val homeDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.SHORTCUTS, PopupExtraRow.NOTIFICATIONS)
     // Uninstall was an unconditional row before it became configurable, so it
     // has to be in the defaults for the menu to look unchanged.
     val drawerDefaults: Set<PopupExtraRow> =
         setOf(
             PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK,
-            PopupExtraRow.FAVORITES_ROW
+            PopupExtraRow.FAVORITES_ROW, PopupExtraRow.NOTIFICATIONS, PopupExtraRow.DRAWER_LOCK
         )
 
     fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> {
@@ -126,23 +132,12 @@ object PopupRows {
     }
 
     // Nebula: how many of the optional items a home app's menu is set to have,
-    // and a drawer app's. Notifications is one of each: its one tick is for
-    // every menu (popupNotifications).
+    // and a drawer app's.
     fun homeCount(prefs: LauncherPrefs, sdk: Int = Build.VERSION.SDK_INT): Int =
-        count(prefs, decode(prefs.menu.popupItemsHome, homeDefaults), sdk)
+        offered(PopupMenus.of(prefs).home, sdk).size
 
     fun drawerCount(prefs: LauncherPrefs, sdk: Int = Build.VERSION.SDK_INT): Int =
-        count(prefs, decode(prefs.menu.popupItemsDrawer, drawerDefaults), sdk)
-
-    private fun count(prefs: LauncherPrefs, rows: Set<PopupExtraRow>, sdk: Int): Int =
-        offered(rows, sdk).size + if (prefs.menu.popupNotifications) 1 else 0
-
-    // Nebula: whether either menu has other items in a than in b, the
-    // defaults ticked by hand being the defaults.
-    fun differ(a: LauncherPrefs, b: LauncherPrefs): Boolean =
-        a.menu.popupNotifications != b.menu.popupNotifications ||
-            decode(a.menu.popupItemsHome, homeDefaults) != decode(b.menu.popupItemsHome, homeDefaults) ||
-            decode(a.menu.popupItemsDrawer, drawerDefaults) != decode(b.menu.popupItemsDrawer, drawerDefaults)
+        offered(PopupMenus.of(prefs).drawer, sdk).size
 }
 
 // The launcher's own item context menu: a PopupWindow styled by the resolved
@@ -207,6 +202,9 @@ class NebulaPopupMenu(
     // popupActionIcons: addRow's rows go into rows of icons instead. Set
     // before any row is added.
     var actionIcons: Boolean = false
+
+    // Nebula: whether it lists its app's notifications, set where it opens.
+    var notifies: Boolean = false
 
     // A settings preview's: each slab can draw the blur whatever the
     // popup's blur is now, and is handed over for the preview to set its

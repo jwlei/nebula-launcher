@@ -42,8 +42,10 @@ internal object DrawerLock {
         bar.show()
     }
 
-    // The drawer's own menus' row: says what a tap will do, and does it.
+    // The drawer's own menus' row, unless left out in Long-press menu items:
+    // says what a tap will do, and does it.
     fun addRow(menu: NebulaPopupMenu, context: Context, viewModel: LauncherViewModel) {
+        if (PopupExtraRow.DRAWER_LOCK !in PopupMenus.of(viewModel.state.value.prefs).drawer) return
         if (on(viewModel.state.value.prefs)) {
             menu.addRow(context.getString(R.string.unlock_drawer), R.drawable.ic_lock_open) {
                 unlock(context, viewModel)

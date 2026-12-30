@@ -690,6 +690,8 @@
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
     <string name="popup_items_note">Le menu d’une appli contient toujours Modifier et Infos sur l’appli. Les autres lignes dépendent de l’élément sur lequel vous appuyez et de l’endroit. « Épingler aux favoris » apparaît dans les onglets qui ont la ligne des favoris, et toujours pour les applis de cette ligne.</string>
     <string name="popup_items_all">Tous les menus</string>
+    <string name="popup_items_drawer_only">Uniquement dans le tiroir d’applications</string>
+    <string name="popup_items_drawer_bars">Onglets et barre de recherche du tiroir</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="was_popup_shape">Style du menu d’appui long</string>
     <string name="was_popup_card_bg">Regrouper les raccourcis dans une carte</string>
@@ -992,7 +994,7 @@
     <string name="unlock_drawer_done">Les applis, dossiers et onglets peuvent être déplacés dans le tiroir d’applications</string>
     <string name="drawer_locked_toast">Le tiroir d’applications est verrouillé</string>
     <string name="drawer_unlocked_until_launch">Tiroir d’applications déverrouillé jusqu’à l’ouverture d’une appli ou l’extinction de l’écran</string>
-    <string name="desktop_auto_relock_stays">La disposition reste déverrouillée (reverrouillez-la avec Verrouiller la disposition, sur la page Écran d’accueil)</string>
+    <string name="desktop_auto_relock_stays">La disposition reste déverrouillée</string>
     <string name="index_columns">Colonnes de boutons</string>
     <string name="color_name_red">Rouge</string>
     <string name="color_name_orange">Orange</string>

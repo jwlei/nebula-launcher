@@ -690,6 +690,8 @@
     <string name="popup_items_summary">Opcionais: %1$d na tela inicial · %2$d na gaveta</string>
     <string name="popup_items_note">O menu de um app sempre tem Editar e Informações do app. Os outros itens dependem do que você pressiona e de onde. “Fixar nos favoritos” aparece nas abas que têm a linha de favoritos e sempre nos apps dessa linha.</string>
     <string name="popup_items_all">Todos os menus</string>
+    <string name="popup_items_drawer_only">Só na gaveta de apps</string>
+    <string name="popup_items_drawer_bars">Abas e barra de pesquisa da gaveta</string>
     <string name="popup_row_notifications">Notificações</string>
     <string name="was_popup_shape">Estilo do menu de contexto</string>
     <string name="was_popup_card_bg">Agrupar atalhos em um cartão</string>
@@ -992,7 +994,7 @@
     <string name="unlock_drawer_done">Apps, pastas e abas podem ser movidos na gaveta de apps</string>
     <string name="drawer_locked_toast">A gaveta de apps está bloqueada</string>
     <string name="drawer_unlocked_until_launch">Gaveta de apps desbloqueada até você abrir um app ou desligar a tela</string>
-    <string name="desktop_auto_relock_stays">O layout continua desbloqueado (bloqueie de novo com Bloquear layout, na página Tela inicial)</string>
+    <string name="desktop_auto_relock_stays">O layout continua desbloqueado</string>
     <string name="index_columns">Colunas de botões</string>
     <string name="color_name_red">Vermelho</string>
     <string name="color_name_orange">Laranja</string>

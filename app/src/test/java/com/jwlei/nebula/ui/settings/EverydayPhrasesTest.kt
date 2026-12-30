@@ -156,7 +156,7 @@ class EverydayPhrasesTest {
         "rotate the home screen" to R.string.home_orientation,
         "default launcher" to R.string.default_launcher,
         "default home app" to R.string.default_launcher,
-        "uninstall" to R.string.popup_menu_rows,
+        "uninstall" to R.string.uninstall,
         "start over" to R.string.reset_to_default,
         "reset everything" to R.string.reset_to_default
     )

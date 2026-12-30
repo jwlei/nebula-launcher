@@ -67,7 +67,7 @@ class PreviewMenuRowsTest {
     @Test
     fun everyHomeChoiceIsShownWhenTicked() {
         val shown = PreviewMenuRows.of(PopupRows.encode(PopupRows.homeChoices.toSet()), notifications = false, sdk = 33)
-        assertEquals(always.size + PopupRows.homeChoices.size - 1, shown.rows.size)
+        assertEquals(always.size + PopupRows.homeChoices.size - 2, shown.rows.size)
         assertTrue(shown.shortcut)
     }
 }

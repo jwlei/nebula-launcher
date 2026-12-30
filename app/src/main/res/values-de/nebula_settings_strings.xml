@@ -685,6 +685,8 @@
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
     <string name="popup_items_note">Das Menü einer App enthält immer „Bearbeiten“ und „App-Info“. Die übrigen Einträge hängen davon ab, was du wo gedrückt hältst. „An Favoriten anheften“ erscheint in Tabs mit der Favoritenreihe und bei Apps in dieser Reihe immer.</string>
     <string name="popup_items_all">Alle Menüs</string>
+    <string name="popup_items_drawer_only">Nur im App-Drawer</string>
+    <string name="popup_items_drawer_bars">Tabs und Suchleiste des App-Drawers</string>
     <string name="popup_row_notifications">Benachrichtigungen</string>
     <string name="was_popup_shape">Stil des Kontextmenüs</string>
     <string name="was_popup_card_bg">Verknüpfungen in einer Karte gruppieren</string>
@@ -983,7 +985,7 @@
     <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im App-Drawer verschieben</string>
     <string name="drawer_locked_toast">Der App-Drawer ist gesperrt</string>
     <string name="drawer_unlocked_until_launch">App-Drawer entsperrt, bis du eine App öffnest oder den Bildschirm ausschaltest</string>
-    <string name="desktop_auto_relock_stays">Das Layout bleibt entsperrt (mit „Layout sperren“ unter „Startbildschirm“ sperrst du es wieder)</string>
+    <string name="desktop_auto_relock_stays">Das Layout bleibt entsperrt</string>
     <string name="index_columns">Tastenspalten</string>
     <string name="color_name_red">Rot</string>
     <string name="color_name_orange">Orange</string>

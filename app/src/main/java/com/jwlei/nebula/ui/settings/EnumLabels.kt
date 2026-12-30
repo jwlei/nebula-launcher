@@ -176,6 +176,8 @@ object EnumLabels {
         PopupExtraRow.SHORTCUTS -> R.string.popup_row_shortcuts
         PopupExtraRow.LOCK -> R.string.lock_app
         PopupExtraRow.FAVORITES_ROW -> R.string.top_row_pin
+        PopupExtraRow.NOTIFICATIONS -> R.string.popup_row_notifications
+        PopupExtraRow.DRAWER_LOCK -> R.string.lock_drawer_order
     }
 
     @StringRes

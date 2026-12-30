@@ -680,6 +680,8 @@
     <string name="popup_items_summary">可选：主屏幕 %1$d 项 · 抽屉 %2$d 项</string>
     <string name="popup_items_note">应用的菜单始终包含“编辑”和“应用信息”。其余项目取决于你长按的内容和位置。“固定到收藏”会显示在有收藏行的标签页中，而收藏行中的应用始终有此项。</string>
     <string name="popup_items_all">所有菜单</string>
+    <string name="popup_items_drawer_only">仅在应用抽屉中</string>
+    <string name="popup_items_drawer_bars">抽屉标签页和搜索栏</string>
     <string name="popup_row_notifications">通知</string>
     <string name="was_popup_shape">长按菜单样式</string>
     <string name="was_popup_card_bg">将快捷方式归入一张卡片</string>
@@ -974,7 +976,7 @@
     <string name="unlock_drawer_done">可以在应用抽屉中移动应用、文件夹和标签页</string>
     <string name="drawer_locked_toast">应用抽屉已锁定</string>
     <string name="drawer_unlocked_until_launch">应用抽屉已解锁，打开应用或关闭屏幕后重新锁定</string>
-    <string name="desktop_auto_relock_stays">布局保持解锁状态（可在“主屏幕”页面中通过“锁定布局”重新锁定）</string>
+    <string name="desktop_auto_relock_stays">布局保持解锁状态</string>
     <string name="index_columns">按钮列数</string>
     <string name="color_name_red">红色</string>
     <string name="color_name_orange">橙色</string>

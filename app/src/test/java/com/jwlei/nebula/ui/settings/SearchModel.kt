@@ -526,6 +526,14 @@ internal object SearchModel {
         row(R.string.menu_animation)
     )
 
+    // Long-press menu items, whose rows are MenuItemRow's.
+    private val menuItems: List<SettingItem> = listOf(label(R.string.popup_items_all)) +
+        MenuItemsPage.EVERYWHERE.map(::menuItem) + label(R.string.popup_items_drawer_only) +
+        MenuItemsPage.DRAWER_APPS.map(::menuItem) + label(R.string.popup_items_drawer_bars) +
+        menuItem(com.jwlei.nebula.ui.PopupExtraRow.DRAWER_LOCK)
+
+    private fun menuItem(row: com.jwlei.nebula.ui.PopupExtraRow): SettingItem = MenuItemRow(row) {}
+
     private val gestures: List<SettingItem> = listOf(
         label(R.string.group_one_finger),
         row(R.string.gesture_swipe_up),
@@ -612,6 +620,7 @@ internal object SearchModel {
         R.string.settings_section_folders to folders,
         R.string.settings_section_icons to icons,
         R.string.group_popup to popup,
+        R.string.popup_menu_rows to menuItems,
         R.string.gestures to gestures,
         R.string.settings_section_backup to backup,
         R.string.about to about,

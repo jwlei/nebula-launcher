@@ -31,6 +31,7 @@ class ResetCoverageTest {
         "LauncherSettingsPage.kt default_launcher",
         "LauncherSettingsPage.kt restart_link",
         "LauncherSettingsPage.kt translation_ai_title",
+        "MenuItemsPage.kt popup_menu_rows",
         "NoticeRow.kt titleText",
         "ScreenLayoutRows.kt restart",
         "SeeAlso.kt title",

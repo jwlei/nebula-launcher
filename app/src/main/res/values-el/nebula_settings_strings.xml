@@ -685,6 +685,8 @@
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
     <string name="popup_items_note">Το μενού μιας εφαρμογής έχει πάντα Επεξεργασία και Πληροφορίες εφαρμογής. Τα υπόλοιπα στοιχεία εξαρτώνται από το τι πατάτε και πού. Το «Καρφίτσωμα στα αγαπημένα» εμφανίζεται στις καρτέλες που έχουν τη σειρά αγαπημένων και πάντα στις εφαρμογές αυτής της σειράς.</string>
     <string name="popup_items_all">Όλα τα μενού</string>
+    <string name="popup_items_drawer_only">Μόνο στο συρτάρι εφαρμογών</string>
+    <string name="popup_items_drawer_bars">Καρτέλες και γραμμή αναζήτησης του συρταριού</string>
     <string name="popup_row_notifications">Ειδοποιήσεις</string>
     <string name="was_popup_shape">Στυλ μενού παρατεταμένου πατήματος</string>
     <string name="was_popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
@@ -983,7 +985,7 @@
     <string name="unlock_drawer_done">Οι εφαρμογές, οι φάκελοι και οι καρτέλες μπορούν να μετακινηθούν στο συρτάρι εφαρμογών</string>
     <string name="drawer_locked_toast">Το συρτάρι εφαρμογών είναι κλειδωμένο</string>
     <string name="drawer_unlocked_until_launch">Το συρτάρι εφαρμογών ξεκλειδώθηκε μέχρι να ανοίξετε μια εφαρμογή ή να σβήσει η οθόνη</string>
-    <string name="desktop_auto_relock_stays">Η διάταξη μένει ξεκλείδωτη (κλειδώστε την ξανά με το Κλείδωμα διάταξης, στη σελίδα Αρχική οθόνη)</string>
+    <string name="desktop_auto_relock_stays">Η διάταξη μένει ξεκλείδωτη</string>
     <string name="index_columns">Στήλες κουμπιών</string>
     <string name="color_name_red">Κόκκινο</string>
     <string name="color_name_orange">Πορτοκαλί</string>

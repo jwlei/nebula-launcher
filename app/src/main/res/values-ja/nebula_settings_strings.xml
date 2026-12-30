@@ -680,6 +680,8 @@
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
     <string name="popup_items_note">アプリのメニューには常に「編集」と「アプリ情報」が表示されます。その他の項目は、長押しした対象と場所によって変わります。「お気に入りに固定」は、お気に入りの行があるタブで表示され、その行にあるアプリには常に表示されます。</string>
     <string name="popup_items_all">すべてのメニュー</string>
+    <string name="popup_items_drawer_only">アプリドロワーのみ</string>
+    <string name="popup_items_drawer_bars">ドロワーのタブと検索バー</string>
     <string name="popup_row_notifications">通知</string>
     <string name="was_popup_shape">長押しメニューのスタイル</string>
     <string name="was_popup_card_bg">ショートカットをカードにまとめる</string>
@@ -974,7 +976,7 @@
     <string name="unlock_drawer_done">アプリドロワーでアプリ、フォルダ、タブを移動できます</string>
     <string name="drawer_locked_toast">アプリドロワーはロックされています</string>
     <string name="drawer_unlocked_until_launch">アプリを開くか画面をオフにするまで、アプリドロワーのロックを解除しました</string>
-    <string name="desktop_auto_relock_stays">レイアウトはロック解除のままになります（「ホーム画面」ページの「レイアウトをロック」で再びロックできます）</string>
+    <string name="desktop_auto_relock_stays">レイアウトはロック解除のままになります</string>
     <string name="index_columns">ボタンの列数</string>
     <string name="color_name_red">赤</string>
     <string name="color_name_orange">オレンジ</string>

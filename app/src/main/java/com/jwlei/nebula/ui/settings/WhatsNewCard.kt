@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.settings
 
 import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
@@ -23,7 +25,7 @@ class WhatsNewCard(
     private val open: () -> Unit,
     // It came or went: the list is to look again.
     private val onChanged: () -> Unit
-) : SettingItem() {
+) : OwnRow() {
     override val title: Int = 0
     override val visibleIf: (LauncherPrefs) -> Boolean = { heading != null }
 
@@ -49,6 +51,14 @@ class WhatsNewCard(
             viewModel.setWhatsNewSeen(release.order)
         }
     }
+
+    override val viewType: Int = WHATS_NEW
+    override val inCard: Boolean = false
+
+    override fun holder(inflater: LayoutInflater, parent: ViewGroup): RecyclerView.ViewHolder =
+        Holder(ItemSettingWhatsNewBinding.inflate(inflater, parent, false))
+
+    override fun bind(holder: RecyclerView.ViewHolder, prefs: LauncherPrefs) = (holder as Holder).bind(this)
 
     class Holder(private val binding: ItemSettingWhatsNewBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: WhatsNewCard) {

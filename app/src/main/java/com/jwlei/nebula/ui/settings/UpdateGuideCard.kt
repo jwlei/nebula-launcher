@@ -2,6 +2,8 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import android.content.Intent
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
@@ -24,7 +26,7 @@ class UpdateGuideCard(
     private val scope: CoroutineScope,
     // It came, went or counts another number: the list is to look again.
     private val onChanged: () -> Unit
-) : SettingItem() {
+) : OwnRow() {
     override val title: Int = 0
     override val visibleIf: (LauncherPrefs) -> Boolean = { stepsLeft > 0 }
 
@@ -48,6 +50,14 @@ class UpdateGuideCard(
         show(0)
         scope.launch { viewModel.keepUpdateGuide(UpdateGuide.FINISHED) }
     }
+
+    override val viewType: Int = UPDATE_GUIDE
+    override val inCard: Boolean = false
+
+    override fun holder(inflater: LayoutInflater, parent: ViewGroup): RecyclerView.ViewHolder =
+        Holder(ItemSettingWhatsNewBinding.inflate(inflater, parent, false))
+
+    override fun bind(holder: RecyclerView.ViewHolder, prefs: LauncherPrefs) = (holder as Holder).bind(this)
 
     class Holder(private val binding: ItemSettingWhatsNewBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: UpdateGuideCard) {

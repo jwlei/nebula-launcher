@@ -684,6 +684,8 @@
     <string name="popup_items_summary">Valgfrie: %1$d på startskjermen · %2$d i skuffen</string>
     <string name="popup_items_note">Menyen til en app har alltid Rediger og Appinfo. Resten av valgene avhenger av hva du trykker på og hvor. Fest til favoritter vises i faner som har favorittraden, og alltid på appene i den raden.</string>
     <string name="popup_items_all">Alle menyer</string>
+    <string name="popup_items_drawer_only">Bare i appskuffen</string>
+    <string name="popup_items_drawer_bars">Faner og søkefelt i appskuffen</string>
     <string name="popup_row_notifications">Varsler</string>
     <string name="was_popup_shape">Stil på hurtigmenyen</string>
     <string name="was_popup_card_bg">Samle snarveier i et kort</string>
@@ -980,7 +982,7 @@
     <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i appskuffen</string>
     <string name="drawer_locked_toast">Appskuffen er låst</string>
     <string name="drawer_unlocked_until_launch">Appskuffen er låst opp til du åpner en app eller slår av skjermen</string>
-    <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst (lås det igjen i Innstillinger &gt; Startskjerm &gt; Lås oppsettet)</string>
+    <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst</string>
     <string name="index_columns">Knappekolonner</string>
     <string name="color_name_red">Rød</string>
     <string name="color_name_orange">Oransje</string>

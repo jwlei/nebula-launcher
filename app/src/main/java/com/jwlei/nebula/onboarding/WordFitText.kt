@@ -3,6 +3,7 @@ package com.jwlei.nebula.onboarding
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextPaint
+import android.util.AttributeSet
 import android.util.TypedValue
 import android.widget.TextView
 
@@ -11,9 +12,12 @@ import android.widget.TextView
 // text is drawn smaller instead, down to half its size, which at the largest
 // font setting is the size it has at the usual one.
 @SuppressLint("AppCompatCustomView")
-internal class WordFitText(context: Context) : TextView(context) {
+internal class WordFitText @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : TextView(context, attrs) {
 
-    private var full = 0f
+    // A layout's own size is the full one (menu_item rows in Settings).
+    private var full = if (attrs == null) 0f else textSize
     private val ruler = TextPaint()
 
     // In sp, as TextView.setTextSize: the size it has where the words fit.

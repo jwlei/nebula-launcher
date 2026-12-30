@@ -43,7 +43,6 @@ import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.Pref
-import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.TabFolders
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.databinding.ActivitySettingsBinding
@@ -781,7 +780,10 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 }
             },
-            editPopupRows = ::showPopupRowsDialog,
+            onMenuNotifications = {
+                com.jwlei.nebula.ui.PermissionPrompts
+                    .explainNotificationAccess(this, R.string.notification_access_popup)
+            },
             onFeedCalendarEnabled = ::requestFeedCalendarIfNeeded,
             onFeedContactsEnabled = ::requestFeedContactsIfNeeded,
             editCard = { card ->
@@ -1136,7 +1138,8 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: the home screen's widgets, and one widget's own page.
         R.string.widgets_page to R.string.settings_section_home,
         com.jwlei.nebula.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page,
-        com.jwlei.nebula.ui.settings.EditModePage.TITLE to R.string.settings_section_home
+        com.jwlei.nebula.ui.settings.EditModePage.TITLE to R.string.settings_section_home,
+        com.jwlei.nebula.ui.settings.MenuItemsPage.TITLE to R.string.group_popup
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -3292,94 +3295,6 @@ class SettingsActivity : AppCompatActivity() {
                 )
             }
         }
-    }
-
-    // Popup menu row configuration: two checkbox groups (Home / Drawer), one
-    // per optional row. Nebula: and Notifications over them, one tick for every
-    // menu. OK commits them all; decode/encode round-trips the
-    // "" = defaults convention via the NONE token.
-    private fun showPopupRowsDialog() {
-        val prefs = viewModel.state.value.prefs
-        val homeSelected = com.jwlei.nebula.ui.PopupRows
-            .decode(prefs.menu.popupItemsHome, com.jwlei.nebula.ui.PopupRows.homeDefaults)
-            .toMutableSet()
-        val drawerSelected = com.jwlei.nebula.ui.PopupRows
-            .decode(prefs.menu.popupItemsDrawer, com.jwlei.nebula.ui.PopupRows.drawerDefaults)
-            .toMutableSet()
-
-        val density = resources.displayMetrics.density
-        fun dpPx(value: Int) = (value * density).toInt()
-        val column = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(dpPx(20), dpPx(8), dpPx(20), dpPx(8))
-        }
-
-        fun header(titleRes: Int) {
-            column.addView(android.widget.TextView(this).apply {
-                text = getString(titleRes)
-                setTextColor(com.jwlei.nebula.ui.theme.CustomAccent.of(column))
-                textSizeOf(R.dimen.text_secondary)
-                setPadding(0, dpPx(12), 0, dpPx(4))
-            })
-        }
-
-        fun checkbox(labelRes: Int, ticked: Boolean, onTick: (Boolean) -> Unit) {
-            column.addView(android.widget.CheckBox(this).apply {
-                text = getString(labelRes)
-                // The box drawable has no inset of its own.
-                setPaddingRelative(dpPx(12), paddingTop, paddingEnd, paddingBottom)
-                isChecked = ticked
-                setOnCheckedChangeListener { _, checked -> onTick(checked) }
-            })
-        }
-
-        fun checkboxes(
-            choices: List<com.jwlei.nebula.ui.PopupExtraRow>,
-            selected: MutableSet<com.jwlei.nebula.ui.PopupExtraRow>
-        ) {
-            com.jwlei.nebula.ui.PopupRows.offered(choices).forEach { row ->
-                checkbox(EnumLabels.of(row), row in selected) { checked ->
-                    if (checked) selected.add(row) else selected.remove(row)
-                }
-            }
-        }
-
-        // Nebula: only the rows that can be left out are listed; the rest are not missing.
-        column.addView(android.widget.TextView(this).apply {
-            setText(R.string.popup_items_note)
-            setTextColor(getColor(R.color.textSecondary))
-            textSizeOf(R.dimen.text_secondary)
-        })
-        // Nebula: first, as they top the menu.
-        var notifications = prefs.menu.popupNotifications
-        header(R.string.popup_items_all)
-        checkbox(R.string.popup_row_notifications, notifications) { notifications = it }
-        header(R.string.settings_section_home)
-        checkboxes(com.jwlei.nebula.ui.PopupRows.homeChoices, homeSelected)
-        header(R.string.settings_section_drawer)
-        checkboxes(com.jwlei.nebula.ui.PopupRows.drawerChoices, drawerSelected)
-
-        val scroll = android.widget.ScrollView(this).apply { addView(column) }
-
-        outlinedDialog(this)
-            .setTitle(R.string.popup_menu_rows)
-            .setView(scroll)
-            .setPositiveButton(R.string.save) { _, _ ->
-                viewModel.setAll(
-                    listOf(
-                        PrefWrite(Pref.popupNotifications, notifications),
-                        PrefWrite(Pref.popupItemsHome, com.jwlei.nebula.ui.PopupRows.encode(homeSelected)),
-                        PrefWrite(Pref.popupItemsDrawer, com.jwlei.nebula.ui.PopupRows.encode(drawerSelected))
-                    )
-                )
-                // Nebula: just ticked, it says what it needs, as the switch it was did.
-                if (notifications && !prefs.menu.popupNotifications) {
-                    com.jwlei.nebula.ui.PermissionPrompts
-                        .explainNotificationAccess(this, R.string.notification_access_popup)
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     companion object {

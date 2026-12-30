@@ -685,6 +685,8 @@
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
     <string name="popup_items_note">Bir uygulamanın menüsünde her zaman Düzenle ve Uygulama bilgileri bulunur. Diğer satırlar neye ve nerede bastığınıza bağlıdır. “Favorilere sabitle”, favoriler satırı olan sekmelerde görünür ve o satırdaki uygulamalarda her zaman bulunur.</string>
     <string name="popup_items_all">Tüm menüler</string>
+    <string name="popup_items_drawer_only">Yalnızca uygulama çekmecesinde</string>
+    <string name="popup_items_drawer_bars">Çekmece sekmeleri ve arama çubuğu</string>
     <string name="popup_row_notifications">Bildirimler</string>
     <string name="was_popup_shape">Uzun basma menüsü stili</string>
     <string name="was_popup_card_bg">Kısayolları bir kartta topla</string>
@@ -983,7 +985,7 @@
     <string name="unlock_drawer_done">Uygulamalar, klasörler ve sekmeler uygulama çekmecesinde taşınabilir</string>
     <string name="drawer_locked_toast">Uygulama çekmecesi kilitli</string>
     <string name="drawer_unlocked_until_launch">Bir uygulama açana veya ekranı kapatana kadar uygulama çekmecesinin kilidi açık</string>
-    <string name="desktop_auto_relock_stays">Düzenin kilidi açık kalır (Ana ekran sayfasındaki Düzeni kilitle ile yeniden kilitleyin)</string>
+    <string name="desktop_auto_relock_stays">Düzenin kilidi açık kalır</string>
     <string name="index_columns">Düğme sütunları</string>
     <string name="color_name_red">Kırmızı</string>
     <string name="color_name_orange">Turuncu</string>

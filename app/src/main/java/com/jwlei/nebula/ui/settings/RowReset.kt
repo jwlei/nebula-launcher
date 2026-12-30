@@ -84,6 +84,7 @@ class RowReset(
             is SettingItem.Toggle -> context.getString(if (row.get(snapshot)) R.string.mode_on else R.string.mode_off)
             is SettingItem.Slider -> row.display(row.get(snapshot))
             is SettingItem.Row -> row.subtitle(snapshot)
+            is MenuItemRow -> row.summary(context, snapshot)
             else -> null
         }
 

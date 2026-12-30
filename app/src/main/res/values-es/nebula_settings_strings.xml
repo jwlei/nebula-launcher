@@ -690,6 +690,8 @@
     <string name="popup_items_summary">Opcionales: %1$d en inicio · %2$d en el cajón</string>
     <string name="popup_items_note">El menú de una app siempre incluye Editar e Información de la app. El resto de las opciones depende de lo que mantengas pulsado y de dónde. «Fijar en favoritos» aparece en las pestañas que tienen la fila de favoritos y siempre en las apps de esa fila.</string>
     <string name="popup_items_all">Todos los menús</string>
+    <string name="popup_items_drawer_only">Solo en el cajón de aplicaciones</string>
+    <string name="popup_items_drawer_bars">Pestañas y barra de búsqueda del cajón</string>
     <string name="popup_row_notifications">Notificaciones</string>
     <string name="was_popup_shape">Estilo del menú contextual</string>
     <string name="was_popup_card_bg">Agrupar accesos directos en una tarjeta</string>
@@ -992,7 +994,7 @@
     <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón de aplicaciones</string>
     <string name="drawer_locked_toast">El cajón de aplicaciones está bloqueado</string>
     <string name="drawer_unlocked_until_launch">Cajón de aplicaciones desbloqueado hasta que abras una app o apagues la pantalla</string>
-    <string name="desktop_auto_relock_stays">El diseño sigue desbloqueado (bloquéalo otra vez con “Bloquear el diseño”, en la página Pantalla de inicio)</string>
+    <string name="desktop_auto_relock_stays">El diseño sigue desbloqueado</string>
     <string name="index_columns">Columnas de botones</string>
     <string name="color_name_red">Rojo</string>
     <string name="color_name_orange">Naranja</string>

@@ -4,9 +4,11 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withMenu
 import com.jwlei.nebula.ui.PopupExtraRow.CLOSE_APP
 import com.jwlei.nebula.ui.PopupExtraRow.DRAWER_GROUPS
+import com.jwlei.nebula.ui.PopupExtraRow.DRAWER_LOCK
 import com.jwlei.nebula.ui.PopupExtraRow.FAVORITES_ROW
 import com.jwlei.nebula.ui.PopupExtraRow.HIDE
 import com.jwlei.nebula.ui.PopupExtraRow.LOCK
+import com.jwlei.nebula.ui.PopupExtraRow.NOTIFICATIONS
 import com.jwlei.nebula.ui.PopupExtraRow.PLAY_STORE
 import com.jwlei.nebula.ui.PopupExtraRow.RELAUNCH
 import com.jwlei.nebula.ui.PopupExtraRow.SAVE_APK
@@ -21,16 +23,19 @@ class PopupRowsTest {
 
     @Test
     fun aListSavedBeforeTheseRowsKeepsTheMenuItHad() {
-        assertEquals(setOf(HIDE, UNINSTALL, LOCK, SHORTCUTS, FAVORITES_ROW), drawer("HIDE,UNINSTALL"))
-        assertEquals(setOf(UNINSTALL, SHORTCUTS, FAVORITES_ROW), drawer("UNINSTALL"))
-        assertEquals(setOf(SHORTCUTS, FAVORITES_ROW), drawer("NONE"))
+        val shown = setOf(SHORTCUTS, FAVORITES_ROW, NOTIFICATIONS, DRAWER_LOCK)
+        assertEquals(shown + setOf(HIDE, UNINSTALL, LOCK), drawer("HIDE,UNINSTALL"))
+        assertEquals(shown + UNINSTALL, drawer("UNINSTALL"))
+        assertEquals(shown, drawer("NONE"))
     }
 
     @Test
     fun pinToFavoritesRowCanBeOffAndIsTheDrawersAlone() {
         val off = PopupRows.drawerDefaults - FAVORITES_ROW
         assertEquals(off, drawer(PopupRows.encode(off)))
-        assertEquals(setOf(PLAY_STORE, SHORTCUTS), PopupRows.decode("PLAY_STORE", PopupRows.homeDefaults))
+        assertEquals(
+            setOf(PLAY_STORE, SHORTCUTS, NOTIFICATIONS), PopupRows.decode("PLAY_STORE", PopupRows.homeDefaults)
+        )
     }
 
     @Test
@@ -51,10 +56,10 @@ class PopupRowsTest {
     // last of the actions, the app's shortcuts at the end.
     @Test
     fun theRowsAreListedInTheMenusOrder() {
-        val home = listOf(PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, UNINSTALL, SHORTCUTS)
+        val home = listOf(PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, UNINSTALL, SHORTCUTS, NOTIFICATIONS)
 
         assertEquals(home, PopupRows.homeChoices)
-        assertEquals(listOf(FAVORITES_ROW, DRAWER_GROUPS, HIDE, LOCK) + home, PopupRows.drawerChoices)
+        assertEquals(listOf(FAVORITES_ROW, DRAWER_GROUPS, HIDE, LOCK, DRAWER_LOCK) + home, PopupRows.drawerChoices)
     }
 
     // Android 14 (34) ended a launcher's say over other apps' processes.
@@ -72,32 +77,17 @@ class PopupRowsTest {
     fun aStoredListKeepsTheRowsThisAndroidCannotOffer() {
         val stored = PopupRows.decode("PLAY_STORE,CLOSE_APP,RELAUNCH", PopupRows.homeDefaults)
 
-        assertEquals(setOf(PLAY_STORE, SHORTCUTS), PopupRows.offered(stored, sdk = 34).toSet())
+        assertEquals(setOf(PLAY_STORE, SHORTCUTS, NOTIFICATIONS), PopupRows.offered(stored, sdk = 34).toSet())
         assertEquals(stored, PopupRows.decode(PopupRows.encode(stored), PopupRows.homeDefaults))
     }
 
+    // Android 14 has neither Close app nor Relaunch, on by hand or not.
     @Test
-    fun theMenusDifferByTheirRowsNotByHowTheyAreStored() {
-        val fresh = LauncherPrefs()
-        val sameByHand = fresh.withMenu { copy(popupItemsHome = PopupRows.encode(PopupRows.homeDefaults)) }
+    fun theCountIsOfTheRowsTheMenuCanHave() {
+        val all = LauncherPrefs().withMenu { copy(popupItemsHome = PopupRows.encode(PopupRows.homeChoices.toSet())) }
 
-        assertEquals(false, PopupRows.differ(sameByHand, fresh))
-        assertEquals(
-            true, PopupRows.differ(fresh.withMenu { copy(popupItemsHome = PopupRows.encode(emptySet())) }, fresh)
-        )
-        assertEquals(true, PopupRows.differ(fresh.withMenu { copy(popupItemsDrawer = "UNINSTALL") }, fresh))
-        assertEquals(true, PopupRows.differ(fresh.withMenu { copy(popupNotifications = false) }, fresh))
-    }
-
-    // On for everyone who never touched it, and one of each menu's items.
-    @Test
-    fun notificationsAreAnItemOfBothMenus() {
-        val fresh = LauncherPrefs()
-        val off = fresh.withMenu { copy(popupNotifications = false) }
-
-        assertEquals(PopupRows.homeDefaults.size + 1, PopupRows.homeCount(fresh, sdk = 34))
-        assertEquals(PopupRows.drawerDefaults.size + 1, PopupRows.drawerCount(fresh, sdk = 34))
-        assertEquals(PopupRows.homeDefaults.size, PopupRows.homeCount(off, sdk = 34))
-        assertEquals(PopupRows.drawerDefaults.size, PopupRows.drawerCount(off, sdk = 34))
+        assertEquals(PopupRows.homeChoices.size, PopupRows.homeCount(all, sdk = 33))
+        assertEquals(PopupRows.homeChoices.size - 2, PopupRows.homeCount(all, sdk = 34))
+        assertEquals(PopupRows.drawerDefaults.size, PopupRows.drawerCount(LauncherPrefs(), sdk = 34))
     }
 }

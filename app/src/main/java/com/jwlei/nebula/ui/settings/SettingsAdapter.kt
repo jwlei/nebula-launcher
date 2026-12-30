@@ -101,8 +101,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     fun isGroupCard(position: Int): Boolean =
         position in visible.indices && visible[position] !is SettingItem.Header &&
             visible[position] !is SettingItem.Preview && visible[position] !is AboutBanner &&
-            visible[position] !is LockButtons && visible[position] !is WhatsNewCard &&
-            visible[position] !is UpdateGuideCard
+            visible[position] !is LockButtons && (visible[position] as? OwnRow)?.inCard != false
 
     fun isLabel(position: Int): Boolean = position in visible.indices && visible[position] is SettingItem.Header
 
@@ -393,8 +392,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         is SettingItem.LabelGroup -> TYPE_LABEL_GROUP
         is AboutBanner -> TYPE_ABOUT_BANNER
         is LockButtons -> TYPE_LOCK_BUTTONS
-        is WhatsNewCard -> TYPE_WHATS_NEW
-        is UpdateGuideCard -> TYPE_UPDATE_GUIDE
+        is OwnRow -> (visible[position] as OwnRow).viewType
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -423,15 +421,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             TYPE_LOCK_BUTTONS -> LockButtons.Holder(
                 com.jwlei.nebula.databinding.ItemSettingLockButtonsBinding.inflate(inflater, parent, false)
             )
-            TYPE_WHATS_NEW -> WhatsNewCard.Holder(
-                com.jwlei.nebula.databinding.ItemSettingWhatsNewBinding.inflate(inflater, parent, false)
-            )
-            TYPE_UPDATE_GUIDE -> UpdateGuideCard.Holder(
-                com.jwlei.nebula.databinding.ItemSettingWhatsNewBinding.inflate(inflater, parent, false)
-            )
             TYPE_SECTION -> SectionHolder(
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
+            !in 0 until OWN_ROWS -> visible.first { (it as? OwnRow)?.viewType == viewType }
+                .let { (it as OwnRow).holder(inflater, parent) }
             else -> GroupRowHolder(
                 ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showNeeded, ::toggleFold
             ) { onRowTapped?.invoke(it) }
@@ -453,8 +447,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 (holder as LabelGroupHolder).bind(item, prefs, isOpen(item), turnMs)
             is AboutBanner -> (holder as AboutBanner.Holder).bind()
             is LockButtons -> (holder as LockButtons.Holder).bind(item, prefs)
-            is WhatsNewCard -> (holder as WhatsNewCard.Holder).bind(item)
-            is UpdateGuideCard -> (holder as UpdateGuideCard.Holder).bind(item)
+            is OwnRow -> item.bind(holder, prefs)
         }
         indent(holder.itemView, position)
         closeUp(holder.itemView, position)
@@ -1283,8 +1276,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val TYPE_LABEL_GROUP = 9
         const val TYPE_ABOUT_BANNER = 10
         const val TYPE_LOCK_BUTTONS = 11
-        const val TYPE_WHATS_NEW = 12
-        const val TYPE_UPDATE_GUIDE = 13
+
+        // An OwnRow's types start here.
+        const val OWN_ROWS = OwnRow.WHATS_NEW
 
         const val ROW_CORNER_DP = 16f
         const val SLIDER_OVERHANG_DP = 8

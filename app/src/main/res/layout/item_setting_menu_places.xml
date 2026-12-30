@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: what the two columns of ticks in Long-press menu items are for
+     (item_setting_menu_item). A long name is drawn smaller, never broken. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:gravity="end|bottom"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/space_sm"
+    android:paddingBottom="@dimen/space_xs">
+
+    <com.jwlei.nebula.onboarding.WordFitText
+        android:layout_width="@dimen/menu_item_column"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center_horizontal"
+        android:paddingHorizontal="@dimen/space_xxs"
+        android:text="@string/settings_section_home"
+        android:textColor="@color/settingsTextSecondary"
+        android:textSize="@dimen/text_menu_item_place" />
+
+    <com.jwlei.nebula.onboarding.WordFitText
+        android:layout_width="@dimen/menu_item_column"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center_horizontal"
+        android:paddingHorizontal="@dimen/space_xxs"
+        android:text="@string/settings_section_drawer"
+        android:textColor="@color/settingsTextSecondary"
+        android:textSize="@dimen/text_menu_item_place" />
+</LinearLayout>

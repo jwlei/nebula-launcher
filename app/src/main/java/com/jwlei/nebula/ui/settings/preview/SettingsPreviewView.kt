@@ -1652,7 +1652,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.hint = com.jwlei.nebula.ui.MenuHintLook.of(prefs)
         menu.entrance.look = com.jwlei.nebula.ui.MenuAnimation.of(prefs)
         popupMenu = menu
-        val all = PreviewMenuRows.of(prefs.menu.popupItemsHome, prefs.menu.popupNotifications)
+        val all = PreviewMenuRows.of(
+            prefs.menu.popupItemsHome,
+            notifications = com.jwlei.nebula.ui.PopupExtraRow.NOTIFICATIONS in
+                com.jwlei.nebula.ui.PopupMenus.of(prefs).home
+        )
         // One less under the speed pill, which takes about a row's room.
         val few = menuPick.few(all, if (menuSpeed.offersNormal) PreviewMenuPick.ROWS - 1 else PreviewMenuPick.ROWS)
         val shown = if (showsAll) all else few

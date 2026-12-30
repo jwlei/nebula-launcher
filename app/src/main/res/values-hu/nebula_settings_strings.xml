@@ -684,6 +684,8 @@
     <string name="popup_items_summary">Választható – kezdőképernyő: %1$d · fiók: %2$d</string>
     <string name="popup_items_note">Az alkalmazások menüjében mindig szerepel a Szerkesztés és az Alkalmazásinformáció. A többi sor attól függ, mit és hol nyom meg. A Rögzítés a kedvencekhez azokon a lapokon látható, ahol van kedvencek sora, és mindig az abban lévő alkalmazásoknál.</string>
     <string name="popup_items_all">Minden menü</string>
+    <string name="popup_items_drawer_only">Csak az alkalmazásfiókban</string>
+    <string name="popup_items_drawer_bars">Az alkalmazásfiók lapjai és keresősávja</string>
     <string name="popup_row_notifications">Értesítések</string>
     <string name="was_popup_shape">Hosszú megnyomás menüjének stílusa</string>
     <string name="was_popup_card_bg">Parancsikonok csoportosítása kártyán</string>
@@ -982,7 +984,7 @@
     <string name="unlock_drawer_done">Az alkalmazások, a mappák és a lapok áthelyezhetők az alkalmazásfiókban</string>
     <string name="drawer_locked_toast">Az alkalmazásfiók zárolva van</string>
     <string name="drawer_unlocked_until_launch">Az alkalmazásfiók egy alkalmazás megnyitásáig vagy a képernyő kikapcsolásáig feloldva marad</string>
-    <string name="desktop_auto_relock_stays">Az elrendezés feloldva marad (újra zárolhatja az Elrendezés zárolása beállítással a Kezdőképernyő oldalon)</string>
+    <string name="desktop_auto_relock_stays">Az elrendezés feloldva marad</string>
     <string name="index_columns">Gomboszlopok</string>
     <string name="color_name_red">Piros</string>
     <string name="color_name_orange">Narancssárga</string>
