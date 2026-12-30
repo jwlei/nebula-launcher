@@ -7032,8 +7032,12 @@ class LauncherActivity :
             when (kind) {
                 ActionKind.MOVE_ITEM -> IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
                     // Nebula: its spots are on the dock's upper rows too.
-                    dockFold.hold(com.jwlei.nebula.ui.DockFold.Hold.EDIT_MODE, up = true)
+                    // Held once it is under way: a start that comes to
+                    // nothing has no end to let the dock go.
                     moveMode.start(item.id)
+                    if (moveMode.isActive) {
+                        dockFold.hold(com.jwlei.nebula.ui.DockFold.Hold.EDIT_MODE, up = true)
+                    }
                 }
                 ActionKind.REMOVE -> IconAction(R.id.a11y_remove, R.string.remove) { removeItemWithUndo(item) }
                 ActionKind.UNINSTALL -> item.toLaunchableApp()?.let(::uninstallAction)
