@@ -26,7 +26,7 @@ most are off until you turn the feature on.
 | Usage access (`PACKAGE_USAGE_STATS`) | The Screen time widget's count of today's time in each app. It is counted again each time the widget is drawn and never saved | Only if you add that widget and switch the access on in Android's settings |
 | Photos you pick | The Photo frame widget. Android's photo picker hands Nebula only the pictures you pick; Nebula has no access to your gallery | Only when you choose photos for that widget |
 | Accessibility service | Locking the screen, opening Recent apps and Quick settings from a gesture, the Home button or another app that asks Nebula to, taking a screenshot and opening the power menu from a gesture, and, if you pick it as the Capture method, taking a picture of your wallpaper for blur (below). It reads no screen content and nothing you type | Only after you agree in Nebula's dialog and switch it on in Android's settings |
-| Screen capture (`FOREGROUND_SERVICE_MEDIA_PROJECTION`) | Taking one picture of your wallpaper for blur, without the accessibility service (below). It stops once the picture is taken, and after 15 seconds at most | Android asks you each time, and only when you ask for the picture |
+| Screen capture (`FOREGROUND_SERVICE_MEDIA_PROJECTION`) | Taking one picture of your wallpaper for blur, without the accessibility service (below). It stops once the picture is taken, and after 15 seconds at most | Android asks you each time: when you ask for the picture, and once on your home screen after you change your wallpaper while blur is on |
 | Device admin (force lock only) | Locking the screen from a gesture, as an alternative to the accessibility service. It can't wipe data or change passwords | Only if you choose this lock method |
 | Root (`su`), on a rooted phone | Turning the screen off with the power key, as another way to lock it. Nebula runs one command to check that root is granted and one to press the power key, nothing else, and reads nothing with it | Only if you choose Root as the lock method; your root app then asks you |
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
@@ -46,7 +46,8 @@ time, or through its accessibility service, as you pick under Capture
 method. It hides its own
 screen for that moment, so the picture holds only your wallpaper, and paints
 over the status and navigation bars. It is taken only when you ask for it
-in Settings or tap the new-wallpaper notice, and, with the accessibility
+in Settings, tap the new-wallpaper notice or say yes to Android's question
+after you change your wallpaper, and, with the accessibility
 service, by itself while blur is on.
 It is kept, shrunk, in Nebula's private app storage, used only to draw the
 blur, and never shared or sent anywhere.

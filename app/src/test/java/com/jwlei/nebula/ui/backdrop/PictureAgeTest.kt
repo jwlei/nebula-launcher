@@ -37,18 +37,31 @@ class PictureAgeTest {
 
     @Test
     fun theServiceTakesWhatIsMissingAndAsksAboutANewWallpaper() {
-        listOf(none, turned, oldFill).forEach { assertEquals(Step.TAKE, it.step(service, changed = false)) }
-        assertEquals(Step.NOTICE, earlier.step(service, changed = false))
-        assertEquals(Step.NOTICE, good.step(service, changed = true))
-        assertEquals(Step.NONE, good.step(service, changed = false))
+        listOf(true, false).forEach { prompted ->
+            listOf(none, turned, oldFill).forEach { assertEquals(Step.TAKE, it.step(service, false, prompted)) }
+            assertEquals(Step.NOTICE, earlier.step(service, changed = false, prompted))
+            assertEquals(Step.NOTICE, good.step(service, changed = true, prompted))
+            assertEquals(Step.NONE, good.step(service, changed = false, prompted))
+        }
     }
 
     // It is asked about whatever else is wrong with the picture.
     @Test
-    fun theScreenCaptureTakesNoneByItselfAndAsksAboutANewWallpaper() {
-        listOf(none, turned, oldFill, good).forEach { assertEquals(Step.NONE, it.step(screen, changed = false)) }
-        listOf(turned, oldFill, good).forEach { assertEquals(Step.NOTICE, it.step(screen, changed = true)) }
+    fun theScreenCaptureAsksAboutANewWallpaperOnceAndThenByTheNotice() {
         val all = PictureAge(taken = true, fits = false, earlier = true, oldFill = true)
-        assertEquals(Step.NOTICE, all.step(screen, changed = false))
+        listOf(earlier, all).forEach {
+            assertEquals(Step.PROMPT, it.step(screen, changed = false, prompted = false))
+            assertEquals(Step.NOTICE, it.step(screen, changed = false, prompted = true))
+        }
+    }
+
+    // Not at a turn of the screen, nor at every start, nor for a change that
+    // the wallpaper's id doesn't tell of.
+    @Test
+    fun theScreenCaptureAsksAboutNothingElseByItself() {
+        listOf(true, false).forEach { prompted ->
+            listOf(none, turned, oldFill, good).forEach { assertEquals(Step.NONE, it.step(screen, false, prompted)) }
+            listOf(turned, oldFill, good).forEach { assertEquals(Step.NOTICE, it.step(screen, true, prompted)) }
+        }
     }
 }

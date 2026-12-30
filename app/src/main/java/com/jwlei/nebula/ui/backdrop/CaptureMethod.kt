@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 
 // Nebula: Home screen's Capture method: what takes the wallpaper's picture for
 // blur. SCREEN: Android's screen capture, which asks each time, and so only
-// when the user does (ScreenCapture). SERVICE: the accessibility service,
+// when the user does, and once for a new wallpaper (ScreenCapture). SERVICE: the accessibility service,
 // which asks nothing and also takes one by itself when it is due. A new
 // install starts on SCREEN (NewInstallDefaults); a phone set up before has
 // UNPICKED, and keeps the service for as long as that is on.

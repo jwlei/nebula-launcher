@@ -66,6 +66,7 @@ internal class ScreenCapture(
     // What Android is about to ask, the first time, then Android's own.
     private fun ask() {
         if (!steps.ask()) return
+        BackdropStore.prompted(activity)
         ScreenCaptureNote.explain(activity, onDeclined = ::declined) {
             val manager = activity.getSystemService(MediaProjectionManager::class.java)
             runCatching { consent.launch(request(manager)) }.onFailure { declined() }

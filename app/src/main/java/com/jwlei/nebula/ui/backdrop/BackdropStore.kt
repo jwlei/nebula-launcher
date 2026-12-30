@@ -34,6 +34,7 @@ object BackdropStore {
     private const val KEY_HEIGHT = "height"
     private const val KEY_WALLPAPER = "wallpaper"
     private const val KEY_BAR_FILL = "bar_fill"
+    private const val KEY_PROMPTED = "prompted"
 
     // Raised when BarFill paints differently: a picture from before is used
     // until the home screen has taken a new one (BackdropAge.due).
@@ -47,6 +48,14 @@ object BackdropStore {
     fun wallpaperId(context: Context): Int = runCatching {
         WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM)
     }.getOrDefault(NO_ID)
+
+    // The wallpaper Android last asked about capturing the screen for, whatever
+    // the answer: it is asked about by itself once (PictureAge.step).
+    fun promptedFor(context: Context): Int =
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getInt(KEY_PROMPTED, NO_ID)
+
+    fun prompted(context: Context) =
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit { putInt(KEY_PROMPTED, wallpaperId(context)) }
 
     // Saving and the screenshot's shrinking, off the main thread.
     val worker = Executors.newSingleThreadExecutor()

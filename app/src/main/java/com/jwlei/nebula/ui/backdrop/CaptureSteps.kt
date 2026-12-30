@@ -21,7 +21,8 @@ internal class CaptureSteps {
         return true
     }
 
-    // A new try by hand: an ask closed by a Home press never answered.
+    // A new try, by hand or for a new wallpaper: an ask closed by a Home press
+    // never answered.
     fun forgetAsk() {
         if (step == Step.ASKING) step = Step.OFF
     }

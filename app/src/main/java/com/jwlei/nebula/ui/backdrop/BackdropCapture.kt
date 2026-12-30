@@ -32,7 +32,9 @@ import com.jwlei.nebula.ui.HomeWallpaperColors
 // notification: WallpaperNotice asks, and its tap brings the home screen
 // back with now(). Settings passes auto = false and takes it only when
 // asked (now()), over its own window, which shows the wallpaper. Android's
-// screen capture asks the user first, so with it none is taken by itself.
+// screen capture asks the user first, so with it none is taken by itself: the
+// home screen brings that question up once for a new wallpaper, and leaves it
+// to WallpaperNotice from then on (PictureAge.step).
 // One function per step of taking it, and per event that may call for one.
 @Suppress("TooManyFunctions")
 class BackdropCapture(
@@ -91,6 +93,7 @@ class BackdropCapture(
     private val screen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         ScreenCapture(activity, ready = {
             forced = true
+            tries = 0
             soon()
         }, off = ::callOff)
     } else {
@@ -208,7 +211,11 @@ class BackdropCapture(
             }
             // The surfaces keep their colour, or the picture of before.
             drops.reached(BackdropStore.wallpaperId(activity)) -> Unit
-            taking == null && clear() -> shutter.whenOpen { start(shutter) }
+            taking == null && clear() -> {
+                // Of an earlier wallpaper, if one is still waited for.
+                if (!forced) screen?.forgetAsk()
+                shutter.whenOpen { start(shutter) }
+            }
             forced && tries++ < RETRIES -> soon()
             auto && inFront() -> clearAgain.start()
         }
@@ -222,12 +229,12 @@ class BackdropCapture(
             (auto && Backdrop.pictureRead(activity) { soon(0) } && BackdropAge.due(activity, changed, method))
     }
 
-    // Null while there is nothing to take one with: the service is off, or
-    // Android would have to ask and the user didn't.
+    // Null while there is nothing to take one with: the service is off. The
+    // screen capture asks the user first, as needed() has it.
     @RequiresApi(Build.VERSION_CODES.R)
     private fun shutter(): Shutter? = when (method()) {
         CaptureMethod.SERVICE -> NebulaAccessibilityService.service()?.let { ServiceShutter(it, activity) }
-        else -> screen.takeIf { forced }
+        else -> screen
     }
 
     // The picture asked for isn't coming: declined, or left meanwhile.

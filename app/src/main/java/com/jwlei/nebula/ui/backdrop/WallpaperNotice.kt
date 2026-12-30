@@ -12,7 +12,8 @@ import com.jwlei.nebula.R
 // Nebula: "New wallpaper", when blur is on and the picture Backdrop blurs
 // is of the old one. Its tap brings the home screen back and takes the
 // new picture there (BackdropCapture.now()), so the blink comes when the
-// user asks for it. Gone again once a picture is taken.
+// user asks for it. Gone again once a picture is taken. With the screen
+// capture it comes after Android's own question has been up (PictureAge.step).
 object WallpaperNotice {
 
     const val ACTION_CAPTURE = "com.jwlei.nebula.action.CAPTURE_WALLPAPER"

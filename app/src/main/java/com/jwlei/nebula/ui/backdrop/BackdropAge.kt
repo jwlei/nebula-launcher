@@ -47,14 +47,17 @@ object BackdropAge {
     fun sameWallpaper(taken: Int, now: Int): Boolean =
         taken == BackdropStore.NO_ID || now == BackdropStore.NO_ID || taken == now
 
-    // Whether the home screen should take a picture by itself: blur is on
+    // Whether the home screen should go about a picture by itself: blur is on
     // and the picture calls for it (PictureAge.step), or for the new-wallpaper
-    // notification, which can't be posted. The screen capture then takes none
-    // either (BackdropCapture.shutter): Settings' warning is left.
+    // notification, which can't be posted. The screen capture has asked about
+    // that wallpaper by then, and doesn't again: Settings' warning is left.
     fun due(context: Context, changed: Boolean, method: () -> CaptureMethod): Boolean =
-        Backdrop.wanted() && when (of(context).step(method(), changed)) {
-            PictureAge.Step.NONE -> false
-            PictureAge.Step.NOTICE -> !WallpaperNotice.post(context)
-            PictureAge.Step.TAKE -> true
+        Backdrop.wanted() && method().let { by ->
+            val prompted = BackdropStore.promptedFor(context) == BackdropStore.wallpaperId(context)
+            when (of(context).step(by, changed, prompted)) {
+                PictureAge.Step.NONE -> false
+                PictureAge.Step.NOTICE -> !WallpaperNotice.post(context) && by == CaptureMethod.SERVICE
+                PictureAge.Step.PROMPT, PictureAge.Step.TAKE -> true
+            }
         }
 }
