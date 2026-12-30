@@ -48,12 +48,22 @@ class DockGridLayout @JvmOverloads constructor(
 
     // The most rows laid out, the bottom ones: a settings preview with too
     // little room leaves the others out (DockPreviewColumn), setting this
-    // while it measures. How tall the rows are, as last measured.
+    // while it measures. How tall the rows are, as last measured, each with
+    // the gap under it.
     var mostRows: Int = DockRows.MAX
-    val rowsTall: List<Int> get() = rowHeights.take(rows)
+    val rowsTall: List<Int> get() = List(rows, stack::tall)
 
-    // Each row's height, bottom row first; kept, as measuring runs often.
-    private val rowHeights = IntArray(DockRows.MAX)
+    // The room between two rows, in px.
+    var rowGap: Int
+        get() = stack.gap
+        set(value) {
+            if (stack.gap == value) return
+            stack.gap = value
+            requestLayout()
+        }
+
+    // The rows' heights; kept, as measuring runs often.
+    private val stack = DockRowStack(DockRows.MAX)
 
     // The rows of the folded dock, the bottom ones: all of them in a dock
     // that doesn't fold.
@@ -132,7 +142,7 @@ class DockGridLayout @JvmOverloads constructor(
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val cols = columns.coerceAtLeast(1)
         val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        rowHeights.fill(0)
+        stack.clear()
         // Each row as tall as its tallest slot, then every slot made exactly
         // its row's height, as the single row's MATCH_PARENT slots are.
         // A layer asks for no height of its own: it takes what its rows
@@ -141,20 +151,21 @@ class DockGridLayout @JvmOverloads constructor(
             val row = rowOf(i, cols)
             val wide = cellLeft(i % cols + 1, width) - cellLeft(i % cols, width)
             child.measure(MeasureSpec.makeMeasureSpec(wide, MeasureSpec.EXACTLY), unspecified)
-            rowHeights[row] = maxOf(rowHeights[row], child.measuredHeight, child.minimumHeight)
+            stack.fit(row, maxOf(child.measuredHeight, child.minimumHeight))
         }
         forEachPlaced { i, child, span ->
             val column = i % cols
             val row = rowOf(i, cols)
             val across = cellLeft((column + (span?.x ?: 1)).coerceAtMost(cols), width) - cellLeft(column, width)
-            val up = (row until (row + (span?.y ?: 1)).coerceAtMost(rowHeights.size)).sumOf { rowHeights[it] }
+            val up = stack.span(row, span?.y ?: 1)
             child.measure(
                 MeasureSpec.makeMeasureSpec(across, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(up, MeasureSpec.EXACTLY)
             )
         }
-        val below = if (folds) rowHeights.take(foldRows).sum() else rowHeights.sum()
-        val above = rowHeights.sum() - below
+        val all = stack.lowest(DockRows.MAX)
+        val below = if (folds) stack.lowest(foldRows) else all
+        val above = all - below
         tucked = above - (above * reveal).roundToInt()
         foldedTall = below + paddingTop + paddingBottom
         val height = foldedTall + above - tucked
@@ -174,9 +185,8 @@ class DockGridLayout @JvmOverloads constructor(
         forEachPlaced { i, child, span ->
             // Row 0 at the bottom: the rows above it come first from the top.
             // A layer over several rows starts at the top of the highest.
-            val row = (rowOf(i, cols) + (span?.y ?: 1) - 1).coerceAtMost(rowHeights.size - 1)
-            var top = paddingTop - tucked
-            for (above in row + 1 until rowHeights.size) top += rowHeights[above]
+            val row = (rowOf(i, cols) + (span?.y ?: 1) - 1).coerceAtMost(DockRows.MAX - 1)
+            val top = paddingTop - tucked + stack.over(row)
             val left = cellLeft(i % cols, width)
             child.layout(left, top, left + child.measuredWidth, top + child.measuredHeight)
         }
@@ -201,7 +211,7 @@ class DockGridLayout @JvmOverloads constructor(
         }
     }
 
-    private fun rowOf(index: Int, cols: Int): Int = (index / cols).coerceAtMost(rowHeights.size - 1)
+    private fun rowOf(index: Int, cols: Int): Int = (index / cols).coerceAtMost(DockRows.MAX - 1)
 
     // The columns split the width as equal weights would, the leftover
     // pixels spread across them.

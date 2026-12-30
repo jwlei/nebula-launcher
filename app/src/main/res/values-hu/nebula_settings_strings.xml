@@ -281,12 +281,13 @@
     <string name="search_preview_empty">Üres</string>
     <string name="search_preview_typing">Gépelés</string>
     <string name="dock_padding_side">Oldalsó belső margó</string>
+    <string name="dock_row_gap">Sorok távolsága</string>
     <string name="dock_padding_top">Felső belső margó</string>
     <string name="dock_padding_bottom">Alsó belső margó</string>
     <string name="margin_bottom">Alsó margó</string>
     <string name="was_dock_bg_margin_side">Háttér oldalsó margója</string>
-    <string name="dock_bg_padding_top">Háttér felső belső margója</string>
-    <string name="dock_bg_padding_bottom">Háttér alsó belső margója</string>
+    <string name="was_dock_bg_padding_top">Háttér felső belső margója</string>
+    <string name="was_dock_bg_padding_bottom">Háttér alsó belső margója</string>
     <string name="surface_same_as_row">Azonos megjelenés ezzel</string>
     <string name="surface_same_as_list_panel">Teljes lista megjelenése azonos ezzel</string>
     <string name="surface_same_as_list_container">Alkalmazások mögötti rész megjelenése azonos ezzel</string>
@@ -704,7 +705,6 @@
     <string name="dock_round_bottom">Lekerekített alsó sarkok</string>
     <string name="dock_round_bottom_summary">A felső sarkokkal azonos sugár</string>
     <string name="dock_spacing_icons">Ikonok</string>
-    <string name="dock_spacing_background">Háttér</string>
     <string name="index_place_tabs_start">A lapsávtól balra</string>
     <string name="index_place_tabs_end">A lapsávtól jobbra</string>
     <string name="index_place_bar_start">A keresősávtól balra</string>

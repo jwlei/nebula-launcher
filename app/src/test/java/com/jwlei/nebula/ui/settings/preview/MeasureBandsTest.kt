@@ -34,7 +34,6 @@ class MeasureBandsTest {
         val arrowWanted: Boolean = false,
         val indicatorOn: Boolean = false,
         val pageRoomSet: Boolean = true,
-        val dockLift: Int = 0,
         val dockIconFoot: Int = 0,
         val barGapUnder: Int? = null
     )
@@ -51,7 +50,7 @@ class MeasureBandsTest {
             dockBehindNav = dock.behindNav, dockFullBleed = false, dockMargin = dock.margin, dockHeight = DOCK,
             dockIconInset = ICON_INSET, dockBare = dock.bare, slot = slot,
             arrowWanted = more.arrowWanted, arrowHeight = 0, indicatorOn = more.indicatorOn,
-            pagePadding = pagePadding, barGap = barGap, pageRoomSet = more.pageRoomSet, dockLift = more.dockLift,
+            pagePadding = pagePadding, barGap = barGap, pageRoomSet = more.pageRoomSet,
             dockIconFoot = more.dockIconFoot, barGapUnder = more.barGapUnder
         )
 
@@ -108,12 +107,6 @@ class MeasureBandsTest {
             spec(BarSlot.BELOW_DOCK, Dock(bare = true), more = More(dockIconFoot = 6, barGapUnder = gap))
         assertEquals(10, MeasureBands.dockToBar(foot(bare(10)))!!.length)
         assertEquals(0, MeasureBands.dockToBar(foot(bare(0)))!!.length)
-    }
-
-    @Test
-    fun underADockTheLiftOfItsBackgroundIsNotInItsMargin() {
-        val lifted = spec(dock = Dock(margin = 10), more = More(dockLift = 12))
-        assertEquals(10, MeasureBands.bottomEdge(foot(lifted))!!.length)
     }
 
     @Test

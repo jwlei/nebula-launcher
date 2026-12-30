@@ -294,12 +294,13 @@
     <string name="search_preview_empty">Tom</string>
     <string name="search_preview_typing">Skriver</string>
     <string name="dock_padding_side">Sideavstand</string>
+    <string name="dock_row_gap">Radavstand</string>
     <string name="dock_padding_top">Toppavstand</string>
     <string name="dock_padding_bottom">Bunnavstand</string>
     <string name="margin_bottom">Bunnmarg</string>
     <string name="was_dock_bg_margin_side">Sidemarg for bakgrunnen</string>
-    <string name="dock_bg_padding_top">Toppavstand i bakgrunnen</string>
-    <string name="dock_bg_padding_bottom">Bunnavstand i bakgrunnen</string>
+    <string name="was_dock_bg_padding_top">Toppavstand i bakgrunnen</string>
+    <string name="was_dock_bg_padding_bottom">Bunnavstand i bakgrunnen</string>
     <string name="surface_same_as_row">Samme utseende som</string>
     <string name="surface_same_as_list_panel">Hele listen ser ut som</string>
     <string name="surface_same_as_list_container">Bak appene ser ut som</string>
@@ -707,7 +708,6 @@
     <string name="dock_round_bottom">Runde hjørner nederst</string>
     <string name="dock_round_bottom_summary">Samme radius som hjørnene øverst</string>
     <string name="dock_spacing_icons">Ikoner</string>
-    <string name="dock_spacing_background">Bakgrunn</string>
     <string name="index_place_tabs_start">Til venstre for fanelinjen</string>
     <string name="index_place_tabs_end">Til høyre for fanelinjen</string>
     <string name="index_place_bar_start">Til venstre for søkefeltet</string>

@@ -52,8 +52,8 @@ internal object SearchWords {
         R.string.dock_overlay_keywords to listOf(R.string.dock_overlay),
         R.string.dock_expandable_keywords to listOf(R.string.dock_expandable),
         // The ends' own words, which the titles were made of in Norwegian.
-        R.string.tab_bar_top to listOf(R.string.dock_padding_top, R.string.dock_bg_padding_top),
-        R.string.tab_bar_bottom to listOf(R.string.dock_padding_bottom, R.string.dock_bg_padding_bottom),
+        R.string.tab_bar_top to listOf(R.string.dock_padding_top),
+        R.string.tab_bar_bottom to listOf(R.string.dock_padding_bottom),
         // App drawer.
         R.string.drawer_frequent_row_keywords to listOf(R.string.drawer_favorites_row),
         // "Top row", its name until the apps in it could be pinned.

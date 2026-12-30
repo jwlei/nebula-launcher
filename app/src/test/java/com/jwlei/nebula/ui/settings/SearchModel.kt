@@ -238,6 +238,7 @@ internal object SearchModel {
         toggle(R.string.dock_remember_page, R.string.dock_remember_page_summary),
         row(R.string.padding_margins),
         row(R.string.dock_padding_side).nested(),
+        row(R.string.dock_row_gap).nested(),
         row(R.string.dock_padding_top).nested(),
         row(R.string.dock_padding_bottom).nested(),
         toggle(R.string.dock_overlay, R.string.dock_overlay_room),

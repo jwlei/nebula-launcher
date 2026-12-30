@@ -285,12 +285,13 @@
     <string name="search_preview_empty">Vuota</string>
     <string name="search_preview_typing">Digitazione</string>
     <string name="dock_padding_side">Spaziatura laterale</string>
+    <string name="dock_row_gap">Spazio tra le righe</string>
     <string name="dock_padding_top">Spaziatura superiore</string>
     <string name="dock_padding_bottom">Spaziatura inferiore</string>
     <string name="margin_bottom">Margine inferiore</string>
     <string name="was_dock_bg_margin_side">Margine laterale dello sfondo</string>
-    <string name="dock_bg_padding_top">Spaziatura superiore dello sfondo</string>
-    <string name="dock_bg_padding_bottom">Spaziatura inferiore dello sfondo</string>
+    <string name="was_dock_bg_padding_top">Spaziatura superiore dello sfondo</string>
+    <string name="was_dock_bg_padding_bottom">Spaziatura inferiore dello sfondo</string>
     <string name="surface_same_as_row">Stesso aspetto di</string>
     <string name="surface_same_as_list_panel">Tutto l’elenco: stesso aspetto di</string>
     <string name="surface_same_as_list_container">Dietro le app: stesso aspetto di</string>
@@ -711,7 +712,6 @@
     <string name="dock_round_bottom">Arrotonda gli angoli inferiori</string>
     <string name="dock_round_bottom_summary">Con lo stesso raggio degli angoli superiori</string>
     <string name="dock_spacing_icons">Icone</string>
-    <string name="dock_spacing_background">Sfondo</string>
     <string name="index_place_tabs_start">A sinistra della barra delle schede</string>
     <string name="index_place_tabs_end">A destra della barra delle schede</string>
     <string name="index_place_bar_start">A sinistra della barra di ricerca</string>

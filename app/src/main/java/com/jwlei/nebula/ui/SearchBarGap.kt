@@ -29,19 +29,12 @@ internal object SearchBarGap {
 
     // What an unset gap to the dock comes to with this dock, on the side of
     // it the bar is at.
-    // Under the dock its icons are what stay put, so a background that
-    // reaches its own way under them changes the gap to it (the frame's lift,
-    // in dp at a density of 1).
-    // clamped: as the row reads it. Not clamped it is where the bar stands,
-    // which a background reaching far under its icons can put past the row's ends.
-    fun dockUnset(prefs: LauncherPrefs, clamped: Boolean = true): Int {
+    fun dockUnset(prefs: LauncherPrefs): Int {
         val under = SearchBarFoot.isUnderDock(prefs)
         val padding = if (under) SurfaceSpacing.dockBottomPadding(prefs) else prefs.dock.dockPaddingV
         return when {
             prefs.dock.dockBgStyle == DockBgStyle.NONE ->
                 DOCK_DP + ICON_ROOM_DP + padding.coerceIn(0, DockFrame.PADDING_MAX)
-            under -> (DOCK_DP + DockFrame.of(prefs, 1f, edgeToEdge = false, behindNav = false).lift)
-                .let { if (clamped) it.coerceIn(0, STORED_MAX_DP) else it }
             else -> DOCK_DP
         }
     }
@@ -68,7 +61,7 @@ internal object SearchBarGap {
     // The default is written as unset, which keeps the old layout in
     // landscape too, where the gap is smaller.
     fun withDock(bar: DesktopSearchBarConfig, prefs: LauncherPrefs, dp: Int) =
-        withStored(bar, prefs, dp.takeUnless { it == dockUnset(prefs, clamped = false) })
+        withStored(bar, prefs, dp.takeUnless { it == dockUnset(prefs) })
 
     fun withTop(bar: DesktopSearchBarConfig, dp: Int) = bar.copy(topGap = dp.takeUnless { it == TOP_DP })
 

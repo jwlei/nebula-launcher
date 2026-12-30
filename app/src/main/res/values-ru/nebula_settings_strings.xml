@@ -288,12 +288,13 @@
     <string name="search_preview_empty">Пусто</string>
     <string name="search_preview_typing">Ввод</string>
     <string name="dock_padding_side">Отступ сбоку</string>
+    <string name="dock_row_gap">Интервал между рядами</string>
     <string name="dock_padding_top">Отступ сверху</string>
     <string name="dock_padding_bottom">Отступ снизу</string>
     <string name="margin_bottom">Внешний отступ снизу</string>
     <string name="was_dock_bg_margin_side">Отступ фона сбоку</string>
-    <string name="dock_bg_padding_top">Отступ фона сверху</string>
-    <string name="dock_bg_padding_bottom">Отступ фона снизу</string>
+    <string name="was_dock_bg_padding_top">Отступ фона сверху</string>
+    <string name="was_dock_bg_padding_bottom">Отступ фона снизу</string>
     <string name="surface_same_as_row">Вид как у</string>
     <string name="surface_same_as_list_panel">Вид всего списка как у</string>
     <string name="surface_same_as_list_container">Вид фона за приложениями как у</string>
@@ -717,7 +718,6 @@
     <string name="dock_round_bottom">Скруглять нижние углы</string>
     <string name="dock_round_bottom_summary">Тот же радиус, что у верхних</string>
     <string name="dock_spacing_icons">Иконки</string>
-    <string name="dock_spacing_background">Фон</string>
     <string name="index_place_tabs_start">Слева от панели вкладок</string>
     <string name="index_place_tabs_end">Справа от панели вкладок</string>
     <string name="index_place_bar_start">Слева от строки поиска</string>

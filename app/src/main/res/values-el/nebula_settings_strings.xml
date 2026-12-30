@@ -282,12 +282,13 @@
     <string name="search_preview_empty">Κενό</string>
     <string name="search_preview_typing">Πληκτρολόγηση</string>
     <string name="dock_padding_side">Πλευρικό εσωτερικό περιθώριο</string>
+    <string name="dock_row_gap">Απόσταση γραμμών</string>
     <string name="dock_padding_top">Επάνω εσωτερικό περιθώριο</string>
     <string name="dock_padding_bottom">Κάτω εσωτερικό περιθώριο</string>
     <string name="margin_bottom">Κάτω περιθώριο</string>
     <string name="was_dock_bg_margin_side">Πλευρικό περιθώριο φόντου</string>
-    <string name="dock_bg_padding_top">Επάνω εσωτερικό περιθώριο φόντου</string>
-    <string name="dock_bg_padding_bottom">Κάτω εσωτερικό περιθώριο φόντου</string>
+    <string name="was_dock_bg_padding_top">Επάνω εσωτερικό περιθώριο φόντου</string>
+    <string name="was_dock_bg_padding_bottom">Κάτω εσωτερικό περιθώριο φόντου</string>
     <string name="surface_same_as_row">Ίδια εμφάνιση με</string>
     <string name="surface_same_as_list_panel">Ολόκληρη η λίστα έχει ίδια εμφάνιση με</string>
     <string name="surface_same_as_list_container">Το φόντο πίσω από τις εφαρμογές έχει ίδια εμφάνιση με</string>
@@ -705,7 +706,6 @@
     <string name="dock_round_bottom">Στρογγυλεμένες κάτω γωνίες</string>
     <string name="dock_round_bottom_summary">Ίδια ακτίνα με τις επάνω γωνίες</string>
     <string name="dock_spacing_icons">Εικονίδια</string>
-    <string name="dock_spacing_background">Φόντο</string>
     <string name="index_place_tabs_start">Αριστερά από τη γραμμή καρτελών</string>
     <string name="index_place_tabs_end">Δεξιά από τη γραμμή καρτελών</string>
     <string name="index_place_bar_start">Αριστερά από τη γραμμή αναζήτησης</string>

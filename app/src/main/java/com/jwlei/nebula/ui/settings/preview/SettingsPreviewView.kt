@@ -1337,6 +1337,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             columns = prefs.dock.dockCount.coerceAtLeast(1)
             rows = drawn
             foldRows = com.jwlei.nebula.data.DockRows.shown(prefs)
+            rowGap = dp(com.jwlei.nebula.ui.DockRowStack.gapDp(prefs))
         }
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < perPage) VISIBLE else GONE
@@ -2135,7 +2136,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 dockIconInset = iconInset,
                 dockBare = !bg, slot = slot,
                 arrowWanted = page?.arrowWanted == true, arrowHeight = 0, indicatorOn = page?.indicatorOn == true,
-                pagePadding = page?.padding ?: 0, pageRoomSet = page?.roomSet == true, dockLift = frame.lift,
+                pagePadding = page?.padding ?: 0, pageRoomSet = page?.roomSet == true,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
                 barHeight = barHeight,
                 barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density, under = true),

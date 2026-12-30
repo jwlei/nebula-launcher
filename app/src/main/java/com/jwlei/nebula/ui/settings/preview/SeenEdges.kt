@@ -17,7 +17,7 @@ internal class SeenEdges(val dock: Boolean, val bar: Boolean, val nav: Boolean, 
     // The heights with a border to see: the dock's and the bar's ends and the
     // navigation bar's top, each where it shows.
     fun atFoot(foot: MeasureBands.Foot): List<Int> = listOfNotNull(foot.nav.takeIf { nav }) +
-        foot.dock?.takeIf { dock }?.let { listOf(it.from, it.to, foot.dockFloor) }.orEmpty() +
+        foot.dock?.takeIf { dock }?.let { listOf(it.from, it.to) }.orEmpty() +
         foot.bar?.takeIf { bar }?.let { listOf(it.from, it.to) }.orEmpty()
 
     fun atHead(head: HomeEnds.Head): List<Int> =

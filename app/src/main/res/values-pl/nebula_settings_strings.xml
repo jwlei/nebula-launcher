@@ -288,12 +288,13 @@
     <string name="search_preview_empty">Puste</string>
     <string name="search_preview_typing">Pisanie</string>
     <string name="dock_padding_side">Margines wewnętrzny z boku</string>
+    <string name="dock_row_gap">Odstęp między rzędami</string>
     <string name="dock_padding_top">Margines wewnętrzny u góry</string>
     <string name="dock_padding_bottom">Margines wewnętrzny u dołu</string>
     <string name="margin_bottom">Margines u dołu</string>
     <string name="was_dock_bg_margin_side">Margines tła z boku</string>
-    <string name="dock_bg_padding_top">Margines wewnętrzny tła u góry</string>
-    <string name="dock_bg_padding_bottom">Margines wewnętrzny tła u dołu</string>
+    <string name="was_dock_bg_padding_top">Margines wewnętrzny tła u góry</string>
+    <string name="was_dock_bg_padding_bottom">Margines wewnętrzny tła u dołu</string>
     <string name="surface_same_as_row">Taki sam wygląd jak</string>
     <string name="surface_same_as_list_panel">Cała lista wygląda tak samo jak</string>
     <string name="surface_same_as_list_container">Tło za aplikacjami wygląda tak samo jak</string>
@@ -717,7 +718,6 @@
     <string name="dock_round_bottom">Zaokrąglij dolne rogi</string>
     <string name="dock_round_bottom_summary">Taki sam promień jak w górnych rogach</string>
     <string name="dock_spacing_icons">Ikony</string>
-    <string name="dock_spacing_background">Tło</string>
     <string name="index_place_tabs_start">Po lewej stronie paska zakładek</string>
     <string name="index_place_tabs_end">Po prawej stronie paska zakładek</string>
     <string name="index_place_bar_start">Po lewej stronie paska wyszukiwania</string>

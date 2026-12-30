@@ -279,12 +279,13 @@
     <string name="search_preview_empty">入力前</string>
     <string name="search_preview_typing">入力中</string>
     <string name="dock_padding_side">左右の余白</string>
+    <string name="dock_row_gap">行の間隔</string>
     <string name="dock_padding_top">上の余白</string>
     <string name="dock_padding_bottom">下の余白</string>
     <string name="margin_bottom">外側の余白（下）</string>
     <string name="was_dock_bg_margin_side">背景の外側の余白（左右）</string>
-    <string name="dock_bg_padding_top">背景の上の余白</string>
-    <string name="dock_bg_padding_bottom">背景の下の余白</string>
+    <string name="was_dock_bg_padding_top">背景の上の余白</string>
+    <string name="was_dock_bg_padding_bottom">背景の下の余白</string>
     <string name="surface_same_as_row">外観を合わせる対象</string>
     <string name="surface_same_as_list_panel">リスト全体の外観を合わせる対象</string>
     <string name="surface_same_as_list_container">アプリの背景の外観を合わせる対象</string>
@@ -699,7 +700,6 @@
     <string name="dock_round_bottom">下の角も丸くする</string>
     <string name="dock_round_bottom_summary">上の角と同じ丸みにします</string>
     <string name="dock_spacing_icons">アイコン</string>
-    <string name="dock_spacing_background">背景</string>
     <string name="index_place_tabs_start">タブバーの左</string>
     <string name="index_place_tabs_end">タブバーの右</string>
     <string name="index_place_bar_start">検索バーの左</string>

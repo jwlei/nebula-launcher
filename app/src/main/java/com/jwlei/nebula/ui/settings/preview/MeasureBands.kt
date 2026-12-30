@@ -42,13 +42,11 @@ internal object MeasureBands {
     // The bottom of the home screen, each a height over the window's bottom
     // edge in px: the navigation bar's top, the dock and a search bar by it
     // (null: none there), how high the dock is seen to reach (its icons with
-    // no background) and where the grid's last row ends. seenBottom and
-    // floor are the dock's lower edge as a bar under it and as its distance
-    // from the navigation bar count it, and gridRoom is the room under the
-    // grid as its row reads it.
+    // no background) and where the grid's last row ends. seenBottom is the
+    // dock's lower edge as a bar under it counts it, and gridRoom is the room
+    // under the grid as its row reads it.
     class Foot(val nav: Int, val dock: Stretch?, val dockSeenTop: Int, val bar: Stretch?, val grid: Int) {
         var dockSeenBottom: Int = dock?.from ?: 0
-        var dockFloor: Int = dock?.from ?: 0
         var gridRoom: Int = 0
     }
 
@@ -66,9 +64,6 @@ internal object MeasureBands {
             val from = dock?.from ?: 0
             // With no background the gap to a bar under it is from its icons.
             it.dockSeenBottom = from + if (s.dockBare) s.dockIconFoot else 0
-            // Its margin is to the background's edge, which the lift that
-            // keeps the icons in place moves the dock itself away from.
-            it.dockFloor = from - if (s.dockBehindNav || s.slot == BarSlot.BELOW_DOCK) 0 else s.dockLift
             it.gridRoom = s.pagePadding + band(s, dock, bar)
         }
     }
@@ -100,7 +95,7 @@ internal object MeasureBands {
     // From the navigation bar up to the lower of the dock and the bar; null
     // with neither. One that runs behind the navigation bar is 0 from it.
     fun bottomEdge(foot: Foot): Stretch? {
-        val lowest = listOfNotNull(foot.dock?.let { foot.dockFloor }, foot.bar?.from).minOrNull() ?: return null
+        val lowest = listOfNotNull(foot.dock?.from, foot.bar?.from).minOrNull() ?: return null
         return Stretch.of(foot.nav, lowest)
     }
 

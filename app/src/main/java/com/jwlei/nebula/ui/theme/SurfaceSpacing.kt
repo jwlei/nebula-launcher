@@ -16,6 +16,7 @@ data class Spacing(
     val paddingBottom: Int? = null,
     val marginBottom: Int? = null,
     val marginSide: Int? = null,
+    // Between Search by index's letters, and between the dock's rows.
     val gap: Int? = null,
     // Search by index's: whether a letter's apps get the letters' own room,
     // and where in it they start.
@@ -31,7 +32,8 @@ data class Spacing(
     // The dock's: the corners of its pill (DockPill), null for fully round.
     val pillRadius: Int? = null,
     // The dock's background, apart from its icons (DockFrame): its gap to
-    // the screen's sides, and how far it reaches above and below them.
+    // the screen's sides. How far it reached above and below them is
+    // retired: read once more by DockPaddingMove, and no longer set.
     val bgMarginSide: Int? = null,
     val bgPaddingTop: Int? = null,
     val bgPaddingBottom: Int? = null,

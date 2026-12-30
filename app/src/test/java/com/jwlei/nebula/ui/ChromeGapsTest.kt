@@ -8,7 +8,6 @@ import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 // The two distances under Space below grid: between the dock and a search bar
@@ -48,7 +47,7 @@ class ChromeGapsTest {
                 dockMargin = SurfaceSpacing.dockBottomMargin(prefs), dockHeight = DOCK,
                 dockIconInset = frame.padTop + ICON_ROOM, dockBare = prefs.dock.dockBgStyle == DockBgStyle.NONE,
                 slot = SearchBarFoot.slot(prefs), arrowWanted = false, arrowHeight = 0, indicatorOn = false,
-                pagePadding = 12, dockLift = frame.lift,
+                pagePadding = 12,
                 barGap = SearchBarGap.dockPx(prefs.bar(), 1f),
                 barGapUnder = SearchBarGap.dockPx(prefs.bar(), 1f, under = true),
                 dockIconFoot = frame.padBottom + ICON_ROOM,
@@ -84,19 +83,6 @@ class ChromeGapsTest {
                 assertEquals(pagePaddingVPx(dp, 1f, landscape = true), between(set, landscape = true))
             }
         }
-    }
-
-    // Under the dock its icons stay put, so the gap to a background with a
-    // reach of its own goes with that reach.
-    @Test
-    fun underADockTheUnsetGapFollowsItsBackground() {
-        val under = prefs(SearchBarPlacement.PERSISTENT)
-        assertEquals(23, SearchBarGap.dock(under))
-        val deep = SurfaceSpacing.with(under, SurfaceId.DOCK) { it.copy(bgPaddingBottom = 20) }
-        assertEquals(23 + frame(deep).lift, SearchBarGap.dock(deep))
-        assertNotEquals(0, frame(deep).lift)
-        assertEquals(SearchBarGap.dock(deep), between(deep))
-        assertEquals(chrome(under).dockBottom + frame(deep).lift, chrome(deep).dockBottom)
     }
 
     @Test

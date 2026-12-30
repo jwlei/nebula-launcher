@@ -58,7 +58,8 @@ internal object DockContent {
         }
         val icon = IconFitRoom.dockBoxPx(box, slot)
         val row = columnPx(context, prefs, icon, slot) + 2 * context.dp(SLOT_PADDING_V_DP)
-        return DockRows.shown(prefs) * row
+        val rows = DockRows.shown(prefs)
+        return rows * row + (rows - 1) * context.dp(DockRowStack.gapDp(prefs))
     }
 
     // The drawer dock's one row, with the room the row keeps itself.

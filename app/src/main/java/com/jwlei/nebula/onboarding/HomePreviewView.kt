@@ -126,7 +126,7 @@ class HomePreviewView @JvmOverloads constructor(
         val barTop: Int?,
         val gridTop: Int? = null
     ) {
-        var frame = DockFrame.Frame(0, 0, 0, 0, 0)
+        var frame = DockFrame.Frame(0, 0, 0, 0)
         var reach = 0
     }
 

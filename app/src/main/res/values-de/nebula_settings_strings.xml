@@ -282,12 +282,13 @@
     <string name="search_preview_empty">Leer</string>
     <string name="search_preview_typing">Beim Tippen</string>
     <string name="dock_padding_side">Innenabstand seitlich</string>
+    <string name="dock_row_gap">Zeilenabstand</string>
     <string name="dock_padding_top">Innenabstand oben</string>
     <string name="dock_padding_bottom">Innenabstand unten</string>
     <string name="margin_bottom">Rand unten</string>
     <string name="was_dock_bg_margin_side">Seitenrand des Hintergrunds</string>
-    <string name="dock_bg_padding_top">Hintergrund: Abstand oben</string>
-    <string name="dock_bg_padding_bottom">Hintergrund: Abstand unten</string>
+    <string name="was_dock_bg_padding_top">Hintergrund: Abstand oben</string>
+    <string name="was_dock_bg_padding_bottom">Hintergrund: Abstand unten</string>
     <string name="surface_same_as_row">Aussehen wie</string>
     <string name="surface_same_as_list_panel">Ganze Liste sieht aus wie</string>
     <string name="surface_same_as_list_container">Bereich hinter den Apps sieht aus wie</string>
@@ -705,7 +706,6 @@
     <string name="dock_round_bottom">Untere Ecken abrunden</string>
     <string name="dock_round_bottom_summary">Derselbe Radius wie bei den oberen Ecken</string>
     <string name="dock_spacing_icons">Icons</string>
-    <string name="dock_spacing_background">Hintergrund</string>
     <string name="index_place_tabs_start">Links von der Tab-Leiste</string>
     <string name="index_place_tabs_end">Rechts von der Tab-Leiste</string>
     <string name="index_place_bar_start">Links von der Suchleiste</string>

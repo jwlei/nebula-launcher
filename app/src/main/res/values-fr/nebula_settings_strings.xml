@@ -285,12 +285,13 @@
     <string name="search_preview_empty">Vide</string>
     <string name="search_preview_typing">Saisie</string>
     <string name="dock_padding_side">Marge intérieure latérale</string>
+    <string name="dock_row_gap">Espace entre les lignes</string>
     <string name="dock_padding_top">Marge intérieure du haut</string>
     <string name="dock_padding_bottom">Marge intérieure du bas</string>
     <string name="margin_bottom">Marge du bas</string>
     <string name="was_dock_bg_margin_side">Marge latérale de l’arrière-plan</string>
-    <string name="dock_bg_padding_top">Marge intérieure haute de l’arrière-plan</string>
-    <string name="dock_bg_padding_bottom">Marge intérieure basse de l’arrière-plan</string>
+    <string name="was_dock_bg_padding_top">Marge intérieure haute de l’arrière-plan</string>
+    <string name="was_dock_bg_padding_bottom">Marge intérieure basse de l’arrière-plan</string>
     <string name="surface_same_as_row">Même apparence que</string>
     <string name="surface_same_as_list_panel">Liste entière : même apparence que</string>
     <string name="surface_same_as_list_container">Derrière les applis : même apparence que</string>
@@ -711,7 +712,6 @@
     <string name="dock_round_bottom">Arrondir les coins du bas</string>
     <string name="dock_round_bottom_summary">Le même rayon que les coins du haut</string>
     <string name="dock_spacing_icons">Icônes</string>
-    <string name="dock_spacing_background">Arrière-plan</string>
     <string name="index_place_tabs_start">À gauche de la barre d’onglets</string>
     <string name="index_place_tabs_end">À droite de la barre d’onglets</string>
     <string name="index_place_bar_start">À gauche de la barre de recherche</string>

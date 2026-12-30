@@ -365,12 +365,14 @@
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
     <!-- Room in and around a surface. -->
     <string name="dock_padding_side">Side padding</string>
+    <!-- The room between two rows of icons in the dock. -->
+    <string name="dock_row_gap">Row spacing</string>
     <string name="dock_padding_top">Top padding</string>
     <string name="dock_padding_bottom">Bottom padding</string>
     <string name="margin_bottom">Bottom margin</string>
-    <!-- The dock background's own room, apart from its icons': how far it reaches over and under them. -->
-    <string name="dock_bg_padding_top">Background top padding</string>
-    <string name="dock_bg_padding_bottom">Background bottom padding</string>
+    <!-- What the dock's Top and Bottom padding are found by too: the background's own, until it went by the icons'. -->
+    <string name="was_dock_bg_padding_top">Background top padding</string>
+    <string name="was_dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
     <string name="surface_same_as_row">Same look as</string>
     <!-- The same row where one page has two or more: whose look it sets, as each one's Custom style switch says it. -->
@@ -915,7 +917,6 @@
     <string name="dock_round_bottom_keywords" translatable="false">square bottom, bottom radius, pill, rounded rectangle, all corners</string>
     <!-- H2: the dock's Padding & margins fold. -->
     <string name="dock_spacing_icons">Icons</string>
-    <string name="dock_spacing_background">Background</string>
     <!-- H3: one Index button placement. -->
     <string name="index_place_tabs_start">Left of the tab bar</string>
     <string name="index_place_tabs_end">Right of the tab bar</string>

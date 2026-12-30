@@ -285,12 +285,13 @@
     <string name="search_preview_empty">Vacía</string>
     <string name="search_preview_typing">Al escribir</string>
     <string name="dock_padding_side">Margen interior lateral</string>
+    <string name="dock_row_gap">Espacio entre filas</string>
     <string name="dock_padding_top">Margen interior superior</string>
     <string name="dock_padding_bottom">Margen interior inferior</string>
     <string name="margin_bottom">Margen inferior</string>
     <string name="was_dock_bg_margin_side">Margen lateral del fondo</string>
-    <string name="dock_bg_padding_top">Margen interior superior del fondo</string>
-    <string name="dock_bg_padding_bottom">Margen interior inferior del fondo</string>
+    <string name="was_dock_bg_padding_top">Margen interior superior del fondo</string>
+    <string name="was_dock_bg_padding_bottom">Margen interior inferior del fondo</string>
     <string name="surface_same_as_row">Mismo aspecto que</string>
     <string name="surface_same_as_list_panel">Toda la lista tiene el aspecto de</string>
     <string name="surface_same_as_list_container">El fondo de las apps tiene el aspecto de</string>
@@ -711,7 +712,6 @@
     <string name="dock_round_bottom">Redondear las esquinas inferiores</string>
     <string name="dock_round_bottom_summary">El mismo radio que las esquinas superiores</string>
     <string name="dock_spacing_icons">Iconos</string>
-    <string name="dock_spacing_background">Fondo</string>
     <string name="index_place_tabs_start">A la izquierda de la barra de pestañas</string>
     <string name="index_place_tabs_end">A la derecha de la barra de pestañas</string>
     <string name="index_place_bar_start">A la izquierda de la barra de búsqueda</string>

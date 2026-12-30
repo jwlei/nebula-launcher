@@ -83,20 +83,17 @@ class DockSizeTest {
         }
     }
 
-    // What is set apart between the two ends, and between the icons and their
-    // background, stays apart.
+    // What is set apart between the two ends stays apart.
     @Test
     fun heightKeepsWhatIsSetApart() {
         val apart = SurfaceSpacing.with(plain.withDock { copy(dockPaddingV = 4) }, SurfaceId.DOCK) {
-            it.copy(paddingBottom = 10, bgPaddingTop = 20)
+            it.copy(paddingBottom = 10)
         }
         val taller = DockHeight.with(apart, DockHeight.room(apart) + 6)
         val set = SurfaceSpacing.of(taller, SurfaceId.DOCK)
 
         assertEquals(10, taller.dock.dockPaddingV)
         assertEquals(16, set.paddingBottom)
-        assertEquals(26, set.bgPaddingTop)
-        assertEquals(null, set.bgPaddingBottom, "unset stays unset")
         assertEquals(apart, DockHeight.with(taller, DockHeight.room(apart)))
     }
 

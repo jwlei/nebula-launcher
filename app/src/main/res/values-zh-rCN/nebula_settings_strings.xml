@@ -279,12 +279,13 @@
     <string name="search_preview_empty">空白</string>
     <string name="search_preview_typing">输入中</string>
     <string name="dock_padding_side">左右内边距</string>
+    <string name="dock_row_gap">行间距</string>
     <string name="dock_padding_top">顶部内边距</string>
     <string name="dock_padding_bottom">底部内边距</string>
     <string name="margin_bottom">底部外边距</string>
     <string name="was_dock_bg_margin_side">背景左右外边距</string>
-    <string name="dock_bg_padding_top">背景顶部内边距</string>
-    <string name="dock_bg_padding_bottom">背景底部内边距</string>
+    <string name="was_dock_bg_padding_top">背景顶部内边距</string>
+    <string name="was_dock_bg_padding_bottom">背景底部内边距</string>
     <string name="surface_same_as_row">外观相同于</string>
     <string name="surface_same_as_list_panel">“整个列表”的外观相同于</string>
     <string name="surface_same_as_list_container">“应用后方”的外观相同于</string>
@@ -699,7 +700,6 @@
     <string name="dock_round_bottom">底部圆角</string>
     <string name="dock_round_bottom_summary">半径与顶部圆角相同</string>
     <string name="dock_spacing_icons">图标</string>
-    <string name="dock_spacing_background">背景</string>
     <string name="index_place_tabs_start">标签栏左侧</string>
     <string name="index_place_tabs_end">标签栏右侧</string>
     <string name="index_place_bar_start">搜索栏左侧</string>

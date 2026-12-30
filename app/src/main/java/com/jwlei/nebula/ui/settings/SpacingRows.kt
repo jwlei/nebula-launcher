@@ -3,10 +3,11 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
-import com.jwlei.nebula.ui.DockFrame
+import com.jwlei.nebula.ui.DockRowStack
 import com.jwlei.nebula.ui.DockWidth
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.Spacing
@@ -20,37 +21,34 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     fun dockIcons(): List<SettingItem> = listOf(
         // In from the background's sides, which the dock's Width sets.
         row(R.string.dock_padding_side, 0..SurfaceSpacing.MARGIN_MAX, DockWidth::inset, DockWidth::withInset),
+        // The expanded dock's rows too, which one that folds shows then.
         row(
-            R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
-            { it.dock.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
-        ),
-        row(
-            R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
-            SurfaceSpacing::dockBottomPadding, pinned(set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) })
-        )
-    ).mapIndexed { index, row -> if (index == 0) row else BarSizeRows.followsDock(row) }
+            R.string.dock_row_gap, 0..SurfaceSpacing.PADDING_MAX,
+            DockRowStack::gapDp, set(SurfaceId.DOCK) { dp -> copy(gap = dp) }
+        ).hiddenWhen { dependsOn(R.string.dock_rows, DockRows.rows(it) <= 1) },
+        BarSizeRows.followsDock(topPadding()),
+        BarSizeRows.followsDock(bottomPadding())
+    )
+
+    // The room over the icons and under them, the background's reach with it.
+    private fun topPadding(): SettingItem = row(
+        R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
+        { it.dock.dockPaddingV }, SurfaceSpacing::withDockTopPadding
+    )
+
+    private fun bottomPadding(): SettingItem = row(
+        R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
+        SurfaceSpacing::dockBottomPadding, set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) }
+    )
 
     // The dock's gap to the navigation bar: Space below dock, on the Home
     // screen page, which shows it while the dock is the lowest thing and its
     // background leaves an edge to keep clear (HomeChromeRows).
     fun dockBottomMargin(): SettingItem = row(
         R.string.home_room_below_dock, 0..SurfaceSpacing.MARGIN_MAX,
-        SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) }),
+        SurfaceSpacing::dockBottomMargin, set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) },
         measure = Measure.BOTTOM_EDGE
     )
-
-    // The background's own room, apart from the icons' (DockFrame): how far it
-    // reaches over and under them.
-    fun dockBackground(): List<SettingItem> = listOf(
-        row(
-            R.string.dock_bg_padding_top, DockFrame.BG_PADDING_MIN..DockFrame.PADDING_MAX, DockFrame::bgTop,
-            pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingTop = dp) })
-        ),
-        row(
-            R.string.dock_bg_padding_bottom, DockFrame.BG_PADDING_MIN..DockFrame.PADDING_MAX, DockFrame::bgBottom,
-            pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingBottom = dp) })
-        )
-    ).map(BarSizeRows::followsDock)
 
     // Search by index's gap between its letters; its margins are the
     // template's rows (SurfaceTemplate).
@@ -58,11 +56,6 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         R.string.index_gap, 0..INDEX_GAP_MAX,
         { SurfaceSpacing.index(it).gap }, set(SurfaceId.INDEX) { dp -> copy(gap = dp) }
     )
-
-    // Each dock bar first writes down what the background and icons show
-    // (DockFrame.pin), so moving one leaves the other where it is.
-    private fun pinned(with: (LauncherPrefs, Int) -> LauncherPrefs): (LauncherPrefs, Int) -> LauncherPrefs =
-        { prefs, dp -> with(DockFrame.pin(prefs), dp) }
 
     private fun set(surface: SurfaceId, change: Spacing.(Int) -> Spacing): (LauncherPrefs, Int) -> LauncherPrefs =
         { prefs, dp -> SurfaceSpacing.with(prefs, surface) { it.change(dp) } }

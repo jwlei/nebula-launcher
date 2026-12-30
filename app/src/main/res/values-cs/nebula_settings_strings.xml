@@ -287,12 +287,13 @@
     <string name="search_preview_empty">Prázdné</string>
     <string name="search_preview_typing">Psaní</string>
     <string name="dock_padding_side">Boční odsazení</string>
+    <string name="dock_row_gap">Mezery mezi řádky</string>
     <string name="dock_padding_top">Horní odsazení</string>
     <string name="dock_padding_bottom">Dolní odsazení</string>
     <string name="margin_bottom">Dolní okraj</string>
     <string name="was_dock_bg_margin_side">Boční okraj pozadí</string>
-    <string name="dock_bg_padding_top">Horní odsazení pozadí</string>
-    <string name="dock_bg_padding_bottom">Dolní odsazení pozadí</string>
+    <string name="was_dock_bg_padding_top">Horní odsazení pozadí</string>
+    <string name="was_dock_bg_padding_bottom">Dolní odsazení pozadí</string>
     <string name="surface_same_as_row">Stejný vzhled jako</string>
     <string name="surface_same_as_list_panel">Celý seznam vypadá stejně jako</string>
     <string name="surface_same_as_list_container">Pozadí za aplikacemi vypadá stejně jako</string>
@@ -716,7 +717,6 @@
     <string name="dock_round_bottom">Zaoblit dolní rohy</string>
     <string name="dock_round_bottom_summary">Stejné zaoblení jako u horních rohů</string>
     <string name="dock_spacing_icons">Ikony</string>
-    <string name="dock_spacing_background">Pozadí</string>
     <string name="index_place_tabs_start">Vlevo od panelu karet</string>
     <string name="index_place_tabs_end">Vpravo od panelu karet</string>
     <string name="index_place_bar_start">Vlevo od vyhledávacího pole</string>

@@ -46,10 +46,6 @@ internal object BottomChrome {
         // A phone in landscape: the bar and the dock share one row, side by
         // side, so the grid loses one row's height to them instead of two.
         val sideBySide: Boolean = false,
-        // Nebula: how much lower the dock's bottom edge sits so its icons
-        // stay put when the background reaches further under them than the
-        // icons' padding does (DockFrame), in px; negative raises it.
-        val dockLift: Int = 0,
         val barGap: Int? = null,
         val barHeight: Int = SEARCH_BAR_HEIGHT_DP,
         // Nebula: pagePadding is the whole room under the grid (GridRoom), with
@@ -107,18 +103,16 @@ internal object BottomChrome {
         val sharedRow = s.sideBySide && slot != null
         // Nebula: a bar under the dock stands in its band, or as far over the
         // navigation bar as it is set to (barFoot), and the dock stands on it:
-        // by the band, or by a gap of the bar's own (gapUnder), which is to
-        // the background's edge, so the lift that edge has is not added.
+        // by the band, or by a gap of the bar's own (gapUnder).
         val barFloor = (s.barFoot?.let(s::sideways) ?: barMargin) + s.navInset
         val ownGap = gapUnder(s).takeIf { slot == BarSlot.BELOW_DOCK && !sharedRow }
-        val dockLift = if (ownGap == null) s.dockLift else 0
         val dockBottom = when {
             sharedRow -> dp(10) + s.navInset
             slot == BarSlot.BELOW_DOCK -> barFloor + dp(s.barHeight) + (ownGap ?: barToDock)
             s.dockBehindNav -> 0
             s.dockFullBleed -> s.navInset
             else -> s.sideways(s.dockMargin ?: dp(DOCK_MARGIN_DP), full = dp(DOCK_MARGIN_DP)) + s.navInset
-        }.let { if (s.dockBehindNav) it else (it + dockLift).coerceAtLeast(0) }
+        }
         // Where the dock's top edge sits, and the one number everything
         // stacked on the dock is spaced from.
         val dockTop = dockBottom + s.dockHeight

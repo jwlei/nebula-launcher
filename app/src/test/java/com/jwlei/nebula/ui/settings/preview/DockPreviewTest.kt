@@ -3,6 +3,8 @@ package com.jwlei.nebula.ui.settings.preview
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.ui.theme.SurfaceId
+import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -40,6 +42,16 @@ class DockPreviewTest {
         assertTrue(change.shown)
         change.follow(one.withDock { copy(dockRows = 3, dockCount = 6) })
         assertFalse(change.shown)
+    }
+
+    // Between rows the folded dock doesn't show, so the expanded one is drawn.
+    @Test
+    fun rowSpacingShowsTheExpandedDock() {
+        val folding = LauncherPrefs(dock = DockPrefs(dockRows = 1, dockExpandable = true, dockExpandedRows = 3))
+        change.follow(folding)
+        change.follow(SurfaceSpacing.with(folding, SurfaceId.DOCK) { it.copy(gap = 12) })
+        assertTrue(change.shown)
+        assertTrue(change.expanded)
     }
 
     @Test

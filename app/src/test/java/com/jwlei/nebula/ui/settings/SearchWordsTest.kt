@@ -80,7 +80,7 @@ class SearchWordsTest {
             R.string.dock_enabled, R.string.dock_columns, R.string.surface_colors, R.string.dock_rows,
             R.string.dock_infinite, R.string.dock_remember_page, R.string.dock_padding_side, R.string.dock_overlay,
             R.string.dock_hide_on_launch, R.string.dock_padding_top, R.string.dock_padding_bottom,
-            R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom, R.string.dock_labels,
+            R.string.dock_row_gap, R.string.dock_labels,
             R.string.dock_expandable, R.string.dock_expanded_rows, R.string.dock_close_on_launch,
             R.string.dock_behind, R.string.bar_width, R.string.search_bar_height
         ),
@@ -330,8 +330,6 @@ class SearchWordsTest {
         R.string.dock_enabled to listOf("skjul dokken", "deaktiver dokken"),
         R.string.dock_padding_top to listOf("avstand øverst"),
         R.string.dock_padding_bottom to listOf("avstand nederst"),
-        R.string.dock_bg_padding_top to listOf("avstand øverst i bakgrunnen"),
-        R.string.dock_bg_padding_bottom to listOf("avstand nederst i bakgrunnen"),
         R.string.drawer_sort to listOf("mest åpnet"),
         R.string.drawer_favorites_row to listOf("nylig", "nylige apper"),
         R.string.drawer_tabs_folders to listOf(

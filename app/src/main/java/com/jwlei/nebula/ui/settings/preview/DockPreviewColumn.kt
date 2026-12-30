@@ -9,6 +9,7 @@ import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockBehind
 import com.jwlei.nebula.ui.DockGridLayout
+import com.jwlei.nebula.ui.DockRowStack
 
 // Nebula: the dock page's preview at the screen's width: the dock, with the
 // search bar beside it. In a card with less room than the dock takes it keeps
@@ -105,7 +106,7 @@ internal object DockRowsFit {
 // Nebula: whether the dock's rows are what was changed last on the dock's
 // page: its preview then shows the whole of the dock it draws. That is the
 // folded dock, the rows always showing (Dock rows), and the expanded one
-// while Expandable dock turned on, Rows when expanded or Behind the expanded
+// while Expandable dock turned on, Rows when expanded, Row spacing or Behind the expanded
 // dock (its choice or either bar, DockBehind) is what was changed, on a dock
 // that expands: the preview's home screen is then darkened and blurred
 // behind it as the real one is. Another change, folding the preview or
@@ -138,8 +139,9 @@ internal class DockRowsChange {
                 val whole = DockRows.rows(before) != DockRows.rows(prefs)
                 val behind = DockBehind.dim(before) != DockBehind.dim(prefs) ||
                     DockBehind.blur(before) != DockBehind.blur(prefs)
-                shown = folded || whole || behind
-                expanded = (whole || behind) && !folded && DockRows.expandable(prefs)
+                val spaced = DockRowStack.gapDp(before) != DockRowStack.gapDp(prefs)
+                shown = folded || whole || behind || spaced
+                expanded = (whole || behind || spaced) && !folded && DockRows.expandable(prefs)
             }
         }
     }

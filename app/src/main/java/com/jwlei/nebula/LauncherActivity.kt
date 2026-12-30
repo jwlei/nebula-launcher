@@ -4214,6 +4214,7 @@ class LauncherActivity :
 
         binding.dockBar.visibility =
             if (prefs.dock.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
+        binding.dockBar.rowGap = dp(com.jwlei.nebula.ui.DockRowStack.gapDp(prefs))
         syncSwipeArrow(prefs)
         val shade = com.jwlei.nebula.ui.EdgeShade.of(prefs)
         binding.scrimTop.visibility = if (shade.top) View.VISIBLE else View.GONE
@@ -4322,7 +4323,6 @@ class LauncherActivity :
                 pagePadding = pagePaddingVPx(com.jwlei.nebula.ui.GridRoom.pageBottom(prefs), density, isLandscape),
                 pageRoomSet = com.jwlei.nebula.ui.GridRoom.isSet(prefs),
                 sideBySide = sideBySide,
-                dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
                 barHeight = barHeight,
                 barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density, under = true),

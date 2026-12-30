@@ -30,7 +30,7 @@ class DockSidePaddingTest {
         val side = DockFrame.bgSide(prefs)
         val frame = DockFrame.of(prefs, 2f, edgeToEdge = side == 0, behindNav = false)
         return listOf(
-            frame.margin, frame.padSide, frame.padTop, frame.padBottom, frame.lift, side,
+            frame.margin, frame.padSide, frame.padTop, frame.padBottom, side,
             SurfaceSpacing.dockBottomMargin(prefs)
         )
     }

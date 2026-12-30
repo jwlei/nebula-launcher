@@ -1485,7 +1485,10 @@ class LauncherRepository(private val context: Context) {
         // Each bar's own search behaviour, folded into one (SearchUnify).
         // A folder's shade and blur, an amount for each place (FolderBehindMove).
         // Even row spacing, Icons and labels' with a page's own over it (EvenRowsMove).
-        val prefs = EvenRowsMove.carried(FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+        // The dock background's padding, one with its icons' (DockPaddingMove).
+        val prefs = DockPaddingMove.carried(
+            EvenRowsMove.carried(FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+        )
         val carried = retired.copy(prefs = prefs)
         // Nebula: before anything is looked up here by its profile.
         val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)

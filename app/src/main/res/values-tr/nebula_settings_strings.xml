@@ -282,12 +282,13 @@
     <string name="search_preview_empty">Boş</string>
     <string name="search_preview_typing">Yazarken</string>
     <string name="dock_padding_side">Yan dolgu</string>
+    <string name="dock_row_gap">Satır aralığı</string>
     <string name="dock_padding_top">Üst dolgu</string>
     <string name="dock_padding_bottom">Alt dolgu</string>
     <string name="margin_bottom">Alt boşluk</string>
     <string name="was_dock_bg_margin_side">Arka planın yan boşluğu</string>
-    <string name="dock_bg_padding_top">Arka planın üst dolgusu</string>
-    <string name="dock_bg_padding_bottom">Arka planın alt dolgusu</string>
+    <string name="was_dock_bg_padding_top">Arka planın üst dolgusu</string>
+    <string name="was_dock_bg_padding_bottom">Arka planın alt dolgusu</string>
     <string name="surface_same_as_row">Şununla aynı görünüm</string>
     <string name="surface_same_as_list_panel">Tüm liste şununla aynı görünür</string>
     <string name="surface_same_as_list_container">Uygulamaların arkası şununla aynı görünür</string>
@@ -705,7 +706,6 @@
     <string name="dock_round_bottom">Alt köşeleri yuvarla</string>
     <string name="dock_round_bottom_summary">Üst köşelerle aynı yarıçap</string>
     <string name="dock_spacing_icons">Simgeler</string>
-    <string name="dock_spacing_background">Arka plan</string>
     <string name="index_place_tabs_start">Sekme çubuğunun solunda</string>
     <string name="index_place_tabs_end">Sekme çubuğunun sağında</string>
     <string name="index_place_bar_start">Arama çubuğunun solunda</string>

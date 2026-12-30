@@ -281,12 +281,13 @@
     <string name="search_preview_empty">Leeg</string>
     <string name="search_preview_typing">Typen</string>
     <string name="dock_padding_side">Opvulling opzij</string>
+    <string name="dock_row_gap">Ruimte tussen rijen</string>
     <string name="dock_padding_top">Opvulling boven</string>
     <string name="dock_padding_bottom">Opvulling onder</string>
     <string name="margin_bottom">Marge onder</string>
     <string name="was_dock_bg_margin_side">Zijmarge van achtergrond</string>
-    <string name="dock_bg_padding_top">Opvulling boven van achtergrond</string>
-    <string name="dock_bg_padding_bottom">Opvulling onder van achtergrond</string>
+    <string name="was_dock_bg_padding_top">Opvulling boven van achtergrond</string>
+    <string name="was_dock_bg_padding_bottom">Opvulling onder van achtergrond</string>
     <string name="surface_same_as_row">Zelfde look als</string>
     <string name="surface_same_as_list_panel">Hele lijst ziet eruit als</string>
     <string name="surface_same_as_list_container">Achter de apps ziet eruit als</string>
@@ -704,7 +705,6 @@
     <string name="dock_round_bottom">Onderhoeken afronden</string>
     <string name="dock_round_bottom_summary">Dezelfde radius als de bovenhoeken</string>
     <string name="dock_spacing_icons">Iconen</string>
-    <string name="dock_spacing_background">Achtergrond</string>
     <string name="index_place_tabs_start">Links van de tabbladbalk</string>
     <string name="index_place_tabs_end">Rechts van de tabbladbalk</string>
     <string name="index_place_bar_start">Links van de zoekbalk</string>

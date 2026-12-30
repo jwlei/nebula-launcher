@@ -65,6 +65,8 @@ internal object OldNames {
         R.string.dock_columns to R.string.was_dock_count,
         R.string.widget_precision to R.string.was_widget_precision,
         R.string.dock_padding_side to R.string.was_dock_padding_side,
+        R.string.dock_padding_top to R.string.was_dock_bg_padding_top,
+        R.string.dock_padding_bottom to R.string.was_dock_bg_padding_bottom,
         R.string.dock_remember_page to R.string.was_dock_remember_position,
         R.string.drawer_infinite to R.string.was_drawer_infinite,
         R.string.search_bar_hint to R.string.was_search_bar_hint,

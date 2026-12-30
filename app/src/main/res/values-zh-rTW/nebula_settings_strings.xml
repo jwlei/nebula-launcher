@@ -278,12 +278,13 @@
     <string name="search_preview_empty">空白</string>
     <string name="search_preview_typing">輸入中</string>
     <string name="dock_padding_side">側邊邊距</string>
+    <string name="dock_row_gap">列間距</string>
     <string name="dock_padding_top">頂端邊距</string>
     <string name="dock_padding_bottom">底部邊距</string>
     <string name="margin_bottom">底部外距</string>
     <string name="was_dock_bg_margin_side">背景側邊外距</string>
-    <string name="dock_bg_padding_top">背景頂端邊距</string>
-    <string name="dock_bg_padding_bottom">背景底部邊距</string>
+    <string name="was_dock_bg_padding_top">背景頂端邊距</string>
+    <string name="was_dock_bg_padding_bottom">背景底部邊距</string>
     <string name="surface_same_as_row">外觀比照</string>
     <string name="surface_same_as_list_panel">整個清單的外觀比照</string>
     <string name="surface_same_as_list_container">應用程式後方的外觀比照</string>
@@ -698,7 +699,6 @@
     <string name="dock_round_bottom">底部圓角</string>
     <string name="dock_round_bottom_summary">與頂端圓角使用相同半徑</string>
     <string name="dock_spacing_icons">圖示</string>
-    <string name="dock_spacing_background">背景</string>
     <string name="index_place_tabs_start">分頁列左側</string>
     <string name="index_place_tabs_end">分頁列右側</string>
     <string name="index_place_bar_start">搜尋列左側</string>

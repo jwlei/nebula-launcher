@@ -921,7 +921,7 @@ object SettingsCatalogue {
                         sizes.dockHeight
                     ) + DockGridRows.rows(context, viewModel, rows) +
                         DockSpacingFold.rows(
-                            context, viewModel, dockBgHidden, barUnderDock,
+                            context, viewModel, dockBgHidden,
                             seeAlso.row(homeChrome.belowDock, R.string.settings_section_home)
                         )
                     ).map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
