@@ -7774,43 +7774,28 @@ class LauncherActivity :
         com.jwlei.nebula.ui.HomeBehindSearch.hide(binding, true)
     }
 
-    // A drawer tab held, or tapped while it shows. A group tab: Add to Home (a
-    // copy as a home folder), Select apps, Edit (its page in Settings > Drawer
-    // groups), and Group settings (the Drawer groups list). The All tab: its
-    // hidden apps, shown in its list for a moment (Show hidden apps) or
-    // picked (Hide apps), Edit and Group settings. Either: Set as default tab,
-    // unless it is. Handed back so a drag of the tab can close it.
+    // A drawer tab held, or tapped while it shows, its rows in the order an
+    // icon's and a drawer folder's menu have theirs (#241): Add to, what is in
+    // it, Edit, what hides or locks, then the drawer's own rows. A group tab's
+    // Edit is its page in Settings > Drawer groups; the All tab has its hidden
+    // apps, shown in its list for a moment (Show hidden apps) or picked (Hide
+    // apps). Handed back so a drag of the tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): NebulaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
-        // Nebula: first, for a tab arranged by drag, asked before it goes.
-        if (!drawerLocked && viewModel.hasDrawerOrder(group?.id)) {
-            menu.addRow(getString(R.string.reset_order), R.drawable.ic_menu_sort) {
-                com.jwlei.nebula.ui.ResetOrderConfirm.show(this) { viewModel.resetDrawerOrder(group?.id) }
-            }
+        menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+            if (group != null) addGroupToHomeRow(this, group, viewModel.appsInGroup(group))
+            if (!drawerLocked) addDrawerPlaceRows(this, anchor, group)
         }
-        if (group == null) {
-            // Says what it will do: shown, the hidden apps go back out of sight.
-            if (drawer.hiddenAppsShown) {
-                menu.addRow(getString(R.string.hide_hidden_apps), R.drawable.ic_menu_hide) { drawer.toggleHiddenApps() }
-            } else {
-                menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
-            }
-            menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
-            menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                openDrawerGroupSettings(com.jwlei.nebula.data.AllTab.ID)
-            }
-        } else {
-            // Same rows, same order as a drawer folder's menu (#241).
-            menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
-                addGroupToHomeRow(this, group, viewModel.appsInGroup(group))
-            }
-            if (!drawerLocked) {
-                menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
-                    showDrawerGroupChecklist(group)
-                }
-            }
-            menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { openDrawerGroupSettings(group.id) }
+        if (!drawerLocked) addTabArrangeRows(menu, group)
+        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+            openDrawerGroupSettings(group?.id ?: com.jwlei.nebula.data.AllTab.ID)
+        }
+        if (group == null) addHiddenAppsRows(menu)
+        // Nebula: not while there are none, nor with Make private left out
+        // of the drawer's menu.
+        if (PopupExtraRow.LOCK in drawerExtras() && viewModel.state.value.prefs.privacy.lockedApps.isNotEmpty()) {
+            addLockedAppsRow(menu, anchor)
         }
         // Nebula: the tab the drawer opens on, stored empty for All.
         val tabIds = viewModel.drawerTabGroups().map { it.id }
@@ -7818,13 +7803,6 @@ class LauncherActivity :
             menu.addRow(getString(R.string.drawer_tab_set_default), R.drawable.ic_pin) {
                 viewModel.set(com.jwlei.nebula.data.Pref.drawerDefaultTab, group?.id.orEmpty())
             }
-        }
-        if (!drawerLocked) addDrawerPlaceRows(menu, anchor, group)
-        // Nebula: not while there are none, nor with Make private left out
-        // of the drawer's menu.
-        val drawerRows = drawerExtras()
-        if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.privacy.lockedApps.isNotEmpty()) {
-            addLockedAppsRow(menu, anchor)
         }
         com.jwlei.nebula.ui.DrawerLock.addRow(menu, this, viewModel)
         menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
@@ -7836,14 +7814,41 @@ class LauncherActivity :
         return menu
     }
 
-    // Nebula: a tab's rows that put something new in the drawer.
-    private fun addDrawerPlaceRows(menu: NebulaPopupMenu, anchor: View, group: DrawerGroup?) {
-        menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
+    // Nebula: a tab's rows that put something new in the drawer, New folder
+    // last as in an app's Add to.
+    private fun addDrawerPlaceRows(fold: NebulaPopupMenu.Fold, anchor: View, group: DrawerGroup?) {
         if (com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).dock.enabled) {
-            menu.addRow(getString(R.string.drawer_dock_add_more), R.drawable.ic_menu_add) {
+            val full = getString(R.string.drawer_dock_add_more)
+            fold.add(getString(R.string.add_to_dock_short), R.drawable.ic_menu_add, full) {
                 showDrawerDockAddMenu(anchor)
             }
         }
+        fold.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
+    }
+
+    // Nebula: which apps a tab has and, for one arranged by drag, their order
+    // put back (asked before it goes), as a home folder's Select apps and Sort.
+    private fun addTabArrangeRows(menu: NebulaPopupMenu, group: DrawerGroup?) {
+        if (group != null) {
+            menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
+                showDrawerGroupChecklist(group)
+            }
+        }
+        if (viewModel.hasDrawerOrder(group?.id)) {
+            menu.addRow(getString(R.string.reset_order), R.drawable.ic_menu_sort) {
+                com.jwlei.nebula.ui.ResetOrderConfirm.show(this) { viewModel.resetDrawerOrder(group?.id) }
+            }
+        }
+    }
+
+    // The first says what it will do: shown, the hidden apps go back out of sight.
+    private fun addHiddenAppsRows(menu: NebulaPopupMenu) {
+        if (drawer.hiddenAppsShown) {
+            menu.addRow(getString(R.string.hide_hidden_apps), R.drawable.ic_menu_hide) { drawer.toggleHiddenApps() }
+        } else {
+            menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
+        }
+        menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
     }
 
     // Nebula: an app on the New tab taken off it, without a place of its own.
@@ -7858,7 +7863,7 @@ class LauncherActivity :
     private fun showNewTabMenu(anchor: View) {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
-        menu.addRow(getString(R.string.new_apps_clear), R.drawable.ic_menu_remove_item) {
+        menu.addRow(getString(R.string.new_apps_clear), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
             drawer.tabMove.clearNew(viewModel.newApps(), getString(R.string.new_apps_cleared))
         }
         menu.addRow(getString(R.string.new_apps_to), R.drawable.ic_menu_add) {
