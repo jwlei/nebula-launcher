@@ -70,7 +70,8 @@ class DockFoldTouch(private val fold: DockFold) {
     // A press on the dock. The ways returned are the dock's from here: the
     // caller keeps the home screen's swipe and the drawer's pull out of
     // them. `free` is false while something else holds the press (a drag
-    // armed, a menu up); `claimed` are the ways a widget under it scrolls.
+    // armed, a menu up); `claimed` are the ways a widget under it scrolls,
+    // or a double tap's own swipe goes.
     // `systems` are the ways the system may take a swipe from there itself,
     // for Home or the one-handed mode: it does so mid-move, so the dock waits
     // for the lift (lifted), which never comes then, or both would run.
@@ -100,6 +101,12 @@ class DockFoldTouch(private val fold: DockFold) {
     // that itself.
     fun iconClaims(ways: Set<Way>) {
         armed = armed - ways
+    }
+
+    // A second finger landed: it is a two-finger gesture from there, the
+    // home screen's.
+    fun secondFinger() {
+        armed = emptySet()
     }
 
     // The finger moved. True when it has gone `min` up or down, more than

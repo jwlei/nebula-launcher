@@ -85,6 +85,16 @@ class DockFoldTouchTest {
     }
 
     @Test
+    fun `a second finger mid-swipe leaves the dock as it is`() {
+        touch.pressOnDock(100f, 900f, free = true)
+        assertFalse(touch.moved(100f, 870f, min))
+        touch.secondFinger()
+        assertFalse(touch.moved(100f, 800f, min))
+        assertFalse(touch.lifted(100f, 800f, min))
+        assertFalse(fold.expanded)
+    }
+
+    @Test
     fun `a swipe the system may take waits for the lift`() {
         val ways = touch.pressOnDock(100f, 900f, free = true, systems = setOf(Way.UP))
         assertEquals("still kept from the home screen", setOf(Way.UP), ways)

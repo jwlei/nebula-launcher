@@ -2564,8 +2564,12 @@ class LauncherActivity :
         }
         val scrolls = widgets.swipeClaims(ev.rawX, ev.rawY)
         val claimed = setOfNotNull(
-            com.jwlei.nebula.ui.DockFoldTouch.Way.UP.takeIf { scrolls.up },
-            com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN.takeIf { scrolls.down }
+            com.jwlei.nebula.ui.DockFoldTouch.Way.UP.takeIf {
+                scrolls.up || inBoundDoubleTap(Gesture.DOUBLE_TAP_SWIPE_UP)
+            },
+            com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN.takeIf {
+                scrolls.down || inBoundDoubleTap(Gesture.DOUBLE_TAP_SWIPE_DOWN)
+            }
         )
         // As for the home swipes (HomeGestureDetector.moveSwipesAllowed).
         val systems = setOfNotNull(
@@ -2577,6 +2581,12 @@ class LauncherActivity :
         if (up) drawerPullArmed = false
         gestureDetector.suppressSwipe(up = up, down = com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN in ways)
     }
+
+    // Nebula: the press is a double tap's second, and that swipe from it does
+    // something. The dock would take the stream at the same distance.
+    private fun inBoundDoubleTap(swipe: Gesture): Boolean = gestureDetector.inDoubleTap &&
+        GestureDefaults.decode(viewModel.state.value.prefs.gestures.gestureBindings)[swipe]?.action !=
+        GestureAction.NONE
 
     private fun onDockTouchDown(ev: MotionEvent) {
         val prefs = viewModel.state.value.prefs
@@ -2602,6 +2612,7 @@ class LauncherActivity :
         var took = false
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> onDockTouchDown(ev)
+            MotionEvent.ACTION_POINTER_DOWN -> dockFoldTouch.secondFinger()
             MotionEvent.ACTION_MOVE -> {
                 val free = !drag.isArmed && drag.activeItemPopup == null
                 // Nebula: a swipe up or down that expands or folds the dock
