@@ -978,10 +978,10 @@ object SettingsCatalogue {
                 // Nebula: its pages, first (A3).
                 subPages.drawerGroups(),
                 tabBar.link(),
-                subPages.drawerBar(),
-                hiddenApps.link(),
                 subPages.drawerDock(),
-                subPages.index()
+                subPages.drawerBar(),
+                subPages.index(),
+                hiddenApps.link()
             ) + SettingItem.Header(R.string.group_appearance) + template.whose(SurfaceId.DRAWER) +
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it. It

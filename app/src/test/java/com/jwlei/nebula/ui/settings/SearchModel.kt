@@ -247,10 +247,10 @@ internal object SearchModel {
             R.string.new_tab, R.string.new_folder_group, R.string.group_keep_in_list, R.string.group_shown_in
         ),
         link(R.string.group_tab_bar),
-        link(R.string.drawer_search_bar),
-        link(R.string.hidden_private_apps),
         link(R.string.drawer_dock),
+        link(R.string.drawer_search_bar),
         link(R.string.action_index_search),
+        link(R.string.hidden_private_apps),
         label(R.string.group_appearance),
         colors(SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
         row(R.string.drawer_bg_dim).searchableBy(R.string.drawer_bg_dim_keywords),
