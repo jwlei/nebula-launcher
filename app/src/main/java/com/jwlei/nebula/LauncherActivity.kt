@@ -4042,14 +4042,19 @@ class LauncherActivity :
     // don't spread across the screen; but never so narrow its icons lose
     // their tight slots, up to the window.
     // A tablet keeps the cap itself: its dock has room, and its bar matches.
-    private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int): Int {
-        if (com.jwlei.nebula.data.DeviceProfile.isWide(this)) return cap
+    // Nebula: each narrower by its Width, a side margin of so many px.
+    private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int, margin: Int): Int {
+        val width = sidewaysWidth(margin)
+        if (com.jwlei.nebula.data.DeviceProfile.isWide(this)) return width.of(cap)
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right
         val padding = 2 * dockFrame(prefs, edgeToEdge = false, behindNav = false).padSide
         val roomy = prefs.dock.dockCount * dockSlotPx(prefs, tight = false) + padding
         val tight = prefs.dock.dockCount * dockSlotPx(prefs, tight = true) + padding
-        return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
+        return width.ofDock(cap, roomy, tight, available)
     }
+
+    private fun sidewaysWidth(margin: Int) =
+        com.jwlei.nebula.ui.SidewaysWidth(margin, upright = dp(com.jwlei.nebula.ui.BarWidth.screenDp(this)))
 
     // The dock's margins and padding (DockFrame): a dock without a
     // background spans the width, so its slots stand on the grid's columns;
@@ -4076,7 +4081,7 @@ class LauncherActivity :
         val available = window - systemInsets.left - systemInsets.right - 2 * frame.margin
         val width = when {
             shared != null -> shared.dock
-            cap > 0 && !edges.toBottom -> minOf(stackedDockWidthPx(prefs, cap), available)
+            cap > 0 && !edges.toBottom -> minOf(stackedDockWidthPx(prefs, cap, frame.margin), available)
             else -> available
         }
         return (width - 2 * frame.padSide).coerceAtLeast(1)
@@ -4324,7 +4329,7 @@ class LauncherActivity :
             (dockParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
                 ?.gravity = Gravity.BOTTOM or Gravity.END
         } else if (dockCap > 0 && !edges.toBottom) {
-            dockParams.width = stackedDockWidthPx(prefs, dockCap)
+            dockParams.width = stackedDockWidthPx(prefs, dockCap, frame.margin)
             (dockParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
                 ?.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         } else {
@@ -4347,10 +4352,11 @@ class LauncherActivity :
         barParams.rightMargin = barSide + systemInsets.right
         // Same landscape cap the dock takes: a search field running the full
         // width of a landscape window is a very long, very empty box.
+        // Nebula: narrower by its Width there too (SidewaysWidth).
         // Side by side it takes what the dock leaves of the row, at the start.
         val barWidth = when {
             shared != null -> shared.bar
-            dockCap > 0 -> dockCap
+            dockCap > 0 -> sidewaysWidth(barSide).of(dockCap)
             else -> ViewGroup.LayoutParams.MATCH_PARENT
         }
         val barEdge = if (topBar != null) Gravity.TOP else Gravity.BOTTOM
