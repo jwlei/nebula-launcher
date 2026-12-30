@@ -85,6 +85,24 @@ class DockFoldTouchTest {
     }
 
     @Test
+    fun `a swipe the system may take waits for the lift`() {
+        val ways = touch.pressOnDock(100f, 900f, free = true, systems = setOf(Way.UP))
+        assertEquals("still kept from the home screen", setOf(Way.UP), ways)
+        assertFalse(touch.moved(100f, 700f, min))
+        assertFalse(fold.expanded)
+        assertTrue(touch.lifted(100f, 700f, min))
+        assertTrue(fold.expanded)
+        // Down is the system's in the one-handed zone.
+        touch.pressOnDock(100f, 900f, free = true, systems = setOf(Way.DOWN))
+        assertFalse(touch.moved(100f, 960f, min))
+        assertFalse("back where it began", touch.lifted(100f, 910f, min))
+        assertTrue(fold.expanded)
+        touch.pressOnDock(100f, 900f, free = true, systems = setOf(Way.DOWN))
+        assertTrue(touch.lifted(100f, 960f, min))
+        assertFalse(fold.expanded)
+    }
+
+    @Test
     fun `a swipe sideways is not the dock's, nor what it turns into`() {
         touch.pressOnDock(100f, 900f, free = true)
         assertFalse(touch.moved(160f, 880f, min))

@@ -2567,7 +2567,12 @@ class LauncherActivity :
             com.jwlei.nebula.ui.DockFoldTouch.Way.UP.takeIf { scrolls.up },
             com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN.takeIf { scrolls.down }
         )
-        val ways = dockFoldTouch.pressOnDock(ev.rawX, ev.rawY, free, claimed)
+        // As for the home swipes (HomeGestureDetector.moveSwipesAllowed).
+        val systems = setOfNotNull(
+            com.jwlei.nebula.ui.DockFoldTouch.Way.UP.takeIf { inGestureStrip(ev) },
+            com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN.takeIf { inOneHandedZone(ev) }
+        )
+        val ways = dockFoldTouch.pressOnDock(ev.rawX, ev.rawY, free, claimed, systems)
         val up = com.jwlei.nebula.ui.DockFoldTouch.Way.UP in ways
         if (up) drawerPullArmed = false
         gestureDetector.suppressSwipe(up = up, down = com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN in ways)
@@ -2612,6 +2617,12 @@ class LauncherActivity :
                     cancel.recycle()
                     took = true
                 }
+            }
+            MotionEvent.ACTION_UP -> {
+                val free = !drag.isArmed && drag.activeItemPopup == null
+                took = dockFoldTouch.lifted(ev.rawX, ev.rawY, gestureDetector.minSwipeDistance.toFloat(), free)
+                // The icon under the finger is not tapped by it as well.
+                if (took) cancelUnderneath(ev)
             }
             else -> Unit
         }
