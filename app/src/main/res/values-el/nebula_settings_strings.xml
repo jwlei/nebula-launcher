@@ -688,12 +688,10 @@
     <string name="popup_shape_pills">Ξεχωριστές κάψουλες</string>
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
-    <string name="popup_items_note">Με τη σειρά του μενού. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
+    <string name="popup_items_note">Ίδια σειρά με το μενού, από πάνω προς τα κάτω. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
     <string name="popup_items_drawer_bars">Καρτέλες και γραμμή αναζήτησης του συρταριού</string>
     <string name="popup_row_notifications">Ειδοποιήσεις</string>
-    <string name="popup_row_split">Άνοιγμα σε διαίρεση οθόνης</string>
     <string name="popup_row_share">Κοινοποίηση εφαρμογής</string>
-    <string name="split_pick_other">Επιλέξτε την άλλη εφαρμογή</string>
     <string name="was_popup_shape">Στυλ μενού παρατεταμένου πατήματος</string>
     <string name="was_popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
     <string name="was_popup_group_shortcuts">Οπτική ομαδοποίηση συντομεύσεων</string>

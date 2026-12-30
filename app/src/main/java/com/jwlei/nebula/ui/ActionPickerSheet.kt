@@ -58,10 +58,7 @@ class ActionPickerSheet private constructor(
     private val viewModel: LauncherViewModel,
     private val actions: List<GestureAction>,
     private val lists: Lists,
-    private val onPick: (ActionPick) -> Unit,
-    // Nebula: set, the Apps list has only the apps it takes, and none of
-    // their shortcuts.
-    private val justApps: ((LaunchableApp) -> Boolean)? = null
+    private val onPick: (ActionPick) -> Unit
 ) {
 
     enum class Lists {
@@ -270,20 +267,14 @@ class ActionPickerSheet private constructor(
         AppCompatResources.getDrawable(context, ActionIcons.of(action))
             ?.let { viewModel.appCatalog().renderActionTile(it) }
 
-    private fun appRows(): List<Row> {
-        val apps = viewModel.appsForPicking().filter { justApps?.invoke(it) ?: true }
-        return com.jwlei.nebula.data.LabelOrder.sorted(apps) { it.label }.map { app ->
+    private fun appRows(): List<Row> =
+        com.jwlei.nebula.data.LabelOrder.sorted(viewModel.appsForPicking()) { it.label }.map { app ->
             Row(app.label, icon = { viewModel.appCatalog().iconFor(app) }) { pickAppOrShortcut(app) }
         }
-    }
 
     // The app itself, or one of its own shortcuts when it has any.
     private fun pickAppOrShortcut(app: LaunchableApp) {
-        val shortcuts = if (justApps == null) {
-            viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial)
-        } else {
-            emptyList()
-        }
+        val shortcuts = viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial)
         if (shortcuts.isEmpty()) {
             picked(ActionPick.App(app))
             return
@@ -441,18 +432,6 @@ class ActionPickerSheet private constructor(
             title: CharSequence,
             onPick: (ActionPick) -> Unit
         ) = ActionPickerSheet(dressed(context, viewModel), viewModel, emptyList(), Lists.APPS, onPick).show(title)
-
-        // Nebula: apps alone, without their shortcuts, and only those offered.
-        fun showJustApps(
-            context: Context,
-            viewModel: LauncherViewModel,
-            title: CharSequence,
-            offered: (LaunchableApp) -> Boolean,
-            onPick: (LaunchableApp) -> Unit
-        ): android.app.Dialog = ActionPickerSheet(
-            dressed(context, viewModel), viewModel, emptyList(), Lists.APPS,
-            onPick = { pick -> if (pick is ActionPick.App) onPick(pick.app) }, justApps = offered
-        ).show(title)
 
         // The given actions alone. Returns the sheet, so the caller can
         // tell a pick from the sheet just being closed.

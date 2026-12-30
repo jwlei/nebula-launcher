@@ -28,7 +28,7 @@ internal object MenuItemOrder {
     private val base = listOf(Fixed.ADD_TO) +
         choices(PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE) + Fixed.EDIT +
         choices(
-            PopupExtraRow.HIDE, PopupExtraRow.LOCK, PopupExtraRow.SPLIT_SCREEN, PopupExtraRow.SHARE,
+            PopupExtraRow.HIDE, PopupExtraRow.LOCK, PopupExtraRow.SHARE,
             PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
             PopupExtraRow.APP_INFO, PopupExtraRow.REMOVE, PopupExtraRow.UNINSTALL
         )

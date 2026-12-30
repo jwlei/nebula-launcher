@@ -688,12 +688,10 @@
     <string name="popup_shape_pills">Einzelne Pillen</string>
     <string name="popup_shape_roomy">Rund und luftig</string>
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
-    <string name="popup_items_note">In der Reihenfolge des Menüs. Widgets haben immer „App-Info“, „Entfernen“ und „Größe ändern“.</string>
+    <string name="popup_items_note">Dieselbe Reihenfolge wie im Menü, von oben nach unten. Widgets haben immer „App-Info“, „Entfernen“ und „Größe ändern“.</string>
     <string name="popup_items_drawer_bars">Tabs und Suchleiste des App-Drawers</string>
     <string name="popup_row_notifications">Benachrichtigungen</string>
-    <string name="popup_row_split">Im geteilten Bildschirm öffnen</string>
     <string name="popup_row_share">App teilen</string>
-    <string name="split_pick_other">Zweite App auswählen</string>
     <string name="was_popup_shape">Stil des Kontextmenüs</string>
     <string name="was_popup_card_bg">Verknüpfungen in einer Karte gruppieren</string>
     <string name="was_popup_group_shortcuts">Verknüpfungen optisch gruppieren</string>

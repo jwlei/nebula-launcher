@@ -72,13 +72,12 @@ enum class PopupExtraRow {
     NOTIFICATIONS,
     DRAWER_LOCK,
 
-    // Nebula: rows that were always there, and two of its own: ShareApp and
-    // SplitScreen. Widgets is the app's own, in a picker.
+    // Nebula: rows that were always there, and one of its own, ShareApp.
+    // Widgets is the app's own, in a picker.
     APP_INFO,
     REMOVE,
     RESIZE,
     WIDGETS,
-    SPLIT_SCREEN,
     SHARE;
 
     companion object {
@@ -113,16 +112,9 @@ object PopupRows {
     // Nebula: the rows that work on this Android. From 14 on it ends no other
     // app's processes, so Close app would do nothing and Relaunch be a plain
     // tap: neither is shown, though a list that names them keeps them (a backup
-    // may go to an older phone). App info leads to Force stop there. Split
-    // screen is the other way round: older ones don't open it for a launcher.
+    // may go to an older phone). App info leads to Force stop there.
     fun offered(rows: Collection<PopupExtraRow>, sdk: Int = Build.VERSION.SDK_INT): List<PopupExtraRow> =
-        rows.filter {
-            when (it) {
-                in endOtherApps -> sdk < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-                PopupExtraRow.SPLIT_SCREEN -> SplitScreen.offered(sdk)
-                else -> true
-            }
-        }
+        rows.filter { it !in endOtherApps || sdk < Build.VERSION_CODES.UPSIDE_DOWN_CAKE }
 
     private val endOtherApps = setOf(PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH)
 

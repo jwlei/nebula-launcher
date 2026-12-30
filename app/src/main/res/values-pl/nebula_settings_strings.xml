@@ -698,12 +698,10 @@
     <string name="popup_shape_pills">Osobne pigułki</string>
     <string name="popup_shape_roomy">Zaokrąglone i przestronne</string>
     <string name="popup_items_summary">Opcjonalne: %1$d na ekranie głównym · %2$d w menu aplikacji</string>
-    <string name="popup_items_note">W kolejności z menu. Widżety zawsze mają „O aplikacji”, „Usuń” i „Zmień rozmiar”.</string>
+    <string name="popup_items_note">Ta sama kolejność co w menu, od góry do dołu. Widżety zawsze mają „O aplikacji”, „Usuń” i „Zmień rozmiar”.</string>
     <string name="popup_items_drawer_bars">Zakładki i pasek wyszukiwania menu aplikacji</string>
     <string name="popup_row_notifications">Powiadomienia</string>
-    <string name="popup_row_split">Otwórz na podzielonym ekranie</string>
     <string name="popup_row_share">Udostępnij aplikację</string>
-    <string name="split_pick_other">Wybierz drugą aplikację</string>
     <string name="was_popup_shape">Styl menu podręcznego</string>
     <string name="was_popup_card_bg">Grupuj skróty na karcie</string>
     <string name="was_popup_group_shortcuts">Wizualnie grupuj skróty</string>

@@ -693,12 +693,10 @@
     <string name="popup_shape_pills">Pilules séparées</string>
     <string name="popup_shape_roomy">Arrondi et spacieux</string>
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
-    <string name="popup_items_note">Dans l’ordre du menu. Les widgets ont toujours Infos sur l’appli, Retirer et Redimensionner.</string>
+    <string name="popup_items_note">Même ordre que dans le menu, de haut en bas. Les widgets ont toujours Infos sur l’appli, Retirer et Redimensionner.</string>
     <string name="popup_items_drawer_bars">Onglets et barre de recherche du tiroir</string>
     <string name="popup_row_notifications">Notifications</string>
-    <string name="popup_row_split">Ouvrir en écran partagé</string>
     <string name="popup_row_share">Partager l’appli</string>
-    <string name="split_pick_other">Choisissez l’autre appli</string>
     <string name="was_popup_shape">Style du menu d’appui long</string>
     <string name="was_popup_card_bg">Regrouper les raccourcis dans une carte</string>
     <string name="was_popup_group_shortcuts">Regrouper visuellement les raccourcis</string>

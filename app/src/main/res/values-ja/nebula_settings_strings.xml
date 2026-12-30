@@ -683,12 +683,10 @@
     <string name="popup_shape_pills">個別のピル</string>
     <string name="popup_shape_roomy">丸みとゆとりのある形</string>
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
-    <string name="popup_items_note">メニューと同じ順序です。ウィジェットには常に「アプリ情報」「削除」「サイズを変更」があります。</string>
+    <string name="popup_items_note">上から下まで、メニューと同じ順序です。ウィジェットには常に「アプリ情報」「削除」「サイズを変更」があります。</string>
     <string name="popup_items_drawer_bars">ドロワーのタブと検索バー</string>
     <string name="popup_row_notifications">通知</string>
-    <string name="popup_row_split">分割画面で開く</string>
     <string name="popup_row_share">アプリを共有</string>
-    <string name="split_pick_other">もう1つのアプリを選択</string>
     <string name="was_popup_shape">長押しメニューのスタイル</string>
     <string name="was_popup_card_bg">ショートカットをカードにまとめる</string>
     <string name="was_popup_group_shortcuts">ショートカットを分けて表示</string>

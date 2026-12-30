@@ -17,7 +17,6 @@ import com.jwlei.nebula.ui.PopupExtraRow.RESIZE
 import com.jwlei.nebula.ui.PopupExtraRow.SAVE_APK
 import com.jwlei.nebula.ui.PopupExtraRow.SHARE
 import com.jwlei.nebula.ui.PopupExtraRow.SHORTCUTS
-import com.jwlei.nebula.ui.PopupExtraRow.SPLIT_SCREEN
 import com.jwlei.nebula.ui.PopupExtraRow.UNINSTALL
 import com.jwlei.nebula.ui.PopupExtraRow.WIDGETS
 import kotlin.test.Test
@@ -51,8 +50,8 @@ class PopupRowsTest {
     }
 
     @Test
-    fun widgetsSplitScreenAndShareAreOffUntilTicked() {
-        val new = setOf(WIDGETS, SPLIT_SCREEN, SHARE)
+    fun widgetsAndShareAreOffUntilTicked() {
+        val new = setOf(WIDGETS, SHARE)
         assertEquals(emptySet(), new intersect (PopupRows.homeDefaults + PopupRows.drawerDefaults))
         assertEquals(PopupRows.homeDefaults + new, home(PopupRows.encode(PopupRows.homeDefaults + new)))
     }
@@ -60,13 +59,6 @@ class PopupRowsTest {
     @Test
     fun widgetsResizeAndRemoveAreTheHomeScreensAlone() {
         assertEquals(emptySet(), setOf(WIDGETS, RESIZE, REMOVE) intersect PopupRows.drawerChoices.toSet())
-    }
-
-    // 12L (32) is the first that splits the screen for an app that asks.
-    @Test
-    fun splitScreenIsOfferedFromAndroid12L() {
-        assertEquals(emptyList(), PopupRows.offered(listOf(SPLIT_SCREEN), sdk = 31))
-        assertEquals(listOf(SPLIT_SCREEN), PopupRows.offered(listOf(SPLIT_SCREEN), sdk = 32))
     }
 
     @Test
@@ -95,7 +87,7 @@ class PopupRowsTest {
     // As the menus themselves have them.
     @Test
     fun theRowsAreListedInTheMenusOrder() {
-        val both = listOf(SPLIT_SCREEN, SHARE, PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, APP_INFO)
+        val both = listOf(SHARE, PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, APP_INFO)
 
         assertEquals(
             listOf(NOTIFICATIONS, SHORTCUTS, WIDGETS, RESIZE) + both + listOf(REMOVE, UNINSTALL), PopupRows.homeChoices

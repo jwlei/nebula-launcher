@@ -21,7 +21,6 @@ internal object PreviewMenuRows {
         EDIT(R.string.edit, R.drawable.ic_menu_edit),
         WIDGETS(R.string.widgets_row, R.drawable.ic_menu_widgets),
         RESIZE(R.string.widget_resize, R.drawable.ic_menu_resize),
-        SPLIT(R.string.popup_row_split, R.drawable.ic_menu_split),
         SHARE(R.string.popup_row_share, R.drawable.ic_menu_share),
         STORE(R.string.popup_row_store, R.drawable.ic_menu_store),
         CLOSE_APP(R.string.popup_row_close_app, R.drawable.ic_menu_close_app),
@@ -40,7 +39,6 @@ internal object PreviewMenuRows {
     private val choices = mapOf(
         PopupExtraRow.WIDGETS to Row.WIDGETS,
         PopupExtraRow.RESIZE to Row.RESIZE,
-        PopupExtraRow.SPLIT_SCREEN to Row.SPLIT,
         PopupExtraRow.SHARE to Row.SHARE,
         PopupExtraRow.PLAY_STORE to Row.STORE,
         PopupExtraRow.CLOSE_APP to Row.CLOSE_APP,

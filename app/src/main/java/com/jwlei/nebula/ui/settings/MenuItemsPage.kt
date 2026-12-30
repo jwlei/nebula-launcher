@@ -23,9 +23,9 @@ internal class MenuItemsPage(
 
     fun section(): SettingsSection = SettingsSection(
         TITLE,
-        listOf(MenuItemRow.Places()) + ORDER.map(::entry) +
-            SettingItem.Header(R.string.popup_items_drawer_bars) + row(PopupExtraRow.DRAWER_LOCK) +
-            noticeRow(context.getString(R.string.popup_items_note)).leadingCard()
+        listOf(noticeRow(context.getString(R.string.popup_items_note)), MenuItemRow.Places().leadingCard()) +
+            ORDER.map(::entry) +
+            SettingItem.Header(R.string.popup_items_drawer_bars) + row(PopupExtraRow.DRAWER_LOCK)
     )
 
     // Its row on the Long-press menu page, which says how many each menu has.

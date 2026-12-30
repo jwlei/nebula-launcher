@@ -688,12 +688,10 @@
     <string name="popup_shape_pills">Ayrı kapsüller</string>
     <string name="popup_shape_roomy">Yuvarlak ve ferah</string>
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
-    <string name="popup_items_note">Menüdeki sırayla. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
+    <string name="popup_items_note">Menüyle aynı sıra, yukarıdan aşağıya. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
     <string name="popup_items_drawer_bars">Çekmece sekmeleri ve arama çubuğu</string>
     <string name="popup_row_notifications">Bildirimler</string>
-    <string name="popup_row_split">Bölünmüş ekranda aç</string>
     <string name="popup_row_share">Uygulamayı paylaş</string>
-    <string name="split_pick_other">Diğer uygulamayı seçin</string>
     <string name="was_popup_shape">Uzun basma menüsü stili</string>
     <string name="was_popup_card_bg">Kısayolları bir kartta topla</string>
     <string name="was_popup_group_shortcuts">Kısayolları görsel olarak grupla</string>

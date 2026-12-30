@@ -25,11 +25,4 @@ class ShareAppTest {
     fun nebulaIsSharedByItsOwnPage() {
         assertEquals("https://github.com/jwlei/nebula-launcher", ShareApp.link(own, null, own))
     }
-
-    @Test
-    fun splitScreenIsForOtherAppsOfTheSameProfile() {
-        assertEquals(true, SplitScreen.canOpen(0, "org.example", ownSerial = 0, ownPackage = own))
-        assertEquals(false, SplitScreen.canOpen(10, "org.example", ownSerial = 0, ownPackage = own))
-        assertEquals(false, SplitScreen.canOpen(0, own, ownSerial = 0, ownPackage = own))
-    }
 }

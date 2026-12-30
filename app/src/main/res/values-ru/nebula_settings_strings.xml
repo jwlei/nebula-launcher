@@ -698,12 +698,10 @@
     <string name="popup_shape_pills">Отдельные капсулы</string>
     <string name="popup_shape_roomy">Скруглённое и просторное</string>
     <string name="popup_items_summary">Необязательные: %1$d на главном экране · %2$d в меню приложений</string>
-    <string name="popup_items_note">В том же порядке, что и в меню. У виджетов всегда есть «О приложении», «Убрать» и «Изменить размер».</string>
+    <string name="popup_items_note">Тот же порядок, что и в меню, сверху вниз. У виджетов всегда есть «О приложении», «Убрать» и «Изменить размер».</string>
     <string name="popup_items_drawer_bars">Вкладки и строка поиска меню приложений</string>
     <string name="popup_row_notifications">Уведомления</string>
-    <string name="popup_row_split">Открыть на разделённом экране</string>
     <string name="popup_row_share">Поделиться приложением</string>
-    <string name="split_pick_other">Выберите второе приложение</string>
     <string name="was_popup_shape">Стиль контекстного меню</string>
     <string name="was_popup_card_bg">Ярлыки на общей подложке</string>
     <string name="was_popup_group_shortcuts">Визуально группировать ярлыки</string>

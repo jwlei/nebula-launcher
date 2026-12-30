@@ -182,7 +182,6 @@ object EnumLabels {
         PopupExtraRow.REMOVE -> R.string.remove
         PopupExtraRow.RESIZE -> R.string.widget_resize
         PopupExtraRow.WIDGETS -> R.string.widgets_row
-        PopupExtraRow.SPLIT_SCREEN -> R.string.popup_row_split
         PopupExtraRow.SHARE -> R.string.popup_row_share
     }
 

@@ -5565,11 +5565,6 @@ class LauncherActivity :
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
     // added by the drawer menu itself so it keeps its historical position.
     private fun addExtraRows(menu: NebulaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
-        val split = PopupExtraRow.SPLIT_SCREEN in PopupRows.offered(extras) &&
-            com.jwlei.nebula.ui.SplitScreen.canOpen(app, viewModel.appCatalog().ownSerial, packageName)
-        if (split) {
-            menu.addRow(getString(R.string.popup_row_split), R.drawable.ic_menu_split) { openInSplitScreen(app) }
-        }
         if (PopupExtraRow.SHARE in extras) {
             menu.addRow(getString(R.string.popup_row_share), R.drawable.ic_menu_share) {
                 com.jwlei.nebula.ui.ShareApp.share(this, app.packageName, app.label)
@@ -6870,19 +6865,6 @@ class LauncherActivity :
                 ?.killBackgroundProcesses(packageName)
         }
         if (toast) PillToast.makeText(this, getString(R.string.popup_close_asked, label), Toast.LENGTH_SHORT).show()
-    }
-
-    // Nebula: a private app asks for the lock first, as when it is tapped.
-    private fun openInSplitScreen(app: LaunchableApp) {
-        val key = viewModel.hiddenKey(app)
-        if (com.jwlei.nebula.ui.AppLock.guard(this, viewModel, key) { openInSplitScreen(app) }) return
-        val name = ComponentName(app.packageName, app.className).flattenToString()
-        startActivity(
-            Intent(this, com.jwlei.nebula.ui.SplitScreenActivity::class.java)
-                .putExtra(com.jwlei.nebula.ui.SplitScreenActivity.EXTRA_FIRST, name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        )
-        viewModel.noteLaunch(app)
     }
 
     private fun relaunchApp(app: LaunchableApp) {

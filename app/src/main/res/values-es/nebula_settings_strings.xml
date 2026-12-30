@@ -693,12 +693,10 @@
     <string name="popup_shape_pills">Píldoras separadas</string>
     <string name="popup_shape_roomy">Redondeado y amplio</string>
     <string name="popup_items_summary">Opcionales: %1$d en inicio · %2$d en el cajón</string>
-    <string name="popup_items_note">En el orden del menú. Los widgets siempre tienen Información de la app, Quitar y Cambiar tamaño.</string>
+    <string name="popup_items_note">El mismo orden que en el menú, de arriba abajo. Los widgets siempre tienen Información de la app, Quitar y Cambiar tamaño.</string>
     <string name="popup_items_drawer_bars">Pestañas y barra de búsqueda del cajón</string>
     <string name="popup_row_notifications">Notificaciones</string>
-    <string name="popup_row_split">Abrir en pantalla dividida</string>
     <string name="popup_row_share">Compartir app</string>
-    <string name="split_pick_other">Elige la otra app</string>
     <string name="was_popup_shape">Estilo del menú contextual</string>
     <string name="was_popup_card_bg">Agrupar accesos directos en una tarjeta</string>
     <string name="was_popup_group_shortcuts">Agrupar visualmente los accesos directos</string>
