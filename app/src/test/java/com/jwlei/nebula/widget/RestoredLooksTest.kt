@@ -20,6 +20,7 @@ import com.jwlei.nebula.modes.Favorite
 import com.jwlei.nebula.modes.FavoriteWidget
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.widget.own.PhotoSettings
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -195,6 +196,19 @@ class RestoredLooksTest {
         val waits = LauncherModel(items = listOf(widget("clock", 0, by).copy(appWidgetId = null)))
         assertNull(WaitingWidgets.layout(waits, place, "${NEW}FolderWidgetProvider", 100))
         assertEquals(100, WaitingWidgets.layout(waits, place, by, 100)?.items?.single()?.appWidgetId)
+    }
+
+    @Test
+    fun aRestoreThatFailsLeavesTheLooksThatWaited() {
+        val waiting = WaitingLooks(MapPreferences())
+        waiting.add(mapOf("clock#0" to clock, "folder#0" to folder))
+        val failed = runCatching {
+            runBlocking { waiting.during(mapOf("clock#0" to line, "stack#0" to photo)) { error("disk full") } }
+        }
+        assertEquals("disk full", failed.exceptionOrNull()?.message)
+        assertEquals(mapOf("clock#0" to clock, "folder#0" to folder), waiting.all())
+        runBlocking { waiting.during(mapOf("clock#0" to line)) {} }
+        assertEquals(mapOf("clock#0" to line, "folder#0" to folder), waiting.all())
     }
 
     // A feed card's and a favorite's widget: their places are the ones they

@@ -75,8 +75,7 @@ object KeptLooks {
         context: Context, widgets: List<WidgetPlace.Placed>, kept: Map<String, KeptLook>, change: suspend () -> Unit
     ) {
         val sorted = sorted(widgets, kept)
-        waiting(context).add(sorted.waiting)
-        change()
+        waiting(context).during(sorted.waiting, change)
         PhotoStore.dropWaiting(context)
         waiting(context).keepOnly(sorted.waiting.keys)
         if (sorted.bound.isNotEmpty()) main.post { sorted.bound.forEach { (id, look) -> put(context, id, look) } }

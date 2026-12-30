@@ -17,6 +17,17 @@ internal class WaitingLooks(private val store: SharedPreferences) {
         }
     }
 
+    // looks wait while change is made. Where it fails, those that waited before
+    // are back: the layout is still the one they belong to.
+    suspend fun during(looks: Map<String, KeptLook>, change: suspend () -> Unit) {
+        val before = all()
+        add(looks)
+        runCatching { change() }.onFailure {
+            keepOnly(before.keys)
+            add(before)
+        }.getOrThrow()
+    }
+
     // Only those waiting in these places stay.
     fun keepOnly(places: Set<String>) = store.edit(commit = true) {
         (store.all.keys - places).forEach { remove(it) }
