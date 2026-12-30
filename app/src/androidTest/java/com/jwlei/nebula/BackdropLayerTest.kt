@@ -28,7 +28,7 @@ class BackdropLayerTest {
             val frame = FrameLayout(instrumentation.targetContext)
             val backdrop = BackdropDrawable(SurfaceId.DRAWER)
             frame.background = LayerDrawable(arrayOf(backdrop, Color.BLACK.toDrawable()))
-            assertSame(frame, backdrop.view)
+            assertSame(frame, backdrop.drawnOn)
         }
     }
 
@@ -38,7 +38,7 @@ class BackdropLayerTest {
             val frame = FrameLayout(instrumentation.targetContext)
             val backdrop = BackdropDrawable(SurfaceId.DRAWER)
             frame.background = backdrop
-            assertSame(frame, backdrop.view)
+            assertSame(frame, backdrop.drawnOn)
         }
     }
 }
