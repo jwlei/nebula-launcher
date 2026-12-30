@@ -67,8 +67,14 @@ object DockRows {
     // alone: a widget's stored height stays as it is where the new rows or a
     // new fold leave it less room, and it is drawn as tall as fits
     // (DockSpans.shown), so it has its height again with the room.
-    fun regridEvery(model: LauncherModel, countOf: (String) -> Int, from: Int, to: Int, pages: Int): LauncherModel =
-        LauncherModes.onEvery(model) { regrid(it, countOf(it.screen), from, to, pages) }
+    // `from`: the rows it had; `grid`: the dock it gets.
+    fun regridEvery(
+        model: LauncherModel,
+        countOf: (String) -> Int,
+        from: Int,
+        grid: DockSpans.Grid
+    ): LauncherModel =
+        LauncherModes.onEvery(model) { regrid(it, from, grid.copy(columns = countOf(it.screen).coerceAtLeast(1))) }
 
     // Each icon keeps its page, row and column. One on a row that is gone
     // takes the first free slot on any page, else waits past the last one, as
@@ -77,25 +83,22 @@ object DockRows {
     // as a page and a slot, its rank only moved further out, and a row taken
     // away and put back left its icons hidden. A parked one (DockParked) is
     // back on its own cell once its row is there, else stays parked.
-    fun regrid(model: LauncherModel, count: Int, from: Int, to: Int, pages: Int): LauncherModel {
-        val columns = count.coerceAtLeast(1)
+    fun regrid(model: LauncherModel, from: Int, grid: DockSpans.Grid): LauncherModel {
+        val columns = grid.columns
         val before = perPage(columns, from)
-        val after = perPage(columns, to)
+        val after = grid.perPage
         if (before == after) return model
         val dock = model.items.filter { it.container == ContainerType.DOCK }.sortedBy { it.rank }
         val placed = mutableMapOf<String, Int>()
         val homeless = mutableListOf<LauncherItem>()
-        val pageCount = pages.coerceAtLeast(1)
         val (parked, there) = dock.partition { DockParked.isParked(it.rank) }
         there.forEach { item ->
             val page = item.rank / before
             val slot = item.rank % before
-            val stays = page < pageCount && slot / columns < to.coerceIn(1, MAX)
+            val stays = page < grid.pages && slot / columns < grid.rows
             if (stays) placed[item.id] = page * after + slot else homeless += item
         }
-        val capacity = after * pageCount
         val taken = placed.values.toMutableSet()
-        val grid = DockSpans.Grid(columns, to.coerceIn(1, MAX), pageCount)
         parked.filter { DockParked.hasRow(it, grid) }.forEach { item ->
             val rank = DockParked.cellOf(item, grid)
             if (rank != null && taken.add(rank)) {
@@ -106,9 +109,12 @@ object DockRows {
                 homeless += item
             }
         }
-        var past = maxOf(capacity, (taken.maxOrNull() ?: -1) + 1)
+        // Nor under those of one that kept its place.
+        val kept = dock.filter { it.id in placed }.map { it.copy(rank = placed.getValue(it.id)) }
+        taken += DockSpans.widgetCells(kept, grid)
+        var past = maxOf(grid.slots, (taken.maxOrNull() ?: -1) + 1)
         homeless.forEach { item ->
-            val free = (0 until capacity).firstOrNull { it !in taken } ?: past++
+            val free = (0 until grid.slots).firstOrNull { it !in taken } ?: past++
             taken += free
             placed[item.id] = free
         }

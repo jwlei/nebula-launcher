@@ -3,6 +3,10 @@ package com.jwlei.nebula.data
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+// A dock of `count` columns regridded from and to so many rows, all showing.
+internal fun regrid(model: LauncherModel, count: Int, from: Int, to: Int, pages: Int): LauncherModel =
+    DockRows.regrid(model, from, DockSpans.Grid(count, to, pages))
+
 class DockRowsTest {
 
     private fun dock(vararg ranks: Int) = LauncherModel(
@@ -63,15 +67,39 @@ class DockRowsTest {
     @Test
     fun `a row added keeps every icon on its page and column`() {
         // Page 0 slot 2, page 1 slot 4, with five columns.
-        val moved = DockRows.regrid(dock(2, 9), count = 5, from = 1, to = 2, pages = 2)
+        val moved = regrid(dock(2, 9), count = 5, from = 1, to = 2, pages = 2)
         assertEquals(mapOf("r2" to 2, "r9" to 14), ranks(moved))
     }
 
     @Test
     fun `a row taken away moves its icons to free slots`() {
         // Two rows of 3 on one page: slot 4 is the upper row's middle.
-        val moved = DockRows.regrid(dock(0, 4), count = 3, from = 2, to = 1, pages = 1)
+        val moved = regrid(dock(0, 4), count = 3, from = 2, to = 1, pages = 1)
         assertEquals(mapOf("r0" to 0, "r4" to 1), ranks(moved))
+    }
+
+    private fun widget(rank: Int, spanX: Int, spanY: Int = 1) = LauncherItem(
+        id = "w$rank", itemType = ItemType.WIDGET, container = ContainerType.DOCK, rank = rank,
+        spanX = spanX, spanY = spanY
+    )
+
+    @Test
+    fun `an icon whose row goes is not put under a widget that stays`() {
+        val dock = dock(5).let { it.copy(items = it.items + widget(0, spanX = 3)) }
+        val moved = regrid(dock, count = 4, from = 2, to = 1, pages = 1)
+        assertEquals(mapOf("w0" to 0, "r5" to 3), ranks(moved))
+    }
+
+    @Test
+    fun `a widget taller than its rows keeps only the cells it is drawn on`() {
+        // Three rows of 4 to two, the upper one hidden while folded: the
+        // widget is one row tall below the fold, the row above it free.
+        val dock = dock(3, 8).let { it.copy(items = it.items + widget(0, spanX = 3, spanY = 3)) }
+        val folding = DockSpans.Grid(columns = 4, rows = 2, pages = 1, fold = 1)
+        assertEquals(mapOf("w0" to 0, "r3" to 3, "r8" to 4), ranks(DockRows.regridEvery(dock, { 4 }, 3, folding)))
+        // All of it always showing, the widget has both rows.
+        val plain = folding.copy(fold = 2)
+        assertEquals(mapOf("w0" to 0, "r3" to 3, "r8" to 7), ranks(DockRows.regridEvery(dock, { 4 }, 3, plain)))
     }
 
     // The upper row's five waited at ranks 5 to 9; read as page 1 they went
@@ -79,11 +107,11 @@ class DockRowsTest {
     @Test
     fun `a row taken away and put back brings its icons back`() {
         val full = dock(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
-        val one = DockRows.regrid(full, count = 5, from = 2, to = 1, pages = 1)
+        val one = regrid(full, count = 5, from = 2, to = 1, pages = 1)
         assertEquals(
             5, DockRows.leftOut(one, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 1, dockPages = 1)))
         )
-        val two = DockRows.regrid(one, count = 5, from = 1, to = 2, pages = 1)
+        val two = regrid(one, count = 5, from = 1, to = 2, pages = 1)
         assertEquals(ranks(full), ranks(two))
         assertEquals(
             0, DockRows.leftOut(two, LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
@@ -93,13 +121,13 @@ class DockRowsTest {
     // One on a page the dock no longer has is no icon of that page.
     @Test
     fun `an icon waiting past the last page takes a free slot when a row is added`() {
-        val moved = DockRows.regrid(dock(0, 7), count = 5, from = 1, to = 2, pages = 1)
+        val moved = regrid(dock(0, 7), count = 5, from = 1, to = 2, pages = 1)
         assertEquals(mapOf("r0" to 0, "r7" to 1), ranks(moved))
     }
 
     @Test
     fun `with no free slot left an icon waits past the last one`() {
-        val moved = DockRows.regrid(dock(0, 1, 2, 3), count = 2, from = 2, to = 1, pages = 1)
+        val moved = regrid(dock(0, 1, 2, 3), count = 2, from = 2, to = 1, pages = 1)
         val ranks = ranks(moved)
         assertEquals(0, ranks["r0"])
         assertEquals(1, ranks["r1"])
@@ -118,7 +146,8 @@ class DockRowsTest {
             screens = mapOf("" to ScreenLayout(home = waiting, layouts = mapOf("LIST" to waiting)))
         )
         val columns = mapOf("WIDE" to 7, "" to 5)
-        val moved = DockRows.regridEvery(model, { columns.getValue(it) }, from = 1, to = 2, pages = 2)
+        val two = DockSpans.Grid(columns = 5, rows = 2, pages = 2)
+        val moved = DockRows.regridEvery(model, { columns.getValue(it) }, from = 1, two)
         assertEquals(mapOf("r6" to 6), ranks(moved))
         assertEquals(6, moved.layouts.getValue("LIST").items.single().rank)
         val main = moved.screens.getValue("")
@@ -130,7 +159,7 @@ class DockRowsTest {
     fun `workspace items are left alone`() {
         val home = LauncherItem(id = "home", itemType = ItemType.APP, container = ContainerType.WORKSPACE, rank = 7)
         val model = dock(1).let { it.copy(items = it.items + home) }
-        val moved = DockRows.regrid(model, count = 5, from = 1, to = 3, pages = 1)
+        val moved = regrid(model, count = 5, from = 1, to = 3, pages = 1)
         assertEquals(7, moved.items.first { it.id == "home" }.rank)
     }
 

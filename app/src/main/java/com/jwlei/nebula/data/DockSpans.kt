@@ -220,6 +220,13 @@ object DockSpans {
         return grid.pageRanks(grid.page(rank)).firstOrNull { it !in taken }
     }
 
+    // The cells the widgets among them are drawn on, as with nothing over
+    // anything. Not a Background panel's: icons are meant to lie on it.
+    fun widgetCells(items: List<LauncherItem>, grid: Grid): List<Int> {
+        val clear = grid.copy(overlap = Overlap.NONE)
+        return shown(items, clear).filter { it.isWidget && !it.item.isBlurPanel }.flatMap { it.cells(clear) }
+    }
+
     // The cells the item is drawn on in this model, empty when it isn't.
     fun cellsOf(model: LauncherModel, itemId: String, grid: Grid): List<Int> =
         shown(model.items, grid).firstOrNull { it.item.id == itemId }?.cells(grid).orEmpty()

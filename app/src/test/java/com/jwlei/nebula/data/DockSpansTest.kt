@@ -392,7 +392,7 @@ class DockSpansTest {
         assertEquals(4, strict.size)
         assertEquals(3, strict.first { it.item.id == "p" }.spanX)
         // Rows taken away: each still has a slot or waits, none is dropped.
-        val rows = DockRows.regrid(model(panel("p", 4, 4), widget("w", 4, spanX = 2), app("a", 0)), 4, 2, 1, 1)
+        val rows = regrid(model(panel("p", 4, 4), widget("w", 4, spanX = 2), app("a", 0)), 4, 2, 1, 1)
         assertEquals(setOf(0, 1, 2), rows.items.map { it.rank }.toSet())
     }
 

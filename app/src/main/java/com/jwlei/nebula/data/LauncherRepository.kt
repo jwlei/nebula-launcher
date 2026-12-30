@@ -399,8 +399,8 @@ class LauncherRepository(private val context: Context) {
 
     // Nebula: the dock's ranks for a new number of rows (DockRows), on every
     // screen, each with its own columns (countOf a screen's key).
-    suspend fun regridDock(countOf: (String) -> Int, from: Int, to: Int, pages: Int) {
-        mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
+    suspend fun regridDock(countOf: (String) -> Int, from: Int, grid: DockSpans.Grid) {
+        mutate { current -> DockRows.regridEvery(current, countOf, from, grid) }
     }
 
     // Nebula: Expandable dock turned off: the rows above the grid's fold go,
@@ -409,7 +409,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun parkDockAboveFold(countOf: (String) -> Int, grid: DockSpans.Grid) {
         mutate { current ->
             val parked = DockParked.parkEvery(current, countOf, grid)
-            DockRows.regridEvery(parked, countOf, grid.rows, grid.fold, grid.pages)
+            DockRows.regridEvery(parked, countOf, grid.rows, grid.copy(rows = grid.fold))
         }
     }
 

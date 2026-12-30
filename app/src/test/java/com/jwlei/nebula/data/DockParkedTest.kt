@@ -21,11 +21,11 @@ class DockParkedTest {
 
     private fun turnedOff(model: LauncherModel, prefs: LauncherPrefs = folding): LauncherModel {
         val grid = DockSpans.Grid.of(prefs)
-        return DockRows.regrid(DockParked.park(model, grid), grid.columns, grid.rows, grid.fold, grid.pages)
+        return regrid(DockParked.park(model, grid), grid.columns, grid.rows, grid.fold, grid.pages)
     }
 
     private fun regridded(model: LauncherModel, from: Int, to: Int, count: Int = 4, pages: Int = 1) =
-        DockRows.regrid(model, count, from, to, pages)
+        regrid(model, count, from, to, pages)
 
     private fun ranks(model: LauncherModel) = model.items.associate { it.id to it.rank }
 

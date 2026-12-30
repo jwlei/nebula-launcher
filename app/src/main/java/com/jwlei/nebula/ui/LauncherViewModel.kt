@@ -245,7 +245,7 @@ class LauncherViewModel(
         if (prefs.dock.dockExpandable && !next.dock.dockExpandable) {
             repository.parkDockAboveFold(countOf, com.jwlei.nebula.data.DockSpans.Grid.of(prefs))
         } else {
-            repository.regridDock(countOf, from, com.jwlei.nebula.data.DockRows.rows(next), prefs.dock.dockPages)
+            repository.regridDock(countOf, from, com.jwlei.nebula.data.DockSpans.Grid.of(next))
         }
         preferences.setAll(writes)
     }
