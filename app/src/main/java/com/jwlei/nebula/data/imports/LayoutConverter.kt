@@ -2,6 +2,7 @@ package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.AppOverride
 import com.jwlei.nebula.data.ContainerType
+import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
@@ -100,9 +101,14 @@ internal object LayoutConverter {
             )
         )
 
+        // Nebula: the ranks a dock page takes, with the rows this dock has:
+        // the other launcher's one row goes on the bottom one of each page,
+        // which a folded dock shows too.
+        val dockPerPage = DockRows.perPage(dockCount, DockRows.rows(base))
+
         // Nebula: the dock's widgets that fit it, by rank, and the pages'
         // items with those that don't.
-        val dockWidgets = DockWidgets.inDock(layout, dockCount)
+        val dockWidgets = DockWidgets.inDock(layout, dockCount, dockPerPage)
         val desktop = onPages + DockWidgets.onPages(layout, cols, rows, dockWidgets.keys)
         val pages = pageNumbers()
 
@@ -278,7 +284,7 @@ internal object LayoutConverter {
                 val made = maker.make(item)?.copy(container = ContainerType.DOCK, rank = rank, spanX = wide)
                 if (made != null) {
                     taken += rank until rank + wide
-                    lastPage = max(lastPage, rank / dockCount)
+                    lastPage = max(lastPage, rank / dockPerPage)
                 }
                 place(item, made)
             }
@@ -286,15 +292,15 @@ internal object LayoutConverter {
             icons.sortedWith(compareBy({ it.page }, { DockWidgets.slot(it) })).forEach { item ->
                 val page = item.page.coerceAtLeast(0)
                 val free = (0 until dockCount)
-                    .filter { page * dockCount + it !in taken }
+                    .filter { page * dockPerPage + it !in taken }
                     .minByOrNull { abs(it - DockWidgets.slot(item)) }
                 val docks = page < Pref.dockPages.clamped(page + 1)
                 val made = item.takeIf { docks && free != null }?.let(maker::make)
                 if (made != null && free != null) {
-                    taken += page * dockCount + free
+                    taken += page * dockPerPage + free
                     lastPage = max(lastPage, page)
                 }
-                place(item, made?.copy(container = ContainerType.DOCK, rank = page * dockCount + (free ?: 0)))
+                place(item, made?.copy(container = ContainerType.DOCK, rank = page * dockPerPage + (free ?: 0)))
             }
             return lastPage + 1
         }

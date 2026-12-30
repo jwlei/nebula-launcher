@@ -230,6 +230,27 @@ class LayoutConverterTest {
         assertEquals(0, result.skipped)
     }
 
+    // Read as slots of one row, the second page landed in a row the folded
+    // dock hides.
+    @Test
+    fun aDockOfSeveralRowsHasEachPageOnItsBottomRow() {
+        val widget = ForeignItem(
+            5, ForeignKind.WIDGET, ForeignPlace.DOCK, page = 1, x = 0f, spanX = 2f, widgetProvider = "com.w/com.w.P"
+        )
+        val items = listOf(docked(1, "com.a/.A", x = 3f), widget, docked(3, "com.c/.C", x = 4f, page = 1))
+        listOf(
+            DockPrefs(dockRows = 3),
+            DockPrefs(dockRows = 1, dockExpandable = true, dockExpandedRows = 3)
+        ).forEach { dock ->
+            val result = convert(items, ForeignGrid(dockSlots = 5), LauncherPrefs(dock = dock))
+            val grid = DockSpans.Grid.of(result.prefs)
+            val places = result.items.map { Triple(grid.page(it.rank), grid.row(it.rank), grid.column(it.rank)) }
+            assertEquals(setOf(Triple(0, 0, 3), Triple(1, 0, 0), Triple(1, 0, 4)), places.toSet())
+            assertEquals(2, result.prefs.dock.dockPages)
+            assertEquals("the rows are kept", grid.rows, 3)
+        }
+    }
+
     @Test
     fun aOneRowWidgetStaysInTheDockWithItsWidth() {
         fun widget(page: Int, x: Float) = ForeignItem(

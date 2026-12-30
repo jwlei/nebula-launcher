@@ -28,20 +28,21 @@ internal object DockWidgets {
 
     private fun oneRow(item: ForeignItem): Boolean = item.spanY <= 1f + EDGE
 
-    // The widgets that stay in a dock of [count] slots a page, by the rank
+    // The widgets that stay in a dock of [count] slots across, by the rank
     // of their first one: as near their place as the page's icons leave them
     // room. An icon always keeps its slot, and there is one left for each.
-    fun inDock(layout: ForeignLayout, count: Int): Map<ForeignItem, Int> {
+    // [perPage] is how far apart the ranks of two pages are (DockRows).
+    fun inDock(layout: ForeignLayout, count: Int, perPage: Int): Map<ForeignItem, Int> {
         val (widgets, icons) = layout.items.filter { it.place == ForeignPlace.DOCK }
             .partition { it.kind == ForeignKind.WIDGET }
         val iconsOn = icons.groupBy { it.page.coerceAtLeast(0) }
-        val taken = icons.mapTo(HashSet()) { it.page.coerceAtLeast(0) * count + slot(it) }
+        val taken = icons.mapTo(HashSet()) { it.page.coerceAtLeast(0) * perPage + slot(it) }
         val widths = HashMap<Int, Int>()
         val stay = LinkedHashMap<ForeignItem, Int>()
         widgets.sortedWith(compareBy({ it.page }, { it.x })).forEach { widget ->
             val page = widget.page
             val wide = width(widget)
-            fun ranks(start: Int) = page * count + start until page * count + start + wide
+            fun ranks(start: Int) = page * perPage + start until page * perPage + start + wide
             val used = iconsOn[page].orEmpty().size + (widths[page] ?: 0)
             val fits = oneRow(widget) && page in 0 until Pref.dockPages.clamped(page + 1) && used + wide <= count
             val start = if (fits) (0..count - wide).sortedBy { abs(it - slot(widget)) } else emptyList()
