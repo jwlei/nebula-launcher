@@ -192,8 +192,8 @@
     <string name="add_to_dock_short">Dock συρταριού</string>
     <string name="sort_custom">Προσαρμοσμένη (όπως τις τακτοποιείτε)</string>
     <string name="reset_order">Επαναφορά προσαρμοσμένης σειράς εφαρμογών</string>
-    <string name="lock_home">Κλείδωμα διάταξης</string>
-    <string name="unlock_home">Ξεκλείδωμα διάταξης</string>
+    <string name="lock_home">Κλείδωμα Αρχικής</string>
+    <string name="unlock_home">Ξεκλείδωμα Αρχικής</string>
     <string name="lock_drawer">Κλείδωμα συρταριού</string>
     <string name="unlock_drawer">Ξεκλείδωμα συρταριού</string>
     <string name="reset_order_title">Επαναφορά προσαρμοσμένης σειράς εφαρμογών;</string>

@@ -156,10 +156,10 @@
     <string name="add_to_dock_short">Dock in app-lade</string>
     <string name="sort_custom">Aangepast (zoals jij ze ordent)</string>
     <string name="reset_order">Aangepaste app-volgorde resetten</string>
-    <string name="lock_home">Indeling vergrendelen</string>
-    <string name="unlock_home">Indeling ontgrendelen</string>
-    <string name="lock_drawer">App-lade vergrendelen</string>
-    <string name="unlock_drawer">App-lade ontgrendelen</string>
+    <string name="lock_home">Startscherm vergrendelen</string>
+    <string name="unlock_home">Startscherm ontgrendelen</string>
+    <string name="lock_drawer">Lade vergrendelen</string>
+    <string name="unlock_drawer">Lade ontgrendelen</string>
     <string name="reset_order_title">Aangepaste app-volgorde resetten?</string>
     <string name="reset_order_message">De apps gaan terug naar de sorteervolgorde. De volgorde die je met slepen hebt gemaakt, gaat verloren.</string>
     <string name="reset_order_confirm">Resetten</string>

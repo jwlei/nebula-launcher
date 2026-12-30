@@ -1223,7 +1223,7 @@ class LauncherActivity :
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
                 )
             }
-            // Lock layout refuses here as it does in edit mode.
+            // Lock home refuses here as it does in edit mode.
             override fun addPage() {
                 if (com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
                 if (pageMoveTaps.underWay) return
@@ -7753,7 +7753,7 @@ class LauncherActivity :
             }
     }
 
-    // None under Lock app drawer: a drag then goes straight to the home
+    // None under Lock drawer: a drag then goes straight to the home
     // screen, as it does from the drawer's list.
     private fun drawerFolderDrag(
         popup: android.widget.PopupWindow?,

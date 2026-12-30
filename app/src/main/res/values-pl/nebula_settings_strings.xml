@@ -993,9 +993,10 @@
     <string name="was_index_fill">Aplikacje zaczynają się od</string>
     <string name="was_index_apps">Aplikacje na daną literę</string>
     <string name="old_style_icons_all_themed">Nieużywane, gdy wszystkie ikony są tematyczne</string>
-    <string name="lock_home_layout">Zablokuj układ</string>
+    <string name="lock_home_layout">Zablokuj ekran główny</string>
     <string name="lock_home_layout_summary">Ikony i widżety pozostają na miejscu. Aby odblokować, przytrzymaj puste miejsce na ekranie głównym, a potem kłódkę</string>
-    <string name="lock_relock_summary">Po odblokowaniu układu z ekranu głównego lub menu aplikacji z samego menu blokada wróci, gdy otworzysz aplikację lub ekran się wyłączy</string>
+    <string name="relock_home_summary">Po odblokowaniu ekranu głównego z niego samego blokada wróci, gdy otworzysz aplikację lub ekran się wyłączy</string>
+    <string name="relock_drawer_summary">Po odblokowaniu menu aplikacji z samego menu blokada wróci, gdy otworzysz aplikację lub ekran się wyłączy</string>
     <string name="lock_drawer_order">Zablokuj menu aplikacji</string>
     <string name="lock_drawer_order_summary">Aplikacje, foldery, zakładki i dock w menu pozostają na miejscu</string>
     <string name="lock_home_done">Ikony i widżety pozostają na miejscu</string>
@@ -1003,7 +1004,7 @@
     <string name="unlock_drawer_done">Aplikacje, foldery i zakładki można przenosić w menu aplikacji</string>
     <string name="drawer_locked_toast">Menu aplikacji jest zablokowane</string>
     <string name="drawer_unlocked_until_launch">Menu aplikacji odblokowane do otwarcia aplikacji lub wyłączenia ekranu</string>
-    <string name="desktop_auto_relock_stays">Układ pozostaje odblokowany</string>
+    <string name="desktop_auto_relock_stays">Ekran główny pozostaje odblokowany</string>
     <string name="index_columns">Kolumny przycisków</string>
     <string name="color_name_red">Czerwony</string>
     <string name="color_name_orange">Pomarańczowy</string>
@@ -1446,8 +1447,8 @@
     <string name="letter_place_bottom">Na dole listy</string>
     <string name="folder_place_after">Po aplikacjach</string>
     <string name="needs_sort_not_custom">Nie działa, gdy kolejność sortowania to „Własna”</string>
-    <string name="was_lock_home_layout">Zablokuj układ ekranu głównego, Zablokuj ekran główny</string>
-    <string name="was_lock_drawer_order">Zablokuj kolejność aplikacji, Zablokuj kolejność w menu aplikacji, Zablokuj menu aplikacji</string>
+    <string name="was_lock_home_layout">Zablokuj układ ekranu głównego, Zablokuj układ</string>
+    <string name="was_lock_drawer_order">Zablokuj kolejność aplikacji, Zablokuj kolejność w menu aplikacji</string>
     <string name="was_drawer_tabs_folders">Grupy w menu aplikacji</string>
     <string name="was_home_tint">Kolory i tło</string>
     <string name="was_home_room_sides">Poziomy margines strony</string>

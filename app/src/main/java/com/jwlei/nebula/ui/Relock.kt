@@ -1,8 +1,8 @@
 package com.jwlei.nebula.ui
 
 // Nebula: whether a lock taken off for a change made now goes on again by
-// itself (Relock automatically). One each for Lock layout (DesktopLock) and
-// Lock app drawer (DrawerLock). Held in memory only: it is cleared by the next
+// itself (Relock automatically). One each for Lock home (DesktopLock) and
+// Lock drawer (DrawerLock). Held in memory only: it is cleared by the next
 // app launch or screen off, and a fresh process starts from the stored lock as
 // it is.
 internal class Relock {

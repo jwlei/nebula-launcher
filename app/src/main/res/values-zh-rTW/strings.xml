@@ -668,18 +668,18 @@
     <string name="desktop_padding_h">頁面水平邊距</string>
     <string name="desktop_padding_v">頁面垂直邊距</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">鎖定版面配置</string>
+    <string name="desktop_locked">鎖定主畫面</string>
     <string name="widget_overlap">允許將項目放在小工具上</string>
     <string name="widget_padding">小工具邊距</string>
-    <string name="desktop_locked_toast">版面配置已鎖定</string>
+    <string name="desktop_locked_toast">主畫面已鎖定</string>
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">解鎖</string>
-    <string name="desktop_unlocked_toast">版面配置已解鎖</string>
-    <string name="desktop_unlocked_until_launch">版面配置已解鎖，直到你開啟應用程式或關閉螢幕</string>
+    <string name="desktop_unlocked_toast">主畫面已解鎖</string>
+    <string name="desktop_unlocked_until_launch">主畫面已解鎖，直到你開啟應用程式或關閉螢幕</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
     <string name="desktop_unlock_hint">長按鎖頭即可允許變更主畫面</string>
     <string name="desktop_auto_relock">自動重新鎖定</string>
-    <string name="desktop_auto_relock_on">開啟應用程式或螢幕關閉後，版面配置會再次鎖定</string>
+    <string name="desktop_auto_relock_on">開啟應用程式或螢幕關閉後，主畫面會再次鎖定</string>
     <string name="page_indicator">頁面指示器</string>
     <string name="page_indicator_auto_hide">自動隱藏頁面指示器</string>
     <string name="page_indicator_auto_hide_summary">只在切換頁面時顯示</string>

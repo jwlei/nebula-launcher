@@ -96,6 +96,7 @@ class EverydayPhrasesTest {
         "remove google feed" to R.string.feed_show,
         "google discover" to R.string.feed_show,
         "lock the layout" to R.string.lock_home_layout,
+        "lock app drawer" to R.string.lock_drawer_order,
         "stop icons moving" to R.string.lock_home_layout,
         "keep icons in place" to R.string.lock_home_layout,
         "back up my layout" to R.string.export_backup,

@@ -73,7 +73,7 @@ class DesktopPreviewsOverlay(
         // menu; else a screen reader's action, which may be repeated in place.
         fun movePage(from: Int, to: Int, dragged: Boolean = false)
         fun setDefaultPage(page: Int)
-        // Nebula: Lock layout is on, and the message has said so.
+        // Nebula: Lock home is on, and the message has said so.
         val refusesDrag: () -> Boolean
         val home: Home
     }

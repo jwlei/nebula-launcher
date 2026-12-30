@@ -153,8 +153,8 @@
     <string name="add_to_dock_short">ドロワーのドック</string>
     <string name="sort_custom">カスタム（自分で並べた順）</string>
     <string name="reset_order">アプリのカスタム順をリセット</string>
-    <string name="lock_home">レイアウトをロック</string>
-    <string name="unlock_home">レイアウトのロックを解除</string>
+    <string name="lock_home">ホームをロック</string>
+    <string name="unlock_home">ホームのロックを解除</string>
     <string name="lock_drawer">ドロワーをロック</string>
     <string name="unlock_drawer">ドロワーのロックを解除</string>
     <string name="reset_order_title">アプリのカスタム順をリセットしますか？</string>

@@ -104,11 +104,11 @@
     <string name="color_theme_palette">Палитра темы</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Открепить</string>
-    <string name="desktop_unlocked_toast">Макет откреплён</string>
-    <string name="desktop_unlocked_until_launch">Макет откреплён, пока вы не откроете приложение или не выключите экран</string>
+    <string name="desktop_unlocked_toast">Главный экран откреплён</string>
+    <string name="desktop_unlocked_until_launch">Главный экран откреплён, пока вы не откроете приложение или не выключите экран</string>
     <string name="desktop_unlock_hint">Удерживайте замок, чтобы разрешить изменения на главном экране</string>
     <string name="desktop_auto_relock">Закреплять снова автоматически</string>
-    <string name="desktop_auto_relock_on">Макет снова закрепляется, когда вы открываете приложение или экран выключается</string>
+    <string name="desktop_auto_relock_on">Главный экран снова закрепляется, когда вы открываете приложение или экран выключается</string>
     <string name="search_recent_searches">Недавние запросы</string>
     <string name="search_suggested_apps">Рекомендуемые приложения</string>
     <string name="search_suggested_apps_summary">Недавние приложения или, для вида «Окно», вкладки «Частые», «Недавние» и «Новые/обновлённые»</string>
@@ -194,8 +194,8 @@
     <string name="add_to_dock_short">Док-панель меню</string>
     <string name="sort_custom">Свой порядок (как вы расставите)</string>
     <string name="reset_order">Сбросить свой порядок приложений</string>
-    <string name="lock_home">Закрепить макет</string>
-    <string name="unlock_home">Открепить макет</string>
+    <string name="lock_home">Закрепить главный экран</string>
+    <string name="unlock_home">Открепить главный экран</string>
     <string name="lock_drawer">Закрепить меню</string>
     <string name="unlock_drawer">Открепить меню</string>
     <string name="reset_order_title">Сбросить свой порядок приложений?</string>

@@ -4,7 +4,7 @@ import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 import com.jwlei.nebula.R
 
-// Nebula: edit mode's Lock layout action, with no trip to Settings > Home
+// Nebula: edit mode's Lock home action, with no trip to Settings > Home
 // screen > Advanced. Locked, it shows a closed padlock in the accent and a tap
 // gives the "locked" message; unlocking stays the panel's long-press (#539).
 object EditLockChip {

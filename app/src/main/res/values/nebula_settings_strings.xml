@@ -1295,18 +1295,19 @@
     <string name="was_index_apps">A letter\'s apps</string>
     <string name="old_style_icons_all_themed">Not used while every icon is themed</string>
     <!-- K1: the locks as rows. -->
-    <string name="lock_home_layout">Lock layout</string>
+    <string name="lock_home_layout">Lock home</string>
     <string name="lock_home_layout_summary">Icons and widgets stay put. To unlock, hold an empty spot on the home screen, then hold the padlock</string>
-    <string name="lock_relock_summary">After you unlock the layout from the home screen, or the app drawer from the drawer, it locks again when you open an app or the screen turns off</string>
-    <string name="lock_drawer_order">Lock app drawer</string>
+    <string name="relock_home_summary">After you unlock home from the home screen, it locks again when you open an app or the screen turns off</string>
+    <string name="relock_drawer_summary">After you unlock the drawer from the drawer itself, it locks again when you open an app or the screen turns off</string>
+    <string name="lock_drawer_order">Lock drawer</string>
     <string name="lock_drawer_order_summary">Apps, folders, tabs and the drawer dock stay put</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Icons and widgets stay put</string>
     <string name="unlock_home_done">Icons and widgets can be moved</string>
-    <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the app drawer</string>
-    <string name="drawer_locked_toast">App drawer is locked</string>
-    <string name="drawer_unlocked_until_launch">App drawer unlocked until you open an app or turn off the screen</string>
-    <string name="desktop_auto_relock_stays">The layout stays unlocked</string>
+    <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the drawer</string>
+    <string name="drawer_locked_toast">Drawer is locked</string>
+    <string name="drawer_unlocked_until_launch">Drawer unlocked until you open an app or turn off the screen</string>
+    <string name="desktop_auto_relock_stays">Home stays unlocked</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
     <string name="color_name_red">Red</string>
@@ -1576,7 +1577,7 @@
 
     <!-- TalkBack: pane names, badge counts and the colour square's steps. -->
     <string name="pane_edit_home">Editing home screen</string>
-    <!-- Edit mode: its title, the action that shows every home page, and Lock layout once locked. -->
+    <!-- Edit mode: its title, the action that shows every home page, and Lock home once locked. -->
     <string name="edit_home_title">Edit home screen</string>
     <string name="edit_all_pages">All pages</string>
     <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
@@ -1864,8 +1865,8 @@
     <string name="was_scroller_hide" translatable="false">Hide letters until used</string>
     <string name="was_folder_place" translatable="false">Show folders first</string>
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
-    <string name="was_lock_home_layout">Lock home screen layout, Lock home</string>
-    <string name="was_lock_drawer_order">Lock app order, Lock drawer order, Lock drawer</string>
+    <string name="was_lock_home_layout">Lock home screen layout, Lock layout</string>
+    <string name="was_lock_drawer_order">Lock app order, Lock drawer order, Lock app drawer</string>
     <string name="was_drawer_tabs_folders">Drawer groups</string>
     <string name="was_home_tint">Colors and background</string>
     <string name="was_home_room_sides">Horizontal page padding</string>

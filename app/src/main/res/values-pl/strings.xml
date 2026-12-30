@@ -637,10 +637,10 @@
     <string name="desktop_padding_h">Poziomy margines strony</string>
     <string name="desktop_padding_v">Pionowy margines strony</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Zablokuj układ</string>
+    <string name="desktop_locked">Zablokuj ekran główny</string>
     <string name="widget_overlap">Zezwalaj na nakładanie elementów na widżety</string>
     <string name="widget_padding">Marginesy widżetu</string>
-    <string name="desktop_locked_toast">Układ jest zablokowany</string>
+    <string name="desktop_locked_toast">Ekran główny jest zablokowany</string>
     <string name="page_indicator">Wskaźnik stron</string>
     <string name="page_indicator_auto_hide">Automatyczne ukrywanie wskaźnika stron</string>
     <string name="page_indicator_auto_hide_summary">Pokazuj go tylko podczas zmiany stron</string>

@@ -3,7 +3,7 @@ package com.jwlei.nebula.ui
 import android.content.pm.LauncherApps.PinItemRequest
 
 // Nebula: what PinRequestActivity does with an app's request to put something
-// on the home screen. A widget is refused while Lock layout is on, before
+// on the home screen. A widget is refused while Lock home is on, before
 // anything is asked or bound. A shortcut is asked about whatever is locked: the
 // person asked for it in the app just now, and picks where in the dialog.
 enum class PinAnswer {

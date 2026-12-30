@@ -7,7 +7,7 @@ import com.jwlei.nebula.ui.PreviewPageAction.REMOVE
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// Lock layout has no say in it: each action then says that it is locked.
+// Lock home has no say in it: each action then says that it is locked.
 class PreviewPageActionTest {
 
     @Test

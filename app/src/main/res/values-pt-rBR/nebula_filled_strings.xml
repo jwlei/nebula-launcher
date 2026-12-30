@@ -102,11 +102,11 @@
     <string name="color_theme_palette">Paleta do tema</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Desbloquear</string>
-    <string name="desktop_unlocked_toast">Layout desbloqueado</string>
-    <string name="desktop_unlocked_until_launch">Layout desbloqueado até você abrir um app ou desligar a tela</string>
+    <string name="desktop_unlocked_toast">Tela inicial desbloqueada</string>
+    <string name="desktop_unlocked_until_launch">Tela inicial desbloqueada até você abrir um app ou desligar a tela</string>
     <string name="desktop_unlock_hint">Toque no cadeado e mantenha pressionado para permitir mudanças na tela inicial</string>
     <string name="desktop_auto_relock">Bloquear de novo automaticamente</string>
-    <string name="desktop_auto_relock_on">O layout é bloqueado de novo quando você abre um app ou a tela se apaga</string>
+    <string name="desktop_auto_relock_on">A tela inicial é bloqueada de novo quando você abre um app ou a tela se apaga</string>
     <string name="search_recent_searches">Pesquisas recentes</string>
     <string name="search_suggested_apps">Apps sugeridos</string>
     <string name="search_suggested_apps_summary">Apps recentes ou, no estilo Janela, as abas Frequentes, Recentes e Novos/Atualizados</string>
@@ -192,8 +192,8 @@
     <string name="add_to_dock_short">Dock da gaveta</string>
     <string name="sort_custom">Personalizada (como você organizar)</string>
     <string name="reset_order">Redefinir ordem personalizada dos apps</string>
-    <string name="lock_home">Bloquear layout</string>
-    <string name="unlock_home">Desbloquear layout</string>
+    <string name="lock_home">Bloquear tela inicial</string>
+    <string name="unlock_home">Desbloquear tela inicial</string>
     <string name="lock_drawer">Bloquear gaveta</string>
     <string name="unlock_drawer">Desbloquear gaveta</string>
     <string name="reset_order_title">Redefinir a ordem personalizada dos apps?</string>

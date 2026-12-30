@@ -971,18 +971,19 @@
     <string name="settings_colors_theme">Følg temaet</string>
     <string name="settings_colors_black">Svart i mørk modus</string>
     <string name="old_style_icons_all_themed">Brukes ikke mens alle ikoner er temaikoner</string>
-    <string name="lock_home_layout">Lås oppsettet</string>
+    <string name="lock_home_layout">Lås startskjermen</string>
     <string name="lock_home_layout_summary">Ikoner og moduler blir der de er. Lås opp ved å holde på et tomt sted på startskjermen og så på hengelåsen</string>
-    <string name="lock_relock_summary">Når du har låst opp oppsettet fra startskjermen, eller appskuffen fra skuffen, låses det igjen når du åpner en app eller skjermen slås av</string>
-    <string name="lock_drawer_order">Lås appskuffen</string>
+    <string name="relock_home_summary">Når du har låst opp startskjermen fra startskjermen selv, låses den igjen når du åpner en app eller skjermen slås av</string>
+    <string name="relock_drawer_summary">Når du har låst opp skuffen fra skuffen selv, låses den igjen når du åpner en app eller skjermen slås av</string>
+    <string name="lock_drawer_order">Lås skuffen</string>
     <string name="lock_drawer_order_summary">Apper, mapper, faner og skuffedokken blir der de er</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Ikoner og moduler blir der de er</string>
     <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
-    <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i appskuffen</string>
-    <string name="drawer_locked_toast">Appskuffen er låst</string>
-    <string name="drawer_unlocked_until_launch">Appskuffen er låst opp til du åpner en app eller slår av skjermen</string>
-    <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst</string>
+    <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i skuffen</string>
+    <string name="drawer_locked_toast">Skuffen er låst</string>
+    <string name="drawer_unlocked_until_launch">Skuffen er låst opp til du åpner en app eller slår av skjermen</string>
+    <string name="desktop_auto_relock_stays">Startskjermen forblir ulåst</string>
     <string name="index_columns">Knappekolonner</string>
     <string name="color_name_red">Rød</string>
     <string name="color_name_orange">Oransje</string>
@@ -1451,8 +1452,8 @@
     <!-- Why Group by letter is greyed. -->
     <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
-    <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås startskjermen</string>
-    <string name="was_lock_drawer_order">Lås apprekkefølgen, Lås rekkefølgen i skuffen, Lås skuffen</string>
+    <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås oppsettet</string>
+    <string name="was_lock_drawer_order">Lås apprekkefølgen, Lås rekkefølgen i skuffen, Lås appskuffen</string>
     <string name="was_drawer_tabs_folders">Grupper i skuffen</string>
     <string name="was_status_dock_shade">Toning bak statusfeltet og dokken, Mørkere kant øverst og nederst</string>
     <string name="was_home_tint">Farger og bakgrunn</string>

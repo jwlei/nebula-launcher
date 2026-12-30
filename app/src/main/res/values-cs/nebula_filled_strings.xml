@@ -156,8 +156,8 @@
     <string name="add_to_dock_short">Dok nabídky</string>
     <string name="sort_custom">Vlastní (podle vašeho uspořádání)</string>
     <string name="reset_order">Obnovit vlastní pořadí aplikací</string>
-    <string name="lock_home">Uzamknout rozvržení</string>
-    <string name="unlock_home">Odemknout rozvržení</string>
+    <string name="lock_home">Uzamknout plochu</string>
+    <string name="unlock_home">Odemknout plochu</string>
     <string name="lock_drawer">Uzamknout nabídku</string>
     <string name="unlock_drawer">Odemknout nabídku</string>
     <string name="reset_order_title">Obnovit vlastní pořadí aplikací?</string>

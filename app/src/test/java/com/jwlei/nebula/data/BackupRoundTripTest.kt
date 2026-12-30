@@ -137,6 +137,7 @@ class BackupRoundTripTest {
                 homeStepsBack = true,
                 returningHome = ReturningHome.ROWS_RISE,
                 returningOnlyUnlocked = true,
+                relock = false,
                 menuHintLook = MenuHintLook.ARROW_STRIP,
                 drawerClosing = DrawerClosing.INTO_DOCK,
                 tabFit = DrawerTabFit.ROWS,

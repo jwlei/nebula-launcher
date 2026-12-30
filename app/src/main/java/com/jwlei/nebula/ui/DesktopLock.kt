@@ -9,7 +9,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.Pref
 import java.lang.ref.WeakReference
 
-// Lock layout: nothing on the home screen is added, moved, removed or
+// Lock home: nothing on the home screen is added, moved, removed or
 // re-paged, by drag or by tap. Every path that would change it asks here
 // first, so a refusal always says why rather than doing nothing.
 object DesktopLock {
@@ -73,7 +73,7 @@ object DesktopLock {
         if (!viewModel.state.value.prefs.home.desktopLocked) viewModel.set(Pref.desktopLocked, true)
     }
 
-    // Lock layout set by hand, in Settings or in edit mode: that is the
+    // Lock home set by hand, in Settings or in edit mode: that is the
     // layout's state from now on, with nothing pending to undo it.
     fun setByHand(viewModel: LauncherViewModel, locked: Boolean) {
         relock.setByHand()

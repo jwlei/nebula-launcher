@@ -156,10 +156,10 @@
     <string name="add_to_dock_short">Fiók dokkolója</string>
     <string name="sort_custom">Egyéni (saját elrendezés szerint)</string>
     <string name="reset_order">Egyéni alkalmazássorrend visszaállítása</string>
-    <string name="lock_home">Elrendezés zárolása</string>
-    <string name="unlock_home">Elrendezés feloldása</string>
-    <string name="lock_drawer">Appfiók zárolása</string>
-    <string name="unlock_drawer">Appfiók feloldása</string>
+    <string name="lock_home">Kezdőképernyő zárolása</string>
+    <string name="unlock_home">Kezdőképernyő feloldása</string>
+    <string name="lock_drawer">Fiók zárolása</string>
+    <string name="unlock_drawer">Fiók feloldása</string>
     <string name="reset_order_title">Visszaállítja az egyéni alkalmazássorrendet?</string>
     <string name="reset_order_message">Az alkalmazások visszaállnak a rendezési sorrendre. A húzással kialakított sorrend elvész.</string>
     <string name="reset_order_confirm">Visszaállítás</string>

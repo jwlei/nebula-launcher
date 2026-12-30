@@ -669,18 +669,18 @@
     <string name="desktop_padding_h">ページの左右の余白</string>
     <string name="desktop_padding_v">ページの上下の余白</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">レイアウトをロック</string>
+    <string name="desktop_locked">ホームをロック</string>
     <string name="widget_overlap">ウィジェットの上への配置を許可</string>
     <string name="widget_padding">ウィジェットの余白</string>
-    <string name="desktop_locked_toast">レイアウトはロックされています</string>
+    <string name="desktop_locked_toast">ホームはロックされています</string>
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">ロックを解除</string>
-    <string name="desktop_unlocked_toast">レイアウトのロックを解除しました</string>
-    <string name="desktop_unlocked_until_launch">アプリを開くか画面をオフにするまで、レイアウトのロックを解除しました</string>
+    <string name="desktop_unlocked_toast">ホームのロックを解除しました</string>
+    <string name="desktop_unlocked_until_launch">アプリを開くか画面をオフにするまで、ホームのロックを解除しました</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
     <string name="desktop_unlock_hint">ホーム画面を変更できるようにするには、南京錠を長押しします</string>
     <string name="desktop_auto_relock">自動的に再ロック</string>
-    <string name="desktop_auto_relock_on">アプリを開くか画面がオフになると、レイアウトが再びロックされます</string>
+    <string name="desktop_auto_relock_on">アプリを開くか画面がオフになると、ホームが再びロックされます</string>
     <string name="page_indicator">ページインジケーター</string>
     <string name="page_indicator_auto_hide">ページインジケーターを自動で隠す</string>
     <string name="page_indicator_auto_hide_summary">ページの切り替え中のみ表示します</string>

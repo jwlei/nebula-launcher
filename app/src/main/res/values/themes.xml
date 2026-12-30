@@ -605,7 +605,7 @@
     <!-- Sheet rows: a title with its current value beneath, the way the
          settings rows read, so "Icon shape" and "Default" are two things
          rather than one run-on line. -->
-    <!-- Nebula: Settings' Lock layout and Lock app drawer, two pills
+    <!-- Nebula: Settings' Lock home and Lock drawer, two pills
          side by side under the search. -->
     <style name="SettingsLockButton">
         <item name="android:layout_width">0dp</item>

@@ -620,10 +620,10 @@
     <string name="desktop_padding_h">Marge horizontale des pages</string>
     <string name="desktop_padding_v">Marge verticale des pages</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Verrouiller la disposition</string>
+    <string name="desktop_locked">Verrouiller l’accueil</string>
     <string name="widget_overlap">Autoriser les éléments au-dessus des widgets</string>
     <string name="widget_padding">Marge des widgets</string>
-    <string name="desktop_locked_toast">La disposition est verrouillée</string>
+    <string name="desktop_locked_toast">L’accueil est verrouillé</string>
     <string name="page_indicator">Indicateur de page</string>
     <string name="page_indicator_auto_hide">Masquer automatiquement l’indicateur de page</string>
     <string name="page_indicator_auto_hide_summary">L’afficher uniquement pendant le changement de page</string>

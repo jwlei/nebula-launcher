@@ -145,6 +145,7 @@ DrawerExtras.dock DrawerDock = {}
 DrawerExtras.folderLooks Map<String,FolderLook> = {}
 DrawerExtras.orders Map<String,List<String>> = {}
 DrawerExtras.locked Boolean = false
+DrawerExtras.relock Boolean = true
 DrawerExtras.folderCentred Boolean = false
 DrawerExtras.folderArrow Boolean = false
 DrawerExtras.folderLargeTitle Boolean = false

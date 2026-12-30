@@ -67,7 +67,7 @@ enum class PopupExtraRow {
     // Nebula: Pin to favorites, on an app outside that row (TopRowMenu).
     FAVORITES_ROW,
 
-    // Nebula: what waits in the app's notifications, and Lock app drawer in the
+    // Nebula: what waits in the app's notifications, and Lock drawer in the
     // drawer's own menus: a tab's and the search bar's (#42).
     NOTIFICATIONS,
     DRAWER_LOCK;

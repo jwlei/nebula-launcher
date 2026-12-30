@@ -620,10 +620,10 @@
     <string name="desktop_padding_h">Spaziatura orizzontale della pagina</string>
     <string name="desktop_padding_v">Spaziatura verticale della pagina</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Blocca layout</string>
+    <string name="desktop_locked">Blocca Home</string>
     <string name="widget_overlap">Consenti elementi sopra i widget</string>
     <string name="widget_padding">Spaziatura dei widget</string>
-    <string name="desktop_locked_toast">Il layout è bloccato</string>
+    <string name="desktop_locked_toast">La Home è bloccata</string>
     <string name="page_indicator">Indicatore di pagina</string>
     <string name="page_indicator_auto_hide">Nascondi indicatore automaticamente</string>
     <string name="page_indicator_auto_hide_summary">Viene mostrato solo mentre cambi pagina</string>

@@ -620,10 +620,10 @@
     <string name="desktop_padding_h">Margem horizontal da página</string>
     <string name="desktop_padding_v">Margem vertical da página</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Bloquear layout</string>
+    <string name="desktop_locked">Bloquear tela inicial</string>
     <string name="widget_overlap">Permitir itens sobre widgets</string>
     <string name="widget_padding">Margem dos widgets</string>
-    <string name="desktop_locked_toast">O layout está bloqueado</string>
+    <string name="desktop_locked_toast">A tela inicial está bloqueada</string>
     <string name="page_indicator">Indicador de página</string>
     <string name="page_indicator_auto_hide">Ocultar indicador automaticamente</string>
     <string name="page_indicator_auto_hide_summary">Aparece somente durante a mudança de página</string>

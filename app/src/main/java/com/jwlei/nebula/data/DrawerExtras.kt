@@ -19,6 +19,9 @@ data class DrawerExtras(
     // dock is moved by a drag (DrawerController.canReorder,
     // LauncherActivity.drawerFolderDrag).
     val locked: Boolean = false,
+    // Lock drawer's own Relock automatically (ui/DrawerLock), apart from
+    // Lock home's, desktopAutoRelock.
+    val relock: Boolean = true,
     // Folder settings' Centered (FolderLook.centred): a Window card opens on
     // the row above or below its icon, centred on the screen.
     val folderCentred: Boolean = false,

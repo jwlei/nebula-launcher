@@ -782,9 +782,9 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_editing),
                 editMode.link(actions),
                 // Nebula (K1): the layout's lock, as edit mode's button and
-                // the main list's Lock layout have it, and its relock.
+                // the main list's Lock home have it, and its relock.
                 LockRows.home(viewModel),
-                LockRows.relock(viewModel),
+                LockRows.homeRelock(viewModel),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
                     get = { it.home.autoAddApps },
@@ -1147,9 +1147,9 @@ object SettingsCatalogue {
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle != DrawerStyle.PAGED_GRID) }
                     // Nebula: a page swipe that goes on to the next tab wins.
                     .blockedWhen(tabRows.noPageLoop),
-                // Nebula (K1): as the main list's Lock app drawer.
+                // Nebula (K1): as the main list's Lock drawer.
                 LockRows.drawer(viewModel).leadingCard(),
-                LockRows.relock(viewModel),
+                LockRows.drawerRelock(viewModel),
                 SettingItem.Header(R.string.group_drawer_opening),
                 seeAlso.row(animations.drawerOpening(), R.string.group_animations),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).

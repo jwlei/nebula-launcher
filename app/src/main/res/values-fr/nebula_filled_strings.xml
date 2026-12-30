@@ -102,11 +102,11 @@
     <string name="color_theme_palette">Palette du thème</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Déverrouiller</string>
-    <string name="desktop_unlocked_toast">Disposition déverrouillée</string>
-    <string name="desktop_unlocked_until_launch">Disposition déverrouillée jusqu’à l’ouverture d’une appli ou l’extinction de l’écran</string>
+    <string name="desktop_unlocked_toast">Accueil déverrouillé</string>
+    <string name="desktop_unlocked_until_launch">Accueil déverrouillé jusqu’à l’ouverture d’une appli ou l’extinction de l’écran</string>
     <string name="desktop_unlock_hint">Appuyez longuement sur le cadenas pour autoriser les modifications de l’accueil</string>
     <string name="desktop_auto_relock">Reverrouiller automatiquement</string>
-    <string name="desktop_auto_relock_on">La disposition se reverrouille après l’ouverture d’une appli ou l’extinction de l’écran</string>
+    <string name="desktop_auto_relock_on">L’accueil se reverrouille quand vous ouvrez une appli ou que l’écran s’éteint</string>
     <string name="search_recent_searches">Recherches récentes</string>
     <string name="search_suggested_apps">Applis suggérées</string>
     <string name="search_suggested_apps_summary">Applis récentes, ou les onglets Fréquentes, Récentes et Nouvelles/MàJ du style Fenêtre</string>
@@ -192,8 +192,8 @@
     <string name="add_to_dock_short">Dock du tiroir</string>
     <string name="sort_custom">Personnalisé (selon votre rangement)</string>
     <string name="reset_order">Réinitialiser l’ordre personnalisé des applis</string>
-    <string name="lock_home">Verrouiller la disposition</string>
-    <string name="unlock_home">Déverrouiller la disposition</string>
+    <string name="lock_home">Verrouiller l’accueil</string>
+    <string name="unlock_home">Déverrouiller l’accueil</string>
     <string name="lock_drawer">Verrouiller le tiroir</string>
     <string name="unlock_drawer">Déverrouiller le tiroir</string>
     <string name="reset_order_title">Réinitialiser l’ordre personnalisé des applis ?</string>

@@ -3,7 +3,7 @@ package com.jwlei.nebula.ui
 // Nebula: the popup rows that became a choice after lists of them were
 // already saved. Such a list doesn't name them, so it reads as the menu was
 // then: shortcuts shown, Pin to favorites in the drawer's menu (the one
-// whose defaults have it), Lock app drawer in the drawer's own menus,
+// whose defaults have it), Lock drawer in the drawer's own menus,
 // notifications (unless their one switch was off, PopupMenus), and Make
 // private where Hide from drawer was. Only
 // an answer that differs from that is saved, as "NO_" and the row's name.

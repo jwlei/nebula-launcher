@@ -185,9 +185,9 @@ class HomeEditController(
         isOpen = true
         val prefs = viewModel.state.value.prefs
         locked = prefs.home.desktopLocked
-        val shown = controls ?: EditControls.inflate(binding.editModeStub, viewModel, ::isOpen) {
-            onLockChanged(locked = false)
-        }.also {
+        val shown = controls ?: EditControls.inflate(
+            binding.editModeStub, viewModel, ::isOpen, { onLockChanged(locked = false) }, leave = { exit() }
+        ).also {
             it.onTaps(::isOpen, taps)
             controls = it
         }
@@ -240,7 +240,7 @@ class HomeEditController(
         if (isOpen) showRow()
     }
 
-    // The lock changed with edit mode open (the padlock, the Lock layout
+    // The lock changed with edit mode open (the padlock, the Lock home
     // action, or Unlock on the "locked" message): all ends as if edit mode
     // had opened that way.
     fun onLockChanged(locked: Boolean) {

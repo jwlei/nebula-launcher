@@ -9,10 +9,9 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.editDrawerExtras
 
 // Nebula (K1): the locks as rows, so search finds them: the home screen's
-// layout (desktopLocked) and its relock (desktopAutoRelock), which edit
-// mode's panel had alone (EditLockedPanel) and which goes for both, and the drawer
-// (DrawerExtras.locked, DrawerLock). The main list's two buttons of the same names
-// (LockButtons) stay as shortcuts to the same values.
+// layout (desktopLocked) and the drawer (DrawerExtras.locked, DrawerLock),
+// each with a relock of its own under it. The main list's two buttons of the
+// same names (LockButtons) stay as shortcuts to the same locks.
 internal object LockRows {
 
     fun home(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
@@ -22,12 +21,20 @@ internal object LockRows {
         subtitle = R.string.lock_home_layout_summary
     )
 
-    // One switch for both locks, under each of them (#42).
-    fun relock(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+    // Edit mode's panel leads here (EditLockedPanel).
+    fun homeRelock(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.desktop_auto_relock,
         get = { it.home.desktopAutoRelock },
         set = { viewModel.set(Pref.desktopAutoRelock, it) },
-        subtitle = R.string.lock_relock_summary
+        subtitle = R.string.relock_home_summary
+    ).nested()
+
+    // Apart from home's, so that one can stay unlocked while the other locks again (#42).
+    fun drawerRelock(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.desktop_auto_relock,
+        get = { DrawerExtras.of(it).relock },
+        set = { on -> viewModel.editDrawerExtras { copy(relock = on) } },
+        subtitle = R.string.relock_drawer_summary
     ).nested()
 
     // Not a lock, but the other row for arranging the home screen (#20).

@@ -172,10 +172,11 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
             stub: ViewStub,
             viewModel: LauncherViewModel,
             isOpen: () -> Boolean,
-            onUnlocked: () -> Unit
+            onUnlocked: () -> Unit,
+            leave: () -> Unit
         ): EditControls {
             val overlay = ViewEditModeBinding.bind(stub.inflate())
-            return EditControls(overlay, EditLockedPanel(overlay, viewModel, isOpen, onUnlocked))
+            return EditControls(overlay, EditLockedPanel(overlay, viewModel, isOpen, onUnlocked, leave))
         }
 
         private const val START_DP = 20

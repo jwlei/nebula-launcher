@@ -9,14 +9,14 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 
-// Nebula: Lock app drawer (DrawerExtras.locked), the drawer's DesktopLock:
+// Nebula: Lock drawer (DrawerExtras.locked), the drawer's DesktopLock:
 // nothing done in the drawer moves its apps, folders, tabs or dock. A menu
 // leaves out the rows that would; what is reached another way asks here
 // first, and says why with a way to unlock. Settings' own pages still
 // arrange the drawer.
 internal object DrawerLock {
 
-    // Unlocked from the drawer with Relock automatically on, and not yet
+    // Unlocked from the drawer with its Relock automatically on, and not yet
     // locked again (#42).
     private val relock = Relock()
 
@@ -58,9 +58,9 @@ internal object DrawerLock {
         }
     }
 
-    // For a change made now: Relock automatically, when on, locks it again.
+    // For a change made now: its Relock automatically, when on, locks it again.
     private fun unlock(context: Context, viewModel: LauncherViewModel) {
-        val relocks = viewModel.state.value.prefs.home.desktopAutoRelock
+        val relocks = DrawerExtras.of(viewModel.state.value.prefs).relock
         viewModel.editDrawerExtras { copy(locked = false) }
         relock.unlocked(relocks)
         val said = if (relocks) R.string.drawer_unlocked_until_launch else R.string.unlock_drawer_done
