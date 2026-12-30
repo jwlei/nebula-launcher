@@ -4972,30 +4972,6 @@ class LauncherActivity :
         syncDockShown(viewModel.state.value.prefs)
     }
 
-    // Nebula: a launcher action an icon has, by a swipe or as the icon itself.
-    // An icon in the dock that hides the dock is hidden with it, so the way
-    // back is offered, unless a gesture or another icon is set to show it.
-    private fun runIconAction(
-        item: LauncherItem,
-        action: com.jwlei.nebula.gesture.GestureBinding,
-        anchor: View? = null
-    ) {
-        val wasHidden = com.jwlei.nebula.ui.DockHide.hidden
-        actions.run(action, anchor)
-        if (wasHidden || !com.jwlei.nebula.ui.DockHide.hidden) return
-        val state = viewModel.state.value
-        val items = state.model.items
-        val stuck = com.jwlei.nebula.ui.DockHide.hidesItself(item, items) &&
-            !com.jwlei.nebula.ui.DockHide.hasWayBack(state.prefs, items)
-        if (stuck) offerDockBack()
-    }
-
-    private fun offerDockBack() {
-        val bar = com.jwlei.nebula.ui.PillBar.make(binding.root, R.string.dock_hidden, UNDO_DURATION_MS)
-        bar.setAction(R.string.dock_hidden_show) { if (com.jwlei.nebula.ui.DockHide.hidden) toggleDock() }
-        bar.show()
-    }
-
     // The swipe indicator belongs to a swipe up that opens the drawer, and
     // points at the dock: it is only wanted with both.
     private fun swipeArrowWanted(prefs: LauncherPrefs): Boolean =
@@ -5167,7 +5143,7 @@ class LauncherActivity :
                 when {
                     uri != null -> {
                         val action = com.jwlei.nebula.gesture.ActionShortcut.decode(uri)
-                        if (action != null) runIconAction(item, action, anchor) else launchIntentUri(uri, anchor)
+                        if (action != null) actions.run(action, anchor) else launchIntentUri(uri, anchor)
                     }
                     item.packageName != null && item.shortcutId != null ->
                         launchShortcut(item.packageName, item.shortcutId, item.userSerial, anchor)
@@ -8710,7 +8686,7 @@ class LauncherActivity :
         action ?: return
         // A launcher-action uri runs through the shared action dispatcher.
         com.jwlei.nebula.gesture.ActionShortcut.decode(action)?.let {
-            runIconAction(item, it)
+            actions.run(it)
             return
         }
         // An intent an app's shortcut screen made (a direct dial, a route).

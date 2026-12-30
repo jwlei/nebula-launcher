@@ -810,8 +810,6 @@
     <string name="dock_expanded_desc">Dock genişletildi</string>
     <string name="dock_folded_desc">Dock daraltıldı</string>
     <string name="dock_settings">Dock ayarları</string>
-    <string name="dock_hidden">Dock gizlendi</string>
-    <string name="dock_hidden_show">Göster</string>
     <string name="action_show_hide_status_bar">Durum çubuğunu göster veya gizle</string>
     <string name="action_feed_is_off">Akış kapalı</string>
     <string name="action_dock_is_off">Dock kapalı</string>

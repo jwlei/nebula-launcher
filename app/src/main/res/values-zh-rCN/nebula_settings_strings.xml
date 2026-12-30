@@ -804,8 +804,6 @@
     <string name="dock_expanded_desc">Dock 栏已展开</string>
     <string name="dock_folded_desc">Dock 栏已收起</string>
     <string name="dock_settings">Dock 栏设置</string>
-    <string name="dock_hidden">Dock 栏已隐藏</string>
-    <string name="dock_hidden_show">显示</string>
     <string name="action_show_hide_status_bar">显示或隐藏状态栏</string>
     <string name="action_feed_is_off">信息流已关闭</string>
     <string name="action_dock_is_off">Dock 栏已关闭</string>
