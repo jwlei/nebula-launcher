@@ -339,6 +339,8 @@ class BackdropCapture(
         val sizes = BackdropStore.sizes(Backdrop.prefs, activity.resources.displayMetrics.density)
         BackdropStore.worker.execute {
             val saved = shot.use { it.bitmap()?.let { BackdropStore.shrink(it, take.edges, wallpaper, take.mark) } }
+            // A good one: Android's screen capture needn't go on for the blurs.
+            if (saved != null) activity.runOnUiThread { if (screen?.running == true) callOff() }
             val ready = saved?.let { BackdropStore.blurAll(it.image, sizes) }.orEmpty()
             activity.runOnUiThread {
                 // Of a turn, or turned since: of the screen as it was.
@@ -347,7 +349,6 @@ class BackdropCapture(
                 changed = false
                 forced = false
                 over = emptyList()
-                screen?.stop()
                 Backdrop.keep(activity, saved, ready)
                 WallpaperNotice.cancel(activity)
                 onTaken()
