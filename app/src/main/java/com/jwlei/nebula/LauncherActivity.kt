@@ -2516,9 +2516,13 @@ class LauncherActivity :
     }
 
     // Nebula: under the desktop previews, a list's row that has a swipe, a
-    // widget stack, or an open folder in one with a page to go back to.
-    private fun homeCoveredAt(x: Float, y: Float): Boolean =
-        desktopPreviews.isShowing || homePieces.claims(x, y).sideways || widgets.stackAt(x, y)
+    // widget stack, or an open folder with a page to go to that the swipe
+    // the feed comes in with brings.
+    private fun homeCoveredAt(x: Float, y: Float): Boolean {
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        return desktopPreviews.isShowing || homePieces.claims(x, y).sideways || widgets.stackAt(x, y) ||
+            widgets.folderTurnsAt(x, y, com.jwlei.nebula.ui.FeedSide.sign(rtl))
+    }
 
     // Nebula: a press anywhere but on the expanded dock folds it, and the
     // whole stream is dropped so nothing under the finger opens as well
@@ -2605,6 +2609,10 @@ class LauncherActivity :
         // Nebula: a docked stack that turns sideways keeps a swipe that
         // starts on it, as a page's keeps it from the page turn.
         dockPageDrag.onDown(ev, canStart = inDock && free && !widgets.stackAt(ev.rawX, ev.rawY))
+        // An open folder keeps only the ways it has more to bring.
+        dockFolderTurns.down(
+            left = widgets.folderTurnsAt(ev.rawX, ev.rawY, -1f), right = widgets.folderTurnsAt(ev.rawX, ev.rawY, 1f)
+        )
         armDockFoldSwipe(ev, free)
     }
 
@@ -2623,8 +2631,10 @@ class LauncherActivity :
                 // takes the rest of the stream, as a home swipe does.
                 val min = gestureDetector.minSwipeDistance.toFloat()
                 if (dockFoldTouch.moved(ev.rawX, ev.rawY, min, free)) return takeStreamForSwipe(ev)
-                // An icon's own swipe left or right turns no page.
-                if (free && dockPageDrag.onMoveBeforeOwned(ev, ::iconClaimsSideways)) {
+                // An icon's own swipe left or right turns no page, nor does
+                // one that turns an open folder.
+                val claims = { dx: Float -> iconClaimsSideways(dx) || dockFolderTurns.claims(dx) }
+                if (free && dockPageDrag.onMoveBeforeOwned(ev, claims)) {
                     val cancel = MotionEvent.obtain(ev)
                     cancel.action = MotionEvent.ACTION_CANCEL
                     super.dispatchTouchEvent(cancel)
@@ -2642,6 +2652,10 @@ class LauncherActivity :
             else -> Unit
         }
         return took
+    }
+
+    private val dockFolderTurns by lazy {
+        com.jwlei.nebula.ui.WidgetTurnClaim(android.view.ViewConfiguration.get(this).scaledTouchSlop)
     }
 
     private val dockPageDragHost = object : com.jwlei.nebula.ui.DockPageDrag.Host {

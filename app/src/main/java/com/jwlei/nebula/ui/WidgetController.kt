@@ -849,11 +849,12 @@ class WidgetController(
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
 
     // Whether a press there, in the screen's coordinates, is on a stack that
-    // turns sideways: a sideways swipe is then its own. Nebula: or on an open
-    // folder with a page before the one it shows, which a swipe to the right
-    // (the feed's) brings back.
-    fun stackAt(x: Float, y: Float): Boolean =
-        stackClaims(x, y).sideways || widgetHostUnder(x, y)?.hosted?.turns(1f) == true
+    // turns sideways: a sideways swipe is then its own.
+    fun stackAt(x: Float, y: Float): Boolean = stackClaims(x, y).sideways
+
+    // Nebula: or on an open folder, alone or in a stack, that a swipe that
+    // way (dx < 0: left) brings more of.
+    fun folderTurnsAt(x: Float, y: Float, dx: Float): Boolean = widgetHostUnder(x, y)?.hosted?.turns(dx) == true
 
     // Nebula: the swipes a press there leaves to a stack, the ones along
     // its axis: up and down for one that turns that way, kept from the
