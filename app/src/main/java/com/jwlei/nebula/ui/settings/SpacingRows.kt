@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.DockRowStack
 import com.jwlei.nebula.ui.DockWidth
 import com.jwlei.nebula.ui.LauncherViewModel
@@ -21,23 +22,26 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     fun dockIcons(): List<SettingItem> = listOf(
         // In from the background's sides, which the dock's Width sets.
         row(R.string.dock_padding_side, 0..SurfaceSpacing.MARGIN_MAX, DockWidth::inset, DockWidth::withInset),
-        // The expanded dock's rows too, which one that folds shows then.
-        row(
-            R.string.dock_row_gap, 0..SurfaceSpacing.PADDING_MAX,
-            DockRowStack::gapDp, set(SurfaceId.DOCK) { dp -> copy(gap = dp) }
-        ).hiddenWhen { dependsOn(R.string.dock_rows, DockRows.rows(it) <= 1) },
         BarSizeRows.followsDock(topPadding()),
         BarSizeRows.followsDock(bottomPadding())
     )
 
+    // Between the dock's rows, those that always show and the expanded dock's
+    // alike: right under Dock rows (DockGridRows), and not among Expandable
+    // dock's own, which are gone for a dock of two rows that doesn't fold.
+    fun dockRowGap(): SettingItem = row(
+        R.string.dock_row_gap, 0..SurfaceSpacing.PADDING_MAX,
+        DockRowStack::gapDp, set(SurfaceId.DOCK) { dp -> copy(gap = dp) }
+    ).hiddenWhen { dependsOn(R.string.dock_rows, DockRows.rows(it) <= 1) }
+
     // The room over the icons and under them, the background's reach with it.
     private fun topPadding(): SettingItem = row(
-        R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
+        R.string.dock_padding_top, DockFrame.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
         { it.dock.dockPaddingV }, SurfaceSpacing::withDockTopPadding
     )
 
     private fun bottomPadding(): SettingItem = row(
-        R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
+        R.string.dock_padding_bottom, DockFrame.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
         SurfaceSpacing::dockBottomPadding, set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) }
     )
 

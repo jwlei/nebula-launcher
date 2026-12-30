@@ -16,9 +16,9 @@ import com.jwlei.nebula.ui.LauncherViewModel
 // Nebula: how many icons the dock holds, first in its page's Layout. Fewer
 // places than the dock has items hides the rest, still stored (DockRows), so
 // the bars that can do it say how many wait.
-// Dock rows is the rows that always show, up to five. Expandable dock, under
-// it, is the switch of the dock that folds (DockRows), with its own rows
-// under it: the rows of the whole dock, which a swipe up on the dock shows,
+// Dock rows is the rows that always show, up to five, and Row spacing the gap
+// between them. Expandable dock, under them, is the switch of the dock that
+// folds (DockRows), with its own rows under it: the rows of the whole dock, which a swipe up on the dock shows,
 // whether a launch folds it again, and what is done to the home screen behind
 // it (ui/DockBehind).
 internal object DockGridRows {
@@ -46,7 +46,8 @@ internal object DockGridRows {
                 set = { viewModel.setDockRows(it) },
                 display = { it.toString() },
                 preview = { p, v -> LauncherPreferences.applied(p, DockExpandable.rowsWrites(p, v)) }
-            )
+            ),
+            SpacingRows(context, viewModel).dockRowGap()
         ) + expandable(context, viewModel, leftOut) + behind(context, viewModel, rows) + listOf(
             SettingItem.Slider(
                 R.string.dock_pages,

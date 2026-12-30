@@ -9,7 +9,7 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula (H2): the Dock page's "Padding & margins", one fold: under Margin a
 // row that leads to the bottom one on the Home screen page (Space below dock,
-// HomeChromeRows), then the icons' room: side, between rows, top and bottom.
+// HomeChromeRows), then the icons' room: side, top and bottom.
 // What stands the dock in from the sides is its Width, over the fold
 // (BarSizeRows).
 internal object DockSpacingFold {
