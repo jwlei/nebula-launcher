@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Entries of the drawer dock over each other, by Dropping on a taken spot's
+// Entries of the drawer dock over each other, by Let items overlap's
 // three choices.
 class DrawerDockLayersTest {
     private fun app(name: String) = DrawerDock.appKey(0, "com.$name", "com.$name.Main")
@@ -138,7 +138,7 @@ class DrawerDockLayersTest {
         assertEquals(apart, apart.restacked(null, clock, toFront = true))
     }
 
-    // Set to Moves it aside later, what lies over each other stays so.
+    // Set to Never later, what lies over each other stays so.
     @Test
     fun `with the choice changed, a drop moves only what is in its way`() {
         val dock = stacked.withAdded(null, a).withAdded(null, b)

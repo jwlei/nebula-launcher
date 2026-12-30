@@ -462,7 +462,7 @@
     <string name="import_change_labels">popisky ikon</string>
     <string name="import_change_icon_pack">balíček ikon</string>
     <string name="import_change_search_bar">umístění vyhledávacího pole</string>
-    <string name="import_change_overlap">upuštění na obsazené místo</string>
+    <string name="import_change_overlap">překrývání položek</string>
     <string name="import_count_tabs">Karty nabídky: %1$d.</string>
     <string name="import_count_folders">Složky nabídky: %1$d.</string>
     <string name="import_count_names">Názvy aplikací: %1$d.</string>
@@ -960,11 +960,11 @@
     <string name="drawer_room_above_tabs">Místo nad panelem karet</string>
     <string name="drawer_room_below_tabs">Místo pod panelem karet</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
-    <string name="drop_overlap">Upuštění na obsazené místo</string>
-    <string name="drop_overlap_none">Odsune položku stranou</string>
-    <string name="drop_overlap_widgets">Jen navrch na widgety</string>
-    <string name="drop_overlap_anything">Navrch na cokoli</string>
-    <string name="drop_overlap_where">%1$s · Stránky plochy, dok a dok nabídky\nNa ploše aplikace upuštěná doprostřed jiné stále vytvoří složku</string>
+    <string name="drop_overlap">Překrývání položek</string>
+    <string name="drop_overlap_none">Nikdy</string>
+    <string name="drop_overlap_widgets">Jen přes widgety</string>
+    <string name="drop_overlap_anything">Přes cokoli</string>
+    <string name="drop_overlap_where">%1$s · Plocha a doky</string>
     <string name="old_style_as_is">V původní podobě</string>
     <string name="index_button_shadow">Stín tlačítka</string>
     <string name="settings_palette">Paleta Nastavení</string>
@@ -1461,7 +1461,7 @@
     <string name="was_home_room_ends">Svislé odsazení stránky</string>
     <string name="was_home_steps_back">Plocha ustoupí</string>
     <string name="was_drag_actions">Cíle přetažení</string>
-    <string name="was_drop_overlap">Povolit překrývání při umístění, Povolit umisťování položek přes widgety, Upuštění na jiné položky, Překrývání aplikací a widgetů</string>
+    <string name="was_drop_overlap">Povolit překrývání při umístění, Povolit umisťování položek přes widgety, Upuštění na jiné položky, Překrývání aplikací a widgetů, Upuštění na obsazené místo</string>
     <string name="was_previews_remember">Zapamatovat rozvržení náhledů</string>
     <string name="was_folder_card_side">Okno se otevře, Na řádku složky, O řádek dál</string>
     <string name="was_folder_card_across">Napříč obrazovkou, U ikony</string>

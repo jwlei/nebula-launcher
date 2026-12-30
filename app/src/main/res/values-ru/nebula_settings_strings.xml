@@ -463,7 +463,7 @@
     <string name="import_change_labels">подписи иконок</string>
     <string name="import_change_icon_pack">набор иконок</string>
     <string name="import_change_search_bar">место строки поиска</string>
-    <string name="import_change_overlap">размещение на занятом месте</string>
+    <string name="import_change_overlap">наложение элементов</string>
     <string name="import_count_tabs">Вкладки меню приложений: %1$d.</string>
     <string name="import_count_folders">Папки меню приложений: %1$d.</string>
     <string name="import_count_names">Названия приложений: %1$d.</string>
@@ -961,11 +961,11 @@
     <string name="drawer_room_above_tabs">Место над панелью вкладок</string>
     <string name="drawer_room_below_tabs">Место под панелью вкладок</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
-    <string name="drop_overlap">Размещение на занятом месте</string>
-    <string name="drop_overlap_none">Сдвигает элемент</string>
+    <string name="drop_overlap">Наложение элементов</string>
+    <string name="drop_overlap_none">Никогда</string>
     <string name="drop_overlap_widgets">Только поверх виджетов</string>
-    <string name="drop_overlap_anything">Поверх чего угодно</string>
-    <string name="drop_overlap_where">%1$s · Страницы главного экрана, док-панель и док-панель меню\nНа главном экране приложение, отпущенное на середине другого, по-прежнему создаёт папку</string>
+    <string name="drop_overlap_anything">Поверх любых элементов</string>
+    <string name="drop_overlap_where">%1$s · Главный экран и док-панели</string>
     <string name="old_style_as_is">Как есть</string>
     <string name="index_button_shadow">Тень кнопок</string>
     <string name="settings_palette">Палитра настроек</string>
@@ -1462,7 +1462,7 @@
     <string name="was_home_room_ends">Отступы страниц по вертикали</string>
     <string name="was_home_steps_back">Главный экран отступает назад</string>
     <string name="was_drag_actions">Кнопки при перетаскивании</string>
-    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов, Наложение приложений и виджетов</string>
+    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов, Наложение приложений и виджетов, Размещение на занятом месте</string>
     <string name="was_previews_remember">Запоминать макет обзора страниц</string>
     <string name="was_folder_card_side">Где открывается окно, В ряду папки, Со сдвигом на ряд</string>
     <string name="was_folder_card_across">По ширине экрана, У иконки</string>

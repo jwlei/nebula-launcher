@@ -610,7 +610,7 @@ object SettingsCatalogue {
         menuItems.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.
         drawerDock.section(
-            borderColor, seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.settings_section_home),
+            borderColor, DropOverlap.link(context, rows, viewModel, seeAlso),
             seeAlso.row(drawerRoom.belowDock, R.string.settings_section_drawer)
         ),
         SettingsSection(
@@ -939,7 +939,7 @@ object SettingsCatalogue {
                 ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dock.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Nebula: one choice for pages and both docks, on the page of the first.
-                seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.settings_section_home)
+                DropOverlap.link(context, rows, viewModel, seeAlso)
                     .waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Header(R.string.group_icons_labels),
                 // Size before labels, as the other pages have them (#269).

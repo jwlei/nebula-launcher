@@ -454,7 +454,7 @@
     <string name="import_change_labels">アイコンのラベル</string>
     <string name="import_change_icon_pack">アイコンパック</string>
     <string name="import_change_search_bar">検索バーの位置</string>
-    <string name="import_change_overlap">アイテムがある場所へのドロップ</string>
+    <string name="import_change_overlap">アイテムの重なり</string>
     <string name="import_count_tabs">ドロワーのタブ: %1$d個。</string>
     <string name="import_count_folders">ドロワーのフォルダ: %1$d個。</string>
     <string name="import_count_names">アプリ名: %1$d件。</string>
@@ -934,11 +934,11 @@
     <string name="drawer_room_above_tabs">タブバーの上の余白</string>
     <string name="drawer_room_below_tabs">タブバーの下の余白</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
-    <string name="drop_overlap">アイテムがある場所へのドロップ</string>
-    <string name="drop_overlap_none">よける</string>
+    <string name="drop_overlap">アイテムの重なり</string>
+    <string name="drop_overlap_none">許可しない</string>
     <string name="drop_overlap_widgets">ウィジェットの上のみ</string>
     <string name="drop_overlap_anything">すべてのアイテムの上</string>
-    <string name="drop_overlap_where">%1$s · ホーム画面のページ、ドック、ドロワーのドック\nホーム画面では、アプリを別のアプリの中央にドロップすると、これまでどおりフォルダが作成されます</string>
+    <string name="drop_overlap_where">%1$s · ホーム画面とドック</string>
     <string name="old_style_as_is">そのまま</string>
     <string name="index_button_shadow">ボタンの影</string>
     <string name="settings_palette">設定画面のパレット</string>
@@ -1411,7 +1411,7 @@
     <string name="was_home_room_ends">ページの上下の余白</string>
     <string name="was_home_steps_back">ホームが後ろに下がる</string>
     <string name="was_drag_actions">ドラッグ時の操作エリア</string>
-    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置, アプリとウィジェットの重なり</string>
+    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置, アプリとウィジェットの重なり, アイテムがある場所へのドロップ</string>
     <string name="was_previews_remember">プレビューのレイアウトを記憶</string>
     <string name="was_folder_card_side">ウィンドウの開く位置, フォルダの行に重ねる, 1行ずらす</string>
     <string name="was_folder_card_across">画面の中央, アイコンの位置</string>

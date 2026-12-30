@@ -5,7 +5,7 @@ import com.jwlei.nebula.modes.homePiece
 // Nebula: a widget in the home screen's dock. It is a dock item like any
 // other, stored at the rank of its bottom-left cell (DockRows), and takes
 // spanX cells to the right of it and spanY rows up from it, in whole cells.
-// What may lie over what is the choice of Dropping on a taken spot, as on a page
+// What may lie over what is the choice of Let items overlap, as on a page
 // (Overlap); which of two is on top is the list's order (DockLayers).
 // Everything here is the dock's cells alone, pure for tests: what is drawn on
 // which, where a dropped widget goes and what moves aside for it, and where

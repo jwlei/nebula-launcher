@@ -453,7 +453,7 @@
     <string name="import_change_labels">圖示名稱</string>
     <string name="import_change_icon_pack">圖示包</string>
     <string name="import_change_search_bar">搜尋列的位置</string>
-    <string name="import_change_overlap">放到已占用的位置</string>
+    <string name="import_change_overlap">項目重疊</string>
     <string name="import_count_tabs">抽屜分頁：%1$d 個。</string>
     <string name="import_count_folders">抽屜資料夾：%1$d 個。</string>
     <string name="import_count_names">應用程式名稱：%1$d 個。</string>
@@ -933,11 +933,11 @@
     <string name="drawer_room_above_tabs">分頁列上方的空間</string>
     <string name="drawer_room_below_tabs">分頁列下方的空間</string>
     <string name="drag_actions">拖曳時顯示操作</string>
-    <string name="drop_overlap">放到已占用的位置</string>
-    <string name="drop_overlap_none">移開原有項目</string>
+    <string name="drop_overlap">項目重疊</string>
+    <string name="drop_overlap_none">不允許</string>
     <string name="drop_overlap_widgets">僅限疊在小工具上</string>
     <string name="drop_overlap_anything">可疊在任何項目上</string>
-    <string name="drop_overlap_where">%1$s · 主畫面頁面、Dock 和抽屜 Dock\n在主畫面上，將應用程式放到另一個應用程式的中間仍會建立資料夾</string>
+    <string name="drop_overlap_where">%1$s · 主畫面和 Dock</string>
     <string name="old_style_as_is">維持原樣</string>
     <string name="index_button_shadow">按鈕陰影</string>
     <string name="settings_palette">設定調色盤</string>
@@ -1410,7 +1410,7 @@
     <string name="was_home_room_ends">頁面垂直邊距</string>
     <string name="was_home_steps_back">主畫面後退</string>
     <string name="was_drag_actions">拖曳時的操作區</string>
-    <string name="was_drop_overlap">放置時允許重疊, 允許將項目放在小工具上, 放到其他項目上, 應用程式和小工具重疊</string>
+    <string name="was_drop_overlap">放置時允許重疊, 允許將項目放在小工具上, 放到其他項目上, 應用程式和小工具重疊, 放到已占用的位置</string>
     <string name="was_previews_remember">記住預覽版面配置</string>
     <string name="was_folder_card_side">視窗開啟位置, 在資料夾所在列, 相隔一列</string>
     <string name="was_folder_card_across">橫跨螢幕, 圖示位置</string>

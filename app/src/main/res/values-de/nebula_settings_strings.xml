@@ -457,7 +457,7 @@
     <string name="import_change_labels">die Icon-Beschriftungen</string>
     <string name="import_change_icon_pack">das Icon-Paket</string>
     <string name="import_change_search_bar">die Position der Suchleiste</string>
-    <string name="import_change_overlap">das Ablegen auf belegten Plätzen</string>
+    <string name="import_change_overlap">das Überlappen von Elementen</string>
     <string name="import_count_tabs">Drawer-Tabs: %1$d.</string>
     <string name="import_count_folders">Drawer-Ordner: %1$d.</string>
     <string name="import_count_names">App-Namen: %1$d.</string>
@@ -943,11 +943,11 @@
     <string name="drawer_room_above_tabs">Abstand über der Tab-Leiste</string>
     <string name="drawer_room_below_tabs">Abstand unter der Tab-Leiste</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
-    <string name="drop_overlap">Ablegen auf belegtem Platz</string>
-    <string name="drop_overlap_none">Macht Platz</string>
-    <string name="drop_overlap_widgets">Nur auf Widgets legen</string>
-    <string name="drop_overlap_anything">Auf alles legen</string>
-    <string name="drop_overlap_where">%1$s · Startbildschirmseiten, Dock und Drawer-Dock\nAuf dem Startbildschirm entsteht weiterhin ein Ordner, wenn eine App mitten auf einer anderen abgelegt wird</string>
+    <string name="drop_overlap">Elemente überlappen lassen</string>
+    <string name="drop_overlap_none">Nie</string>
+    <string name="drop_overlap_widgets">Nur über Widgets</string>
+    <string name="drop_overlap_anything">Über allem</string>
+    <string name="drop_overlap_where">%1$s · Startbildschirm und Docks</string>
     <string name="old_style_as_is">Unverändert</string>
     <string name="index_button_shadow">Tastenschatten</string>
     <string name="settings_palette">Palette der Einstellungen</string>
@@ -1428,7 +1428,7 @@
     <string name="was_home_room_ends">Vertikaler Abstand der Seiten</string>
     <string name="was_home_steps_back">Startbildschirm tritt zurück</string>
     <string name="was_drag_actions">Ablageziele beim Ziehen</string>
-    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen, Überlappende Apps und Widgets</string>
+    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen, Überlappende Apps und Widgets, Ablegen auf belegtem Platz</string>
     <string name="was_previews_remember">Layout der Seitenübersicht merken</string>
     <string name="was_folder_card_side">Fenster öffnet sich, Auf der Zeile des Ordners, Eine Zeile versetzt</string>
     <string name="was_folder_card_across">Über den Bildschirm, Beim Icon</string>

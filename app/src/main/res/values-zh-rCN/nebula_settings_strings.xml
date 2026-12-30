@@ -454,7 +454,7 @@
     <string name="import_change_labels">图标名称</string>
     <string name="import_change_icon_pack">图标包</string>
     <string name="import_change_search_bar">搜索栏位置</string>
-    <string name="import_change_overlap">放到已占用的位置</string>
+    <string name="import_change_overlap">项目重叠</string>
     <string name="import_count_tabs">抽屉标签页：%1$d 个。</string>
     <string name="import_count_folders">抽屉文件夹：%1$d 个。</string>
     <string name="import_count_names">应用名称：%1$d 个。</string>
@@ -934,11 +934,11 @@
     <string name="drawer_room_above_tabs">标签栏上方的边距</string>
     <string name="drawer_room_below_tabs">标签栏下方的边距</string>
     <string name="drag_actions">拖动时显示操作</string>
-    <string name="drop_overlap">放到已占用的位置</string>
-    <string name="drop_overlap_none">移开原有项目</string>
+    <string name="drop_overlap">项目重叠</string>
+    <string name="drop_overlap_none">不允许</string>
     <string name="drop_overlap_widgets">仅叠在微件上</string>
-    <string name="drop_overlap_anything">叠在任何项目上</string>
-    <string name="drop_overlap_where">%1$s · 主屏幕页面、Dock 栏和抽屉 Dock 栏\n在主屏幕上，将应用放到另一个应用的中间仍会创建文件夹</string>
+    <string name="drop_overlap_anything">可叠在任何项目上</string>
+    <string name="drop_overlap_where">%1$s · 主屏幕和 Dock 栏</string>
     <string name="old_style_as_is">保持原样</string>
     <string name="index_button_shadow">按钮阴影</string>
     <string name="settings_palette">设置界面调色板</string>
@@ -1411,7 +1411,7 @@
     <string name="was_home_room_ends">页面垂直边距</string>
     <string name="was_home_steps_back">主屏幕后退</string>
     <string name="was_drag_actions">拖动时的操作区</string>
-    <string name="was_drop_overlap">放置时允许重叠, 允许将项目放在微件上, 放到其他项目上, 应用和微件重叠</string>
+    <string name="was_drop_overlap">放置时允许重叠, 允许将项目放在微件上, 放到其他项目上, 应用和微件重叠, 放到已占用的位置</string>
     <string name="was_previews_remember">记住预览布局</string>
     <string name="was_folder_card_side">窗口打开位置, 在文件夹所在行, 偏移一行</string>
     <string name="was_folder_card_across">屏幕居中, 在图标处</string>

@@ -237,7 +237,7 @@ class DockSpansTest {
         assertEquals(10, docked.item("a").rank)
     }
 
-    // --- Dropping on a taken spot, as on a page.
+    // --- Let items overlap, as on a page.
 
     private val widgets = row.copy(overlap = DockSpans.Overlap.WIDGETS)
     private val anything = row.copy(overlap = DockSpans.Overlap.ANYTHING)
@@ -344,7 +344,7 @@ class DockSpansTest {
         assertEquals(listOf(0, 1, 2, 3), DockSpans.cellsOf(wide, "w", widgets))
         assertEquals(listOf(2, 3), DockSpans.cellsOf(wide, "v", widgets))
         assertEquals(before.order(), wide.order())
-        // On top of anything the icon keeps its cell; over widgets only it has nowhere to step to.
+        // Over anything the icon keeps its cell; over widgets only it has nowhere to step to.
         assertEquals(listOf(0, 1, 2, 3, 4), DockSpans.cellsOf(grown(anything, 5), "w", anything))
         assertEquals(4, grown(anything, 5).item("a").rank)
         assertSame(before, grown(widgets, 5))

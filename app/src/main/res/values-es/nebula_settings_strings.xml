@@ -460,7 +460,7 @@
     <string name="import_change_labels">las etiquetas de los iconos</string>
     <string name="import_change_icon_pack">el paquete de iconos</string>
     <string name="import_change_search_bar">la posición de la barra de búsqueda</string>
-    <string name="import_change_overlap">soltar en un sitio ocupado</string>
+    <string name="import_change_overlap">la superposición de elementos</string>
     <string name="import_count_tabs">Pestañas del cajón: %1$d.</string>
     <string name="import_count_folders">Carpetas del cajón: %1$d.</string>
     <string name="import_count_names">Nombres de apps: %1$d.</string>
@@ -952,11 +952,11 @@
     <string name="drawer_room_above_tabs">Espacio sobre la barra de pestañas</string>
     <string name="drawer_room_below_tabs">Espacio bajo la barra de pestañas</string>
     <string name="drag_actions">Mostrar acciones al arrastrar</string>
-    <string name="drop_overlap">Soltar en un sitio ocupado</string>
-    <string name="drop_overlap_none">Aparta lo que hay</string>
-    <string name="drop_overlap_widgets">Encima solo de widgets</string>
-    <string name="drop_overlap_anything">Encima de todo</string>
-    <string name="drop_overlap_where">%1$s · Páginas de la pantalla de inicio, dock y dock del cajón\nEn la pantalla de inicio, soltar una app en el centro de otra sigue creando una carpeta</string>
+    <string name="drop_overlap">Superponer elementos</string>
+    <string name="drop_overlap_none">Nunca</string>
+    <string name="drop_overlap_widgets">Solo sobre widgets</string>
+    <string name="drop_overlap_anything">Sobre cualquier elemento</string>
+    <string name="drop_overlap_where">%1$s · Pantalla de inicio y docks</string>
     <string name="old_style_as_is">Tal como son</string>
     <string name="index_button_shadow">Sombra de los botones</string>
     <string name="settings_palette">Paleta de los ajustes</string>
@@ -1445,7 +1445,7 @@
     <string name="was_home_room_ends">Margen vertical de las páginas</string>
     <string name="was_home_steps_back">La pantalla de inicio retrocede</string>
     <string name="was_drag_actions">Zonas para soltar al arrastrar</string>
-    <string name="was_drop_overlap">Permitir superponer al colocar, Permitir colocar elementos sobre los widgets, Soltar sobre otros elementos, Superposición de apps y widgets</string>
+    <string name="was_drop_overlap">Permitir superponer al colocar, Permitir colocar elementos sobre los widgets, Soltar sobre otros elementos, Superposición de apps y widgets, Soltar en un sitio ocupado</string>
     <string name="was_previews_remember">Recordar el diseño de la vista previa</string>
     <string name="was_folder_card_side">La ventana se abre, En la fila de la carpeta, Desplazada una fila</string>
     <string name="was_folder_card_across">A lo ancho de la pantalla, En el icono</string>

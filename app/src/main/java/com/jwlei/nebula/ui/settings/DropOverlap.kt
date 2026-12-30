@@ -11,7 +11,7 @@ import com.jwlei.nebula.ui.LauncherViewModel
 // Nebula: what an item may be dropped or resized on top of, on a page, in the home
 // screen's dock (DockSpans.Overlap) and in the drawer's (DrawerDockRules): one choice over two stored
 // switches, over widgets (widgetOverlap) and over anything (overlapWhenPlacing),
-// so an older layout or backup reads the same. On top of anything wins, so both on
+// so an older layout or backup reads the same. Over anything wins, so both on
 // reads as that, and stays stored as it is until something is picked.
 internal enum class DropOverlap(
     @StringRes val label: Int,
@@ -41,5 +41,16 @@ internal enum class DropOverlap(
                 R.string.drop_overlap, entries, ::of, { it.label },
                 { context.getString(R.string.drop_overlap_where, context.getString(of(it).label)) }
             ) { viewModel.setAll(it.writes()) }
+
+        // The docks' pages' link to it: the choice alone, as the link names the page itself.
+        fun link(
+            context: Context, rows: SettingsCatalogue.Rows, viewModel: LauncherViewModel, to: SeeAlso
+        ): SettingItem =
+            to.row(
+                rows.choice(R.string.drop_overlap, entries, ::of, { it.label }, { context.getString(of(it).label) }) {
+                    viewModel.setAll(it.writes())
+                },
+                R.string.settings_section_home
+            )
     }
 }

@@ -463,7 +463,7 @@
     <string name="import_change_labels">etykiety ikon</string>
     <string name="import_change_icon_pack">paczka ikon</string>
     <string name="import_change_search_bar">położenie paska wyszukiwania</string>
-    <string name="import_change_overlap">upuszczanie na zajęte miejsce</string>
+    <string name="import_change_overlap">nakładanie elementów</string>
     <string name="import_count_tabs">Zakładki menu aplikacji: %1$d.</string>
     <string name="import_count_folders">Foldery w menu aplikacji: %1$d.</string>
     <string name="import_count_names">Nazwy aplikacji: %1$d.</string>
@@ -961,11 +961,11 @@
     <string name="drawer_room_above_tabs">Odstęp nad paskiem zakładek</string>
     <string name="drawer_room_below_tabs">Odstęp pod paskiem zakładek</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
-    <string name="drop_overlap">Upuszczanie na zajęte miejsce</string>
-    <string name="drop_overlap_none">Odsuwa element</string>
-    <string name="drop_overlap_widgets">Tylko na wierzch widżetów</string>
-    <string name="drop_overlap_anything">Na wierzch wszystkiego</string>
-    <string name="drop_overlap_where">%1$s · Strony ekranu głównego, dock i dock w menu aplikacji\nNa ekranie głównym aplikacja upuszczona na środek innej nadal tworzy folder</string>
+    <string name="drop_overlap">Nakładanie elementów</string>
+    <string name="drop_overlap_none">Nigdy</string>
+    <string name="drop_overlap_widgets">Tylko na widżety</string>
+    <string name="drop_overlap_anything">Na wszystko</string>
+    <string name="drop_overlap_where">%1$s · Ekran główny i docki</string>
     <string name="old_style_as_is">Bez zmian</string>
     <string name="index_button_shadow">Cień przycisku</string>
     <string name="settings_palette">Paleta ustawień</string>
@@ -1462,7 +1462,7 @@
     <string name="was_home_room_ends">Pionowy margines strony</string>
     <string name="was_home_steps_back">Ekran główny się cofa</string>
     <string name="was_drag_actions">Cele przeciągania i upuszczania</string>
-    <string name="was_drop_overlap">Zezwalaj na nakładanie podczas rozmieszczania, Zezwalaj na nakładanie elementów na widżety, Upuszczanie na inne elementy, Nakładanie się aplikacji i widżetów</string>
+    <string name="was_drop_overlap">Zezwalaj na nakładanie podczas rozmieszczania, Zezwalaj na nakładanie elementów na widżety, Upuszczanie na inne elementy, Nakładanie się aplikacji i widżetów, Upuszczanie na zajęte miejsce</string>
     <string name="was_previews_remember">Zapamiętaj układ podglądów</string>
     <string name="was_folder_card_side">Okno otwiera się, W rzędzie folderu, O jeden rząd dalej</string>
     <string name="was_folder_card_across">Na szerokość ekranu, Przy ikonie</string>

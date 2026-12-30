@@ -477,7 +477,7 @@
     <string name="import_change_labels">ikonetikettene</string>
     <string name="import_change_icon_pack">ikonpakken</string>
     <string name="import_change_search_bar">plasseringen av søkefeltet</string>
-    <string name="import_change_overlap">slipp på en opptatt plass</string>
+    <string name="import_change_overlap">overlappende elementer</string>
     <string name="import_count_tabs">Faner i skuffen: %1$d.</string>
     <string name="import_count_folders">Mapper i skuffen: %1$d.</string>
     <string name="import_count_names">Appnavn: %1$d.</string>
@@ -965,11 +965,11 @@
     <string name="drawer_room_above_tabs">Avstand over fanelinjen</string>
     <string name="drawer_room_below_tabs">Avstand under fanelinjen</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
-    <string name="drop_overlap">Slipp på en opptatt plass</string>
-    <string name="drop_overlap_none">Flytter det unna</string>
+    <string name="drop_overlap">La elementer overlappe</string>
+    <string name="drop_overlap_none">Aldri</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
     <string name="drop_overlap_anything">Oppå alt</string>
-    <string name="drop_overlap_where">%1$s · Startskjermsider, dokk og skuffedokk\nPå startskjermen lager en app som slippes midt på en annen, fortsatt en mappe</string>
+    <string name="drop_overlap_where">%1$s · Startskjerm og dokker</string>
     <string name="old_style_as_is">Som de er</string>
     <string name="was_old_style_icons">Gammeldagse ikoner, Reshape legacy icons</string>
     <string name="index_button_shadow">Knappeskygge</string>
@@ -1468,7 +1468,7 @@
     <string name="was_home_room_ends">Loddrett sideavstand</string>
     <string name="was_home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="was_drag_actions">Slippmål ved dra</string>
-    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer, Overlappende apper og moduler</string>
+    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer, Overlappende apper og moduler, Slipp på en opptatt plass</string>
     <string name="was_previews_remember">Husk visningen av sideoversikten</string>
     <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
     <string name="was_folder_card_across">Bortover skjermen, Ved ikonet</string>

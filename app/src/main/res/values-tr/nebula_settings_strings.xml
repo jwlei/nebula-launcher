@@ -457,7 +457,7 @@
     <string name="import_change_labels">simge etiketleri</string>
     <string name="import_change_icon_pack">simge paketi</string>
     <string name="import_change_search_bar">arama çubuğunun yeri</string>
-    <string name="import_change_overlap">dolu bir yere bırakma</string>
+    <string name="import_change_overlap">öğelerin üst üste binmesi</string>
     <string name="import_count_tabs">Çekmece sekmeleri: %1$d.</string>
     <string name="import_count_folders">Çekmece klasörleri: %1$d.</string>
     <string name="import_count_names">Uygulama adları: %1$d.</string>
@@ -943,11 +943,11 @@
     <string name="drawer_room_above_tabs">Sekme çubuğunun üstündeki boşluk</string>
     <string name="drawer_room_below_tabs">Sekme çubuğunun altındaki boşluk</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
-    <string name="drop_overlap">Dolu bir yere bırakma</string>
-    <string name="drop_overlap_none">Öğeyi kenara iter</string>
+    <string name="drop_overlap">Öğelerin üst üste binmesi</string>
+    <string name="drop_overlap_none">Hiçbir zaman</string>
     <string name="drop_overlap_widgets">Yalnızca widget\'ların üstüne</string>
     <string name="drop_overlap_anything">Her şeyin üstüne</string>
-    <string name="drop_overlap_where">%1$s · Ana ekran sayfaları, dock ve çekmece dock\'u\nAna ekranda, başka bir uygulamanın ortasına bırakılan uygulama yine klasör oluşturur</string>
+    <string name="drop_overlap_where">%1$s · Ana ekran ve dock\'lar</string>
     <string name="old_style_as_is">Olduğu gibi</string>
     <string name="index_button_shadow">Düğme gölgesi</string>
     <string name="settings_palette">Ayarlar paleti</string>
@@ -1428,7 +1428,7 @@
     <string name="was_home_room_ends">Dikey sayfa dolgusu</string>
     <string name="was_home_steps_back">Ana ekran geri çekilir</string>
     <string name="was_drag_actions">Sürükle-bırak hedefleri</string>
-    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma, Üst üste binen uygulamalar ve widget\'lar</string>
+    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma, Üst üste binen uygulamalar ve widget\'lar, Dolu bir yere bırakma</string>
     <string name="was_previews_remember">Önizleme düzenini hatırla</string>
     <string name="was_folder_card_side">Pencerenin açıldığı yer, Klasörün satırında, Bir satır kaydırılmış</string>
     <string name="was_folder_card_across">Ekran boyunca, Simgede</string>

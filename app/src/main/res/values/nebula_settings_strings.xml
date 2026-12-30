@@ -595,7 +595,7 @@
     <string name="import_change_labels">icon labels</string>
     <string name="import_change_icon_pack">the icon pack</string>
     <string name="import_change_search_bar">the place of the search bar</string>
-    <string name="import_change_overlap">dropping on a taken spot</string>
+    <string name="import_change_overlap">overlapping items</string>
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
@@ -1229,16 +1229,15 @@
     <string name="drawer_room_above_tabs">Space above tab bar</string>
     <string name="drawer_room_below_tabs">Space below tab bar</string>
     <string name="drag_actions">Show actions while dragging</string>
-    <!-- Home screen: what happens when an app, folder, shortcut or widget is dropped on, or resized onto, a spot
-         another item is in, and the three choices. They read after the title. Moves it aside: what is in the spot
-         moves out of the way, or the dropped item lands beside it. On top of widgets only: the dropped item stays
-         where it is let go when what is there is a widget, and a widget is what lies underneath. -->
-    <string name="drop_overlap">Dropping on a taken spot</string>
-    <string name="drop_overlap_none">Moves it aside</string>
-    <string name="drop_overlap_widgets">On top of widgets only</string>
-    <string name="drop_overlap_anything">On top of anything</string>
-    <!-- Under that row: the choice, then where it applies; on a line of its own, what no choice changes. -->
-    <string name="drop_overlap_where">%1$s · Home screen pages, dock and drawer dock\nOn the home screen, an app dropped on the middle of another still makes a folder</string>
+    <!-- Home screen: whether an app, folder, shortcut or widget may lie over another item where it is dropped or
+         resized, and the three choices, which read after the title. Never: what is in the spot moves aside, or the
+         dropped item lands beside it. Over widgets only: it may lie over a widget, and over nothing else. -->
+    <string name="drop_overlap">Let items overlap</string>
+    <string name="drop_overlap_none">Never</string>
+    <string name="drop_overlap_widgets">Over widgets only</string>
+    <string name="drop_overlap_anything">Over anything</string>
+    <!-- Under that row: the choice, then where it applies. Docks: the home screen's and the app drawer's. -->
+    <string name="drop_overlap_where">%1$s · Home screen and docks</string>
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>
     <string name="settings_palette">Settings palette</string>
@@ -1884,7 +1883,7 @@
     <string name="was_home_room_ends">Vertical page padding</string>
     <string name="was_home_steps_back">Home steps back</string>
     <string name="was_drag_actions">Drag drop targets</string>
-    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets, Dropping onto other items, Overlapping apps and widgets</string>
+    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets, Dropping onto other items, Overlapping apps and widgets, Dropping on a taken spot</string>
     <string name="was_previews_remember">Remember previews layout</string>
     <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
     <string name="was_folder_card_across">Across the screen, At the icon</string>

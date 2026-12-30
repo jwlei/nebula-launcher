@@ -456,7 +456,7 @@
     <string name="import_change_labels">az ikonfeliratok</string>
     <string name="import_change_icon_pack">az ikoncsomag</string>
     <string name="import_change_search_bar">a keresősáv helye</string>
-    <string name="import_change_overlap">az elemek foglalt helyre ejtése</string>
+    <string name="import_change_overlap">az elemek átfedése</string>
     <string name="import_count_tabs">Fiók lapjai: %1$d.</string>
     <string name="import_count_folders">Fiók mappái: %1$d.</string>
     <string name="import_count_names">Alkalmazásnevek: %1$d.</string>
@@ -942,11 +942,11 @@
     <string name="drawer_room_above_tabs">Távolság a lapsáv felett</string>
     <string name="drawer_room_below_tabs">Távolság a lapsáv alatt</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
-    <string name="drop_overlap">Ejtés foglalt helyre</string>
-    <string name="drop_overlap_none">Félretolja az elemet</string>
-    <string name="drop_overlap_widgets">Csak modulok tetejére</string>
-    <string name="drop_overlap_anything">Bármi tetejére</string>
-    <string name="drop_overlap_where">%1$s · Kezdőképernyő oldalai, dokkoló és a fiók dokkolója\nA kezdőképernyőn egy másik alkalmazás közepére ejtett alkalmazás továbbra is mappát hoz létre</string>
+    <string name="drop_overlap">Elemek átfedése</string>
+    <string name="drop_overlap_none">Soha</string>
+    <string name="drop_overlap_widgets">Csak modulok fölött</string>
+    <string name="drop_overlap_anything">Bármi fölött</string>
+    <string name="drop_overlap_where">%1$s · Kezdőképernyő és dokkolók</string>
     <string name="old_style_as_is">Változatlanul</string>
     <string name="index_button_shadow">Gomb árnyéka</string>
     <string name="settings_palette">Beállítások palettája</string>
@@ -1427,7 +1427,7 @@
     <string name="was_home_room_ends">Oldal függőleges margója</string>
     <string name="was_home_steps_back">Kezdőképernyő hátralépése</string>
     <string name="was_drag_actions">Ejtési célterületek</string>
-    <string name="was_drop_overlap">Átfedés engedélyezése elhelyezéskor, Elemek elhelyezése modulok fölött, Ejtés más elemekre, Alkalmazások és modulok átfedése</string>
+    <string name="was_drop_overlap">Átfedés engedélyezése elhelyezéskor, Elemek elhelyezése modulok fölött, Ejtés más elemekre, Alkalmazások és modulok átfedése, Ejtés foglalt helyre</string>
     <string name="was_previews_remember">Előnézetek elrendezésének megjegyzése</string>
     <string name="was_folder_card_side">Ablak megnyitása, A mappa sorában, Egy sorral eltolva</string>
     <string name="was_folder_card_across">A képernyőn középen, Az ikonnál</string>

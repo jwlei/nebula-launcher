@@ -460,7 +460,7 @@
     <string name="import_change_labels">os rótulos dos ícones</string>
     <string name="import_change_icon_pack">o pacote de ícones</string>
     <string name="import_change_search_bar">o lugar da barra de pesquisa</string>
-    <string name="import_change_overlap">soltar em um lugar ocupado</string>
+    <string name="import_change_overlap">a sobreposição de itens</string>
     <string name="import_count_tabs">Abas da gaveta: %1$d.</string>
     <string name="import_count_folders">Pastas da gaveta: %1$d.</string>
     <string name="import_count_names">Nomes dos apps: %1$d.</string>
@@ -952,11 +952,11 @@
     <string name="drawer_room_above_tabs">Espaço acima da barra de abas</string>
     <string name="drawer_room_below_tabs">Espaço abaixo da barra de abas</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
-    <string name="drop_overlap">Soltar em um lugar ocupado</string>
-    <string name="drop_overlap_none">Afasta o item</string>
-    <string name="drop_overlap_widgets">Por cima só de widgets</string>
-    <string name="drop_overlap_anything">Por cima de tudo</string>
-    <string name="drop_overlap_where">%1$s · Páginas da tela inicial, dock e dock da gaveta\nNa tela inicial, soltar um app no meio de outro ainda cria uma pasta</string>
+    <string name="drop_overlap">Sobrepor itens</string>
+    <string name="drop_overlap_none">Nunca</string>
+    <string name="drop_overlap_widgets">Só sobre widgets</string>
+    <string name="drop_overlap_anything">Sobre qualquer item</string>
+    <string name="drop_overlap_where">%1$s · Tela inicial e docks</string>
     <string name="old_style_as_is">Como são</string>
     <string name="index_button_shadow">Sombra dos botões</string>
     <string name="settings_palette">Paleta das configurações</string>
@@ -1445,7 +1445,7 @@
     <string name="was_home_room_ends">Margem vertical da página</string>
     <string name="was_home_steps_back">Tela inicial recua</string>
     <string name="was_drag_actions">Opções ao arrastar itens</string>
-    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens, Sobreposição de apps e widgets</string>
+    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens, Sobreposição de apps e widgets, Soltar em um lugar ocupado</string>
     <string name="was_previews_remember">Lembrar layout da visão geral</string>
     <string name="was_folder_card_side">Abertura da janela, Na linha da pasta, Uma linha de distância</string>
     <string name="was_folder_card_across">Na largura da tela, No ícone</string>

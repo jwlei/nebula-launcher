@@ -69,7 +69,7 @@ class WidgetHalfCellsTest {
         assertFalse(room.stopsShort(none.copy(left = 1, bottom = 5), toEdge))
     }
 
-    // On top of anything: only the grid's edge stops it, as the resize is saved.
+    // Over anything: only the grid's edge stops it, as the resize is saved.
     @Test
     fun resizeRoomGoesOverItemsWhereThatIsAllowed() {
         val icon = LauncherItem(id = "i", itemType = ItemType.APP, cellX = 2, cellY = 0)

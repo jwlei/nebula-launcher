@@ -106,8 +106,8 @@ class TitleValueRowTest {
         }
     }
 
-    // The Dock page's Expandable dock and what is under it, and Dropping on a
-    // taken spot with its choices: titles wrap, but only between words.
+    // The Dock page's Expandable dock and what is under it, and Let items
+    // overlap with its choices: titles wrap, but only between words.
     @Test
     fun theExpandableDocksRowsKeepTheirWordsWhole() = eachPhone { context, width ->
         val whole = width - 2 * GUTTER_DP
