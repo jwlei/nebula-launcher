@@ -540,7 +540,8 @@ internal object SearchModel {
 
     // Long-press menu items, whose rows are MenuItemRow's.
     private val menuItems: List<SettingItem> = listOf(label(R.string.popup_items_all)) +
-        MenuItemsPage.EVERYWHERE.map(::menuItem) + label(R.string.popup_items_drawer_only) +
+        MenuItemsPage.EVERYWHERE.map(::menuItem) + label(R.string.popup_items_home_only) +
+        MenuItemsPage.HOME_APPS.map(::menuItem) + label(R.string.popup_items_drawer_only) +
         MenuItemsPage.DRAWER_APPS.map(::menuItem) + label(R.string.popup_items_drawer_bars) +
         menuItem(com.jwlei.nebula.ui.PopupExtraRow.DRAWER_LOCK)
 

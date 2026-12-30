@@ -4,14 +4,16 @@ package com.jwlei.nebula.ui
 // already saved. Such a list doesn't name them, so it reads as the menu was
 // then: shortcuts shown, Pin to favorites in the drawer's menu (the one
 // whose defaults have it), Lock drawer in the drawer's own menus,
-// notifications (unless their one switch was off, PopupMenus), and Make
-// private where Hide from drawer was. Only
+// notifications (unless their one switch was off, PopupMenus), App info,
+// Remove and Resize, which every menu had, and Make private where Hide from
+// drawer was. Only
 // an answer that differs from that is saved, as "NO_" and the row's name.
 object LaterPopupRows {
     private const val OFF = "NO_"
     private val rows = listOf(
         PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK, PopupExtraRow.FAVORITES_ROW,
-        PopupExtraRow.NOTIFICATIONS, PopupExtraRow.DRAWER_LOCK
+        PopupExtraRow.NOTIFICATIONS, PopupExtraRow.DRAWER_LOCK, PopupExtraRow.APP_INFO,
+        PopupExtraRow.REMOVE, PopupExtraRow.RESIZE
     )
 
     fun read(tokens: List<String>, named: Set<PopupExtraRow>, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> =

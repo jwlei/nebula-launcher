@@ -7,9 +7,9 @@ import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.PopupRows
 
 // Nebula: the rows the long-press menu's preview shows: those a home app's
-// menu has (LauncherActivity's item menu), in its order. Remove always;
-// Uninstall, the extra rows and the app's shortcut only as Menu rows sets
-// them. A sample notification on top while notifications are set to show.
+// menu has (LauncherActivity's item menu), in its order. Add to and Edit
+// always; the others and the app's shortcut only as Menu rows sets them. A
+// sample notification on top while notifications are set to show.
 internal object PreviewMenuRows {
 
     enum class Row(val label: Int, val icon: Int, val place: MenuPlace = MenuPlace.ACTION) {
@@ -17,6 +17,10 @@ internal object PreviewMenuRows {
         ADD_TO(R.string.add_to, R.drawable.ic_menu_add),
         APP_INFO(R.string.app_info, R.drawable.ic_menu_info, MenuPlace.APP_INFO),
         EDIT(R.string.edit, R.drawable.ic_menu_edit),
+        WIDGETS(R.string.widgets_row, R.drawable.ic_menu_widgets),
+        RESIZE(R.string.widget_resize, R.drawable.ic_menu_resize),
+        SPLIT(R.string.popup_row_split, R.drawable.ic_menu_split),
+        SHARE(R.string.popup_row_share, R.drawable.ic_menu_share),
         STORE(R.string.popup_row_store, R.drawable.ic_menu_store),
         CLOSE_APP(R.string.popup_row_close_app, R.drawable.ic_menu_close_app),
         RELAUNCH(R.string.popup_row_relaunch, R.drawable.ic_menu_relaunch),
@@ -29,8 +33,16 @@ internal object PreviewMenuRows {
     // What is folded under Add to.
     val addTo = listOf(R.string.existing_folder, R.string.new_folder_group)
 
-    // The extra rows in the order the menu adds them (addExtraRows).
-    private val extras = listOf(
+    // In the order the menu adds them; null for one that is always there.
+    private val order = listOf(
+        PopupExtraRow.REMOVE to Row.REMOVE,
+        null to Row.ADD_TO,
+        PopupExtraRow.WIDGETS to Row.WIDGETS,
+        PopupExtraRow.RESIZE to Row.RESIZE,
+        PopupExtraRow.APP_INFO to Row.APP_INFO,
+        null to Row.EDIT,
+        PopupExtraRow.SPLIT_SCREEN to Row.SPLIT,
+        PopupExtraRow.SHARE to Row.SHARE,
         PopupExtraRow.PLAY_STORE to Row.STORE,
         PopupExtraRow.CLOSE_APP to Row.CLOSE_APP,
         PopupExtraRow.RELAUNCH to Row.RELAUNCH,
@@ -42,8 +54,7 @@ internal object PreviewMenuRows {
     // popupItemsHome as stored: "" is the home menu's defaults.
     fun of(popupItemsHome: String, notifications: Boolean, sdk: Int = Build.VERSION.SDK_INT): Shown {
         val set = PopupRows.offered(PopupRows.decode(popupItemsHome, PopupRows.homeDefaults), sdk)
-        val rows = listOf(Row.REMOVE, Row.ADD_TO, Row.APP_INFO, Row.EDIT) +
-            extras.filter { it.first in set }.map { it.second }
+        val rows = order.filter { (choice, _) -> choice == null || choice in set }.map { it.second }
         return Shown(notifications, rows, shortcut = PopupExtraRow.SHORTCUTS in set)
     }
 }

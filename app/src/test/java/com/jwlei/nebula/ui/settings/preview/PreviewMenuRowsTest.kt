@@ -13,7 +13,8 @@ import kotlin.test.assertTrue
 // Menu rows sets them: Uninstall only once it is ticked for home.
 class PreviewMenuRowsTest {
 
-    private val always = listOf(Row.REMOVE, Row.ADD_TO, Row.APP_INFO, Row.EDIT)
+    private val always = listOf(Row.ADD_TO, Row.EDIT)
+    private val untouched = listOf(Row.REMOVE, Row.ADD_TO, Row.RESIZE, Row.APP_INFO, Row.EDIT)
 
     @Test
     fun addToHoldsTheFoldersAsAHomeAppsDoes() {
@@ -23,7 +24,7 @@ class PreviewMenuRowsTest {
     @Test
     fun untouchedShowsTheHomeMenuWithItsShortcut() {
         val shown = PreviewMenuRows.of("", notifications = false)
-        assertEquals(always, shown.rows)
+        assertEquals(untouched, shown.rows)
         assertTrue(shown.shortcut)
         assertFalse(shown.notification)
     }
@@ -61,6 +62,12 @@ class PreviewMenuRowsTest {
         assertFalse(Row.UNINSTALL in PreviewMenuRows.of("", notifications = false).rows)
         val stored = PopupRows.encode(setOf(PopupExtraRow.UNINSTALL, PopupExtraRow.PLAY_STORE))
         assertEquals(always + listOf(Row.STORE, Row.UNINSTALL), PreviewMenuRows.of(stored, notifications = false).rows)
+    }
+
+    @Test
+    fun aRowThatWasAlwaysThereCanBeLeftOut() {
+        val stored = PopupRows.encode(PopupRows.homeDefaults - PopupExtraRow.REMOVE)
+        assertEquals(untouched - Row.REMOVE, PreviewMenuRows.of(stored, notifications = false).rows)
     }
 
     @Test

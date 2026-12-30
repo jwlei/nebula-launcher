@@ -20,6 +20,7 @@ internal class MenuItemsPage(
     fun section(): SettingsSection = SettingsSection(
         TITLE,
         listOf(SettingItem.Header(R.string.popup_items_all), MenuItemRow.Places()) + EVERYWHERE.map(::row) +
+            SettingItem.Header(R.string.popup_items_home_only) + HOME_APPS.map(::row) +
             SettingItem.Header(R.string.popup_items_drawer_only) + DRAWER_APPS.map(::row) +
             SettingItem.Header(R.string.popup_items_drawer_bars) + row(PopupExtraRow.DRAWER_LOCK) +
             noticeRow(context.getString(R.string.popup_items_note)).leadingCard()
@@ -43,10 +44,11 @@ internal class MenuItemsPage(
     companion object {
         val TITLE = R.string.popup_menu_rows
 
-        // In both menus, and those that only a drawer app has, each in the
+        // In both menus, and those that only a home or a drawer app has, each in the
         // menu's own order (PopupRows).
         val EVERYWHERE = listOf(PopupExtraRow.NOTIFICATIONS, PopupExtraRow.SHORTCUTS) +
-            (PopupRows.homeChoices - PopupExtraRow.NOTIFICATIONS - PopupExtraRow.SHORTCUTS)
+            (PopupRows.homeChoices - PopupExtraRow.NOTIFICATIONS - PopupExtraRow.SHORTCUTS - PopupRows.homeOnly.toSet())
+        val HOME_APPS = PopupRows.homeOnly
         val DRAWER_APPS = PopupRows.drawerChoices - PopupRows.homeChoices.toSet() - PopupExtraRow.DRAWER_LOCK
     }
 }

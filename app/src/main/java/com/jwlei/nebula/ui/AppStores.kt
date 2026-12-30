@@ -55,7 +55,7 @@ object AppStores {
 
     // The installing package rather than the initiating one: a downloaded
     // APK is initiated by the file manager that opened it.
-    private fun installerOf(context: Context, packageName: String): String? {
+    fun installerOf(context: Context, packageName: String): String? {
         val pm = context.packageManager
         val installer = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {

@@ -127,6 +127,22 @@ class WidgetPickerIcons(
 
 object WidgetPickerGroups {
 
+    // Whether an app has anything for the picker: a listable widget in any
+    // profile, or a shortcut activity. The long-press "Widgets" row shows
+    // only then, where it opened a blank sheet before.
+    fun offersAny(context: Context, packageName: String): Boolean {
+        val widgets = runCatching {
+            AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(packageName, null)
+        }.getOrDefault(emptyList())
+        if (widgets.any(WidgetFeatures::listable)) return true
+        // The launcher's own shortcut screen is for other apps (#591).
+        return packageName != context.packageName && runCatching {
+            context.packageManager.queryIntentActivities(
+                Intent(Intent.ACTION_CREATE_SHORTCUT).setPackage(packageName), 0
+            ).isNotEmpty()
+        }.getOrDefault(false)
+    }
+
     // Every installed app that offers widgets and/or shortcuts, grouped by
     // package and sorted by label. Runs off the main thread (binder + icons).
     fun build(
@@ -135,6 +151,7 @@ object WidgetPickerGroups {
         cellHeightPx: Int,
         cols: Int,
         rows: Int,
+        filterPackage: String? = null,
         filter: ((android.appwidget.AppWidgetProviderInfo) -> Boolean)? = null,
         icons: WidgetPickerIcons = WidgetPickerIcons()
     ): List<WidgetPickerGroup> {
@@ -147,6 +164,7 @@ object WidgetPickerGroups {
         val providers = AppWidgetManager.getInstance(context)
             .getInstalledProvidersForProfile(me)
             .filter(WidgetFeatures::listable)
+            .filter { filterPackage == null || it.provider.packageName == filterPackage }
             .filter { filter == null || filter(it) }
 
         // Nebula's own are in the launcher's row instead.
@@ -156,6 +174,7 @@ object WidgetPickerGroups {
         val shortcutsByPackage = runCatching {
             pm.queryIntentActivities(Intent(Intent.ACTION_CREATE_SHORTCUT), 0)
         }.getOrDefault(emptyList())
+            .filter { filterPackage == null || it.activityInfo.packageName == filterPackage }
             .filter { filter == null }
             // Its own "Nebula action" screen is for other apps (#591): the
             // launcher's row lists every action itself.
@@ -178,9 +197,14 @@ object WidgetPickerGroups {
                 )
             }
         }
-        val all = personal + workGroups(context, filter, grid, icons)
-        return withoutLocked(all, context.appGraph.preferences.latest, mySerial)
-            .sortedWith(com.jwlei.nebula.data.LabelOrder.by { it.label })
+        val all = personal + workGroups(context, filterPackage, filter, grid, icons)
+        // Nebula: one app's own picker was opened past its lock already.
+        val shown = if (filterPackage == null) {
+            withoutLocked(all, context.appGraph.preferences.latest, mySerial)
+        } else {
+            all
+        }
+        return shown.sortedWith(com.jwlei.nebula.data.LabelOrder.by { it.label })
     }
 
     // Nebula: the rows without the private apps' while those are locked, as
@@ -224,6 +248,7 @@ object WidgetPickerGroups {
     // icon. Paused profiles offer none, and the private space stays out.
     private fun workGroups(
         context: Context,
+        filterPackage: String?,
         filter: ((AppWidgetProviderInfo) -> Boolean)?,
         grid: CellGrid,
         icons: WidgetPickerIcons
@@ -242,6 +267,7 @@ object WidgetPickerGroups {
             runCatching { AppWidgetManager.getInstance(context).getInstalledProvidersForProfile(user) }
                 .getOrDefault(emptyList())
                 .filter(WidgetFeatures::listable)
+                .filter { filterPackage == null || it.provider.packageName == filterPackage }
                 .filter { filter == null || filter(it) }
                 .groupBy { it.provider.packageName }
                 .mapNotNull { (packageName, infos) ->

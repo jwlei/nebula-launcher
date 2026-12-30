@@ -17,7 +17,7 @@ import com.jwlei.nebula.ui.PopupRows
 
 // Nebula: one optional row of the long-press menus, with a tick for the home
 // screen's menus and one for the app drawer's (MenuItemsPage). A row that only
-// the drawer's have shows a dash in the home screen's column.
+// one of them can have shows a dash in the other's column.
 internal class MenuItemRow(
     val row: PopupExtraRow,
     val change: (PopupMenus.() -> PopupMenus) -> Unit
@@ -27,6 +27,7 @@ internal class MenuItemRow(
     override val visibleIf: (LauncherPrefs) -> Boolean = { PopupRows.offered(listOf(row)).isNotEmpty() }
 
     val onHome: Boolean = row in PopupRows.homeChoices
+    val inDrawer: Boolean = row in PopupRows.drawerChoices
 
     init {
         resettable(
@@ -65,6 +66,8 @@ internal class MenuItemRow(
             val (home, drawer) = item.ticks(prefs)
             binding.menuItemHomeCell.isInvisible = !item.onHome
             binding.menuItemNotHome.isVisible = !item.onHome
+            binding.menuItemDrawerCell.isInvisible = !item.inDrawer
+            binding.menuItemNotDrawer.isVisible = !item.inDrawer
             tick(binding.menuItemHome, item, R.string.settings_section_home, home) { withHome(item.row, it) }
             tick(binding.menuItemDrawer, item, R.string.settings_section_drawer, drawer) { withDrawer(item.row, it) }
             binding.menuItemHomeCell.setOnClickListener { binding.menuItemHome.toggle() }

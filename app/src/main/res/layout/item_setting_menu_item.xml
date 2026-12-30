@@ -53,18 +53,30 @@
     </FrameLayout>
 
     <FrameLayout
-        android:id="@+id/menuItemDrawerCell"
-        android:layout_width="@dimen/menu_item_column"
-        android:layout_height="match_parent"
-        android:background="?attr/selectableItemBackground"
-        android:importantForAccessibility="no">
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent">
 
-        <CheckBox
-            android:id="@+id/menuItemDrawer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <FrameLayout
+            android:id="@+id/menuItemDrawerCell"
+            android:layout_width="@dimen/menu_item_column"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:importantForAccessibility="no">
+
+            <CheckBox
+                android:id="@+id/menuItemDrawer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/settings_section_drawer"
+                android:minWidth="0dp" />
+        </FrameLayout>
+
+        <View
+            android:id="@+id/menuItemNotDrawer"
+            android:layout_width="10dp"
+            android:layout_height="2dp"
             android:layout_gravity="center"
-            android:contentDescription="@string/settings_section_drawer"
-            android:minWidth="0dp" />
+            android:background="@color/settingsDivider" />
     </FrameLayout>
 </LinearLayout>

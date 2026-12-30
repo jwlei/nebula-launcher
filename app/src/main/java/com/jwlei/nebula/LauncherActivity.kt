@@ -5526,6 +5526,35 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: App info, Remove and Widgets, where a menu is set to have them.
+    private fun addAppInfoRow(
+        menu: NebulaPopupMenu, extras: Set<PopupExtraRow>, packageName: String, className: String?, userSerial: Long
+    ) {
+        if (PopupExtraRow.APP_INFO !in extras) return
+        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
+            openAppInfo(packageName, className, userSerial)
+        }
+    }
+
+    private fun addRemoveRow(menu: NebulaPopupMenu, remove: () -> Unit) {
+        if (PopupExtraRow.REMOVE !in homeExtras()) return
+        menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE, onClick = remove)
+    }
+
+    // The app's own widgets, for one that has any. before: closes the folder it is in.
+    private fun addWidgetsRow(menu: NebulaPopupMenu, item: LauncherItem, before: () -> Unit = {}) {
+        val pkg = item.packageName?.takeIf { item.itemType == ItemType.APP } ?: return
+        if (PopupExtraRow.WIDGETS !in homeExtras() ||
+            !com.jwlei.nebula.ui.WidgetPickerGroups.offersAny(this, pkg)
+        ) {
+            return
+        }
+        menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
+            before()
+            widgets.showPickerFor(pkg, item.userSerial)
+        }
+    }
+
     // Nebula: the extra rows of a home, dock or folder app's menu.
     private fun addHomeExtraRows(menu: NebulaPopupMenu, app: LaunchableApp) {
         val extras = homeExtras()
@@ -5536,6 +5565,16 @@ class LauncherActivity :
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
     // added by the drawer menu itself so it keeps its historical position.
     private fun addExtraRows(menu: NebulaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
+        val split = PopupExtraRow.SPLIT_SCREEN in PopupRows.offered(extras) &&
+            com.jwlei.nebula.ui.SplitScreen.canOpen(app, viewModel.appCatalog().ownSerial, packageName)
+        if (split) {
+            menu.addRow(getString(R.string.popup_row_split), R.drawable.ic_menu_split) { openInSplitScreen(app) }
+        }
+        if (PopupExtraRow.SHARE in extras) {
+            menu.addRow(getString(R.string.popup_row_share), R.drawable.ic_menu_share) {
+                com.jwlei.nebula.ui.ShareApp.share(this, app.packageName, app.label)
+            }
+        }
         // Opens the app's page in the store that installed it, or a
         // market:// page any store can take, so the row names no store.
         if (PopupExtraRow.PLAY_STORE in extras) {
@@ -5736,9 +5775,7 @@ class LauncherActivity :
                 removeDrawerShortcut(app)
             }
         }
-        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-            openAppInfo(app.packageName, app.className, app.userSerial)
-        }
+        addAppInfoRow(menu, extras, app.packageName, app.className, app.userSerial)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             editDrawerApp(app, source, inDock = drawer.inDock(anchor))
         }
@@ -5987,9 +6024,7 @@ class LauncherActivity :
         }
         if (source == null) addRemoveFromNewRow(menu, app)
         topRowMenu.rows(menu, app, anchor)
-        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-            openAppInfo(app.packageName, app.className, app.userSerial)
-        }
+        addAppInfoRow(menu, extras, app.packageName, app.className, app.userSerial)
         addUninstallRow(menu, extras, app)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             editDrawerApp(app, source, inDock = drawer.inDock(anchor))
@@ -6234,9 +6269,7 @@ class LauncherActivity :
                 // Select apps, Sort, Edit, Remove. The icon is changed in
                 // Edit, as an app's is.
                 if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
-                        removeItemWithUndo(item)
-                    }
+                    addRemoveRow(menu) { removeItemWithUndo(item) }
                     menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
                         showFolderChecklist(item)
                     }
@@ -6333,23 +6366,17 @@ class LauncherActivity :
             }
             ItemType.APP,
             ItemType.SHORTCUT -> {
-                // Four rows: Add to, Edit, App info, Remove. Everything
-                // configurable (swipe gestures, label, icon) lives in Edit; the
-                // per-context "extra" rows are opt-in through settings.
-                if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
-                        removeItemWithUndo(item)
-                    }
-                }
+                // Add to and Edit, which holds what is configurable (swipe
+                // gestures, label, icon); the rest as Long-press menu items has them.
+                if (!locked) addRemoveRow(menu) { removeItemWithUndo(item) }
                 if (item.itemType == ItemType.APP && !locked) addHomeFolderRows(menu, item)
+                if (!locked) addWidgetsRow(menu, item)
                 if (!locked) addResizeRow(menu, item, anchor)
                 addShortcutToDrawerRow(menu, item)
                 // A launcher action or a picked activity has no package, and
                 // the row did nothing for it.
                 item.packageName?.let { pkg ->
-                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-                        openAppInfo(pkg, item.className, item.userSerial)
-                    }
+                    addAppInfoRow(menu, homeExtras(), pkg, item.className, item.userSerial)
                 }
                 menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
                     showItemEditSheet(item, allowSwipe = !locked)
@@ -6406,7 +6433,7 @@ class LauncherActivity :
     // Resize, for an icon or folder on the desktop: the widgets' frame, from
     // one cell to the whole grid.
     private fun addResizeRow(menu: NebulaPopupMenu, item: LauncherItem, anchor: View) {
-        if (item.container != ContainerType.WORKSPACE) return
+        if (item.container != ContainerType.WORKSPACE || PopupExtraRow.RESIZE !in homeExtras()) return
         menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
             widgets.showResizeFrame(item, anchor)
         }
@@ -6845,6 +6872,19 @@ class LauncherActivity :
         if (toast) PillToast.makeText(this, getString(R.string.popup_close_asked, label), Toast.LENGTH_SHORT).show()
     }
 
+    // Nebula: a private app asks for the lock first, as when it is tapped.
+    private fun openInSplitScreen(app: LaunchableApp) {
+        val key = viewModel.hiddenKey(app)
+        if (com.jwlei.nebula.ui.AppLock.guard(this, viewModel, key) { openInSplitScreen(app) }) return
+        val name = ComponentName(app.packageName, app.className).flattenToString()
+        startActivity(
+            Intent(this, com.jwlei.nebula.ui.SplitScreenActivity::class.java)
+                .putExtra(com.jwlei.nebula.ui.SplitScreenActivity.EXTRA_FIRST, name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        viewModel.noteLaunch(app)
+    }
+
     private fun relaunchApp(app: LaunchableApp) {
         closeApp(app.packageName, app.label, toast = false)
         launchApp(app)
@@ -7132,14 +7172,11 @@ class LauncherActivity :
             addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId, opened = closeFolder)
         }
         if (!locked) {
-            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
-                removeFolderMember(folder, member, barHost, applied)
-            }
+            addRemoveRow(menu) { removeFolderMember(folder, member, barHost, applied) }
+            addWidgetsRow(menu, member, before = closeFolder)
         }
         member.packageName?.let { pkg ->
-            menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-                openAppInfo(pkg, member.className, member.userSerial)
-            }
+            addAppInfoRow(menu, homeExtras(), pkg, member.className, member.userSerial)
         }
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             // The folder closes first: as a focusable window it

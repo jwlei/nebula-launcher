@@ -7,7 +7,8 @@ import com.jwlei.nebula.appGraph
 
 // Nebula: a widget picked in a widget picker (the home screen's edit sheet,
 // the picker sheet a feed card, a stack or a favourite opens) that belongs
-// to a private app is added only after the lock, as its App info opens.
+// to a private app is added only after the lock, as the app's own Widgets
+// row opens the picker only after it (WidgetController.showPickerFor).
 // Refused, nothing is added. By the widget's own profile.
 object PrivateWidgetPick {
 

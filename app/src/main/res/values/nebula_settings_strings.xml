@@ -856,10 +856,10 @@
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
     <!-- Long-press menu: where an app's shortcuts are in it, Top or Bottom (tab_bar_top, tab_bar_bottom), which %1$s is. Move to Home is remove_from_folder. -->
-    <string name="menu_context_at">Position of app shortcuts</string>
-    <string name="menu_context_at_value">%1$s · with rows such as Move to Home</string>
+    <string name="menu_context_at">Contextual entries position</string>
+    <string name="menu_context_at_value">%1$s · app shortcuts, and rows such as Move to Home</string>
     <string name="menu_context_divider">Divider</string>
-    <string name="menu_context_divider_summary">A line between the app shortcuts and the rest of the menu</string>
+    <string name="menu_context_divider_summary">A line between the contextual entries and the rest of the menu</string>
     <!-- What shows that the long-press menu has more rows than fit, and its looks. -->
     <string name="menu_hint">Scroll hint</string>
     <string name="menu_hint_summary">Shows when the menu has more rows than there is room for</string>
@@ -885,11 +885,16 @@
     <string name="popup_shape_roomy">Rounded and roomy</string>
     <!-- How many of the rows that can be left out are ticked, not all the rows of the menu. -->
     <string name="popup_items_summary">Optional: %1$d on Home · %2$d in the drawer</string>
-    <string name="popup_items_note">An app\'s menu always has Edit and App info. The rest of its rows depend on what you press and where. Pin to favorites shows in tabs that have the favorites row, and always on the apps in that row.</string>
+    <string name="popup_items_note">A ticked item shows only where it can be used. Widgets always have App info, Remove and Resize.</string>
     <string name="popup_items_all">All menus</string>
+    <string name="popup_items_home_only">Only on the home screen</string>
     <string name="popup_items_drawer_only">Only in the app drawer</string>
     <string name="popup_items_drawer_bars">Drawer tabs and search bar</string>
     <string name="popup_row_notifications">Notifications</string>
+    <string name="popup_row_split">Open in split screen</string>
+    <string name="popup_row_share">Share app</string>
+    <!-- Open in split screen: the app is in one half, and this titles the list of apps for the other. -->
+    <string name="split_pick_other">Pick the other app</string>
     <string name="was_popup_shape">Long-press menu style</string>
     <string name="was_popup_card_bg">Group shortcuts in a card</string>
     <string name="was_popup_group_shortcuts">Visually group shortcuts</string>

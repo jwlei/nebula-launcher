@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.os.Build
 
-// The standalone add-widget sheet, for a place that asks for one widget.
+// The standalone add-widget sheet (the popup menu's per-app "Widgets" row).
 // The home edit mode hosts the same adapter in an in-activity sheet.
 object WidgetPickerSheet {
 
@@ -31,7 +31,10 @@ object WidgetPickerSheet {
         cellHeightPx: Int,
         cols: Int,
         rows: Int,
-        // Narrows the list (Replace offers search widgets only).
+        // Non-null narrows the sheet to one app (the popup-menu "Widgets"
+        // row); the empty state then means "this app has none".
+        filterPackage: String? = null,
+        // Narrows the list further (Replace offers search widgets only).
         filter: ((AppWidgetProviderInfo) -> Boolean)? = null,
         // Current prefs, for the drawer surface color the sheet wears.
         prefs: com.jwlei.nebula.data.LauncherPrefs,
@@ -83,6 +86,10 @@ object WidgetPickerSheet {
         binding.widgetPickerRecycler.adapter = adapter
         binding.widgetPickerRecycler.itemAnimator = null
 
+        // A single-app picker has nothing to browse; hide search and start
+        // expanded. The general picker is searchable and starts collapsed.
+        val singleApp = filterPackage != null
+        binding.widgetSearch.visibility = if (singleApp) View.GONE else View.VISIBLE
         binding.widgetSearch.doAfterTextChanged { adapter.filter(it?.toString().orEmpty()) }
         sayNoMatches(activity, binding, adapter)
         // Searching opens the sheet fully, above the keyboard.
@@ -94,21 +101,21 @@ object WidgetPickerSheet {
         activity.lifecycleScope.launch {
             // The launcher's own actions are not search widgets either. Its
             // row heads the list, so it shows at once while the apps load.
-            val own = if (filter != null) null
+            val own = if (singleApp || filter != null) null
             else withContext(Dispatchers.Default) { WidgetPickerGroups.launcherGroup(
                 activity, icons, WidgetPickerGroups.CellGrid(cellWidthPx, cellHeightPx, cols, rows), widgetsOnly
             ) }
             own?.let { adapter.submit(listOf(it), expandAll = false) }
             val groups = withContext(Dispatchers.Default) {
                 listOfNotNull(own) + WidgetPickerGroups.build(
-                    activity, cellWidthPx, cellHeightPx, cols, rows, filter ?: widgetsOnly, icons
+                    activity, cellWidthPx, cellHeightPx, cols, rows, filterPackage, filter ?: widgetsOnly, icons
                 )
             }
             if (groups.isEmpty()) {
                 binding.widgetPickerEmpty.visibility = View.VISIBLE
                 binding.widgetSearch.visibility = View.GONE
             }
-            adapter.submit(groups, expandAll = false)
+            adapter.submit(groups, expandAll = singleApp)
         }
 
         dialog.show()

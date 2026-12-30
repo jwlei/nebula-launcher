@@ -70,7 +70,16 @@ enum class PopupExtraRow {
     // Nebula: what waits in the app's notifications, and Lock drawer in the
     // drawer's own menus: a tab's and the search bar's (#42).
     NOTIFICATIONS,
-    DRAWER_LOCK;
+    DRAWER_LOCK,
+
+    // Nebula: rows that were always there, and two of its own: ShareApp and
+    // SplitScreen. Widgets is the app's own, in a picker.
+    APP_INFO,
+    REMOVE,
+    RESIZE,
+    WIDGETS,
+    SPLIT_SCREEN,
+    SHARE;
 
     companion object {
         fun fromName(name: String): PopupExtraRow? =
@@ -90,34 +99,53 @@ object PopupRows {
     // there until it is (homeDefaults). In the menu's own order, where
     // Uninstall ends the actions (MenuPlace) and the shortcuts come last.
     val homeChoices = listOf(
+        PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE, PopupExtraRow.SPLIT_SCREEN, PopupExtraRow.SHARE,
         PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
-        PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.NOTIFICATIONS
+        PopupExtraRow.APP_INFO, PopupExtraRow.REMOVE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS,
+        PopupExtraRow.NOTIFICATIONS
     )
+
+    // Nebula: what only an icon on the home screen, in the dock or in a folder
+    // of theirs has.
+    val homeOnly = listOf(PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE, PopupExtraRow.REMOVE)
+
     // Pin to favorites is by the shortcuts (MenuPlace.CONTEXT); Drawer groups is
     // in Add to, the first row under it.
     val drawerChoices = listOf(
         PopupExtraRow.FAVORITES_ROW, PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK,
         PopupExtraRow.DRAWER_LOCK
-    ) + homeChoices
+    ) + (homeChoices - homeOnly.toSet())
 
     // Nebula: the rows that work on this Android. From 14 on it ends no other
     // app's processes, so Close app would do nothing and Relaunch be a plain
     // tap: neither is shown, though a list that names them keeps them (a backup
-    // may go to an older phone). App info leads to Force stop there.
+    // may go to an older phone). App info leads to Force stop there. Split
+    // screen is the other way round: older ones don't open it for a launcher.
     fun offered(rows: Collection<PopupExtraRow>, sdk: Int = Build.VERSION.SDK_INT): List<PopupExtraRow> =
-        if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rows.filterNot { it in endOtherApps } else rows.toList()
+        rows.filter {
+            when (it) {
+                in endOtherApps -> sdk < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                PopupExtraRow.SPLIT_SCREEN -> SplitScreen.offered(sdk)
+                else -> true
+            }
+        }
 
     private val endOtherApps = setOf(PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH)
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
     // the workspace menu had no extras but the app's shortcuts and notifications.
-    val homeDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.SHORTCUTS, PopupExtraRow.NOTIFICATIONS)
+    // Nebula: with App info, Remove and Resize, which were always there.
+    val homeDefaults: Set<PopupExtraRow> = setOf(
+        PopupExtraRow.SHORTCUTS, PopupExtraRow.NOTIFICATIONS, PopupExtraRow.APP_INFO, PopupExtraRow.REMOVE,
+        PopupExtraRow.RESIZE
+    )
     // Uninstall was an unconditional row before it became configurable, so it
     // has to be in the defaults for the menu to look unchanged.
     val drawerDefaults: Set<PopupExtraRow> =
         setOf(
             PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK,
-            PopupExtraRow.FAVORITES_ROW, PopupExtraRow.NOTIFICATIONS, PopupExtraRow.DRAWER_LOCK
+            PopupExtraRow.FAVORITES_ROW, PopupExtraRow.NOTIFICATIONS, PopupExtraRow.DRAWER_LOCK,
+            PopupExtraRow.APP_INFO
         )
 
     fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> {

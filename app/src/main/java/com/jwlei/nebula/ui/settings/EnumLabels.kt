@@ -178,6 +178,12 @@ object EnumLabels {
         PopupExtraRow.FAVORITES_ROW -> R.string.top_row_pin
         PopupExtraRow.NOTIFICATIONS -> R.string.popup_row_notifications
         PopupExtraRow.DRAWER_LOCK -> R.string.lock_drawer_order
+        PopupExtraRow.APP_INFO -> R.string.app_info
+        PopupExtraRow.REMOVE -> R.string.remove
+        PopupExtraRow.RESIZE -> R.string.widget_resize
+        PopupExtraRow.WIDGETS -> R.string.widgets_row
+        PopupExtraRow.SPLIT_SCREEN -> R.string.popup_row_split
+        PopupExtraRow.SHARE -> R.string.popup_row_share
     }
 
     @StringRes

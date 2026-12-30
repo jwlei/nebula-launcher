@@ -160,7 +160,7 @@ class StoredEnumNamesTest {
         HomeOrientation.entries to "DEFAULT AUTO_ROTATE PORTRAIT LANDSCAPE",
         PopupExtraRow.entries to
             "HIDE UNINSTALL PLAY_STORE CLOSE_APP RELAUNCH SAVE_APK DRAWER_GROUPS SHORTCUTS LOCK FAVORITES_ROW " +
-                "NOTIFICATIONS DRAWER_LOCK",
+                "NOTIFICATIONS DRAWER_LOCK APP_INFO REMOVE RESIZE WIDGETS SPLIT_SCREEN SHARE",
         SearchChip.entries to "PLAY_STORE MAPS YOUTUBE WIKIPEDIA SPOTIFY GOOGLE",
         DrawerGroupType.entries to "TAB FOLDER",
         SearchAppTab.entries to "FREQUENT RECENT NEW_UPDATED",

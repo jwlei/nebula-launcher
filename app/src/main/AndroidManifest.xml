@@ -433,6 +433,16 @@
             android:taskAffinity="${applicationId}.calendarwidget"
             android:theme="@style/Theme.Nebula.Transparent" />
 
+        <!-- Nebula: Open in split screen: the half that lists the apps, until one
+             is picked for it (see the class). A task of its own, as the home
+             screen's can't be in a half. -->
+        <activity
+            android:name="com.jwlei.nebula.ui.SplitScreenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:taskAffinity="${applicationId}.split" />
+
         <!-- Nebula: where the taps of Nebula's own widgets that open another
              app land, to open it from there behind its lock (see the class).
              Seen through, so the lock's prompt has a screen to stand on; it
