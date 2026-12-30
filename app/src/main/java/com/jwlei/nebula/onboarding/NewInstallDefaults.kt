@@ -1,7 +1,7 @@
 package com.jwlei.nebula.onboarding
 
-import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.gesture.GestureAction
@@ -31,7 +31,6 @@ internal object NewInstallDefaults {
 
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
         val indexed = IndexButtonPlace.with(DrawerSearchRow.withIndex(prefs, on = true), IndexButtonPlace.BAR_END)
-        val captures = DrawerExtras.with(prefs) { copy(captureMethod = CaptureMethod.SCREEN) }
         return listOf(
             PrefWrite(Pref.homeButtonAction, homeAction),
             PrefWrite(Pref.homeButtonOnMainPage, true),
@@ -39,7 +38,7 @@ internal object NewInstallDefaults {
             PrefWrite(Pref.searchBarConfig, indexed.search.searchBarConfig),
             PrefWrite(Pref.drawerSearchShow, indexed.drawer.drawerSearchShow),
             PrefWrite(Pref.folderScroll, FolderScroll.VERTICAL),
-            PrefWrite(Pref.drawerExtras, captures.drawer.drawerExtras)
+            PartWrite.extras(prefs) { copy(captureMethod = CaptureMethod.SCREEN) }
         )
     }
 }

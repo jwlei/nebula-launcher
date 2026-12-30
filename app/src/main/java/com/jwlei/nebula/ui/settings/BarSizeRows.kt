@@ -14,6 +14,7 @@ import com.jwlei.nebula.ui.DrawerDockHeight
 import com.jwlei.nebula.ui.DrawerDockWidth
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.SearchBarPlacement
+import com.jwlei.nebula.ui.editSearchBars
 import com.jwlei.nebula.ui.place
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
@@ -50,7 +51,10 @@ internal class BarSizeRows(private val context: Context, private val viewModel: 
             unset = DrawerBarRoom.SIDE_DP,
             with = { p, side -> SearchBarPrefs.withDrawerBar(p) { DrawerBarRoom.withSide(it, side) } }
         ),
-        write = { viewModel.set(Pref.searchBarConfig, it.search.searchBarConfig) }
+        write = { next ->
+            val side = SearchBarPrefs.drawerBar(next).sideMargin
+            viewModel.editSearchBars { copy(drawer = drawer.copy(sideMargin = side)) }
+        }
     ).searchableBy(R.string.surface_margin_side)
 
     val dockWidth: SettingItem = width(

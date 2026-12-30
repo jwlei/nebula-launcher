@@ -482,6 +482,7 @@ Spacing.pillRadius Int? = null
 Spacing.bgMarginSide Int? = null
 Spacing.bgPaddingTop Int? = null
 Spacing.bgPaddingBottom Int? = null
+Spacing.bgFloats Boolean? = null
 Spacing.marginTop Int? = null
 Spacing.paddingTop Int? = null
 Spacing.paddingSide Int? = null
