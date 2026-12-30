@@ -852,6 +852,9 @@
     <string name="dock_behind_dim_full">Oscuramento dietro il dock espanso</string>
     <string name="dock_behind_blur_full">Sfocatura dietro il dock espanso</string>
     <string name="dock_behind_blur_unsupported">Richiede Android 12 o versioni successive</string>
+    <string name="search_behind">Dietro la finestra di ricerca</string>
+    <string name="search_behind_dim_full">Oscuramento dietro la finestra di ricerca</string>
+    <string name="search_behind_blur_full">Sfocatura dietro la finestra di ricerca</string>
     <string name="dock_remember_page">Ricorda la pagina del dock</string>
     <string name="dock_remember_page_summary">Se è disattivata, il dock torna alla sua pagina principale quando lasci la schermata Home</string>
     <string name="dock_overlay_room">La schermata Home usa tutta l’altezza, quindi le icone più in basso possono finire dietro il dock</string>

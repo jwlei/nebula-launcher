@@ -107,6 +107,9 @@ class SearchController(
     private var appliedStyle: List<Any?>? = null
     private var suppressQueryEvents = false
 
+    // Nebula: what is done to the home screen behind the floating window.
+    var behind: SearchBackdrop? = null
+
     // What the drawer draws over an app's icon (badge, padlock, paused),
     // handed to the results on each styling; null, the paused grey alone.
     var decorateIcon: IconDecoration? = null
@@ -333,9 +336,6 @@ class SearchController(
         ui.searchResults.scrollToPosition(0)
         ui.searchPinned.scrollToPosition(0)
         ui.root.visibility = View.VISIBLE
-        val backdrop = binding.searchBackdrop
-        backdrop.animate().cancel()
-        backdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
         val bar = from?.takeIf(::growsFrom)
         val ms = motionMs(if (bar != null) SearchBarGrowth.OPEN_MS else OPEN_MS)
         // The keyboard's ride owns it from here (SearchWindowRide).
@@ -346,12 +346,7 @@ class SearchController(
             barGrow?.stop()
             motion().open(ui.root, ms)
         }
-        if (ms > 0L) {
-            backdrop.alpha = 0f
-            backdrop.animate().alpha(1f).setDuration(ms).setInterpolator(Motion.OUT).start()
-        } else {
-            backdrop.alpha = 1f
-        }
+        if (windowMode()) behind?.show(viewModel.state.value.prefs, ms) else behind?.hide(0L)
         ui.searchInput.requestFocus()
         // Nebula: asked until the keyboard takes it (KeyboardAsk).
         keyboardAsk?.cancel()
@@ -378,20 +373,12 @@ class SearchController(
         ui.searchGhost.text = null
         ui.searchInput.clearFocus()
         imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
-        val backdrop = binding.searchBackdrop
-        backdrop.animate().cancel()
         val gone: () -> Unit = { if (!isOpen) ui.root.visibility = View.GONE }
         val growMs = motionMs(SearchBarGrowth.CLOSE_MS)
         val intoBar = barGrow?.close(growsUp(), growMs, gone) == true
         val ms = if (intoBar) growMs else motionMs(CLOSE_MS)
         if (!intoBar) motion().close(ui.root, ms, gone)
-        if (ms > 0L && backdrop.isVisible) {
-            backdrop.animate().alpha(0f).setDuration(ms).setInterpolator(Motion.OUT)
-                .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
-                .start()
-        } else {
-            backdrop.visibility = View.GONE
-        }
+        behind?.hide(ms)
     }
 
     // 0 with animations off: it is there, or gone, at once.
@@ -894,7 +881,7 @@ class SearchController(
         // Nebula: what stays put leaves the list under it a few rows of the
         // screen, over the keyboard too: past that it scrolls in its place.
         val screen = (view.parent as? View)?.height?.takeIf { it > 0 } ?: view.resources.displayMetrics.heightPixels
-        val taken = bars.top + buttons + covered + ((WINDOW_PILL_DP + PINNED_LEAVES_DP) * density).toInt()
+        val taken = bars.top + buttons + covered + ((pillDp() + PINNED_LEAVES_DP) * density).toInt()
         ui.searchPinned.maxHeight = (screen - taken).coerceAtLeast(0)
     }
 
@@ -922,7 +909,7 @@ class SearchController(
         }
         if (up) standOn(view, reserve)
         val head = if (up) maxOf(panelTop, bars.top + gap) else SearchWindowFit.placeTop(view, panelTop, bars.top)
-        val pill = (WINDOW_PILL_DP * density).toInt()
+        val pill = (pillDp() * density).toInt()
         val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
             ?: view.resources.displayMetrics.heightPixels
         val cap = (screen - head - pill - reserve).coerceAtLeast(0)
@@ -933,6 +920,10 @@ class SearchController(
         if (laterCap == null) ui.searchResults.maxHeight = cap
         fitWindowFoot(ui)
     }
+
+    // Nebula: the room the field takes, at the home bar's height.
+    private fun pillDp(): Float =
+        SearchFieldLook.heightDp(binding.root.context, viewModel.state.value.prefs) + PILL_GAPS_DP
 
     private fun standOn(view: View, foot: Int) {
         windowFootPx = foot
@@ -987,13 +978,13 @@ class SearchController(
         const val OPEN_MS = 160L
         const val CLOSE_MS = 140L
 
-        // WINDOW mode's floating card: the room the pill takes, and the gap
-        // it keeps above the keyboard.
-        const val WINDOW_PILL_DP = 68f
+        // The gaps over and under the field together (space_sm, space_xs).
+        const val PILL_GAPS_DP = 12f
 
         // The least of the full-screen window the list of every app keeps
         // under what stays put over it: two rows of apps, about.
         const val PINNED_LEAVES_DP = 200f
+        // WINDOW mode's floating card: the gap it keeps above the keyboard.
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
         const val RESULTS_FOOT_DP = 24f

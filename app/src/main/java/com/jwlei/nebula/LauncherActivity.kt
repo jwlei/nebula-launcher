@@ -963,12 +963,15 @@ class LauncherActivity :
         com.jwlei.nebula.ui.DockFoldMotion(
             binding.dockBar, binding.dockSwipeIndicator, binding.dockDim,
             com.jwlei.nebula.ui.DockFoldMotion.Behind(
-                listOf(
-                    binding.workspacePager, binding.pageIndicator, binding.desktopSearchBar, binding.desktopSearchWidget
-                ),
-                windowBlur.source()
+                viewsOverDock, homeBlur.source(viewsOverDock), windowBlur.source()
             )
         )
+    }
+    // Nebula: the home screen's views, blurred behind the expanded dock and
+    // behind the search window, there with the dock and an open drawer.
+    private val homeBlur = com.jwlei.nebula.ui.SharedBlur.ofViews()
+    private val viewsOverDock by lazy {
+        listOf(binding.workspacePager, binding.pageIndicator, binding.desktopSearchBar, binding.desktopSearchWidget)
     }
     private val dockFoldLaunch = com.jwlei.nebula.ui.DockFoldLaunch(dockFold)
     private val dockMenu by lazy {
@@ -3023,6 +3026,11 @@ class LauncherActivity :
         // Its apps are drawer icons: badged and padlocked as there.
         search.decorateIcon = { icon, app -> itemIcons.withBadge(icon, app.packageName, app.className, app.userSerial) }
         search.appActions = { drawerAppActions(it) }
+        search.behind = com.jwlei.nebula.ui.SearchBackdrop(
+            binding.searchBackdrop,
+            homeBlur.source(viewsOverDock + listOf(binding.dockBar, binding.dockSwipeIndicator, binding.drawerSheet)),
+            windowBlur.source()
+        )
         search.onContactLongPress = ::longPressContact
         // The drawer search is the search window: the drawer's field feeds
         // the same results (top hit, bold tiles, "Search with") and completes

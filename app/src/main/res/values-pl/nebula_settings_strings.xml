@@ -861,6 +861,9 @@
     <string name="dock_behind_dim_full">Przyciemnienie za rozwiniętym dockiem</string>
     <string name="dock_behind_blur_full">Rozmycie za rozwiniętym dockiem</string>
     <string name="dock_behind_blur_unsupported">Wymaga Androida 12 lub nowszego</string>
+    <string name="search_behind">Za oknem wyszukiwania</string>
+    <string name="search_behind_dim_full">Przyciemnienie za oknem wyszukiwania</string>
+    <string name="search_behind_blur_full">Rozmycie za oknem wyszukiwania</string>
     <string name="dock_remember_page">Zapamiętaj stronę docku</string>
     <string name="dock_remember_page_summary">Po wyłączeniu dock wraca do swojej strony głównej, gdy opuszczasz ekran główny</string>
     <string name="dock_overlay_room">Ekran główny zajmuje całą wysokość, więc najniższe ikony mogą znaleźć się za dockiem</string>

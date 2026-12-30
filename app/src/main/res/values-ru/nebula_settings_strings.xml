@@ -861,6 +861,9 @@
     <string name="dock_behind_dim_full">Затемнение за развёрнутой док-панелью</string>
     <string name="dock_behind_blur_full">Размытие за развёрнутой док-панелью</string>
     <string name="dock_behind_blur_unsupported">Нужен Android 12 или новее</string>
+    <string name="search_behind">Фон за окном поиска</string>
+    <string name="search_behind_dim_full">Затемнение за окном поиска</string>
+    <string name="search_behind_blur_full">Размытие за окном поиска</string>
     <string name="dock_remember_page">Запоминать страницу док-панели</string>
     <string name="dock_remember_page_summary">Если отключить, док-панель вернётся к главной странице, когда вы уйдёте с главного экрана</string>
     <string name="dock_overlay_room">Главный экран занимает всю высоту, поэтому нижние иконки могут оказаться за док-панелью</string>

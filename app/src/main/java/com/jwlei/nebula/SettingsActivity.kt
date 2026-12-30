@@ -97,7 +97,6 @@ import com.jwlei.nebula.ui.settings.SettingsSearchIndex
 import com.jwlei.nebula.ui.settings.SettingsSection
 import com.jwlei.nebula.ui.settings.SettingsTabSwipe
 import com.jwlei.nebula.ui.settings.StylePickerSheet
-import com.jwlei.nebula.ui.settings.SurfaceOpacity
 import com.jwlei.nebula.ui.settings.UpdateCheck
 import com.jwlei.nebula.ui.settings.noticeRow
 import com.jwlei.nebula.ui.textSizeOf
@@ -1654,13 +1653,10 @@ class SettingsActivity : AppCompatActivity() {
     // Blur where the preview shows the drawer's surface on the wallpaper:
     // the drawer itself, and the search window that wears it.
     private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
-        val surface = com.jwlei.nebula.ui.settings.PreviewFrame.drawerSurface(kind)
-        previewBlur.setStrength(
-            com.jwlei.nebula.ui.backdrop.BackdropStrength.of(prefs, surface),
-            opaque = SurfaceOpacity.isOpaque(prefs, surface)
-        )
-        // Nebula: not under the floating search window (PreviewBehind).
-        previewNeedsBlur = com.jwlei.nebula.ui.settings.PreviewBehind.blurs(kind, prefs)
+        val behind = com.jwlei.nebula.ui.settings.PreviewBehind
+        val strength = behind.strength(kind, prefs)
+        previewBlur.setStrength(strength, opaque = behind.hidden(kind, prefs))
+        previewNeedsBlur = strength > 0
         updatePreviewBlur()
     }
 

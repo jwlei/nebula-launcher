@@ -148,10 +148,12 @@ class TitleValueRowTest {
     )
     private val bars = listOf(
         R.string.dock_rows, R.string.dock_expanded_rows, R.string.dock_behind_dim, R.string.dock_behind_blur,
-        R.string.dock_behind_dim_full, R.string.dock_behind_blur_full
+        R.string.dock_behind_dim_full, R.string.dock_behind_blur_full,
+        R.string.search_behind_dim_full, R.string.search_behind_blur_full
     )
     private val choices = listOf(
         R.string.dock_behind to R.string.folder_behind_darken_blur,
+        R.string.search_behind to R.string.folder_behind_darken_blur,
         R.string.drop_overlap to R.string.drop_overlap_none,
         R.string.drop_overlap to R.string.drop_overlap_widgets,
         R.string.drop_overlap to R.string.drop_overlap_anything

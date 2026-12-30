@@ -842,6 +842,9 @@
     <string name="dock_behind_dim_full">Donkerder achter het uitgeklapte dock</string>
     <string name="dock_behind_blur_full">Vervaging achter het uitgeklapte dock</string>
     <string name="dock_behind_blur_unsupported">Vereist Android 12 of nieuwer</string>
+    <string name="search_behind">Achter het zoekvenster</string>
+    <string name="search_behind_dim_full">Donkerder achter het zoekvenster</string>
+    <string name="search_behind_blur_full">Vervaging achter het zoekvenster</string>
     <string name="dock_remember_page">Dockpagina onthouden</string>
     <string name="dock_remember_page_summary">Als dit uitstaat, gaat het dock terug naar de hoofdpagina als je het startscherm verlaat</string>
     <string name="dock_overlay_room">Het startscherm gebruikt de volle hoogte, dus de onderste iconen kunnen achter het dock terechtkomen</string>

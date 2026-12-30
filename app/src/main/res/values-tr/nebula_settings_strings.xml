@@ -843,6 +843,9 @@
     <string name="dock_behind_dim_full">Genişleyen dock\'un arkasını karartma</string>
     <string name="dock_behind_blur_full">Genişleyen dock\'un arkasında bulanıklık</string>
     <string name="dock_behind_blur_unsupported">Android 12 veya üstü gerekir</string>
+    <string name="search_behind">Arama penceresinin arkası</string>
+    <string name="search_behind_dim_full">Arama penceresinin arkasını karartma</string>
+    <string name="search_behind_blur_full">Arama penceresinin arkasında bulanıklık</string>
     <string name="dock_remember_page">Dock sayfasını hatırla</string>
     <string name="dock_remember_page_summary">Kapalıyken ana ekrandan çıktığınızda dock kendi ana sayfasına döner</string>
     <string name="dock_overlay_room">Ana ekran tüm yüksekliği kullanır, bu yüzden en alttaki simgeler dock\'un arkasında kalabilir</string>

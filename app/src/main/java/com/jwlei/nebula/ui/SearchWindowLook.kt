@@ -85,6 +85,7 @@ object SearchWindowLook {
             SurfaceShapes.fill(root, plate.surface, SurfaceId.DRAWER)
             root.clipToOutline = false
         }
+        SearchFieldLook.size(ui, prefs)
         ui.searchPill.background = SearchFieldLook.background(root, prefs, bar)
         ui.searchPill.elevation = SearchFieldLook.elevation(root, prefs, bar)
         if (windowMode) SearchFieldLook.clearShadow(ui)

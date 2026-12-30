@@ -843,6 +843,9 @@
     <string name="dock_behind_dim_full">Σκίαση πίσω από το ανεπτυγμένο Dock</string>
     <string name="dock_behind_blur_full">Θόλωμα πίσω από το ανεπτυγμένο Dock</string>
     <string name="dock_behind_blur_unsupported">Απαιτείται Android 12 ή νεότερη έκδοση</string>
+    <string name="search_behind">Πίσω από το παράθυρο αναζήτησης</string>
+    <string name="search_behind_dim_full">Σκίαση πίσω από το παράθυρο αναζήτησης</string>
+    <string name="search_behind_blur_full">Θόλωμα πίσω από το παράθυρο αναζήτησης</string>
     <string name="dock_remember_page">Απομνημόνευση σελίδας Dock</string>
     <string name="dock_remember_page_summary">Όταν είναι ανενεργό, το Dock επιστρέφει στην κύρια σελίδα του όταν φεύγετε από την αρχική οθόνη</string>
     <string name="dock_overlay_room">Η αρχική οθόνη χρησιμοποιεί όλο το ύψος, οπότε τα χαμηλότερα εικονίδιά της μπορεί να βρεθούν πίσω από το Dock</string>

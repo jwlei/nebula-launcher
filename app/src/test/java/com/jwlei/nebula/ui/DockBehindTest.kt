@@ -51,15 +51,15 @@ class DockBehindTest {
     @Test
     fun `an amount out of range is held to it`() {
         val wild = fresh.withDock { copy(dockBehindDim = 250, dockBehindBlur = -4) }
-        assertEquals(DockBehind.MAX, DockBehind.dim(wild))
+        assertEquals(HomeBehind.MAX, DockBehind.dim(wild))
         assertEquals(0, DockBehind.blur(wild))
     }
 
     @Test
     fun `the window's blur is all of it at the whole amount`() {
-        assertEquals(0, DockBehind.windowStrength(0))
-        assertEquals(Pref.BG_BLUR_MAX / 2, DockBehind.windowStrength(50))
-        assertEquals(Pref.BG_BLUR_MAX, DockBehind.windowStrength(DockBehind.MAX))
+        assertEquals(0, HomeBehind.windowStrength(0))
+        assertEquals(Pref.BG_BLUR_MAX / 2, HomeBehind.windowStrength(50))
+        assertEquals(Pref.BG_BLUR_MAX, HomeBehind.windowStrength(HomeBehind.MAX))
     }
 
     @Test

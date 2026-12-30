@@ -662,7 +662,6 @@
         android:id="@+id/searchBackdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/searchBackdrop"
         android:clickable="true"
         android:elevation="16dp"
         android:importantForAccessibility="no"

@@ -12,7 +12,6 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.RoundOutline
 import com.jwlei.nebula.ui.backdrop.BackdropDrawable
-import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.settings.preview.SettingsPreviewView
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -82,8 +81,8 @@ internal class PreviewFrame(
     }
 
     private fun blur(prefs: LauncherPrefs) {
-        behind?.strength = if (PreviewBehind.blurs(kind, prefs)) BackdropStrength.of(prefs, drawerSurface(kind)) else 0
-        scrim.color = PreviewBehind.scrim(view.context, kind, prefs)
+        behind?.strength = PreviewBehind.strength(kind, prefs)
+        scrim.color = PreviewBehind.scrim(kind, prefs)
     }
 
     private fun wallpaper(frame: View) = BackdropDrawable(SurfaceId.DRAWER, clearToo = true, unblurred = true).apply {

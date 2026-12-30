@@ -834,6 +834,9 @@
     <string name="dock_behind_dim_full">展開したドックの背後を暗くする</string>
     <string name="dock_behind_blur_full">展開したドックの背後をぼかす</string>
     <string name="dock_behind_blur_unsupported">Android 12以降が必要です</string>
+    <string name="search_behind">検索ウィンドウの背後</string>
+    <string name="search_behind_dim_full">検索ウィンドウの背後を暗くする</string>
+    <string name="search_behind_blur_full">検索ウィンドウの背後をぼかす</string>
     <string name="dock_remember_page">ドックのページを記憶</string>
     <string name="dock_remember_page_summary">オフにすると、ホーム画面を離れたときにドックがメインページに戻ります</string>
     <string name="dock_overlay_room">ホーム画面が高さ全体を使うため、一番下のアイコンがドックの後ろに隠れることがあります</string>

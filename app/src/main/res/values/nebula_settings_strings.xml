@@ -1093,6 +1093,11 @@
     <string name="dock_behind_blur_full">Blur behind the expanded dock</string>
     <string name="dock_behind_blur_unsupported">Needs Android 12 or newer</string>
     <string name="dock_behind_keywords" translatable="false">dim, scrim, shade, darken background, background blur, backdrop</string>
+    <!-- On the Search page, after Search window style: what is done to the home screen behind the floating search window,
+         as Behind the expanded dock is; its bars are dock_behind_dim and dock_behind_blur. -->
+    <string name="search_behind">Behind the search window</string>
+    <string name="search_behind_dim_full">Darken behind the search window</string>
+    <string name="search_behind_blur_full">Blur behind the search window</string>
     <string name="dock_remember_page">Remember dock page</string>
     <string name="dock_remember_page_summary">When off, the dock goes back to its main page when you leave the home screen</string>
     <!-- Under Display as overlay. -->

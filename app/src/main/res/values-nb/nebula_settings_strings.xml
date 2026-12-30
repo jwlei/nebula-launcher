@@ -853,6 +853,9 @@
     <string name="dock_behind_dim_full">Mørkere bak den utvidede dokken</string>
     <string name="dock_behind_blur_full">Uskarpt bak den utvidede dokken</string>
     <string name="dock_behind_blur_unsupported">Trenger Android 12 eller nyere</string>
+    <string name="search_behind">Bak søkevinduet</string>
+    <string name="search_behind_dim_full">Mørkere bak søkevinduet</string>
+    <string name="search_behind_blur_full">Uskarpt bak søkevinduet</string>
     <string name="dock_remember_page">Husk siden i dokken</string>
     <string name="dock_remember_page_summary">Når dette er av, går dokken tilbake til hovedsiden når du forlater startskjermen</string>
     <string name="dock_overlay_room">Startskjermen bruker hele høyden, så de nederste ikonene kan havne bak dokken</string>

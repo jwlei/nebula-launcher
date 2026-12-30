@@ -517,6 +517,10 @@ data class SearchPrefs(
     // The "Search" text in the search window's empty field (#324), as the
     // drawer field's own switch. On by default.
     val searchWindowHint: Boolean = true,
+    // Nebula: how dark and how blurred the home screen is behind the floating
+    // search window, in percent (SearchBehind).
+    val searchBehindDim: Int = 40,
+    val searchBehindBlur: Int = 50,
     // Replace (the search-bar menu): an app widget standing in for the
     // built-in desktop bar. 0 = the built-in bar. The id dies with the host,
     // so a restore keeps the provider and re-binds.

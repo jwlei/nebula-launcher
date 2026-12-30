@@ -1341,7 +1341,8 @@ object SettingsCatalogue {
                             SearchWindowMode.WINDOW_LOW -> R.string.search_window_low
                         }
                     }
-                ) { viewModel.set(Pref.searchWindowMode, it) },
+                ) { viewModel.set(Pref.searchWindowMode, it) }
+            ) + SearchBehindRows.rows(context, viewModel, rows) + listOf(
                 SearchFindsRows.topCard(viewModel),
                 SettingItem.Toggle(
                     R.string.search_apps_one_row,

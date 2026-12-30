@@ -834,6 +834,9 @@
     <string name="dock_behind_dim_full">调暗展开的 Dock 栏后方</string>
     <string name="dock_behind_blur_full">模糊展开的 Dock 栏后方</string>
     <string name="dock_behind_blur_unsupported">需要 Android 12 或更高版本</string>
+    <string name="search_behind">搜索窗口后方</string>
+    <string name="search_behind_dim_full">调暗搜索窗口后方</string>
+    <string name="search_behind_blur_full">模糊搜索窗口后方</string>
     <string name="dock_remember_page">记住 Dock 栏页面</string>
     <string name="dock_remember_page_summary">关闭后，离开主屏幕时 Dock 栏会回到主页面</string>
     <string name="dock_overlay_room">主屏幕使用全部高度，因此最下方的图标可能会被 Dock 栏遮住</string>

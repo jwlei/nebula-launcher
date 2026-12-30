@@ -852,6 +852,9 @@
     <string name="dock_behind_dim_full">Escurecer atrás do dock expandido</string>
     <string name="dock_behind_blur_full">Desfocar atrás do dock expandido</string>
     <string name="dock_behind_blur_unsupported">Requer o Android 12 ou mais recente</string>
+    <string name="search_behind">Atrás da janela de pesquisa</string>
+    <string name="search_behind_dim_full">Escurecer atrás da janela de pesquisa</string>
+    <string name="search_behind_blur_full">Desfocar atrás da janela de pesquisa</string>
     <string name="dock_remember_page">Lembrar página do dock</string>
     <string name="dock_remember_page_summary">Quando desativado, o dock volta à página principal quando você sai da tela inicial</string>
     <string name="dock_overlay_room">A tela inicial usa a altura toda, então os ícones mais baixos podem ficar atrás do dock</string>

@@ -201,6 +201,13 @@ internal object SearchModel {
 
     private val dockOff: (LauncherPrefs) -> Boolean = { !it.dock.dockEnabled }
 
+    // Every row under Search window style's floating ones waits on it.
+    private fun behindSearch(title: Int, name: Int): SettingItem = row(title)
+        .searchableBy(R.string.dock_behind_keywords)
+        .waitsOn(R.string.search_window_mode) { false }
+        .nested(partOf = R.string.search_behind)
+        .apply { fullName = name }
+
     private fun behindDock(title: Int, name: Int): SettingItem = row(title)
         .searchableBy(R.string.dock_behind_keywords)
         .nested(2, partOf = R.string.dock_behind)
@@ -357,6 +364,10 @@ internal object SearchModel {
         link(R.string.hidden_private_apps),
         label(R.string.group_search_window),
         row(R.string.search_window_mode),
+        row(R.string.search_behind).searchableBy(R.string.dock_behind_keywords)
+            .waitsOn(R.string.search_window_mode) { false },
+        behindSearch(R.string.dock_behind_dim, R.string.search_behind_dim_full),
+        behindSearch(R.string.dock_behind_blur, R.string.search_behind_blur_full),
         toggle(R.string.search_apps_one_row, R.string.search_apps_one_row_note),
         toggle(R.string.search_window_hint),
         toggle(R.string.search_suggested_apps, R.string.search_suggested_apps_note),

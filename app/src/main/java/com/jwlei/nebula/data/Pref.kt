@@ -229,8 +229,8 @@ object Pref {
     val dockCloseOnLaunch = bool("dock_close_on_launch")
     // Nebula: what is done to the home screen behind the expanded dock
     // (ui/DockBehind), in percent.
-    val dockBehindDim = int("dock_behind_dim", 0..com.jwlei.nebula.ui.DockBehind.MAX)
-    val dockBehindBlur = int("dock_behind_blur", 0..com.jwlei.nebula.ui.DockBehind.MAX)
+    val dockBehindDim = int("dock_behind_dim", 0..com.jwlei.nebula.ui.HomeBehind.MAX)
+    val dockBehindBlur = int("dock_behind_blur", 0..com.jwlei.nebula.ui.HomeBehind.MAX)
     val dockBgStyle = choice("dock_bg_style", DockBgStyle.entries)
     val dockBgOpacity = float("dock_bg_opacity", 0f..1f)
     val dockBgRadius = int("dock_bg_radius", 0..DOCK_BG_RADIUS_MAX)
@@ -421,6 +421,8 @@ object Pref {
     val searchRecentApps = bool("search_recent_apps")
     val searchPrivateKeyboard = bool("search_private_keyboard")
     val searchWindowHint = bool("search_window_hint")
+    val searchBehindDim = int("search_behind_dim", 0..com.jwlei.nebula.ui.HomeBehind.MAX)
+    val searchBehindBlur = int("search_behind_blur", 0..com.jwlei.nebula.ui.HomeBehind.MAX)
     val searchBarWidgetId = int("search_bar_widget_id")
     val searchBarWidgetProvider = text("search_bar_widget_provider")
     val searchChips = text("search_chips")

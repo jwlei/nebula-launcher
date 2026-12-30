@@ -390,7 +390,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // sheet's frame draws its own (PreviewFrame).
     private fun standOnDrawerSide(kind: PreviewKind, prefs: LauncherPrefs) {
         if (pane == null) return
-        val scrim = com.jwlei.nebula.ui.settings.PreviewBehind.scrim(context, kind, prefs)
+        val scrim = com.jwlei.nebula.ui.settings.PreviewBehind.scrim(kind, prefs)
         // None at all (Wallpaper dim at 0) takes the last one off.
         wallpaper = scrim.takeIf { it != android.graphics.Color.TRANSPARENT }?.toDrawable()
     }
@@ -518,8 +518,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DOCK -> tickDock(prefs)
             PreviewKind.FOLDER -> tickFolder(prefs)
             PreviewKind.DRAWER -> tickDrawer(prefs)
-            // Nebula: built whole by bind (SearchPreview); no slider on its page.
-            PreviewKind.SEARCH -> Unit
+            // Nebula: built whole by bind (SearchPreview); its page's sliders
+            // are what is behind it.
+            PreviewKind.SEARCH -> tickDim(prefs)
             PreviewKind.SEARCH_BAR -> if (barStage == BarStage.DOCK) tickDock(prefs) else tickSearchBar(prefs)
             PreviewKind.INDEX -> {
                 tickSheet(prefs, SurfaceId.INDEX)
@@ -1302,7 +1303,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                     android.graphics.Color.TRANSPARENT
                 }
             )
-            strength = if (behind && com.jwlei.nebula.ui.DockBehind.canBlur) {
+            strength = if (behind && com.jwlei.nebula.ui.HomeBehind.canBlur) {
                 FolderBackdrop.strength(com.jwlei.nebula.ui.DockBehind.blur(prefs))
             } else {
                 0

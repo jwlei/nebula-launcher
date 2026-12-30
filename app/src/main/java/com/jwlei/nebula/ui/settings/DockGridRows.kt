@@ -11,7 +11,6 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.DockBehind
-import com.jwlei.nebula.ui.FolderBehindParts
 import com.jwlei.nebula.ui.LauncherViewModel
 
 // Nebula: how many icons the dock holds, first in its page's Layout. Fewer
@@ -124,62 +123,11 @@ internal object DockGridRows {
         )
     }
 
-    // Behind the expanded dock (ui/DockBehind), as Folders' Behind folders is
-    // made (FolderBehindRows) and with its choice's names: the choice, and
-    // the two bars it goes by, always there under it: one at 0 is what turns
-    // its part off, and it must not go from under the finger.
-    private fun behind(
-        context: Context,
-        viewModel: LauncherViewModel,
-        rows: SettingsCatalogue.Rows
-    ): List<SettingItem> {
-        fun store(change: (LauncherPrefs) -> LauncherPrefs) =
-            viewModel.setAll(DockBehind.writes(change(viewModel.state.value.prefs)))
-        val cantBlur = { R.string.dock_behind_blur_unsupported.takeUnless { DockBehind.canBlur } }
-        fun bar(
-            title: Int,
-            name: Int,
-            get: (LauncherPrefs) -> Int,
-            set: (LauncherPrefs, Int) -> LauncherPrefs
-        ): SettingItem = SettingItem.Slider(
-            title,
-            min = 0, max = DockBehind.MAX,
-            get = get,
-            set = { percent -> store { set(it, percent) } },
-            display = { offOrPercent(context, it) },
-            preview = set
-        ).resettable(
-            RowReset({ a, b -> get(a) != get(b) }, DockBehind::defaults) { from -> store { set(it, get(from)) } }
-        ).searchableBy(R.string.dock_behind_keywords).whileExpandable()
-            .nested(2, partOf = R.string.dock_behind)
-            .apply {
-                fullName = name
-                goesOn = true
-                movedBy = { now, fresh -> DockBehind.picked(fresh, DockBehind.parts(now)) }
-            }
-        return listOf(
-            rows.choice(
-                R.string.dock_behind, FolderBehindParts.entries, DockBehind::parts, { EnumLabels.of(it) },
-                subtitle = { prefs ->
-                    val now = DockBehind.parts(prefs)
-                    listOfNotNull(EnumLabels.of(now), cantBlur().takeIf { now.blurs })
-                        .joinToString(context.getString(R.string.separator)) { context.getString(it) }
-                }
-            ) { parts -> store { DockBehind.picked(it, parts) } }
-                // As its bars go back, amounts and all.
-                .resettable(
-                    RowReset({ a, b -> DockBehind.parts(a) != DockBehind.parts(b) }) { from ->
-                        store { DockBehind.setFrom(it, from) }
-                    }
-                ).searchableBy(R.string.dock_behind_keywords).whileExpandable().nested(),
-            bar(R.string.dock_behind_dim, R.string.dock_behind_dim_full, DockBehind::dim) { prefs, percent ->
-                prefs.withDock { copy(dockBehindDim = percent) }
-            },
-            bar(R.string.dock_behind_blur, R.string.dock_behind_blur_full, DockBehind::blur) { prefs, percent ->
-                prefs.withDock { copy(dockBehindBlur = percent) }
-            }.blockedWhen { cantBlur() }
-        )
-    }
+    // Behind the expanded dock (ui/DockBehind).
+    private fun behind(context: Context, viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows) =
+        HomeBehindRows(context, viewModel, rows, DockBehind).rows(
+            R.string.dock_behind, R.string.dock_behind_dim_full, R.string.dock_behind_blur_full
+        ) { row, level -> row.whileExpandable().nested(level + 1) }
 
     // Right under Dock pages, going on from it, and gone together with one
     // page. Not nested: only a switch or a row folds the rows under it

@@ -843,6 +843,9 @@
     <string name="dock_behind_dim_full">Hinter dem ausgeklappten Dock abdunkeln</string>
     <string name="dock_behind_blur_full">Unschärfe hinter dem ausgeklappten Dock</string>
     <string name="dock_behind_blur_unsupported">Erfordert Android 12 oder neuer</string>
+    <string name="search_behind">Hinter dem Suchfenster</string>
+    <string name="search_behind_dim_full">Hinter dem Suchfenster abdunkeln</string>
+    <string name="search_behind_blur_full">Unschärfe hinter dem Suchfenster</string>
     <string name="dock_remember_page">Dock-Seite merken</string>
     <string name="dock_remember_page_summary">Wenn aus, kehrt das Dock zu seiner Hauptseite zurück, sobald du den Startbildschirm verlässt</string>
     <string name="dock_overlay_room">Der Startbildschirm nutzt die volle Höhe, daher können seine untersten Icons hinter dem Dock liegen</string>

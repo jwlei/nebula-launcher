@@ -2,9 +2,6 @@ package com.jwlei.nebula.ui
 
 import android.animation.ValueAnimator
 import android.graphics.Color
-import android.graphics.RenderEffect
-import android.graphics.Shader
-import android.os.Build
 import android.view.View
 import android.view.animation.PathInterpolator
 import androidx.core.view.AccessibilityDelegateCompat
@@ -21,8 +18,8 @@ import kotlin.math.roundToInt
 // darkened and blurred as far as the rows show and as the Dock page's Behind
 // the expanded dock says (DockBehind): `dim`, a black view over the home
 // screen and under the lifted bar and `arrow`, the swipe indicator that rides
-// it, and a blur. That is two: one on the home screen's own views (`views`),
-// from Android 12, and the window's on the wallpaper behind it (`wallpaper`,
+// it, and a blur. That is two: one on the home screen's own views (`views`,
+// SharedBlur), from Android 12, and the window's on the wallpaper behind it (`wallpaper`,
 // WindowBlur), where the phone blurs behind windows; elsewhere the wallpaper
 // stays sharp. The dock is none of them and is never blurred. Folded, there
 // is no shade and no blur.
@@ -33,15 +30,14 @@ class DockFoldMotion(
     private val behind: Behind
 ) {
 
-    class Behind(val views: List<View>, val wallpaper: WindowBlur.Source)
+    class Behind(val views: List<View>, val blur: SharedBlur<View>.Source, val wallpaper: WindowBlur.Source)
 
     private var running: ValueAnimator? = null
     private var target = bar.reveal
     // How dark the home screen is behind the whole dock, 0 to 1.
     private var shade = 0f
-    // How blurred it is there, as a radius in px, and the one its views have.
+    // How blurred it is there, as a radius in px.
     private var blurPx = 0f
-    private var blurred = 0
 
     init {
         // Lifted over its neighbours, it casts no shadow of the system's:
@@ -56,13 +52,8 @@ class DockFoldMotion(
     fun show(expanded: Boolean, ms: Long, dimPercent: Int = 0, blurPercent: Int = 0) {
         val to = if (expanded) 1f else 0f
         shade = dimPercent.coerceIn(0, PERCENT) / PERCENT.toFloat()
-        behind.wallpaper.setStrength(DockBehind.windowStrength(blurPercent))
-        blurPx = if (DockBehind.canBlur) {
-            blurPercent.coerceIn(0, PERCENT) / PERCENT.toFloat() *
-                DockBehind.BLUR_MAX_DP * bar.resources.displayMetrics.density
-        } else {
-            0f
-        }
+        behind.wallpaper.setStrength(HomeBehind.windowStrength(blurPercent))
+        blurPx = bar.dp(HomeBehind.viewRadiusDp(blurPercent))
         if (target == to && (running != null || bar.reveal == to)) {
             // Where it is already: the amounts alone may be new.
             if (running == null) reveal(to)
@@ -113,21 +104,8 @@ class DockFoldMotion(
         behind.views.forEach { it.translationZ = if (part > 0f) -it.elevation else 0f }
         dim.alpha = part * shade
         dim.visibility = if (part > 0f && shade > 0f) View.VISIBLE else View.GONE
-        blurViews((part * blurPx).roundToInt())
+        behind.blur.radius = (part * blurPx).roundToInt()
         behind.wallpaper.setProgress(part)
-    }
-
-    // The home screen's views blurred by so much, none at 0: a whole px at a
-    // time, so a frame that changes nothing sets nothing.
-    private fun blurViews(radius: Int) {
-        if (radius == blurred || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        blurred = radius
-        val effect = if (radius <= 0) {
-            null
-        } else {
-            RenderEffect.createBlurEffect(radius.toFloat(), radius.toFloat(), Shader.TileMode.CLAMP)
-        }
-        behind.views.forEach { it.setRenderEffect(effect) }
     }
 
     private companion object {

@@ -852,6 +852,9 @@
     <string name="dock_behind_dim_full">Oscurecer detrás del dock desplegado</string>
     <string name="dock_behind_blur_full">Desenfocar detrás del dock desplegado</string>
     <string name="dock_behind_blur_unsupported">Requiere Android 12 o posterior</string>
+    <string name="search_behind">Detrás de la ventana de búsqueda</string>
+    <string name="search_behind_dim_full">Oscurecer detrás de la ventana de búsqueda</string>
+    <string name="search_behind_blur_full">Desenfocar detrás de la ventana de búsqueda</string>
     <string name="dock_remember_page">Recordar la página del dock</string>
     <string name="dock_remember_page_summary">Si se desactiva, el dock vuelve a su página principal al salir de la pantalla de inicio</string>
     <string name="dock_overlay_room">La pantalla de inicio usa toda la altura, así que los iconos de más abajo pueden quedar detrás del dock</string>

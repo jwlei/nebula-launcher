@@ -842,6 +842,9 @@
     <string name="dock_behind_dim_full">Sötétítés a kinyitott dokkoló mögött</string>
     <string name="dock_behind_blur_full">Elmosás a kinyitott dokkoló mögött</string>
     <string name="dock_behind_blur_unsupported">Android 12 vagy újabb szükséges hozzá</string>
+    <string name="search_behind">A keresőablak mögött</string>
+    <string name="search_behind_dim_full">Sötétítés a keresőablak mögött</string>
+    <string name="search_behind_blur_full">Elmosás a keresőablak mögött</string>
     <string name="dock_remember_page">Dokkoló oldalának megjegyzése</string>
     <string name="dock_remember_page_summary">Kikapcsolva a dokkoló a kezdőképernyő elhagyásakor visszatér a főoldalára</string>
     <string name="dock_overlay_room">A kezdőképernyő a teljes magasságot használja, ezért a legalsó ikonjai a dokkoló mögé kerülhetnek</string>

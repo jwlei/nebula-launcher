@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
@@ -44,6 +45,18 @@ internal object SearchFieldLook {
         pill.layoutParams = params
     }
 
+    // As tall as the home bar, which it stands in for as the window opens.
+    fun heightDp(context: Context, prefs: LauncherPrefs): Int =
+        SearchBarHeight.of(context, SearchBarConfig.decode(prefs.search.searchBarConfig).desktop)
+
+    fun size(ui: ViewSearchOverlayBinding, prefs: LauncherPrefs) {
+        val height = ui.root.context.dp(heightDp(ui.root.context, prefs))
+        val params = ui.searchPill.layoutParams
+        if (params.height == height) return
+        params.height = height
+        ui.searchPill.layoutParams = params
+    }
+
     // Its own opacity, unless the style sets one, as the home bar's is.
     private fun barAlpha(config: DesktopSearchBarConfig, bar: ResolvedSurface): Int =
         ((bar.styledAlpha ?: config.alpha).coerceIn(0f, 1f) * OPAQUE).toInt()
@@ -65,7 +78,7 @@ internal object SearchFieldLook {
     // radius, opacity (barAlpha), outline and shadow.
     fun background(view: View, prefs: LauncherPrefs, bar: ResolvedSurface): Drawable {
         val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
-        val radius = view.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
+        val radius = view.dp(SearchBarHeight.corner(config, SearchBarHeight.of(view.context, config)))
         val alpha = barAlpha(config, bar)
         config.pane?.let { glass -> return GlassPillDrawable(glass, radius).also { it.alpha = alpha } }
         // One that paints the home bar's shadow where it has one that the

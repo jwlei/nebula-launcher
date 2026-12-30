@@ -852,6 +852,9 @@
     <string name="dock_behind_dim_full">Assombrir derrière le dock déplié</string>
     <string name="dock_behind_blur_full">Flouter derrière le dock déplié</string>
     <string name="dock_behind_blur_unsupported">Nécessite Android 12 ou version ultérieure</string>
+    <string name="search_behind">Derrière la fenêtre de recherche</string>
+    <string name="search_behind_dim_full">Assombrir derrière la fenêtre de recherche</string>
+    <string name="search_behind_blur_full">Flouter derrière la fenêtre de recherche</string>
     <string name="dock_remember_page">Mémoriser la page du dock</string>
     <string name="dock_remember_page_summary">Si désactivé, le dock revient à sa page principale quand vous quittez l’écran d’accueil</string>
     <string name="dock_overlay_room">L’écran d’accueil utilise toute la hauteur : ses icônes les plus basses peuvent se retrouver derrière le dock</string>

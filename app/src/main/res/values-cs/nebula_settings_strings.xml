@@ -860,6 +860,9 @@
     <string name="dock_behind_dim_full">Ztmavení za rozbaleným dokem</string>
     <string name="dock_behind_blur_full">Rozostření za rozbaleným dokem</string>
     <string name="dock_behind_blur_unsupported">Vyžaduje Android 12 nebo novější</string>
+    <string name="search_behind">Za oknem vyhledávání</string>
+    <string name="search_behind_dim_full">Ztmavení za oknem vyhledávání</string>
+    <string name="search_behind_blur_full">Rozostření za oknem vyhledávání</string>
     <string name="dock_remember_page">Zapamatovat stránku doku</string>
     <string name="dock_remember_page_summary">Po vypnutí se dok při opuštění plochy vrátí na svou hlavní stránku</string>
     <string name="dock_overlay_room">Plocha využívá celou výšku, takže její nejnižší ikony mohou být za dokem</string>
