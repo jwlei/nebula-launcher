@@ -841,7 +841,25 @@ certificate is in `nebula/release-key.sha256`, and it is checked three times:
 
 For the What's new files, `CHANGELOG.md` and a dev release's page alike. The
 reader has never seen the feature and reads only that line. They must be able
-to tell what kind of thing it is, where it is, and what they can pick.
+to tell what changed for them and why it is better, what kind of thing it is,
+and where it is.
+
+**Say what the change was for, not only which controls it left behind.** Before
+writing, finish this sentence for each change: "Before, you had to / could not
+..., now you can ...". The line is the answer to that, in the reader's words:
+
+- **Made simpler, joined or moved:** say so, and name the old settings and what
+  took their place. "Width, a slider" hides that it replaced three margins.
+- **Brought in line with something else:** say what it now matches. "Open
+  folder widget: same settings as other folders" is the news; the settings it
+  got are the lines under it, if they are needed at all.
+- **One setting split in two, or a new choice in an old one:** say what can now
+  be set that could not.
+- **Several changes with one aim are one group:** the `- ` line says the aim
+  ("Simpler size settings for docks and search bars"), the `  - ` lines the
+  parts. Not one line for each commit, spread over the list.
+- **A name nobody has seen before is explained where it first stands:** "Scroll
+  hint: shows that a folder has more apps to scroll to".
 
 1. **Name the thing first, and say what kind it is.** An animation is called an
    animation, a layout a layout, a gesture a gesture. Never describe a
@@ -852,8 +870,10 @@ to tell what kind of thing it is, where it is, and what they can pick.
 3. **A switch is "can be turned off"** (or on), not "can leave out" or "shows
    only".
 4. **Say when it applies** if the name does not: "when the menu must scroll".
-5. **Something that was there and got better starts with "Improved"** and says
-   what is better for the reader: easier to read, faster, smaller.
+5. **Something that was there and got better starts with "Improved" or
+   "Simpler"** and says what is better for the reader: easier to read, faster,
+   fewer settings to get the same thing. It is under `Adjusted:`, also when the
+   setting that does it has a new name.
 6. **"Individual folders"**, tabs or widgets, for what can now be set on one of
    them. Not "each folder can have its own".
 7. **Give the reason when it isn't plain** what someone would want it for, and
@@ -872,6 +892,9 @@ to tell what kind of thing it is, where it is, and what they can pick.
 | Each folder can have its own icon layout | Individual folders can have a different icon layout |
 | Automatic backups: a card for each, with a picture | Improved readability of automatic backups, with a picture |
 | The top result's card can leave out the app's shortcuts | Search: app shortcuts on the top result can be turned off |
+| Both search bars and both docks: Width and Height sliders | Simpler size settings for docks and search bars: Width replaces the side margins |
+| Open folder widget: Folder scrolling, Scroll hint, icon size and label style | Open folder widget: now has the same settings as other folders |
+| Home screen, Spacing: Space above grid and Space below grid | Home screen: space above and below the icons can now be set separately |
 
 What goes in which part:
 
@@ -892,5 +915,6 @@ What goes in which part:
   place of Supernova's.
 
 Before publishing, someone who has not worked on the release reads the list
-with nothing else at hand and names every line they had to guess at. Those are
+with nothing else at hand, and says for each line what they can do now that they
+could not before, or what got easier. Every line they had to guess at is
 written again. Lines carried over from the dev build before are read as well.
