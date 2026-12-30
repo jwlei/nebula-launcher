@@ -837,6 +837,9 @@
     <string name="dock_expandable_all_rows">Το Dock εμφανίζει ήδη και τις πέντε γραμμές</string>
     <string name="dock_expandable_keywords">επεκτάσιμο dock, αναπτυσσόμενο dock, επέκταση dock, ανάπτυξη, σύμπτυξη, κρυφές γραμμές, σύρσιμο προς τα πάνω στο dock</string>
     <string name="dock_expanded_rows">Γραμμές σε ανάπτυξη</string>
+    <string name="dock_swipe_expands">Ανάπτυξη με σύρση προς τα πάνω</string>
+    <string name="dock_swipe_expands_summary">Απενεργοποιήστε το για να ανοίγει η σύρση προς τα πάνω το συρτάρι εφαρμογών. Το Dock αναπτύσσεται τότε με μια κίνηση ή με σύρση σε εικονίδιο του Dock.</string>
+    <string name="dock_expandable_by_gesture">Περισσότερες γραμμές με μια κίνηση που επιλέγετε. Σύρετε προς τα κάτω στο Dock για σύμπτυξη</string>
     <string name="dock_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
     <string name="dock_close_on_launch_summary">Όταν είναι ανενεργό, το Dock είναι ακόμα ανεπτυγμένο όταν επιστρέφετε.</string>
     <string name="dock_behind">Πίσω από το ανεπτυγμένο Dock</string>

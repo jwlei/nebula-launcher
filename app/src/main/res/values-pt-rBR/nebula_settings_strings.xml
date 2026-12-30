@@ -846,6 +846,9 @@
     <string name="dock_expandable_all_rows">O dock já mostra todas as cinco linhas</string>
     <string name="dock_expandable_keywords">dock expansível, dock expandido, expandir, recolher, abrir, fechar, linhas ocultas, deslizar para cima no dock</string>
     <string name="dock_expanded_rows">Linhas ao expandir</string>
+    <string name="dock_swipe_expands">Deslizar para cima para expandir</string>
+    <string name="dock_swipe_expands_summary">Desative para que esse gesto abra a gaveta de apps. O dock pode então ser expandido por outro gesto ou ao deslizar em um ícone do dock.</string>
+    <string name="dock_expandable_by_gesture">Mais linhas com o gesto que você escolher. Deslize para baixo no dock para recolher</string>
     <string name="dock_close_on_launch">Fechar ao abrir um app</string>
     <string name="dock_close_on_launch_summary">Quando desativado, o dock continua expandido quando você volta.</string>
     <string name="dock_behind">Atrás do dock expandido</string>

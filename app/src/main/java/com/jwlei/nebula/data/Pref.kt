@@ -226,6 +226,7 @@ object Pref {
     val dockRows = int("dock_rows", 1..DockRows.MAX)
     val dockExpandable = bool("dock_expandable")
     val dockExpandedRows = int("dock_expanded_rows", 0..DockRows.MAX)
+    val dockSwipeExpands = bool("dock_swipe_expands")
     val dockCloseOnLaunch = bool("dock_close_on_launch")
     // Nebula: what is done to the home screen behind the expanded dock
     // (ui/DockBehind), in percent.

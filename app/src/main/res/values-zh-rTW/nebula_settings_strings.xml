@@ -827,6 +827,9 @@
     <string name="dock_expandable_all_rows">Dock 已顯示全部五列</string>
     <string name="dock_expandable_keywords">可展開的 Dock, 擴充 Dock, 展開, 收合, 摺疊, 隱藏的列, 在 Dock 上向上滑動</string>
     <string name="dock_expanded_rows">展開時的列數</string>
+    <string name="dock_swipe_expands">向上滑動以展開</string>
+    <string name="dock_swipe_expands_summary">關閉後，向上滑動會改為開啟應用程式抽屜。此時可用其他手勢，或在 Dock 圖示上滑動來展開 Dock。</string>
+    <string name="dock_expandable_by_gesture">用你選擇的手勢顯示更多列。在 Dock 上向下滑動可收合</string>
     <string name="dock_close_on_launch">開啟應用程式後關閉</string>
     <string name="dock_close_on_launch_summary">關閉時，返回後 Dock 仍保持展開。</string>
     <string name="dock_behind">展開的 Dock 後方</string>

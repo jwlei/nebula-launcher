@@ -828,6 +828,9 @@
     <string name="dock_expandable_all_rows">Dock 栏已显示全部五行</string>
     <string name="dock_expandable_keywords">可展开的 Dock 栏, 扩展 Dock 栏, 展开, 收起, 折叠, 隐藏的行, 在 Dock 栏上向上滑动</string>
     <string name="dock_expanded_rows">展开时的行数</string>
+    <string name="dock_swipe_expands">上滑展开</string>
+    <string name="dock_swipe_expands_summary">关闭后，上滑会改为打开应用抽屉。此时可用其他手势，或在 Dock 栏图标上滑动来展开 Dock 栏。</string>
+    <string name="dock_expandable_by_gesture">用您选择的手势显示更多行。在 Dock 栏上向下滑动可收起</string>
     <string name="dock_close_on_launch">打开应用后关闭</string>
     <string name="dock_close_on_launch_summary">关闭后，返回时 Dock 栏仍处于展开状态。</string>
     <string name="dock_behind">展开的 Dock 栏后方</string>

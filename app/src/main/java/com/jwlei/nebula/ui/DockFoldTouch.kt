@@ -32,6 +32,16 @@ class DockFoldTouch(private val fold: DockFold) {
         }
     }
 
+    // Swipe up to expand (dockSwipeExpands): off, a swipe up on the folded
+    // dock goes to the home screen, as one on the expanded dock does.
+    var swipeExpands = true
+
+    // Whether a swipe up on the dock expands it as things are.
+    val expandsOnSwipe: Boolean get() = Way.UP in taken
+
+    private val taken: Set<Way>
+        get() = Way.entries.filterTo(mutableSetOf()) { (it != Way.UP || swipeExpands) && fold.takes(it.event) }
+
     // The ways the dock takes a swipe of this press, until it has taken one.
     private var armed: Set<Way> = emptySet()
     // Those of them it takes only at the lift (pressOnDock).
@@ -86,7 +96,7 @@ class DockFoldTouch(private val fold: DockFold) {
         startX = x
         startY = y
         atLift = systems
-        armed = if (free) Way.entries.filterTo(mutableSetOf()) { fold.takes(it.event) } - claimed else emptySet()
+        armed = if (free) taken - claimed else emptySet()
         return armed
     }
 

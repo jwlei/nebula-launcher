@@ -112,6 +112,10 @@ data class DockPrefs(
     // only while dockExpandable is on and kept while it is off. 0 until the
     // switch is first turned on, which sets it (DockExpandable.expandableWrites).
     val dockExpandedRows: Int = 0,
+    // Nebula: a swipe up on the folded dock expands it. Off, that swipe is the
+    // home screen's own there too, and the dock is expanded by an action
+    // (GestureAction.EXPAND_DOCK) or its menu (#47).
+    val dockSwipeExpands: Boolean = true,
     // Nebula: the expanded dock folds after an app is launched from it.
     val dockCloseOnLaunch: Boolean = true,
     // Nebula: how dark and how blurred the home screen is behind the

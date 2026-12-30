@@ -854,6 +854,9 @@
     <string name="dock_expandable_all_rows">Dok už zobrazuje všech pět řádků</string>
     <string name="dock_expandable_keywords">rozbalovací dok, rozšiřitelný dok, rozbalit, sbalit, skryté řádky, přejetí po doku nahoru</string>
     <string name="dock_expanded_rows">Řádky po rozbalení</string>
+    <string name="dock_swipe_expands">Rozbalit přejetím nahoru</string>
+    <string name="dock_swipe_expands_summary">Vypněte, pokud chcete přejetím nahoru otevírat nabídku aplikací. Dok pak rozbalíte gestem nebo přejetím po ikoně v doku.</string>
+    <string name="dock_expandable_by_gesture">Další řádky zobrazíte gestem, které si zvolíte. Přejetím po doku dolů ho sbalíte</string>
     <string name="dock_close_on_launch">Zavřít po spuštění</string>
     <string name="dock_close_on_launch_summary">Po vypnutí je dok po návratu stále rozbalený.</string>
     <string name="dock_behind">Za rozbaleným dokem</string>

@@ -846,6 +846,9 @@
     <string name="dock_expandable_all_rows">Il dock mostra già tutte e cinque le righe</string>
     <string name="dock_expandable_keywords">dock espandibile, dock estensibile, espandi, comprimi, apri, chiudi, righe nascoste, scorri verso l’alto sul dock</string>
     <string name="dock_expanded_rows">Righe da espanso</string>
+    <string name="dock_swipe_expands">Scorri verso l’alto per espandere</string>
+    <string name="dock_swipe_expands_summary">Disattiva per aprire invece il cassetto delle app con questo gesto. Il dock si può espandere con un altro gesto o scorrendo su un’icona del dock.</string>
+    <string name="dock_expandable_by_gesture">Altre righe con il gesto che scegli. Scorri verso il basso sul dock per comprimerlo</string>
     <string name="dock_close_on_launch">Chiudi dopo l’avvio di un’app</string>
     <string name="dock_close_on_launch_summary">Se è disattivata, il dock è ancora espanso quando torni.</string>
     <string name="dock_behind">Dietro il dock espanso</string>

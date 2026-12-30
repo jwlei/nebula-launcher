@@ -150,4 +150,19 @@ class DockFoldTouchTest {
         assertFalse(touch.moved(100f, 700f, min))
         assertFalse(touch.pressOutside())
     }
+
+    // #47: the drawer opens with that swipe.
+    @Test
+    fun `with Swipe up to expand off the swipe is the home screen's and the rest stays`() {
+        touch.swipeExpands = false
+        assertFalse("the drawer's arrow shows", touch.expandsOnSwipe)
+        assertEquals(emptySet<Way>(), touch.pressOnDock(100f, 900f, free = true))
+        assertFalse(touch.moved(100f, 700f, min))
+        assertFalse(fold.expanded)
+
+        assertTrue("by the Expand dock action", fold.on(DockFold.Event.TOGGLE))
+        assertEquals(setOf(Way.DOWN), touch.pressOnDock(100f, 600f, free = true))
+        assertTrue(touch.moved(100f, 650f, min))
+        assertFalse(fold.expanded)
+    }
 }

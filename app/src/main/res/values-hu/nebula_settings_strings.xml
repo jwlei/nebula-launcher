@@ -836,6 +836,9 @@
     <string name="dock_expandable_all_rows">A dokkoló már mind az öt sort mutatja</string>
     <string name="dock_expandable_keywords">kinyitható dokkoló, bővíthető dokkoló, kinyitás, összecsukás, rejtett sorok, felfelé húzás a dokkolón</string>
     <string name="dock_expanded_rows">Sorok kinyitva</string>
+    <string name="dock_swipe_expands">Kinyitás felfelé húzással</string>
+    <string name="dock_swipe_expands_summary">Kapcsolja ki, ha a felfelé húzással inkább az alkalmazásfiókot nyitná meg. A dokkolót ekkor egy kézmozdulat vagy egy dokkolóikonon végzett húzás nyithatja ki.</string>
+    <string name="dock_expandable_by_gesture">További sorok a választott kézmozdulattal. Az összecsukáshoz húzza lefelé az ujját a dokkolón</string>
     <string name="dock_close_on_launch">Bezárás indítás után</string>
     <string name="dock_close_on_launch_summary">Kikapcsolva a dokkoló még nyitva van, amikor visszatér.</string>
     <string name="dock_behind">A kinyitott dokkoló mögött</string>

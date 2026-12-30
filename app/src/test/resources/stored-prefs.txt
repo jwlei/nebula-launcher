@@ -38,6 +38,7 @@ dock_rows Int = 1
 dock_expandable Boolean = false
 dock_expanded_rows Int = 0
 dock_close_on_launch Boolean = true
+dock_swipe_expands Boolean = true
 dock_behind_dim Int = 40
 dock_behind_blur Int = 0
 dock_bg_style String = "NONE"

@@ -846,6 +846,9 @@
     <string name="dock_expandable_all_rows">Le dock affiche déjà les cinq lignes</string>
     <string name="dock_expandable_keywords">dock dépliable, dock extensible, déplier, replier, agrandir, réduire, lignes masquées, balayer le dock vers le haut</string>
     <string name="dock_expanded_rows">Lignes une fois déplié</string>
+    <string name="dock_swipe_expands">Balayer vers le haut pour déplier</string>
+    <string name="dock_swipe_expands_summary">Désactivez pour que ce geste ouvre plutôt le tiroir d’applications. Un autre geste ou le balayage d’une icône du dock peut alors le déplier.</string>
+    <string name="dock_expandable_by_gesture">Plus de lignes avec le geste de votre choix. Balayez le dock vers le bas pour le replier</string>
     <string name="dock_close_on_launch">Fermer après le lancement</string>
     <string name="dock_close_on_launch_summary">Si désactivé, le dock est toujours déplié quand vous revenez.</string>
     <string name="dock_behind">Derrière le dock déplié</string>

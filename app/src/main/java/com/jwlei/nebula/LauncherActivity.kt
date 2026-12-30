@@ -3843,6 +3843,7 @@ class LauncherActivity :
     // that no longer expands is folded here, and the bar is where the fold
     // says, at once.
     private fun syncDockFold(prefs: LauncherPrefs) {
+        dockFoldTouch.swipeExpands = prefs.dock.dockSwipeExpands
         val expandable = prefs.dock.dockEnabled && com.jwlei.nebula.data.DockRows.expandable(prefs)
         val behind = com.jwlei.nebula.ui.DockBehind.dim(prefs) to com.jwlei.nebula.ui.DockBehind.blur(prefs)
         val key = Triple(expandable, prefs.dock.dockCloseOnLaunch, behind)
@@ -4983,8 +4984,8 @@ class LauncherActivity :
     // dock expands it then, and opens the drawer once it is expanded, where
     // the arrow is back, above the rows that came.
     private fun syncSwipeArrow(prefs: LauncherPrefs) {
-        val expands = dockFold.takes(com.jwlei.nebula.ui.DockFold.Event.SWIPE_UP)
-        val shown = swipeArrowWanted(prefs) && binding.dockBar.visibility == View.VISIBLE && !expands
+        val shown = swipeArrowWanted(prefs) && binding.dockBar.visibility == View.VISIBLE &&
+            !dockFoldTouch.expandsOnSwipe
         binding.dockSwipeIndicator.visibility = if (shown) View.VISIBLE else View.GONE
     }
 

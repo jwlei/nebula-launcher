@@ -847,6 +847,9 @@
     <string name="dock_expandable_all_rows">Dokken viser allerede alle fem radene</string>
     <string name="dock_expandable_keywords">utvidbar dokk, utvide dokken, folde sammen, folde ut, slå sammen, skjulte rader, sveipe opp på dokken</string>
     <string name="dock_expanded_rows">Rader når den er utvidet</string>
+    <string name="dock_swipe_expands">Sveip opp for å utvide</string>
+    <string name="dock_swipe_expands_summary">Slå av for å åpne appskuffen med sveipet i stedet. Da kan en annen bevegelse eller et sveip på et ikon i dokken utvide den.</string>
+    <string name="dock_expandable_by_gesture">Flere rader med en bevegelse du velger. Sveip ned på dokken for å folde den sammen</string>
     <string name="dock_close_on_launch">Lukk etter at en app åpnes</string>
     <string name="dock_close_on_launch_summary">Når dette er av, er dokken fortsatt utvidet når du kommer tilbake.</string>
     <string name="dock_behind">Bak den utvidede dokken</string>

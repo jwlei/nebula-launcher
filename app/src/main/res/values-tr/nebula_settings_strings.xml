@@ -837,6 +837,9 @@
     <string name="dock_expandable_all_rows">Dock zaten beş satırın tümünü gösteriyor</string>
     <string name="dock_expandable_keywords">genişleyen dock, genişletilebilir dock, genişlet, daralt, gizli satırlar, dock\'ta yukarı kaydırma</string>
     <string name="dock_expanded_rows">Genişleyince satır sayısı</string>
+    <string name="dock_swipe_expands">Genişletmek için yukarı kaydır</string>
+    <string name="dock_swipe_expands_summary">Yukarı kaydırmanın uygulama çekmecesini açması için kapatın. Dock o zaman başka bir hareketle veya bir dock simgesinde kaydırarak genişletilebilir.</string>
+    <string name="dock_expandable_by_gesture">Seçtiğiniz bir hareketle daha fazla satır. Daraltmak için dock\'ta aşağı kaydırın</string>
     <string name="dock_close_on_launch">Başlattıktan sonra kapat</string>
     <string name="dock_close_on_launch_summary">Kapalıyken, geri döndüğünüzde dock hâlâ genişletilmiş durumdadır.</string>
     <string name="dock_behind">Genişleyen dock\'un arkası</string>

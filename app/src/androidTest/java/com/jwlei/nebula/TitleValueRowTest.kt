@@ -144,6 +144,8 @@ class TitleValueRowTest {
     private val toggles = listOf(
         R.string.dock_expandable to R.string.dock_expandable_summary,
         R.string.dock_expandable to R.string.dock_expandable_all_rows,
+        R.string.dock_expandable to R.string.dock_expandable_by_gesture,
+        R.string.dock_swipe_expands to R.string.dock_swipe_expands_summary,
         R.string.dock_close_on_launch to R.string.dock_close_on_launch_summary
     )
     private val bars = listOf(

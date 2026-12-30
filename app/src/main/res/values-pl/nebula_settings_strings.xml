@@ -855,6 +855,9 @@
     <string name="dock_expandable_all_rows">Dock pokazuje już wszystkie pięć rzędów</string>
     <string name="dock_expandable_keywords">rozwijany dock, rozszerzany dock, rozwiń, zwiń, ukryte rzędy, przesunięcie w górę po docku</string>
     <string name="dock_expanded_rows">Rzędy po rozwinięciu</string>
+    <string name="dock_swipe_expands">Rozwijaj przesunięciem w górę</string>
+    <string name="dock_swipe_expands_summary">Wyłącz, aby przesunięcie w górę otwierało menu aplikacji. Dock rozwiniesz wtedy innym gestem lub przesunięciem po ikonie w docku.</string>
+    <string name="dock_expandable_by_gesture">Więcej rzędów po wybranym geście. Przesuń palcem w dół po docku, aby go zwinąć</string>
     <string name="dock_close_on_launch">Zamykaj po uruchomieniu aplikacji</string>
     <string name="dock_close_on_launch_summary">Po wyłączeniu dock jest nadal rozwinięty, gdy wracasz.</string>
     <string name="dock_behind">Za rozwiniętym dockiem</string>

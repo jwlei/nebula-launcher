@@ -230,6 +230,7 @@ internal object SearchModel {
         row(R.string.dock_rows),
         toggle(R.string.dock_expandable, R.string.dock_expandable_summary),
         row(R.string.dock_expanded_rows).nested(),
+        toggle(R.string.dock_swipe_expands, R.string.dock_swipe_expands_summary).nested(),
         toggle(R.string.dock_close_on_launch, R.string.dock_close_on_launch_summary).nested(),
         row(R.string.dock_behind).searchableBy(R.string.dock_behind_keywords).nested(),
         behindDock(R.string.dock_behind_dim, R.string.dock_behind_dim_full),

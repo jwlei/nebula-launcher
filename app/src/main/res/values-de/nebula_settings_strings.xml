@@ -837,6 +837,9 @@
     <string name="dock_expandable_all_rows">Das Dock zeigt schon alle fünf Zeilen</string>
     <string name="dock_expandable_keywords">ausklappbares dock, erweiterbares dock, ausklappen, einklappen, aufklappen, zuklappen, versteckte zeilen, auf dem dock nach oben wischen</string>
     <string name="dock_expanded_rows">Zeilen im ausgeklappten Dock</string>
+    <string name="dock_swipe_expands">Durch Wischen nach oben ausklappen</string>
+    <string name="dock_swipe_expands_summary">Ausschalten, um mit dem Wischen nach oben stattdessen den App-Drawer zu öffnen. Das Dock klappt dann per Geste oder per Wischen auf einem Dock-Icon aus.</string>
+    <string name="dock_expandable_by_gesture">Mehr Zeilen per Geste deiner Wahl. Auf dem Dock nach unten wischen zum Einklappen</string>
     <string name="dock_close_on_launch">Nach App-Start schließen</string>
     <string name="dock_close_on_launch_summary">Wenn aus, ist das Dock noch ausgeklappt, wenn du zurückkommst.</string>
     <string name="dock_behind">Hinter dem ausgeklappten Dock</string>

@@ -82,6 +82,7 @@ class SearchWordsTest {
             R.string.dock_hide_on_launch, R.string.dock_padding_top, R.string.dock_padding_bottom,
             R.string.dock_row_gap, R.string.dock_labels,
             R.string.dock_expandable, R.string.dock_expanded_rows, R.string.dock_close_on_launch,
+            R.string.dock_swipe_expands,
             R.string.dock_behind, R.string.bar_width, R.string.search_bar_height
         ),
         R.string.settings_section_drawer to listOf(

@@ -828,6 +828,9 @@
     <string name="dock_expandable_all_rows">ドックにはすでに5行すべてが表示されています</string>
     <string name="dock_expandable_keywords">展開できるドック, ドックの展開, 拡張ドック, 広げる, 折りたたむ, 隠れた行, ドックを上にスワイプ</string>
     <string name="dock_expanded_rows">展開時の行数</string>
+    <string name="dock_swipe_expands">上にスワイプして展開</string>
+    <string name="dock_swipe_expands_summary">オフにすると、上にスワイプしてアプリドロワーを開けます。ドックは、別のジェスチャーやドックのアイコンのスワイプで展開できます。</string>
+    <string name="dock_expandable_by_gesture">選んだジェスチャーで行を増やせます。ドックを下にスワイプすると元に戻ります</string>
     <string name="dock_close_on_launch">アプリの起動後に閉じる</string>
     <string name="dock_close_on_launch_summary">オフにすると、戻ったときもドックは展開されたままです。</string>
     <string name="dock_behind">展開したドックの背後</string>

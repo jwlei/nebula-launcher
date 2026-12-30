@@ -855,6 +855,9 @@
     <string name="dock_expandable_all_rows">Док-панель уже показывает все пять рядов</string>
     <string name="dock_expandable_keywords">раздвижная док-панель, раскрывающаяся док-панель, развернуть, свернуть, раскрыть, скрытые ряды, провести вверх по док-панели</string>
     <string name="dock_expanded_rows">Ряды в развёрнутом виде</string>
+    <string name="dock_swipe_expands">Разворачивать свайпом вверх</string>
+    <string name="dock_swipe_expands_summary">Отключите, чтобы свайп вверх открывал меню приложений. Док-панель тогда можно развернуть другим жестом или свайпом по иконке в ней.</string>
+    <string name="dock_expandable_by_gesture">Больше рядов по выбранному вами жесту. Проведите по док-панели вниз, чтобы свернуть её</string>
     <string name="dock_close_on_launch">Закрывать после запуска</string>
     <string name="dock_close_on_launch_summary">Если отключить, док-панель останется развёрнутой, когда вы вернётесь.</string>
     <string name="dock_behind">Фон за развёрнутой док-панелью</string>

@@ -846,6 +846,9 @@
     <string name="dock_expandable_all_rows">El dock ya muestra las cinco filas</string>
     <string name="dock_expandable_keywords">dock desplegable, dock ampliable, desplegar, plegar, expandir, contraer, filas ocultas, deslizar hacia arriba en el dock</string>
     <string name="dock_expanded_rows">Filas al desplegar</string>
+    <string name="dock_swipe_expands">Deslizar hacia arriba para desplegar</string>
+    <string name="dock_swipe_expands_summary">Desactívalo para que ese gesto abra el cajón de aplicaciones. El dock se despliega entonces con otro gesto o deslizando sobre un icono del dock.</string>
+    <string name="dock_expandable_by_gesture">Más filas con el gesto que elijas. Desliza hacia abajo en el dock para plegarlo</string>
     <string name="dock_close_on_launch">Cerrar al abrir una app</string>
     <string name="dock_close_on_launch_summary">Si se desactiva, el dock sigue desplegado cuando vuelves.</string>
     <string name="dock_behind">Detrás del dock desplegado</string>

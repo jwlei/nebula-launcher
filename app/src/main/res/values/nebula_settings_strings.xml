@@ -1083,6 +1083,11 @@
     <string name="dock_expandable_keywords">expandable dock, expanding dock, foldable dock, fold, unfold, collapse, hidden rows, swipe up on the dock</string>
     <!-- Under Expandable dock: how many rows the dock has after a swipe up on it. A bar: each number above Dock rows up to 5. -->
     <string name="dock_expanded_rows">Rows when expanded</string>
+    <!-- Under Expandable dock: a switch for the swipe up on the dock, and when to turn it off. -->
+    <string name="dock_swipe_expands">Swipe up to expand</string>
+    <string name="dock_swipe_expands_summary">Turn off to swipe up for the app drawer instead. A gesture or a dock icon\'s swipe can then expand the dock.</string>
+    <!-- Under Expandable dock, in place of dock_expandable_summary, while Swipe up to expand is off. -->
+    <string name="dock_expandable_by_gesture">More rows, shown by a gesture you choose. Swipe down on the dock to fold it back</string>
     <!-- Under Expandable dock: the expanded dock folds to Dock rows when an app is opened from it. -->
     <string name="dock_close_on_launch">Close after launching</string>
     <string name="dock_close_on_launch_summary">When off, the dock is still expanded when you come back.</string>

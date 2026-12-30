@@ -69,16 +69,20 @@ internal object DockGridRows {
     // What the switch does, and while it is off how many items keep their
     // places in the rows that went with it (DockParked).
     private fun expandableSummary(context: Context, viewModel: LauncherViewModel, prefs: LauncherPrefs): String {
-        val summary = context.getString(R.string.dock_expandable_summary)
+        val bySwipe = !DockRows.expandable(prefs) || prefs.dock.dockSwipeExpands
+        val summary = context.getString(
+            if (bySwipe) R.string.dock_expandable_summary else R.string.dock_expandable_by_gesture
+        )
         val hidden = if (prefs.dock.dockExpandable) 0 else DockParked.count(viewModel.state.value.model)
         if (hidden == 0) return summary
         return summary + "\n" + context.resources.getQuantityString(R.plurals.dock_expandable_hidden, hidden, hidden)
     }
 
-    // Right under Dock rows: the switch, then the whole dock's rows and
-    // whether a launch folds it. The bar counts the rows over the ones always
-    // showing and names the whole dock's: every size above Dock rows up to
-    // DockRows.MAX, so it never says a size the dock can't have.
+    // Right under Dock rows: the switch, then the whole dock's rows, whether
+    // a swipe up expands it and whether a launch folds it. The bar counts the
+    // rows over the ones always showing and names the whole dock's: every size
+    // above Dock rows up to DockRows.MAX, so it never says a size the dock
+    // can't have.
     private fun expandable(
         context: Context,
         viewModel: LauncherViewModel,
@@ -111,6 +115,13 @@ internal object DockGridRows {
                         viewModel.setDockExpandedRows(it.dock.dockExpandedRows)
                     }
                 ).whileExpandable().nested(),
+            // For who opens the drawer with that swipe (#47).
+            SettingItem.Toggle(
+                R.string.dock_swipe_expands,
+                get = { it.dock.dockSwipeExpands },
+                set = { viewModel.set(Pref.dockSwipeExpands, it) },
+                subtitle = R.string.dock_swipe_expands_summary
+            ).whileExpandable().nested(),
             // Not the overlay dock's Hide after launching, further down under
             // Display as overlay: this one folds the rows above, that one
             // takes the whole dock away.

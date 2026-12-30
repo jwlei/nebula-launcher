@@ -836,6 +836,9 @@
     <string name="dock_expandable_all_rows">Het dock toont al alle vijf rijen</string>
     <string name="dock_expandable_keywords">uitklapbaar dock, uitbreidbaar dock, uitklappen, inklappen, uitvouwen, verborgen rijen, omhoog vegen op het dock</string>
     <string name="dock_expanded_rows">Rijen als uitgeklapt</string>
+    <string name="dock_swipe_expands">Omhoog vegen om uit te klappen</string>
+    <string name="dock_swipe_expands_summary">Zet uit om met omhoog vegen de app-lade te openen. Een ander gebaar of een veeg op een dockicoon kan het dock dan uitklappen.</string>
+    <string name="dock_expandable_by_gesture">Meer rijen met een gebaar dat je zelf kiest. Veeg omlaag op het dock om het in te klappen</string>
     <string name="dock_close_on_launch">Sluiten na openen van app</string>
     <string name="dock_close_on_launch_summary">Als dit uitstaat, is het dock nog uitgeklapt wanneer je terugkomt.</string>
     <string name="dock_behind">Achter het uitgeklapte dock</string>
