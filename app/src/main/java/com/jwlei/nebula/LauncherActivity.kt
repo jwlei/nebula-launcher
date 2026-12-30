@@ -4974,7 +4974,7 @@ class LauncherActivity :
 
     // Nebula: a launcher action an icon has, by a swipe or as the icon itself.
     // An icon in the dock that hides the dock is hidden with it, so the way
-    // back is offered.
+    // back is offered, unless a gesture or another icon is set to show it.
     private fun runIconAction(
         item: LauncherItem,
         action: com.jwlei.nebula.gesture.GestureBinding,
@@ -4982,8 +4982,12 @@ class LauncherActivity :
     ) {
         val wasHidden = com.jwlei.nebula.ui.DockHide.hidden
         actions.run(action, anchor)
-        val hides = !wasHidden && com.jwlei.nebula.ui.DockHide.hidden
-        if (hides && com.jwlei.nebula.ui.DockHide.hidesItself(item, viewModel.state.value.model.items)) offerDockBack()
+        if (wasHidden || !com.jwlei.nebula.ui.DockHide.hidden) return
+        val state = viewModel.state.value
+        val items = state.model.items
+        val stuck = com.jwlei.nebula.ui.DockHide.hidesItself(item, items) &&
+            !com.jwlei.nebula.ui.DockHide.hasWayBack(state.prefs, items)
+        if (stuck) offerDockBack()
     }
 
     private fun offerDockBack() {
