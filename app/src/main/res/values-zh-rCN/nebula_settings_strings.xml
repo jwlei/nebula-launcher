@@ -973,6 +973,7 @@
     <string name="lock_drawer_order">锁定抽屉</string>
     <string name="lock_drawer_order_summary">应用、文件夹、标签页和抽屉 Dock 栏的位置保持不变</string>
     <string name="lock_home_done">图标和微件将保持原位</string>
+    <string name="lock_done_hold">%1$s。按住按钮可设置重新锁定</string>
     <string name="unlock_home_done">图标和微件可以移动</string>
     <string name="unlock_drawer_done">可以在抽屉中移动应用、文件夹和标签页</string>
     <string name="drawer_locked_toast">抽屉已锁定</string>

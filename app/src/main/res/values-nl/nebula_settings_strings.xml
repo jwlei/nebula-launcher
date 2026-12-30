@@ -981,6 +981,7 @@
     <string name="lock_drawer_order">Lade vergrendelen</string>
     <string name="lock_drawer_order_summary">Apps, mappen, tabbladen en het dock in de app-lade blijven op hun plek</string>
     <string name="lock_home_done">Iconen en widgets blijven op hun plek</string>
+    <string name="lock_done_hold">%1$s. Houd de knop ingedrukt om opnieuw vergrendelen in te stellen</string>
     <string name="unlock_home_done">Iconen en widgets kunnen worden verplaatst</string>
     <string name="unlock_drawer_done">Apps, mappen en tabbladen kunnen in de lade worden verplaatst</string>
     <string name="drawer_locked_toast">Lade is vergrendeld</string>

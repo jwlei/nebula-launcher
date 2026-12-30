@@ -991,6 +991,7 @@
     <string name="lock_drawer_order">Blocca cassetto</string>
     <string name="lock_drawer_order_summary">App, cartelle, schede e dock del cassetto restano al loro posto</string>
     <string name="lock_home_done">Icone e widget restano al loro posto</string>
+    <string name="lock_done_hold">%1$s. Tieni premuto il pulsante per impostare il nuovo blocco</string>
     <string name="unlock_home_done">Icone e widget si possono spostare</string>
     <string name="unlock_drawer_done">App, cartelle e schede si possono spostare nel cassetto</string>
     <string name="drawer_locked_toast">Il cassetto è bloccato</string>

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.theme.SurfaceGroup
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlin.test.Test
@@ -60,6 +61,29 @@ class SettingsSearchHooksTest {
         assertTrue(opened)
         assertNull(SearchOpens.pickerOf(SettingItem.Row(R.string.export_backup, onClick = {})))
         assertNull(SearchOpens.pickerOf(null))
+    }
+
+    // Relock automatically, in the menu of a lock's button.
+    @Test
+    fun aSettingKeptInAPlaceOfItsOwnIsListedButNotOnItsPage() {
+        var opened = false
+        val relock = SettingItem.Toggle(
+            R.string.desktop_auto_relock, get = { it.home.desktopAutoRelock }, set = {}
+        ).keptAt { opened = true }
+
+        SearchOpens.placeOf(relock)?.invoke()
+
+        assertTrue(opened)
+        assertFalse(relock.shownIn(LauncherPrefs()))
+        assertTrue(relock.worksIn(LauncherPrefs()))
+        assertNull(SearchOpens.placeOf(SettingItem.Row(R.string.export_backup, onClick = {})))
+    }
+
+    @Test
+    fun theHoldHintComesWithALockUntilTheMenuWasOpened() {
+        assertTrue(LockHoldHint.due(locked = true, learned = false))
+        assertFalse(LockHoldHint.due(locked = false, learned = false))
+        assertFalse(LockHoldHint.due(locked = true, learned = true))
     }
 
     @Test

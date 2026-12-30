@@ -979,6 +979,7 @@
     <string name="lock_drawer_order_summary">Apper, mapper, faner og skuffedokken blir der de er</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Ikoner og moduler blir der de er</string>
+    <string name="lock_done_hold">%1$s. Hold på knappen for å stille inn ny låsing</string>
     <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
     <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i skuffen</string>
     <string name="drawer_locked_toast">Skuffen er låst</string>

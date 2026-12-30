@@ -68,7 +68,7 @@ object ChoiceMenu {
     private const val SHADOW_PAD_DP = 22
     private const val MIN_HEIGHT_DP = 96
     private const val PLAIN_LINES = 3
-    private const val NOTED_LINES = 4
+    private const val NOTED_LINES = 6
 
     fun show(
         anchor: View,

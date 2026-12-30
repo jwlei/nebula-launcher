@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.SettingsActivity
 import com.jwlei.nebula.databinding.ViewEditModeBinding
+import com.jwlei.nebula.ui.settings.Lock
 
 // Edit mode with the layout locked (#539): over the bar of actions, a padlock
 // that a long-press unlocks the layout with, and a line that says whether it
@@ -49,14 +50,13 @@ class EditLockedPanel(
         overlay.editLockedRelock.text = relockLine(viewModel.state.value.prefs.home.desktopAutoRelock)
     }
 
-    // Lock home's Relock automatically, on its page of the settings.
+    // Lock home's Relock automatically, in the menu of its button in Settings.
     private fun openRelockSetting() {
         leave()
         val context = overlay.root.context
         context.startActivity(
             Intent(context, SettingsActivity::class.java)
-                .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_home)
-                .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.desktop_auto_relock)
+                .putExtra(SettingsActivity.EXTRA_RELOCK, Lock.HOME.name)
         )
     }
 

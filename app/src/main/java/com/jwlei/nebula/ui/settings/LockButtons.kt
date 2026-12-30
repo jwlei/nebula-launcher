@@ -14,24 +14,26 @@ import com.jwlei.nebula.ui.PillToast
 
 // Nebula: the two buttons at the top of Settings' main list: the home
 // screen's layout locked (desktopLocked, as its long-press has it) and the
-// drawer locked (DrawerExtras.locked, DrawerLock), each saying what a tap will
-// do. The list's first row, so they scroll away with it. Like AboutBanner it
-// stands outside the cards, untitled, so search and group labels pass it by.
+// drawer locked (DrawerExtras.locked, DrawerLock), each saying what a tap
+// will do. A hold opens the lock's Relock automatically (Lock.openMenu).
+// The list's first row, so they scroll away with it. Like AboutBanner it
+// stands outside the cards, untitled, so search and group labels pass it
+// by.
 class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
     override val title: Int = 0
     override val visibleIf: (LauncherPrefs) -> Boolean = { true }
 
-    // Each answers with the text that says what is now locked or unlocked.
-    fun toggleHome(): Int {
+    // Each answers with whether it is locked now.
+    private fun toggleHome(): Boolean {
         val lock = !viewModel.state.value.prefs.home.desktopLocked
         DesktopLock.setByHand(viewModel, lock)
-        return if (lock) R.string.lock_home_done else R.string.unlock_home_done
+        return lock
     }
 
-    fun toggleDrawer(): Int {
+    private fun toggleDrawer(): Boolean {
         val lock = !DrawerExtras.of(viewModel.state.value.prefs).locked
         DrawerLock.setByHand(viewModel, lock)
-        return if (lock) R.string.lock_drawer_order_summary else R.string.unlock_drawer_done
+        return lock
     }
 
     class Holder(private val binding: ItemSettingLockButtonsBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -41,15 +43,35 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
         private var said: Toast? = null
 
         fun bind(item: LockButtons, prefs: LauncherPrefs) {
-            binding.lockHome.setOnClickListener { say(item.toggleHome()) }
-            binding.lockDrawer.setOnClickListener { say(item.toggleDrawer()) }
+            binding.lockHome.setOnClickListener {
+                say(item.toggleHome(), R.string.lock_home_done, R.string.unlock_home_done)
+            }
+            binding.lockDrawer.setOnClickListener {
+                say(item.toggleDrawer(), R.string.lock_drawer_order_summary, R.string.unlock_drawer_done)
+            }
+            Lock.entries.forEach { lock ->
+                val menu = SettingItem.Hold(R.string.desktop_auto_relock) { openMenu(item, lock) }
+                HoldRow.bind(buttonOf(lock), menu, onHeld = {})
+            }
             show(binding.lockHome, prefs.home.desktopLocked, R.string.unlock_home, R.string.lock_home)
             show(binding.lockDrawer, DrawerExtras.of(prefs).locked, R.string.unlock_drawer, R.string.lock_drawer)
         }
 
-        private fun say(text: Int) {
+        fun openMenu(item: LockButtons, lock: Lock) = lock.openMenu(buttonOf(lock), item.viewModel)
+
+        private fun buttonOf(lock: Lock): TextView = when (lock) {
+            Lock.HOME -> binding.lockHome
+            Lock.DRAWER -> binding.lockDrawer
+        }
+
+        private fun say(locked: Boolean, lock: Int, unlock: Int) {
+            val context = binding.root.context
+            val hint = LockHoldHint.due(context, locked)
+            val done = context.getString(if (locked) lock else unlock)
+            val text = if (hint) context.getString(R.string.lock_done_hold, done) else done
             said?.cancel()
-            said = PillToast.makeText(binding.root.context, text, Toast.LENGTH_SHORT).also { it.show() }
+            said = PillToast.makeText(context, text, if (hint) Toast.LENGTH_LONG else Toast.LENGTH_SHORT)
+                .also { it.show() }
         }
 
         private fun show(button: TextView, locked: Boolean, unlock: Int, lock: Int) {

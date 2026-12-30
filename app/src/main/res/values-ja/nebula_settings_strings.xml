@@ -973,6 +973,7 @@
     <string name="lock_drawer_order">ドロワーをロック</string>
     <string name="lock_drawer_order_summary">アプリ、フォルダ、タブ、ドロワーのドックが動かなくなります</string>
     <string name="lock_home_done">アイコンとウィジェットの位置を固定しました</string>
+    <string name="lock_done_hold">%1$s。ボタンを長押しすると再ロックを設定できます</string>
     <string name="unlock_home_done">アイコンとウィジェットを移動できます</string>
     <string name="unlock_drawer_done">ドロワーでアプリ、フォルダ、タブを移動できます</string>
     <string name="drawer_locked_toast">ドロワーはロックされています</string>

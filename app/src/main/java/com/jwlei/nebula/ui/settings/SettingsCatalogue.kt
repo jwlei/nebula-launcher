@@ -169,6 +169,8 @@ object SettingsCatalogue {
         val editFavorites: () -> Unit = {},
         // Nebula: the drawer dock's entries (DockEntriesSheet).
         val editDrawerDock: () -> Unit = {},
+        // Nebula: the menu of a lock's button on the main list.
+        val showRelock: (Lock) -> Unit = {},
         // Nebula: the presets' gallery (PresetSheet).
         val openPresets: () -> Unit = {},
         // Nebula: the user's own themes (ThemesSheet).
@@ -784,7 +786,7 @@ object SettingsCatalogue {
                 // Nebula (K1): the layout's lock, as edit mode's button and
                 // the main list's Lock home have it, and its relock.
                 LockRows.home(viewModel),
-                LockRows.homeRelock(viewModel),
+                LockRows.relock(viewModel, Lock.HOME, actions.showRelock),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
                     get = { it.home.autoAddApps },
@@ -1149,7 +1151,7 @@ object SettingsCatalogue {
                     .blockedWhen(tabRows.noPageLoop),
                 // Nebula (K1): as the main list's Lock drawer.
                 LockRows.drawer(viewModel).leadingCard(),
-                LockRows.drawerRelock(viewModel),
+                LockRows.relock(viewModel, Lock.DRAWER, actions.showRelock),
                 SettingItem.Header(R.string.group_drawer_opening),
                 seeAlso.row(animations.drawerOpening(), R.string.group_animations),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).

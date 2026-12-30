@@ -9,6 +9,10 @@ internal object SearchOpens {
 
     private val PICKERS = setOf(R.string.choose_private_apps, R.string.choose_hidden_apps)
 
+    // Where a hit on row goes instead of to the row: where a link leads, or the
+    // place of a setting that has none on its page. Null for the row itself.
+    fun placeOf(row: SettingItem?): (() -> Unit)? = (row as? SettingItem.SectionLink)?.onClick ?: row?.ownPlace
+
     // What a hit on row does once its page is open, null for nothing more.
     fun pickerOf(row: SettingItem?): (() -> Unit)? =
         (row as? SettingItem.Row)?.takeIf { it.title in PICKERS }?.onClick

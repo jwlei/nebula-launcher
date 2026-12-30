@@ -23,7 +23,9 @@ import androidx.core.graphics.toColorInt
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.doOnNextLayout
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -79,6 +81,8 @@ import com.jwlei.nebula.ui.settings.ColorSheet
 import com.jwlei.nebula.ui.settings.EnumLabels
 import com.jwlei.nebula.ui.settings.GestureTitles
 import com.jwlei.nebula.ui.settings.LauncherStyleMenu
+import com.jwlei.nebula.ui.settings.Lock
+import com.jwlei.nebula.ui.settings.LockButtons
 import com.jwlei.nebula.ui.settings.NotedOption
 import com.jwlei.nebula.ui.settings.PageTrail
 import com.jwlei.nebula.ui.settings.PaletteRow
@@ -626,6 +630,7 @@ class SettingsActivity : AppCompatActivity() {
 
         val actions = SettingsCatalogue.Actions(
             undoBar = { text, undo -> resets.offerUndoOf(text, undo) },
+            showRelock = ::showRelock,
             pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.jwlei.nebula.ui.theme.PaletteFactory.resolve(
@@ -1464,7 +1469,7 @@ class SettingsActivity : AppCompatActivity() {
         return buildList {
             add(updateGuideCard)
             add(whatsNewCard)
-            add(com.jwlei.nebula.ui.settings.LockButtons(viewModel))
+            add(lockButtons)
             add(blurWarning())
             // Nebula: only while another launcher is the default; it is
             // always in Language and app.
@@ -1903,9 +1908,9 @@ class SettingsActivity : AppCompatActivity() {
         val open: () -> Unit = {
             val hidden = entry.hiddenBy(viewModel.state.value.prefs)
             // Nebula: a link opens where it leads, its results behind it.
-            val link = liveRow(entry) as? SettingItem.SectionLink
-            if (hidden == null && link != null) {
-                link.onClick()
+            val place = SearchOpens.placeOf(liveRow(entry))
+            if (hidden == null && place != null) {
+                place()
             } else if (hidden == null) {
                 navigateTo(entry.sectionTitleRes, entry.spot)
                 // Nebula: a picker's row opens it too (SearchOpens).
@@ -2051,6 +2056,7 @@ class SettingsActivity : AppCompatActivity() {
     // Deep link from the global search overlay: land on the section and flash
     // the matched row.
     private fun handleDeepLink(intent: Intent) {
+        intent.getStringExtra(EXTRA_RELOCK)?.let { return showRelock(Lock.valueOf(it)) }
         // A drawer tab's or folder's menu: the Drawer groups page, on that
         // group's own page when it gives one's id (AllTab.ID is All's, "" the
         // list).
@@ -2068,6 +2074,25 @@ class SettingsActivity : AppCompatActivity() {
         trail.enter(page, subPageParents::get)
         if (group != null) groupsPane?.show(true, group.ifEmpty { null })
     }
+
+    // Nebula: a lock's Relock automatically, in the menu of its button at the
+    // top of the main list: from search, and from edit mode's locked panel.
+    // The menu opens once the list is laid out with the button in it.
+    private fun showRelock(lock: Lock) {
+        navigateTo(PageTrail.ROOT, RowSpot(0), flash = false)
+        binding.settingsAppBar.setExpanded(true, false)
+        val list = binding.settingsRecycler
+        list.scrollToPosition(0)
+        list.doOnPreDraw {
+            list.post {
+                val buttons = list.children.map(list::getChildViewHolder).filterIsInstance<LockButtons.Holder>()
+                buttons.firstOrNull()?.openMenu(lockButtons, lock)
+            }
+        }
+        list.invalidate()
+    }
+
+    private val lockButtons by lazy { LockButtons(viewModel) }
 
     // A row of the root list into view, a little below the top, unless it is
     // already among the first rows the open header shows.
@@ -3375,6 +3400,9 @@ class SettingsActivity : AppCompatActivity() {
         const val EXTRA_HIGHLIGHT_TITLE_RES = "extra_highlight_title_res"
         private const val SHOW_ROW = "show_row"
         const val EXTRA_DRAWER_GROUP = "extra_drawer_group"
+
+        // Nebula: a Lock by name, whose Relock automatically to open.
+        const val EXTRA_RELOCK = "extra_relock"
 
         // Nebula (F2): one folder's Folders page (FolderTarget.key).
         const val EXTRA_FOLDER = "extra_folder"

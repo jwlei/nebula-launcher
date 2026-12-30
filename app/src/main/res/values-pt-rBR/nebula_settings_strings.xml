@@ -991,6 +991,7 @@
     <string name="lock_drawer_order">Bloquear gaveta</string>
     <string name="lock_drawer_order_summary">Apps, pastas, abas e o dock da gaveta ficam no lugar</string>
     <string name="lock_home_done">Os ícones e widgets ficam no lugar</string>
+    <string name="lock_done_hold">%1$s. Mantenha o botão pressionado para definir o novo bloqueio</string>
     <string name="unlock_home_done">Os ícones e widgets podem ser movidos</string>
     <string name="unlock_drawer_done">Apps, pastas e abas podem ser movidos na gaveta</string>
     <string name="drawer_locked_toast">A gaveta está bloqueada</string>

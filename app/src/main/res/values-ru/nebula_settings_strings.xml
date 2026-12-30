@@ -1000,6 +1000,7 @@
     <string name="lock_drawer_order">Закрепить меню</string>
     <string name="lock_drawer_order_summary">Приложения, папки, вкладки и док-панель меню остаются на своих местах</string>
     <string name="lock_home_done">Иконки и виджеты остаются на месте</string>
+    <string name="lock_done_hold">%1$s. Удерживайте кнопку, чтобы настроить повторное закрепление</string>
     <string name="unlock_home_done">Иконки и виджеты можно перемещать</string>
     <string name="unlock_drawer_done">Приложения, папки и вкладки в меню можно перемещать</string>
     <string name="drawer_locked_toast">Меню закреплено</string>

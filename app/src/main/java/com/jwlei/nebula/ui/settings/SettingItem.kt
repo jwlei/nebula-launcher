@@ -81,7 +81,13 @@ sealed class SettingItem {
         hiddenBy = { prefs -> before(prefs) ?: reason(prefs) }
     }
 
-    fun shownIn(prefs: LauncherPrefs): Boolean = visibleIf(prefs) && hiddenBy(prefs) == null
+    fun shownIn(prefs: LauncherPrefs): Boolean = ownPlace == null && offeredIn(prefs)
+
+    // Nebula: opens the place the setting has instead of a row on its page
+    // (Relock automatically, in the menu of a lock's button). The page leaves
+    // the row out; search and Changed settings list it and lead there.
+    var ownPlace: (() -> Unit)? = null
+        internal set
 
     // Nebula: whether the row starts a card of its own without a label over
     // it: an Accordion, a kind's row on the Theme page, or one that says so.
@@ -412,10 +418,15 @@ sealed class SettingItem {
     }
 }
 
+// Nebula: on its page, or in the place it has instead (SettingItem.ownPlace).
+private fun SettingItem.offeredIn(prefs: LauncherPrefs): Boolean = visibleIf(prefs) && hiddenBy(prefs) == null
+
+internal fun SettingItem.keptAt(open: () -> Unit): SettingItem = apply { ownPlace = open }
+
 // Nebula: whether what the row is set to does anything now: no setting hides
 // it, greys it or holds it back.
 internal fun SettingItem.worksIn(prefs: LauncherPrefs): Boolean =
-    shownIn(prefs) && blockedBy(prefs) == null && waitingOn(prefs) == null
+    offeredIn(prefs) && blockedBy(prefs) == null && waitingOn(prefs) == null
 
 class SettingsSection(
     @StringRes val title: Int,

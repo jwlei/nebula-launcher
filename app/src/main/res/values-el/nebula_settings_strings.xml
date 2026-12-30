@@ -982,6 +982,7 @@
     <string name="lock_drawer_order">Κλείδωμα συρταριού</string>
     <string name="lock_drawer_order_summary">Οι εφαρμογές, οι φάκελοι, οι καρτέλες και το Dock συρταριού μένουν στη θέση τους</string>
     <string name="lock_home_done">Τα εικονίδια και τα γραφικά στοιχεία μένουν στη θέση τους</string>
+    <string name="lock_done_hold">%1$s. Κρατήστε πατημένο το κουμπί για να ορίσετε το εκ νέου κλείδωμα</string>
     <string name="unlock_home_done">Τα εικονίδια και τα γραφικά στοιχεία μπορούν να μετακινηθούν</string>
     <string name="unlock_drawer_done">Οι εφαρμογές, οι φάκελοι και οι καρτέλες μπορούν να μετακινηθούν στο συρτάρι</string>
     <string name="drawer_locked_toast">Το συρτάρι είναι κλειδωμένο</string>

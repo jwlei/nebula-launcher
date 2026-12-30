@@ -999,6 +999,7 @@
     <string name="lock_drawer_order">Uzamknout nabídku</string>
     <string name="lock_drawer_order_summary">Aplikace, složky, karty a dok nabídky zůstanou na místě</string>
     <string name="lock_home_done">Ikony a widgety zůstanou na místě</string>
+    <string name="lock_done_hold">%1$s. Podržením tlačítka nastavíte opětovné uzamčení</string>
     <string name="unlock_home_done">Ikony a widgety lze přesouvat</string>
     <string name="unlock_drawer_done">Aplikace, složky a karty lze v nabídce přesouvat</string>
     <string name="drawer_locked_toast">Nabídka je uzamčena</string>

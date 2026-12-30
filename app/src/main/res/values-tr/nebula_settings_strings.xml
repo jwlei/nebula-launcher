@@ -982,6 +982,7 @@
     <string name="lock_drawer_order">Çekmeceyi kilitle</string>
     <string name="lock_drawer_order_summary">Uygulamalar, klasörler, sekmeler ve çekmece dock\'u yerinde kalır</string>
     <string name="lock_home_done">Simgeler ve widget\'lar yerinde kalır</string>
+    <string name="lock_done_hold">%1$s. Yeniden kilitlemeyi ayarlamak için düğmeyi basılı tutun</string>
     <string name="unlock_home_done">Simgeler ve widget\'lar taşınabilir</string>
     <string name="unlock_drawer_done">Uygulamalar, klasörler ve sekmeler çekmecede taşınabilir</string>
     <string name="drawer_locked_toast">Çekmece kilitli</string>

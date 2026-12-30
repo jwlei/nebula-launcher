@@ -982,6 +982,7 @@
     <string name="lock_drawer_order">Drawer sperren</string>
     <string name="lock_drawer_order_summary">Apps, Ordner, Tabs und das Drawer-Dock bleiben an ihrem Platz</string>
     <string name="lock_home_done">Icons und Widgets bleiben an ihrem Platz</string>
+    <string name="lock_done_hold">%1$s. Halte die Taste gedrückt, um das erneute Sperren einzustellen</string>
     <string name="unlock_home_done">Icons und Widgets lassen sich verschieben</string>
     <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im Drawer verschieben</string>
     <string name="drawer_locked_toast">Der Drawer ist gesperrt</string>

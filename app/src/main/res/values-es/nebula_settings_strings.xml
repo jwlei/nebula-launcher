@@ -991,6 +991,7 @@
     <string name="lock_drawer_order">Bloquear cajón</string>
     <string name="lock_drawer_order_summary">Las apps, las carpetas, las pestañas y el dock del cajón no se mueven de su sitio</string>
     <string name="lock_home_done">Los iconos y widgets no se mueven</string>
+    <string name="lock_done_hold">%1$s. Mantén pulsado el botón para ajustar el nuevo bloqueo</string>
     <string name="unlock_home_done">Los iconos y widgets se pueden mover</string>
     <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón</string>
     <string name="drawer_locked_toast">El cajón está bloqueado</string>

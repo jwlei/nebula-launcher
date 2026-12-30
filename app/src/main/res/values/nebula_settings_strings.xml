@@ -1303,6 +1303,8 @@
     <string name="lock_drawer_order_summary">Apps, folders, tabs and the drawer dock stay put</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Icons and widgets stay put</string>
+    <!-- That message once something is locked (%1$s: what it did), until the button has been held: a hold opens Relock automatically. -->
+    <string name="lock_done_hold">%1$s. Hold the button to set relock</string>
     <string name="unlock_home_done">Icons and widgets can be moved</string>
     <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the drawer</string>
     <string name="drawer_locked_toast">Drawer is locked</string>

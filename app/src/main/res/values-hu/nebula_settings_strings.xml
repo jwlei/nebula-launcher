@@ -981,6 +981,7 @@
     <string name="lock_drawer_order">Fiók zárolása</string>
     <string name="lock_drawer_order_summary">Az alkalmazások, a mappák, a lapok és a fiók dokkolója a helyükön maradnak</string>
     <string name="lock_home_done">Az ikonok és a modulok a helyükön maradnak</string>
+    <string name="lock_done_hold">%1$s. Az újrazárolás beállításához tartsa lenyomva a gombot</string>
     <string name="unlock_home_done">Az ikonok és a modulok áthelyezhetők</string>
     <string name="unlock_drawer_done">Az alkalmazások, a mappák és a lapok áthelyezhetők a fiókban</string>
     <string name="drawer_locked_toast">A fiók zárolva van</string>

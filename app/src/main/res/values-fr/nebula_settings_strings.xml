@@ -991,6 +991,7 @@
     <string name="lock_drawer_order">Verrouiller le tiroir</string>
     <string name="lock_drawer_order_summary">Les applis, les dossiers, les onglets et le dock du tiroir restent en place</string>
     <string name="lock_home_done">Les icônes et widgets restent en place</string>
+    <string name="lock_done_hold">%1$s. Maintenez le bouton pour régler le reverrouillage</string>
     <string name="unlock_home_done">Les icônes et widgets peuvent être déplacés</string>
     <string name="unlock_drawer_done">Les applis, dossiers et onglets peuvent être déplacés dans le tiroir</string>
     <string name="drawer_locked_toast">Le tiroir est verrouillé</string>

@@ -1000,6 +1000,7 @@
     <string name="lock_drawer_order">Zablokuj menu aplikacji</string>
     <string name="lock_drawer_order_summary">Aplikacje, foldery, zakładki i dock w menu pozostają na miejscu</string>
     <string name="lock_home_done">Ikony i widżety pozostają na miejscu</string>
+    <string name="lock_done_hold">%1$s. Przytrzymaj przycisk, aby ustawić ponowne blokowanie</string>
     <string name="unlock_home_done">Ikony i widżety można przenosić</string>
     <string name="unlock_drawer_done">Aplikacje, foldery i zakładki można przenosić w menu aplikacji</string>
     <string name="drawer_locked_toast">Menu aplikacji jest zablokowane</string>

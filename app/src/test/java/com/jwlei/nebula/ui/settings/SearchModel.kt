@@ -183,7 +183,8 @@ internal object SearchModel {
         label(R.string.group_editing),
         link(R.string.edit_mode),
         toggle(R.string.lock_home_layout, R.string.lock_home_layout_summary),
-        toggle(R.string.desktop_auto_relock, R.string.relock_home_summary).nested(),
+        toggle(R.string.desktop_auto_relock, R.string.relock_home_summary)
+            .nested(level = 0, partOf = R.string.lock_home_layout).keptAt {},
         toggle(R.string.auto_add_apps),
         row(R.string.new_apps_to),
         row(R.string.drop_overlap).waitsOn(R.string.lock_home_layout) { it.home.desktopLocked },
@@ -315,7 +316,8 @@ internal object SearchModel {
         label(R.string.group_pages),
         toggle(R.string.drawer_infinite),
         toggle(R.string.lock_drawer_order, R.string.lock_drawer_order_summary),
-        toggle(R.string.desktop_auto_relock, R.string.relock_drawer_summary).nested(),
+        toggle(R.string.desktop_auto_relock, R.string.relock_drawer_summary)
+            .nested(level = 0, partOf = R.string.lock_drawer_order).keptAt {},
         label(R.string.group_drawer_opening),
         toggle(R.string.drawer_remember_position, R.string.drawer_remember_tab_summary),
         toggle(R.string.drawer_remember_scroll, R.string.drawer_remember_scroll_summary).nested(),
