@@ -42,6 +42,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.TopRowPins
 import com.jwlei.nebula.data.TopRowPlace
 import com.jwlei.nebula.data.DrawerGroup
+import com.jwlei.nebula.data.DrawerPiece
 import com.jwlei.nebula.data.GroupPick
 import com.jwlei.nebula.data.IconThread
 import com.jwlei.nebula.data.LaunchableApp
@@ -809,7 +810,7 @@ class DrawerController(
         tabIndicatorPoint = null
         binding.drawerSheet.clipChildren = !sheetShadowed
         dockRow.settle()
-        barOverDock.settle(dockRow.space)
+        barsOverDock.settle(dockRow.space)
         footRow.settle()
         if (paged) pageDots.settle(Animations.duration(viewModel.state.value.prefs, FAST_SCROLLER_FADE_MS))
         // The bar's indicator back under the selected tab.
@@ -1434,10 +1435,11 @@ class DrawerController(
 
     private fun positionSearchRow() {
         val row = binding.drawerSearchRow
-        // Nebula: or over the dock (DrawerBarOverDock).
-        if (!searchRowLifted) return barOverDock.place(dockRow.space, barSlideMs)
-        barOverDock.stop()
-        row.translationY = (barInsets.top - row.top).toFloat()
+        // Nebula: or with the tabs over the dock (DrawerBarsOverDock).
+        barsOverDock.held = row.takeIf { searchRowLifted }
+        if (!searchRowLifted && row !in barsOverDock.bars) row.translationY = 0f
+        barsOverDock.place(dockRow.space, barSlideMs)
+        if (searchRowLifted) row.translationY = (barInsets.top - row.top).toFloat()
     }
 
     // Whether the list is the sheet's top child, nothing shown above it.
@@ -1478,6 +1480,7 @@ class DrawerController(
         // A row resting at the bottom takes the navigation bar's inset itself,
         // unless the keyboard, which covers that bar, is under it.
         val rowOnNavBar = rowRestsOnNavBar(rowBelowList, keyboardInset)
+        val navUnder = if (keyboardInset > 0) 0 else barInsets.bottom
         val listInset = if (sheetOverKeyboard) 0 else barInsets.bottom
         val liftedRow = if (searchRowLifted) liftedRowPx() else 0
         // The drawer's own padding settings: the sides pull the columns in,
@@ -1493,7 +1496,7 @@ class DrawerController(
         val roomRight = letterRoom - roomLeft
         // Nebula: each end by its own (DrawerAppsRoom).
         val (topPad, bottomPad) =
-            placeTabsInPadding(DrawerAppsRoom.of(prefs, tabs = binding.drawerTabsRow.isVisible))
+            placeTabsInPadding(DrawerAppsRoom.of(prefs, tabs = binding.drawerTabsRow.isVisible), navUnder)
         // With nothing above it, the list runs up under the status bar and
         // comes to rest below it, as at the bottom (#513). Anything above the
         // list keeps the sheet's own room for the bar.
@@ -1535,7 +1538,7 @@ class DrawerController(
         // The letters and the scrollbar run on beside that row, as they do
         // beside one at the top: it comes and goes under a finger on them.
         padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
-        padFoot(rowOnNavBar, footOverKeyboard)
+        padFoot(rowOnNavBar, navUnder)
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
         positionSearchRow()
@@ -1600,28 +1603,24 @@ class DrawerController(
 
     // The search row, the tab bar and the dock, each clear of the
     // navigation bar where it is the one resting on it.
-    private fun padFoot(rowOnNavBar: Boolean, footOverKeyboard: Boolean) {
-        val sheet = binding.drawerSheet
+    private fun padFoot(rowOnNavBar: Boolean, navUnder: Int) {
+        val rowOverDock = binding.drawerSearchRow in barsOverDock.bars
         // The field, as tall as it is set, in the room set for it.
         val room = searchRowRoom(searchBarConfig())
         binding.drawerSearchRow.setPadding(
             context.dp(room.side),
             context.dp(room.top),
             context.dp(room.side),
-            context.dp(room.bottom) + if (rowOnNavBar && !barOverDock.on) barInsets.bottom else 0
+            context.dp(room.bottom) + if (rowOnNavBar && !rowOverDock) barInsets.bottom else 0
         )
         // Nebula: outside the row where the dock is drawn under it, so that
         // the room isn't drawn between the two.
-        (binding.drawerSearchRow.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val under = if (rowOnNavBar && barOverDock.on) barInsets.bottom else 0
-            if (lp.bottomMargin == under) return@let
-            lp.bottomMargin = under
-            binding.drawerSearchRow.layoutParams = lp
-        }
-        val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
-        // Over the keyboard, which covers the navigation bar, no room for it.
-        val navUnder = if (footOverKeyboard) 0 else barInsets.bottom
-        binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) navUnder else 0)
+        val rowMargin = if (rowOnNavBar && rowOverDock) barInsets.bottom else 0
+        marginUnder(binding.drawerSearchRow, rowMargin)
+        val tabsRest = if (tabsOnNavBar()) navUnder else 0
+        val tabsMargin = if (tabsOverDock()) tabsRest else 0
+        binding.drawerTabsRow.setPadding(0, 0, 0, tabsRest - tabsMargin)
+        barsOverDock.navUnder = if (binding.drawerTabsRow.isVisible) maxOf(rowMargin, tabsMargin) else rowMargin
         placeDockInset(navUnder)
         placeFootRow(navUnder)
     }
@@ -1649,7 +1648,23 @@ class DrawerController(
         dockRow.footInset = if (atFoot(dockRow.view)) navUnder else 0
     }
 
-    // Nebula: one placed over the dock does too, but for a tab bar under both.
+    private fun marginUnder(row: View, px: Int) {
+        val room = row.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (room.bottomMargin == px) return
+        room.bottomMargin = px
+        row.layoutParams = room
+    }
+
+    private fun tabsOverDock(): Boolean = binding.drawerTabsRow in barsOverDock.bars
+
+    // Whether the tabs' row is the lowest at the foot, over the dock or under
+    // it: over the keyboard, which covers the navigation bar, with no room.
+    private fun tabsOnNavBar(): Boolean {
+        val sheet = binding.drawerSheet
+        return sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
+    }
+
+    // Nebula: one over the dock does too, but for a tab bar under it.
     private fun rowRestsOnNavBar(rowBelowList: Boolean, keyboardInset: Int): Boolean {
         val sheet = binding.drawerSheet
         val tabs = binding.drawerTabsRow
@@ -1678,15 +1693,17 @@ class DrawerController(
 
     // A tab bar at either end has its own room outside it, between it and the
     // search row or the screen edge, and the list its own inside it
-    // (DrawerAppsRoom). Returns the list's top and bottom padding.
-    private fun placeTabsInPadding(room: DrawerAppsRoom.Room): Pair<Int, Int> {
+    // (DrawerAppsRoom). navUnder: the navigation bar's, for one over the dock.
+    // Returns the list's top and bottom padding.
+    private fun placeTabsInPadding(room: DrawerAppsRoom.Room, navUnder: Int): Pair<Int, Int> {
         val tabs = binding.drawerTabsRow
         val sheet = binding.drawerSheet
         val outside = context.dp(room.tabs)
         val below = sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
         (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val top = if (below) 0 else outside
-            val bottom = if (below) outside else 0
+            val nav = if (tabsOnNavBar() && tabsOverDock()) navUnder else 0
+            val bottom = if (below) outside + nav else 0
             if (lp.topMargin != top || lp.bottomMargin != bottom) {
                 lp.topMargin = top
                 lp.bottomMargin = bottom
@@ -1704,7 +1721,11 @@ class DrawerController(
     private fun spaceTopRow() {
         val sheet = binding.drawerSheet
         val tabs = binding.drawerTabsRow
-        val underTabs = tabs.isVisible && sheet.indexOfChild(tabs) < sheet.indexOfChild(binding.drawerListContainer)
+        val at = sheet.indexOfChild(tabs)
+        // Nebula: with the field between them, that is what is over the row.
+        val field = binding.drawerSearchRow.isVisible && sheet.indexOfChild(binding.drawerSearchRow) > at
+        val underTabs = tabs.isVisible && at < sheet.indexOfChild(binding.drawerListContainer) &&
+            !(field && !searchAtBottom)
         val row = binding.drawerFrequentRow
         val lp = row.layoutParams as? ViewGroup.MarginLayoutParams ?: return
         val inHeader = !TopRowPlace.atBottom(viewModel.state.value.prefs)
@@ -1796,8 +1817,8 @@ class DrawerController(
         }
     }
 
-    // Nebula: the search bar over that dock, where it is placed so.
-    private val barOverDock = DrawerBarOverDock(binding.drawerSearchRow) { dockRow.view }
+    // Nebula: the search bar and the tabs over that dock, where they are so.
+    private val barsOverDock = DrawerBarsOverDock { dockRow.view }
 
     // Nebula: a pull down on those rows, as the pages have it.
     private val footPull = newPageSwipeClose()
@@ -3920,7 +3941,7 @@ class DrawerController(
         }
     }
 
-    // Typing takes the dock away, and a search bar over it (DrawerBarOverDock)
+    // Typing takes the dock away, and a search bar over it (DrawerBarsOverDock)
     // slides down to the keyboard, and back up when the dock is there again.
     private var dockAwayToSearch = false
     private var barSlideMs = 0L
@@ -4157,7 +4178,7 @@ class DrawerController(
         val own = dock.entriesFor(dockTab)
         if (next == null || offset == 0f || !slides) {
             dockRow.settle()
-            barOverDock.settle(dockRow.space)
+            barsOverDock.settle(dockRow.space)
             return
         }
         val tab = dockKey(binding.drawerTabs.getTabAt(next)?.tag)
@@ -4180,7 +4201,7 @@ class DrawerController(
             dockEntries(tab, columnCount(prefs))
         }
         if (!searchRowLifted) {
-            barOverDock.swipe(
+            barsOverDock.swipe(
                 from = dockRow.space, to = if (keys.isEmpty()) 0 else dockRow.room,
                 fraction = abs(offset) / pageWidth.coerceAtLeast(1)
             )
@@ -4193,23 +4214,13 @@ class DrawerController(
         if (dock.enabled && dock.perTab) dockRow.slideIn(direction, TAB_SLIDE_FRACTION, durationMs)
     }
 
-    // Right over the tab bar while that is at the bottom, else at the foot
-    // of the sheet, over a search bar there.
+    // Right after the list, before the bars at the bottom, whichever of them
+    // are drawn over it (DrawerBarsOverDock).
     private fun placeDock(prefs: LauncherPrefs) {
         val sheet = binding.drawerSheet
         val view = dockRow.view
-        val tabs = binding.drawerTabsRow
-        val search = binding.drawerSearchRow
-        val tabsBelow = DrawerSearchRow.tabsAtBottom(prefs) &&
-            sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
-        val searchBelow = sheet.indexOfChild(search) > sheet.indexOfChild(binding.drawerListContainer)
-        val anchor = when {
-            // Drawn over the dock, and a tab bar under both.
-            barOverDock.on -> search
-            tabsBelow -> tabs
-            searchBelow -> search
-            else -> null
-        }
+        val list = sheet.indexOfChild(binding.drawerListContainer)
+        val anchor = barsInOrder(prefs).second.firstOrNull { sheet.indexOfChild(it) > list }
         val at = sheet.indexOfChild(view)
         val wanted = anchor?.let { sheet.indexOfChild(it) - (if (at in 0 until sheet.indexOfChild(it)) 1 else 0) }
             ?: (sheet.childCount - if (at >= 0) 1 else 0)
@@ -4758,6 +4769,38 @@ class DrawerController(
         androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.focus_icon)
             ?.mutate()?.apply { setTint(tabFocusColor) }
 
+    // Nebula: the search row and the tabs' row, those above the apps and those
+    // below, each from the top down (DrawerStack). A search bar turned off is
+    // out of the way at the top.
+    private fun barsInOrder(prefs: LauncherPrefs): Pair<List<View>, List<View>> {
+        val order = DrawerStack.of(prefs)
+        val apps = order.indexOf(DrawerPiece.APPS)
+        val views = mapOf(DrawerPiece.SEARCH to binding.drawerSearchRow, DrawerPiece.TABS to binding.drawerTabsRow)
+        val above = order.take(apps).mapNotNull(views::get)
+        val below = order.drop(apps).mapNotNull(views::get)
+        val hidden = listOfNotNull(binding.drawerSearchRow.takeUnless { searchFieldVisible })
+        val off = hidden.toSet()
+        return Pair(hidden + (above - off), below - off)
+    }
+
+    // Moves the two rows to their places in the sheet, first in it or last.
+    // Visibility (incl. NONE) is rebuildTabs' job.
+    private fun placeBars(prefs: LauncherPrefs) {
+        val sheet = binding.drawerSheet
+        val (above, below) = barsInOrder(prefs)
+        val placed = above.withIndex().all { (at, bar) -> sheet.indexOfChild(bar) == at } &&
+            below.withIndex().all { (at, bar) -> sheet.indexOfChild(bar) == sheet.childCount - below.size + at }
+        if (!placed) {
+            (above + below).forEach(sheet::removeView)
+            above.forEachIndexed { at, bar -> sheet.addView(bar, at) }
+            below.forEach(sheet::addView)
+        }
+        val over = DrawerStack.overDock(prefs)
+        barsOverDock.bars = below.filter {
+            (if (it === binding.drawerSearchRow) DrawerPiece.SEARCH else DrawerPiece.TABS) in over
+        }
+    }
+
     // Reconfigures layout manager, cell sizing, background, and scrubber when
     // the drawer-affecting prefs change; guarded so emissions are cheap.
     private fun applyStyle(prefs: LauncherPrefs) {
@@ -4772,12 +4815,10 @@ class DrawerController(
         val tabs = binding.drawerTabs
         // The tabs' row, with the Search by index button: what moves in the sheet.
         val tabBar = binding.drawerTabsRow
-        val wantBottom = DrawerSearchRow.tabsAtBottom(prefs)
 
         val barPlacement = DrawerSearchRow.fieldPlacement(prefs)
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement.atBottom
-        barOverDock.on = barPlacement == DrawerBarPlacement.ABOVE_DOCK
         if (!searchAtBottom) searchRowLifted = false
         // Hidden, the bar takes its whole row with it: the row's own padding
         // stayed behind as a strip the list couldn't use (#513).
@@ -4785,44 +4826,7 @@ class DrawerController(
             if (searchFieldVisible) View.VISIBLE else View.GONE
         placeIndexButtons(prefs)
 
-        // Placement: physically move the whole search row like the tab bar
-        // below; BOTTOM sits after everything else in the sheet, and Nebula's
-        // Above dock before a tab bar there.
-        val searchRow = binding.drawerSearchRow
-        val rowIndex = sheet.indexOfChild(searchRow)
-        val tabsUnderRow = barOverDock.on && wantBottom
-        val tabsLast = tabsUnderRow && sheet.indexOfChild(tabBar) == sheet.childCount - 1
-        val rowTarget = if (searchAtBottom) sheet.childCount - (if (tabsLast) 2 else 1) else 0
-        if (rowIndex != rowTarget) {
-            sheet.removeView(searchRow)
-            sheet.addView(searchRow, rowTarget)
-        }
-
-        // Tab bar placement, next to the search row: TOP right under a top
-        // row (or first, with the row at the bottom), BOTTOM right above a
-        // bottom row (or last). Placed by its neighbour, not by a fixed
-        // index, which put the private space bar above the tabs on a second
-        // pass. Visibility (incl. NONE) is rebuildTabs' job.
-        val tabsIndex = sheet.indexOfChild(tabBar)
-        val rowAt = sheet.indexOfChild(searchRow)
-        val placed = when {
-            tabsUnderRow -> tabsIndex == rowAt + 1
-            wantBottom && searchAtBottom -> tabsIndex == rowAt - 1
-            wantBottom -> tabsIndex == sheet.childCount - 1
-            searchAtBottom -> tabsIndex == 0
-            else -> tabsIndex == rowAt + 1
-        }
-        if (!placed) {
-            sheet.removeView(tabBar)
-            val target = when {
-                tabsUnderRow -> sheet.childCount
-                wantBottom && searchAtBottom -> sheet.indexOfChild(searchRow)
-                wantBottom -> sheet.childCount
-                searchAtBottom -> 0
-                else -> sheet.indexOfChild(searchRow) + 1
-            }
-            sheet.addView(tabBar, target)
-        }
+        placeBars(prefs)
 
         paintSearchRow(prefs)
 

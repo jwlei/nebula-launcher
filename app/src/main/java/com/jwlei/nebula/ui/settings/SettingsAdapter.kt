@@ -288,12 +288,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             if (shown && item in nests && !isOpen(item)) folded = item.nestLevel
         }
         val before = visible
-        visible = out
-        underAccordion = accordionRows(out)
-        nestDepths = shownNests(items, out)
-        places = out.mapIndexed(::place)
-        starts = SettingsBlocks.starts(out.mapIndexed(::shape))
-        notifyRows(before, out)
+        val rows = ScreenOrder.sorted(out, prefs)
+        visible = rows
+        underAccordion = accordionRows(rows)
+        nestDepths = shownNests(items, rows)
+        places = rows.mapIndexed(::place)
+        starts = SettingsBlocks.starts(rows.mapIndexed(::shape))
+        notifyRows(before, rows)
     }
 
     // The rows were just submitted: another page's, or the same made anew.

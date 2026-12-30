@@ -124,6 +124,9 @@ data class DrawerExtras(
     // Search's Recent searches goes by its own switch alone, and not by
     // whether the keyboard may learn too (ui/RecentSearches).
     val searchHistoryApart: Boolean = false,
+    // Bar order: which of the bars comes first, from the top down, where
+    // they are at the same end (ui/DrawerStack). None as they always stood.
+    val bars: List<DrawerPiece> = emptyList(),
     // Tab bar's Tabs that don't fit (ui/DrawerTabs).
     val tabFit: com.jwlei.nebula.ui.DrawerTabFit = com.jwlei.nebula.ui.DrawerTabFit.SWIPE,
     // Under Sort button, Button placement: its side of the tab bar

@@ -959,6 +959,8 @@
     <string name="drawer_room_bottom">Místo pod aplikacemi</string>
     <string name="drawer_room_above_tabs">Místo nad panelem karet</string>
     <string name="drawer_room_below_tabs">Místo pod panelem karet</string>
+    <string name="drawer_bar_order">Pořadí panelů</string>
+    <string name="drawer_bar_order_note">Dok zůstává vždy pod aplikacemi.</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
     <string name="drop_overlap">Překrývání položek</string>
     <string name="drop_overlap_none">Nikdy</string>

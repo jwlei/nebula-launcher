@@ -951,6 +951,8 @@
     <string name="drawer_room_bottom">Espace sous les applis</string>
     <string name="drawer_room_above_tabs">Espace au-dessus des onglets</string>
     <string name="drawer_room_below_tabs">Espace sous les onglets</string>
+    <string name="drawer_bar_order">Ordre des barres</string>
+    <string name="drawer_bar_order_note">Le dock reste toujours sous les applis.</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
     <string name="drop_overlap">Superposer les éléments</string>
     <string name="drop_overlap_none">Jamais</string>

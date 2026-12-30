@@ -141,6 +141,7 @@ class BackupRoundTripTest {
                 menuHintLook = MenuHintLook.ARROW_STRIP,
                 drawerClosing = DrawerClosing.INTO_DOCK,
                 tabFit = DrawerTabFit.ROWS,
+                bars = listOf(DrawerPiece.TABS, DrawerPiece.SEARCH, DrawerPiece.DOCK),
                 sortSide = DrawerSortSide.BAR_BESIDE_END,
                 menuAnimation = MenuAnimation.UNROLL,
                 folderAppSize = 130,

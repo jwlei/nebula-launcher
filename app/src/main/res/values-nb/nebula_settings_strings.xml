@@ -964,6 +964,8 @@
     <string name="drawer_room_bottom">Avstand under appene</string>
     <string name="drawer_room_above_tabs">Avstand over fanelinjen</string>
     <string name="drawer_room_below_tabs">Avstand under fanelinjen</string>
+    <string name="drawer_bar_order">Rekkefølge på linjene</string>
+    <string name="drawer_bar_order_note">Dokken er alltid under appene.</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">La elementer overlappe</string>
     <string name="drop_overlap_none">Aldri</string>

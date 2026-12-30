@@ -17,6 +17,7 @@ import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
+import com.jwlei.nebula.data.DrawerPiece
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.BadgeLook
 import com.jwlei.nebula.ui.DockBgStyle
@@ -2659,34 +2660,26 @@ class SettingsPreviewView @JvmOverloads constructor(
         val favorites = drawerFavoritesRow(prefs, viewModel, columns)
         val favoritesLow = favorites?.takeIf { com.jwlei.nebula.data.TopRowPlace.atBottom(prefs) }
 
-        // Top to bottom as DrawerController stacks the sheet: the search row
-        // and the tabs at whichever end they are set to, the sort button over
+        // Top to bottom as DrawerController stacks the sheet: the search row,
+        // the tabs and the dock in their order (DrawerStack), the sort button over
         // the list, the favorites row over that or under the list. That row
         // shows while it is what is being changed (DrawerPart.FAVORITES): else
         // it would be a second row of the same icons.
         val placement = com.jwlei.nebula.ui.DrawerSearchRow.fieldPlacement(prefs)
-        val searchTop = placement == com.jwlei.nebula.ui.DrawerBarPlacement.TOP
-        val searchOverDock = placement == com.jwlei.nebula.ui.DrawerBarPlacement.ABOVE_DOCK
-        drawerSearchOnTop = searchTop
+        drawerSearchOnTop = placement == com.jwlei.nebula.ui.DrawerBarPlacement.TOP
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.jwlei.nebula.ui.DrawerBarPlacement.HIDDEN }
         val tabBar = drawerTabs(prefs, viewModel, resolved)
         val tabs = drawerTabsRow(prefs, tabBar, resolved.text).also { drawerTabsView = it }
-        val tabsBottom = com.jwlei.nebula.ui.DrawerSearchRow.tabsAtBottom(prefs).also { drawerTabsBelow = it }
+        drawerTabsBelow = com.jwlei.nebula.ui.DrawerSearchRow.tabsAtBottom(prefs)
         val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
-        val parts = listOfNotNull(
-            searchRow.takeIf { searchTop },
-            tabs.takeIf { !tabsBottom },
-            favorites.takeIf { favoritesLow == null },
-            sortBar,
-            listFrame,
-            favoritesLow,
-            searchRow.takeIf { searchOverDock },
-            dock,
-            tabs.takeIf { tabsBottom },
-            searchRow.takeIf { !searchTop && !searchOverDock }
+        val pieces = mapOf(
+            DrawerPiece.SEARCH to listOf(searchRow), DrawerPiece.TABS to listOf(tabs), DrawerPiece.DOCK to listOf(dock),
+            DrawerPiece.APPS to
+                listOf(favorites.takeIf { favoritesLow == null }, sortBar, listFrame, favoritesLow)
         )
-        parts.forEach { content.addView(it, matchWidth()) }
+        com.jwlei.nebula.ui.DrawerStack.of(prefs).flatMap(pieces::getValue).filterNotNull()
+            .forEach { content.addView(it, matchWidth()) }
         listOf(
             DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar,
             DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites

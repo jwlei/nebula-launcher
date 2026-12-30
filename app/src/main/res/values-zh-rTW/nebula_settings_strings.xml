@@ -932,6 +932,8 @@
     <string name="drawer_room_bottom">應用程式下方的空間</string>
     <string name="drawer_room_above_tabs">分頁列上方的空間</string>
     <string name="drawer_room_below_tabs">分頁列下方的空間</string>
+    <string name="drawer_bar_order">列的順序</string>
+    <string name="drawer_bar_order_note">Dock 一律位於應用程式下方。</string>
     <string name="drag_actions">拖曳時顯示操作</string>
     <string name="drop_overlap">項目重疊</string>
     <string name="drop_overlap_none">不允許</string>

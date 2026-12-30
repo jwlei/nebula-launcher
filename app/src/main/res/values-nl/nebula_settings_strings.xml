@@ -941,6 +941,8 @@
     <string name="drawer_room_bottom">Ruimte onder de apps</string>
     <string name="drawer_room_above_tabs">Ruimte boven de tabbladbalk</string>
     <string name="drawer_room_below_tabs">Ruimte onder de tabbladbalk</string>
+    <string name="drawer_bar_order">Volgorde van de balken</string>
+    <string name="drawer_bar_order_note">Het dock blijft altijd onder de apps.</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
     <string name="drop_overlap">Items laten overlappen</string>
     <string name="drop_overlap_none">Nooit</string>

@@ -285,6 +285,7 @@ internal object SearchModel {
             .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_row_excluded).searchableBy(R.string.drawer_favorites_row).nested(),
         toggle(R.string.smart_folders, R.string.smart_folders_about),
+        row(R.string.drawer_bar_order).searchableBy(R.string.search_bar_place).searchableBy(R.string.drawer_tab_bar),
         row(R.string.home_spacing),
         row(R.string.home_room_sides).searchableBy(R.string.drawer_padding_h).nested(),
         drawerGap(R.string.home_room_above_bar, DrawerBarPlacement.TOP, R.string.search_bar_top_gap),
@@ -342,7 +343,6 @@ internal object SearchModel {
         ),
         toggle(R.string.drawer_tab_bar_shown),
         label(R.string.group_appearance),
-        row(R.string.drawer_tab_bar).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.tab_mark).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.drawer_tab_content).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.drawer_tab_align).waitsOn(R.string.drawer_tab_bar_shown) { false },
@@ -389,9 +389,8 @@ internal object SearchModel {
 
     // The home screen's and the drawer's: the same rows, each on its page.
     private fun searchBar(surface: SurfaceId, hint: Int): List<SettingItem> = listOf(
-        toggle(R.string.search_bar_show),
-        row(R.string.search_bar_place).waitsOn(R.string.search_bar_show) { false }
-    ) + gaps(surface) + listOf(
+        toggle(R.string.search_bar_show)
+    ) + place(surface) + gaps(surface) + listOf(
         label(R.string.group_bar_contents),
         toggle(hint).waitsOn(R.string.search_bar_show) { false },
         toggle(R.string.search_bar_chip_voice).waitsOn(R.string.search_bar_show) { false },
@@ -402,6 +401,11 @@ internal object SearchModel {
         row(R.string.search_bar_height).searchableBy(R.string.search_bar_height_keywords)
             .waitsOn(R.string.search_bar_show) { false }
     )
+
+    // The drawer's is in Bar order, on the App drawer page.
+    private fun place(surface: SurfaceId): List<SettingItem> =
+        if (surface != SurfaceId.SEARCH_BAR) emptyList()
+        else listOf(row(R.string.search_bar_place).waitsOn(R.string.search_bar_show) { false })
 
     // Each bar's own (SearchBarRooms), each hidden but at its place.
     private fun gaps(surface: SurfaceId): List<SettingItem> =

@@ -28,11 +28,12 @@ internal class TabBarPage(
 
     private val tabsOff: (LauncherPrefs) -> Boolean = { !OffSwitch.TAB_BAR.isOn(it) }
 
-    // groups: the link to Drawer tabs and folders. room: those to the space
-    // on both sides of the bar, on the App drawer page (DrawerRoomRows).
-    fun section(groups: SettingItem, room: List<SettingItem>): SettingsSection = SettingsSection(
+    // groups: the link to Drawer tabs and folders. order, room: those to the
+    // bar's place and to the space on both its sides, on the App drawer page
+    // (DrawerBarOrderRow, DrawerRoomRows).
+    fun section(groups: SettingItem, order: SettingItem, room: List<SettingItem>): SettingsSection = SettingsSection(
         TITLE,
-        listOf(SettingItem.Preview(PreviewKind.DRAWER), groups) + bar() + room + tabs() + tabRows.swiping()
+        listOf(SettingItem.Preview(PreviewKind.DRAWER), groups) + bar(order) + room + tabs() + tabRows.swiping()
     )
 
     fun link(): SettingItem = SettingItem.SectionLink(
@@ -42,17 +43,13 @@ internal class TabBarPage(
         onClick = { actions.openSection(TITLE) }
     )
 
-    private fun bar(): List<SettingItem> = listOf(
+    private fun bar(order: SettingItem): List<SettingItem> = listOf(
         OffSwitch.TAB_BAR.row(context, viewModel, R.string.drawer_tab_bar_shown) { prefs ->
             context.getString(R.string.drawer_tab_bar_hidden_note).takeIf { tabsOff(prefs) }
         },
         // Not under the switch: they are what the page is opened for.
         SettingItem.Header(R.string.group_appearance),
-        rows.choice(
-            R.string.drawer_tab_bar, DrawerTabBar.entries - DrawerTabBar.NONE,
-            { it.drawer.drawerTabBar }, { EnumLabels.of(it) }
-        ) { viewModel.set(Pref.drawerTabBar, it) }.hiddenWhen(tabRows.noBar)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+        order.hiddenWhen(tabRows.noBar).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.tab_mark, DrawerTabStyle.entries,
             { it.drawer.drawerTabStyle }, { EnumLabels.of(it) }

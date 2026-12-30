@@ -41,8 +41,8 @@ val DrawerSearchBarConfig.isShown: Boolean
 val DrawerSearchBarConfig.place: DrawerBarPlacement
     get() = when {
         isShown -> DrawerBarPlacement.fromConfig(this)
-        else -> DrawerBarPlacement.entries.firstOrNull { it.atBottom && it.name == lastPlacement }
-            ?: DrawerBarPlacement.TOP
+        lastPlacement == DrawerBarPlacement.BOTTOM.name -> DrawerBarPlacement.BOTTOM
+        else -> DrawerBarPlacement.TOP
     }
 
 fun DrawerSearchBarConfig.withShown(on: Boolean): DrawerSearchBarConfig = when {

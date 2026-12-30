@@ -97,6 +97,11 @@ sealed class SettingItem {
 
     fun leadingCard(): SettingItem = apply { leadsCard = true }
 
+    // Nebula: where on the screen what the row sets is now, among the rows next
+    // to it that say so too: the page lists them in that order (ScreenOrder).
+    var standsAt: ((LauncherPrefs) -> Int)? = null
+        internal set
+
     // How deep the row sits under the switch it depends on, 0 for none: a
     // Toggle followed by deeper rows opens and closes them like the Label
     // group, and they sit on its band (#227).

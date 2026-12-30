@@ -1228,6 +1228,9 @@
     <string name="drawer_room_bottom">Space below apps</string>
     <string name="drawer_room_above_tabs">Space above tab bar</string>
     <string name="drawer_room_below_tabs">Space below tab bar</string>
+    <!-- App drawer: the search bar, the tab bar, the apps and the dock, dragged into the order they stand down the drawer; and the line under that list. -->
+    <string name="drawer_bar_order">Bar order</string>
+    <string name="drawer_bar_order_note">The dock always stays below the apps.</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: whether an app, folder, shortcut or widget may lie over another item where it is dropped or
          resized, and the three choices, which read after the title. Never: what is in the spot moves aside, or the

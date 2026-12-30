@@ -941,6 +941,8 @@
     <string name="drawer_room_bottom">Távolság az appok alatt</string>
     <string name="drawer_room_above_tabs">Távolság a lapsáv felett</string>
     <string name="drawer_room_below_tabs">Távolság a lapsáv alatt</string>
+    <string name="drawer_bar_order">Sávok sorrendje</string>
+    <string name="drawer_bar_order_note">A dokkoló mindig az alkalmazások alatt marad.</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
     <string name="drop_overlap">Elemek átfedése</string>
     <string name="drop_overlap_none">Soha</string>

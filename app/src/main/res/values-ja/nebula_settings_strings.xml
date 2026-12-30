@@ -933,6 +933,8 @@
     <string name="drawer_room_bottom">アプリの下の余白</string>
     <string name="drawer_room_above_tabs">タブバーの上の余白</string>
     <string name="drawer_room_below_tabs">タブバーの下の余白</string>
+    <string name="drawer_bar_order">バーの順序</string>
+    <string name="drawer_bar_order_note">ドックは常にアプリの下に表示されます。</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
     <string name="drop_overlap">アイテムの重なり</string>
     <string name="drop_overlap_none">許可しない</string>

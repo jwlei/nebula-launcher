@@ -933,6 +933,8 @@
     <string name="drawer_room_bottom">应用下方的边距</string>
     <string name="drawer_room_above_tabs">标签栏上方的边距</string>
     <string name="drawer_room_below_tabs">标签栏下方的边距</string>
+    <string name="drawer_bar_order">栏的顺序</string>
+    <string name="drawer_bar_order_note">Dock 栏始终位于应用下方。</string>
     <string name="drag_actions">拖动时显示操作</string>
     <string name="drop_overlap">项目重叠</string>
     <string name="drop_overlap_none">不允许</string>

@@ -116,11 +116,9 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
                 ?: dependsOn(R.string.search_bar_place, bar.place != place)
         }
 
-        // On the App drawer page: both rows it waits on are on the bar's.
+        // On the App drawer page: the bar's switch is on its own.
         fun drawerGapHidden(prefs: LauncherPrefs, place: DrawerBarPlacement): SettingItem.HiddenBy? =
             needsOn(R.string.search_bar_show, !DrawerSearchRow.hasField(prefs), R.string.drawer_search_bar)
-                ?: SettingItem.HiddenBy(
-                    R.string.search_bar_place, SettingItem.HiddenBy.Needs.OTHER, R.string.drawer_search_bar
-                ).takeIf { DrawerBarPlacement.of(prefs).atBottom != place.atBottom }
+                ?: DrawerBarOrderRow.hides(DrawerBarPlacement.of(prefs) != place)
     }
 }

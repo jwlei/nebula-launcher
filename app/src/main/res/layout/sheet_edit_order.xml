@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the order of edit mode's buttons, from its settings page
-     (EditOrderSheet): a row for each fills editOrder. -->
+<!-- Nebula: things dragged into order (OrderRows): edit mode's buttons, the
+     drawer's bars. A row for each fills editOrder. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -14,8 +14,8 @@
         <include layout="@layout/sheet_handle" />
 
         <TextView
-            style="@style/SheetTitle"
-            android:text="@string/edit_order" />
+            android:id="@+id/orderTitle"
+            style="@style/SheetTitle" />
 
         <LinearLayout
             android:id="@+id/editOrder"

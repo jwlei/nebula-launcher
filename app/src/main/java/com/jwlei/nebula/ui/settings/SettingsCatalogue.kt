@@ -567,6 +567,7 @@ object SettingsCatalogue {
         val tabOrder = DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs)
         val tabBar = TabBarPage(context, viewModel, actions, rows, tabRows)
         val drawerRoom = DrawerRoomRows(context, viewModel, tabRows::showsBar)
+        val barOrder = DrawerBarOrderRow(context, viewModel).row
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
@@ -1077,7 +1078,7 @@ object SettingsCatalogue {
                     subtitle = R.string.smart_folders_about,
                     onOpen = actions.showSmartGroups
                 ).resettable(RowReset.of({ it.drawer.smartFolders }) { viewModel.setSmartFolders(it) })
-            ) + drawerRoom.fold(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
+            ) + barOrder + drawerRoom.fold(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
                 SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
@@ -1234,7 +1235,7 @@ object SettingsCatalogue {
         // Nebula: the drawer's tab bar, opened from the App drawer's page and
         // from the tabs'.
         tabBar.section(
-            subPages.drawerGroups(),
+            subPages.drawerGroups(), seeAlso.row(barOrder, R.string.settings_section_drawer),
             drawerRoom.byTabs().map { seeAlso.row(it, R.string.settings_section_drawer) }
         ),
         SettingsSection(
@@ -1439,11 +1440,11 @@ object SettingsCatalogue {
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
-                DrawerBarPlaceRow.row(context, viewModel, rows).waitsOnDrawerField()
+                seeAlso.row(barOrder, R.string.settings_section_drawer).waitsOnDrawerField()
             ) + listOf(searchBars.drawerAbove, searchBars.drawerBelow).map {
-                // Nebula: its distance from the end of the screen it is at, in
-                // the App drawer page's Spacing.
-                seeAlso.row(it, R.string.settings_section_drawer).nested()
+                // Nebula: its distance on the side away from the apps, in the
+                // App drawer page's Spacing.
+                seeAlso.row(it, R.string.settings_section_drawer)
             } + listOf(
                 // Nebula: the end the results start from, the best one first (#27):
                 // only over a bar at the bottom are there two.
@@ -1452,7 +1453,7 @@ object SettingsCatalogue {
                     { SearchBarPrefs.drawerBar(it).resultsUp },
                     { up -> if (up) R.string.tab_bar_bottom else R.string.tab_bar_top }
                 ) { up -> rows.editDrawerBar { it.copy(resultsUp = up) } }.hiddenWhen {
-                    dependsOn(R.string.search_bar_place, !DrawerBarPlacement.of(it).atBottom)
+                    DrawerBarOrderRow.hides(!DrawerBarPlacement.of(it).atBottom)
                 }.waitsOnDrawerField().searchableBy(R.string.drawer_bar_results_keywords),
                 SettingItem.Header(R.string.group_bar_contents),
                 SettingItem.Toggle(

@@ -960,6 +960,8 @@
     <string name="drawer_room_bottom">Место под приложениями</string>
     <string name="drawer_room_above_tabs">Место над панелью вкладок</string>
     <string name="drawer_room_below_tabs">Место под панелью вкладок</string>
+    <string name="drawer_bar_order">Порядок панелей</string>
+    <string name="drawer_bar_order_note">Док-панель всегда остаётся под приложениями.</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Наложение элементов</string>
     <string name="drop_overlap_none">Никогда</string>

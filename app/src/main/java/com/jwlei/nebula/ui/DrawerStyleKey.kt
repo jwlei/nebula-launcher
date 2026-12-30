@@ -55,7 +55,6 @@ object DrawerStyleKey {
         DrawerPageTabs.on(prefs),
         DrawerGrow.of(prefs),
         DrawerExtras.of(prefs).tabFit,
-        // Above dock is Bottom without a dock (DrawerBarPlacement.of).
-        DrawerSearchRow.fieldPlacement(prefs)
+        DrawerSearchRow.fieldPlacement(prefs), DrawerStack.of(prefs), DrawerStack.overDock(prefs)
     )
 }

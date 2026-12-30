@@ -960,6 +960,8 @@
     <string name="drawer_room_bottom">Odstęp pod aplikacjami</string>
     <string name="drawer_room_above_tabs">Odstęp nad paskiem zakładek</string>
     <string name="drawer_room_below_tabs">Odstęp pod paskiem zakładek</string>
+    <string name="drawer_bar_order">Kolejność pasków</string>
+    <string name="drawer_bar_order_note">Dock zawsze pozostaje pod aplikacjami.</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
     <string name="drop_overlap">Nakładanie elementów</string>
     <string name="drop_overlap_none">Nigdy</string>

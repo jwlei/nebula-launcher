@@ -115,7 +115,8 @@ class StoredEnumNamesTest {
         // SearchBarConfig
         SearchBarPlacement.entries to "NONE DOCK_ABOVE DOCK_BELOW PERSISTENT TOP WIDGET",
         SearchBarChip.entries to "VOICE ASSISTANT DATE PLAY_STORE SETTINGS LENS",
-        DrawerBarPlacement.entries to "TOP BOTTOM HIDDEN ABOVE_DOCK",
+        DrawerBarPlacement.entries to "TOP BOTTOM HIDDEN",
+        DrawerPiece.entries to "SEARCH TABS APPS DOCK",
         IndexButtonPlace.entries to "TABS_START TABS_END BAR_START BAR_BESIDE_END BAR_END",
         SearchWindowAnimation.entries to "FADE BAR",
         // StyleConfig, which a saved theme holds too

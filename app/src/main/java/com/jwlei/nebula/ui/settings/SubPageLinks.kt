@@ -31,8 +31,11 @@ class SubPageLinks(
         link(R.string.widgets_page, R.drawable.ic_widget, summary)
 
     fun drawerBar(): SettingItem = link(R.string.drawer_search_bar, R.drawable.ic_settings_search) {
-        val placement = DrawerSearchRow.fieldPlacement(it)
-        if (placement == DrawerBarPlacement.HIDDEN) off() else on(DrawerBarPlaceRow.label(it, placement))
+        when (DrawerSearchRow.fieldPlacement(it)) {
+            DrawerBarPlacement.TOP -> on(R.string.tab_bar_top)
+            DrawerBarPlacement.BOTTOM -> on(R.string.tab_bar_bottom)
+            DrawerBarPlacement.HIDDEN -> off()
+        }
     }
 
     // Where the button is: beside the search bar while that holds it, else

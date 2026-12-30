@@ -951,6 +951,8 @@
     <string name="drawer_room_bottom">Espacio bajo las apps</string>
     <string name="drawer_room_above_tabs">Espacio sobre la barra de pestañas</string>
     <string name="drawer_room_below_tabs">Espacio bajo la barra de pestañas</string>
+    <string name="drawer_bar_order">Orden de las barras</string>
+    <string name="drawer_bar_order_note">El dock siempre queda debajo de las apps.</string>
     <string name="drag_actions">Mostrar acciones al arrastrar</string>
     <string name="drop_overlap">Superponer elementos</string>
     <string name="drop_overlap_none">Nunca</string>

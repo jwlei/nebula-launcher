@@ -942,6 +942,8 @@
     <string name="drawer_room_bottom">Uygulamaların altındaki boşluk</string>
     <string name="drawer_room_above_tabs">Sekme çubuğunun üstündeki boşluk</string>
     <string name="drawer_room_below_tabs">Sekme çubuğunun altındaki boşluk</string>
+    <string name="drawer_bar_order">Çubukların sırası</string>
+    <string name="drawer_bar_order_note">Dock her zaman uygulamaların altında kalır.</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
     <string name="drop_overlap">Öğelerin üst üste binmesi</string>
     <string name="drop_overlap_none">Hiçbir zaman</string>
