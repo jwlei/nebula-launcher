@@ -45,9 +45,12 @@ save() {
   out=app/build/reports/emulator/$1
   mkdir -p "$out"
   cp -R app/build/outputs/androidTest-results "$out/" 2>/dev/null
+  # adb can lose it for a moment (reboot): waited for, and without it only the
+  # logs are missed, not the second try.
+  timeout -k 5 60 adb wait-for-device
   if [[ $(bounded_adb get-state 2>/dev/null) != device ]]; then
-    echo "::error title=Emulator disconnected::Cannot collect device logs or reboot. Available test results are in emulator/$1."
-    exit 1
+    echo "::warning title=Emulator disconnected::Cannot collect device logs. Available test results are in emulator/$1."
+    return 0
   fi
   bounded_adb exec-out screencap -p > "$out/screen.png"
   bounded_adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 && bounded_adb pull /sdcard/window.xml "$out/" >/dev/null
