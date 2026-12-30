@@ -33,11 +33,7 @@ object DrawerSearchRow {
 
     // HIDDEN while the search bar is off, whether or not the button is on.
     fun fieldPlacement(prefs: LauncherPrefs): DrawerBarPlacement =
-        if (hasField(prefs)) {
-            DrawerBarPlacement.fromConfig(SearchBarConfig.decode(prefs.search.searchBarConfig).drawer)
-        } else {
-            DrawerBarPlacement.HIDDEN
-        }
+        if (hasField(prefs)) DrawerBarPlacement.of(prefs) else DrawerBarPlacement.HIDDEN
 
     // Whether the tabs' row is under the list. With the tab bar off, the
     // button alone in it keeps to the search bar's end.
@@ -45,7 +41,7 @@ object DrawerSearchRow {
         DrawerTabBar.BOTTOM -> true
         DrawerTabBar.TOP -> false
         DrawerTabBar.NONE ->
-            besideTabs(prefs) != DrawerIndexButton.OFF && fieldPlacement(prefs) == DrawerBarPlacement.BOTTOM
+            besideTabs(prefs) != DrawerIndexButton.OFF && fieldPlacement(prefs).atBottom
     }
 
     fun withField(prefs: LauncherPrefs, on: Boolean): LauncherPrefs = holding(prefs, on, hasIndex(prefs))

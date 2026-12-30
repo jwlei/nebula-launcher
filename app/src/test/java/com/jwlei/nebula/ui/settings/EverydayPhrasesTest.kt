@@ -186,8 +186,8 @@ class EverydayPhrasesTest {
         // The Feed page, and the link to its search bar.
         "turn off the feed" to (R.string.feed_show by 3),
         // The page of the name.
-        // After the home screen's Space below dock.
-        "distance from bottom" to (R.string.home_room_below_bar by 2),
+        // After the Space below dock of the home screen and of the drawer.
+        "distance from bottom" to (R.string.home_room_below_bar by 3),
         "backup" to (R.string.export_backup by 2),
         "faster animations" to (R.string.animation_speed by 2),
         "long press menu" to (R.string.popup_menu_rows by 2),

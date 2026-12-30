@@ -949,6 +949,8 @@
     <string name="home_room_above_bar">Espace au-dessus de la recherche</string>
     <string name="drawer_room_top">Espace au-dessus des applis</string>
     <string name="drawer_room_bottom">Espace sous les applis</string>
+    <string name="drawer_room_above_tabs">Espace au-dessus des onglets</string>
+    <string name="drawer_room_below_tabs">Espace sous les onglets</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
     <string name="drop_overlap">Dépôt sur un emplacement occupé</string>
     <string name="drop_overlap_none">Décale l’élément</string>

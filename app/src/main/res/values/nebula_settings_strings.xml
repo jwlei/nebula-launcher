@@ -1222,10 +1222,12 @@
     <string name="home_room_between">Space between dock and search bar</string>
     <string name="home_room_below_dock">Space below dock</string>
     <string name="home_room_below_bar">Space below search bar</string>
-    <!-- The same on the App drawer page: over the drawer's search bar at the top, and over and under its apps. -->
+    <!-- The same on the App drawer page: over the drawer's search bar at the top, over and under its apps, and outside its tab bar. -->
     <string name="home_room_above_bar">Space above search bar</string>
     <string name="drawer_room_top">Space above apps</string>
     <string name="drawer_room_bottom">Space below apps</string>
+    <string name="drawer_room_above_tabs">Space above tab bar</string>
+    <string name="drawer_room_below_tabs">Space below tab bar</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: what happens when an app, folder, shortcut or widget is dropped on, or resized onto, a spot
          another item is in, and the three choices. They read after the title. Moves it aside: what is in the spot

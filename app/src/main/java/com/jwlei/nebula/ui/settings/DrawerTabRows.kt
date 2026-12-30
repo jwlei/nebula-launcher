@@ -12,8 +12,10 @@ import com.jwlei.nebula.ui.DrawerPageTabs
 import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.DrawerTabSet
+import com.jwlei.nebula.ui.DrawerTabsRow
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.editDrawerExtras
+import com.jwlei.nebula.ui.newApps
 
 // Nebula: what the App drawer page's rows about its tabs wait for, as most do
 // nothing until the drawer has a tab, and the rows about swiping from one to
@@ -31,7 +33,7 @@ internal class DrawerTabRows(
         has = {
             DrawerTabSet.Has(
                 groups = viewModel.drawerTabGroups().isNotEmpty(), work = viewModel.hasWorkApps(),
-                private = DrawerTabSet.shows(viewModel.privateSpace())
+                private = DrawerTabSet.shows(viewModel.privateSpace()), new = viewModel.newApps().isNotEmpty()
             )
         },
         paged = { inPages(viewModel.state.value.prefs) },
@@ -56,6 +58,12 @@ internal class DrawerTabRows(
     val noBar: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
         val button = DrawerSearchRow.besideTabs(prefs) != DrawerIndexButton.OFF
         noTabs(prefs).takeUnless { button || privateTab(prefs) }
+    }
+
+    // Whether the drawer has a tab bar now, or its row for the index button.
+    fun showsBar(prefs: LauncherPrefs): Boolean {
+        val now = has().let { it.copy(work = it.work && prefs.drawer.drawerWorkTab) }
+        return DrawerTabsRow.shows(prefs, hasTabs = DrawerTabSet.of(prefs, now, inPages(prefs)) != null)
     }
 
     // Why Loop drawer pages does nothing: pages that go on to the next tab

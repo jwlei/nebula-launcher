@@ -1,31 +1,51 @@
 package com.jwlei.nebula.ui.settings
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerAppsRoom
+import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.theme.SurfaceId
+import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
-// Nebula: the room round the app drawer's apps, in a fold as the home screen's
-// (HomeRoomRows): at the sides, then down the screen over the apps and under
-// them (DrawerAppsRoom), with the search bar's distance from its end of the screen
-// at that end (SearchBarRooms.drawerAbove, drawerBelow).
-internal class DrawerRoomRows(private val context: Context, private val viewModel: LauncherViewModel) {
+// Nebula: every distance down the app drawer, in a fold as the home screen's
+// (HomeRoomRows). One rule for all of them: over and under the apps is the
+// room next to the apps, whatever is there, and each bar has the room on its
+// far side (DrawerAppsRoom, SearchBarRooms.drawerAbove and drawerBelow). A bar
+// that isn't there has no row.
+// tabs: whether the drawer has a tab bar now.
+internal class DrawerRoomRows(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val tabs: (LauncherPrefs) -> Boolean
+) {
 
     fun fold(aboveBar: SettingItem, belowBar: SettingItem): List<SettingItem> = SettingsFold.of(
         R.string.home_spacing,
         summary = {
+            val room = DrawerAppsRoom.of(it, tabs(it))
             SettingsFold.named(
                 context,
                 R.string.spacing_side to it.drawer.drawerPaddingH,
-                R.string.tab_bar_top to it.drawer.drawerPaddingV,
-                R.string.tab_bar_bottom to DrawerAppsRoom.bottom(it)
+                R.string.tab_bar_top to room.over,
+                R.string.tab_bar_bottom to room.under
             )
         },
-        rows = listOf(sides, aboveBar, top, bottom, belowBar)
+        rows = listOf(
+            sides, aboveBar, tabGap(atBottom = false), top(), bottom(), belowDock, tabGap(atBottom = true), belowBar
+        )
+    )
+
+    // The two on both sides of the tab bar, for links from its page.
+    fun byTabs(): List<SettingItem> = listOf(
+        tabGap(atBottom = false), top().hiddenWhen { tabsHidden(it, tabs(it), atBottom = false) },
+        bottom().hiddenWhen { tabsHidden(it, tabs(it), atBottom = true) }, tabGap(atBottom = true)
     )
 
     private val sides = SettingItem.Slider(
@@ -37,34 +57,69 @@ internal class DrawerRoomRows(private val context: Context, private val viewMode
         measure = Measure.DRAWER_SIDES
     ).searchableBy(R.string.drawer_padding_h)
 
-    private val top = SettingItem.Slider(
-        R.string.drawer_room_top, min = 0, max = DrawerAppsRoom.MAX_DP,
-        get = { it.drawer.drawerPaddingV },
-        set = { write(DrawerAppsRoom.withTop(viewModel.state.value.prefs, it)) },
-        display = ::inDp,
-        preview = DrawerAppsRoom::withTop,
-        measure = Measure.DRAWER_TOP
-    ).searchableBy(R.string.drawer_padding_v)
+    private fun top(): SettingItem = slider(
+        R.string.drawer_room_top, Measure.DRAWER_TOP, { DrawerAppsRoom.of(it, tabs(it)).over }
+    ) { p, v -> DrawerAppsRoom.withOver(p, tabs(p), v) }.searchableBy(R.string.drawer_padding_v)
 
     // One that only follows the one above is no change (RoomUnder).
-    private val bottom = SettingItem.Slider(
-        R.string.drawer_room_bottom, min = 0, max = DrawerAppsRoom.MAX_DP,
-        get = DrawerAppsRoom::bottom,
-        set = { write(DrawerAppsRoom.withBottom(viewModel.state.value.prefs, it)) },
-        display = ::inDp,
-        preview = DrawerAppsRoom::withBottom,
-        measure = Measure.DRAWER_BOTTOM
-    ).resettable(
+    private fun bottom(): SettingItem = slider(
+        R.string.drawer_room_bottom, Measure.DRAWER_BOTTOM, { DrawerAppsRoom.of(it, tabs(it)).under }
+    ) { p, v -> DrawerAppsRoom.withUnder(p, tabs(p), v) }.resettable(
         RowReset.of(DrawerAppsRoom.reset::own) { write(DrawerAppsRoom.reset.withOwn(viewModel.state.value.prefs, it)) }
     ).apply { movedBy = DrawerAppsRoom.reset::following }.searchableBy(R.string.drawer_padding_v)
 
+    // The one of the two at the end the bar is at.
+    private fun tabGap(atBottom: Boolean): SettingItem =
+        slider(
+            if (atBottom) R.string.drawer_room_below_tabs else R.string.drawer_room_above_tabs,
+            Measure.DRAWER_TABS, { DrawerAppsRoom.of(it, tabs(it)).tabs }, DrawerAppsRoom::withTabs
+        ).hiddenWhen { tabsHidden(it, tabs(it), atBottom) }.searchableBy(R.string.drawer_bar_gap_keywords)
+
+    // The dock's bottom margin; its page leads here.
+    val belowDock: SettingItem = SettingItem.Slider(
+        R.string.home_room_below_dock, min = 0, max = DrawerDockSettings.ROOM_MAX,
+        get = { DrawerDockSpacing.room(it).marginBottom.coerceIn(0, DrawerDockSettings.ROOM_MAX) },
+        set = { viewModel.set(Pref.styleConfig, withDockGap(viewModel.state.value.prefs, it).colors.styleConfig) },
+        display = ::inDp,
+        preview = ::withDockGap,
+        measure = Measure.DRAWER_DOCK
+    ).hiddenWhen { needsOn(R.string.drawer_dock_show, !DrawerExtras.of(it).dock.enabled, R.string.drawer_dock) }
+        .searchableBy(R.string.drawer_bar_gap_keywords)
+
+    private fun withDockGap(prefs: LauncherPrefs, dp: Int): LauncherPrefs =
+        SurfaceSpacing.with(prefs, SurfaceId.DRAWER_DOCK) { it.copy(marginBottom = dp) }
+
+    private fun slider(
+        @StringRes title: Int,
+        measure: Measure,
+        get: (LauncherPrefs) -> Int,
+        with: (LauncherPrefs, Int) -> LauncherPrefs
+    ): SettingItem = SettingItem.Slider(
+        title, min = 0, max = DrawerAppsRoom.MAX_DP,
+        get = get,
+        set = { write(with(viewModel.state.value.prefs, it)) },
+        display = ::inDp,
+        preview = with,
+        measure = measure
+    )
+
     private fun inDp(dp: Int): String = context.getString(R.string.padding_dp_value, dp)
 
-    // The one over the apps moves with the one under them held where it is.
+    // One slider may move the other two with it, held where they are drawn.
     private fun write(next: LauncherPrefs) = viewModel.setAll(
         listOf(
             PrefWrite(Pref.drawerPaddingV, next.drawer.drawerPaddingV),
-            PrefWrite(Pref.drawerPaddingBottom, next.drawer.drawerPaddingBottom)
+            PrefWrite(Pref.drawerPaddingBottom, next.drawer.drawerPaddingBottom),
+            PrefWrite(Pref.drawerTabGap, next.drawer.drawerTabGap)
         )
     )
+
+    internal companion object {
+        // Why a row about a tab bar at that end isn't there.
+        fun tabsHidden(prefs: LauncherPrefs, tabs: Boolean, atBottom: Boolean): SettingItem.HiddenBy? =
+            needsOn(R.string.drawer_tab_bar_shown, !tabs, TabBarPage.TITLE)
+                ?: SettingItem.HiddenBy(
+                    R.string.drawer_tab_bar, SettingItem.HiddenBy.Needs.OTHER, TabBarPage.TITLE
+                ).takeIf { DrawerSearchRow.tabsAtBottom(prefs) != atBottom }
+    }
 }

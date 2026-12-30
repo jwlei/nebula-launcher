@@ -931,6 +931,8 @@
     <string name="home_room_above_bar">検索バーの上の余白</string>
     <string name="drawer_room_top">アプリの上の余白</string>
     <string name="drawer_room_bottom">アプリの下の余白</string>
+    <string name="drawer_room_above_tabs">タブバーの上の余白</string>
+    <string name="drawer_room_below_tabs">タブバーの下の余白</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
     <string name="drop_overlap">アイテムがある場所へのドロップ</string>
     <string name="drop_overlap_none">よける</string>

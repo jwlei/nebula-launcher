@@ -22,19 +22,30 @@ internal object BarBands {
     }
 
     // What the drawer's apps stand in. apps: the rows as they are drawn, from
-    // the first one's left edge to the last one's right. ends: the same with
-    // the tab bar where it is at one of their ends, whose room is outside it.
-    class Drawer(val apps: Band, val ends: Band, val side: Float, val over: Float, val under: Float)
+    // the first one's left edge to the last one's right. tabs: the tab bar,
+    // null with none; tabsBelow: at which end of them.
+    class Drawer(val apps: Band, val tabs: Band?, val tabsBelow: Boolean, val room: Room)
+
+    // side, over, under: round the apps. outside: the tab bar's.
+    class Room(val side: Float, val over: Float, val under: Float, val outside: Float)
 
     fun drawer(measure: Measure, d: Drawer): List<Band>? = when (measure) {
         Measure.DRAWER_SIDES ->
-            BandPlace.sides(d.apps.left - d.side, d.apps.right + d.side, d.side, d.apps.top, d.apps.bottom)
+            with(d.apps) { BandPlace.sides(left - d.room.side, right + d.room.side, d.room.side, top, bottom) }
         Measure.DRAWER_TOP ->
-            listOf(BandPlace.across(d.ends.left, d.ends.right, d.ends.top - d.over, d.ends.top))
+            listOf(BandPlace.across(d.apps.left, d.apps.right, d.apps.top - d.room.over, d.apps.top))
         Measure.DRAWER_BOTTOM ->
-            listOf(BandPlace.across(d.ends.left, d.ends.right, d.ends.bottom, d.ends.bottom + d.under))
+            listOf(BandPlace.across(d.apps.left, d.apps.right, d.apps.bottom, d.apps.bottom + d.room.under))
+        Measure.DRAWER_TABS -> d.tabs?.let {
+            val top = if (d.tabsBelow) it.bottom else it.top - d.room.outside
+            listOf(BandPlace.across(d.apps.left, d.apps.right, top, top + d.room.outside))
+        }
         else -> null
     }
+
+    // Under the drawer's dock, down to the bar or the edge after it.
+    fun underDock(dock: Band, gap: Float): List<Band> =
+        listOf(BandPlace.across(dock.left, dock.right, dock.bottom, dock.bottom + gap))
 
     // From the end of the screen the drawer's search bar is at to the bar.
     // row: the whole row it is in, its distances included. seen: whether the

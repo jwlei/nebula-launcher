@@ -931,6 +931,8 @@
     <string name="home_room_above_bar">搜索栏上方的边距</string>
     <string name="drawer_room_top">应用上方的边距</string>
     <string name="drawer_room_bottom">应用下方的边距</string>
+    <string name="drawer_room_above_tabs">标签栏上方的边距</string>
+    <string name="drawer_room_below_tabs">标签栏下方的边距</string>
     <string name="drag_actions">拖动时显示操作</string>
     <string name="drop_overlap">放到已占用的位置</string>
     <string name="drop_overlap_none">移开原有项目</string>

@@ -957,6 +957,8 @@
     <string name="home_room_above_bar">Místo nad vyhledávacím polem</string>
     <string name="drawer_room_top">Místo nad aplikacemi</string>
     <string name="drawer_room_bottom">Místo pod aplikacemi</string>
+    <string name="drawer_room_above_tabs">Místo nad panelem karet</string>
+    <string name="drawer_room_below_tabs">Místo pod panelem karet</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
     <string name="drop_overlap">Upuštění na obsazené místo</string>
     <string name="drop_overlap_none">Odsune položku stranou</string>

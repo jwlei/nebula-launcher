@@ -958,6 +958,8 @@
     <string name="home_room_above_bar">Odstęp nad paskiem wyszukiwania</string>
     <string name="drawer_room_top">Odstęp nad aplikacjami</string>
     <string name="drawer_room_bottom">Odstęp pod aplikacjami</string>
+    <string name="drawer_room_above_tabs">Odstęp nad paskiem zakładek</string>
+    <string name="drawer_room_below_tabs">Odstęp pod paskiem zakładek</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
     <string name="drop_overlap">Upuszczanie na zajęte miejsce</string>
     <string name="drop_overlap_none">Odsuwa element</string>

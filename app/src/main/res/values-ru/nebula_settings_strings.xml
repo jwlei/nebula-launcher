@@ -958,6 +958,8 @@
     <string name="home_room_above_bar">Место над строкой поиска</string>
     <string name="drawer_room_top">Место над приложениями</string>
     <string name="drawer_room_bottom">Место под приложениями</string>
+    <string name="drawer_room_above_tabs">Место над панелью вкладок</string>
+    <string name="drawer_room_below_tabs">Место под панелью вкладок</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Размещение на занятом месте</string>
     <string name="drop_overlap_none">Сдвигает элемент</string>

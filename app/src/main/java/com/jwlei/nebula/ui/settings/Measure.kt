@@ -32,6 +32,10 @@ enum class Measure {
     DRAWER_TOP,
     DRAWER_BOTTOM,
 
+    // Outside the drawer's tab bar, and under its dock.
+    DRAWER_TABS,
+    DRAWER_DOCK,
+
     // From the end of the screen the drawer's search bar is at to the bar.
     DRAWER_BAR
 }

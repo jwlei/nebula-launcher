@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DrawerBarPlacement
 import com.jwlei.nebula.ui.SearchBarPlacement
@@ -287,8 +288,13 @@ internal object SearchModel {
         row(R.string.home_spacing),
         row(R.string.home_room_sides).searchableBy(R.string.drawer_padding_h).nested(),
         drawerGap(R.string.home_room_above_bar, DrawerBarPlacement.TOP, R.string.search_bar_top_gap),
+        tabGap(R.string.drawer_room_above_tabs, atBottom = false),
         row(R.string.drawer_room_top).searchableBy(R.string.drawer_padding_v).nested(),
         row(R.string.drawer_room_bottom).searchableBy(R.string.drawer_padding_v).nested(),
+        row(R.string.home_room_below_dock).searchableBy(R.string.drawer_bar_gap_keywords).hiddenWhen {
+            needsOn(R.string.drawer_dock_show, !DrawerExtras.of(it).dock.enabled, R.string.drawer_dock)
+        }.nested(),
+        tabGap(R.string.drawer_room_below_tabs, atBottom = true),
         drawerGap(R.string.home_room_below_bar, DrawerBarPlacement.BOTTOM, R.string.was_search_bar_bottom_gap),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
@@ -410,6 +416,11 @@ internal object SearchModel {
     private fun drawerGap(title: Int, place: DrawerBarPlacement, was: Int): SettingItem =
         row(title).searchableBy(was).searchableBy(R.string.drawer_bar_gap_keywords)
             .hiddenWhen { SearchBarRooms.drawerGapHidden(it, place) }.nested()
+
+    // Each hidden but at the tab bar's place (DrawerRoomRows).
+    private fun tabGap(title: Int, atBottom: Boolean): SettingItem =
+        row(title).searchableBy(R.string.drawer_bar_gap_keywords)
+            .hiddenWhen { DrawerRoomRows.tabsHidden(it, tabs = true, atBottom) }.nested()
 
     // Each bar's and each dock's own (BarSizeRows).
     private fun width(was: Int): SettingItem =

@@ -283,6 +283,7 @@ object Pref {
     val drawerPaddingH = int("drawer_padding_h", 0..DESKTOP_PADDING_MAX)
     val drawerPaddingV = int("drawer_padding_v", 0..DESKTOP_PADDING_MAX)
     val drawerPaddingBottom = int("drawer_padding_bottom", DrawerAppsRoom.STORED)
+    val drawerTabGap = int("drawer_tab_gap", DrawerAppsRoom.UNSET..DrawerAppsRoom.MAX_DP)
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)

@@ -121,6 +121,6 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
             needsOn(R.string.search_bar_show, !DrawerSearchRow.hasField(prefs), R.string.drawer_search_bar)
                 ?: SettingItem.HiddenBy(
                     R.string.search_bar_place, SettingItem.HiddenBy.Needs.OTHER, R.string.drawer_search_bar
-                ).takeIf { SearchBarPrefs.drawerBar(prefs).place != place }
+                ).takeIf { DrawerBarPlacement.of(prefs).atBottom != place.atBottom }
     }
 }

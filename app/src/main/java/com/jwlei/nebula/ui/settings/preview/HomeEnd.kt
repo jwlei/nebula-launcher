@@ -27,7 +27,7 @@ internal enum class HomeEnd {
             Measure.GRID_SIDES -> null
             // Each on its own page's picture (BarBands).
             Measure.BAR_WIDTH, Measure.BAR_HEIGHT, Measure.DRAWER_SIDES, Measure.DRAWER_TOP,
-            Measure.DRAWER_BOTTOM, Measure.DRAWER_BAR -> null
+            Measure.DRAWER_BOTTOM, Measure.DRAWER_TABS, Measure.DRAWER_DOCK, Measure.DRAWER_BAR -> null
             Measure.GRID_TOP, Measure.BAR_TOP -> HEAD
             Measure.GRID_BOTTOM, Measure.DOCK_TO_BAR, Measure.BOTTOM_EDGE -> FOOT
         }

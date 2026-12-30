@@ -939,6 +939,8 @@
     <string name="home_room_above_bar">Ruimte boven de zoekbalk</string>
     <string name="drawer_room_top">Ruimte boven de apps</string>
     <string name="drawer_room_bottom">Ruimte onder de apps</string>
+    <string name="drawer_room_above_tabs">Ruimte boven de tabbladbalk</string>
+    <string name="drawer_room_below_tabs">Ruimte onder de tabbladbalk</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
     <string name="drop_overlap">Neerzetten op een bezette plek</string>
     <string name="drop_overlap_none">Schuift het item opzij</string>

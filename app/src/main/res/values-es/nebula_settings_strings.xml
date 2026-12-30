@@ -949,6 +949,8 @@
     <string name="home_room_above_bar">Espacio sobre la barra de búsqueda</string>
     <string name="drawer_room_top">Espacio sobre las apps</string>
     <string name="drawer_room_bottom">Espacio bajo las apps</string>
+    <string name="drawer_room_above_tabs">Espacio sobre la barra de pestañas</string>
+    <string name="drawer_room_below_tabs">Espacio bajo la barra de pestañas</string>
     <string name="drag_actions">Mostrar acciones al arrastrar</string>
     <string name="drop_overlap">Soltar en un sitio ocupado</string>
     <string name="drop_overlap_none">Aparta lo que hay</string>

@@ -33,7 +33,8 @@ internal class DrawerDockSettings(
     }
 
     // overlap: Dropping on a taken spot, on the Home screen page (SeeAlso).
-    fun section(borderColor: BorderSettings.ColorRow, overlap: SettingItem) = SettingsSection(
+    // below: Space below dock, on the App drawer page (DrawerRoomRows).
+    fun section(borderColor: BorderSettings.ColorRow, overlap: SettingItem, below: SettingItem) = SettingsSection(
         R.string.drawer_dock,
         listOf(
             SettingItem.Preview(PreviewKind.DRAWER),
@@ -43,7 +44,7 @@ internal class DrawerDockSettings(
                 withPerTab(it, DrawerDockTabs.of(viewModel))
             }.waitsOn(R.string.drawer_dock_show, off),
             overlap.waitsOn(R.string.drawer_dock_show, off)
-        ) + (rows(borderColor) + others()).map { it.waitsOn(R.string.drawer_dock_show, off) }
+        ) + (rows(borderColor) + below.nested() + others()).map { it.waitsOn(R.string.drawer_dock_show, off) }
     )
 
     // What is in the dock, or in the All tab's with one per tab: that tab has
@@ -111,8 +112,9 @@ internal class DrawerDockSettings(
         ).searchableBy(R.string.dock_corner_keywords),
         room = { DrawerDockSpacing.unset(dock(it)) },
         // Its shadow placed by rows, to wait on the background; its sides are
-        // its Width (BarSizeRows).
-        parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.SHADOW - SurfaceTemplate.Part.MARGIN_SIDE,
+        // its Width (BarSizeRows), its bottom margin the drawer's Spacing's.
+        parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.SHADOW - SurfaceTemplate.Part.MARGIN_SIDE -
+            SurfaceTemplate.Part.MARGIN_BOTTOM,
         limits = DrawerDockSpacing.LIMITS
     )
 

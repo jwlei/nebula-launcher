@@ -28,10 +28,11 @@ internal class TabBarPage(
 
     private val tabsOff: (LauncherPrefs) -> Boolean = { !OffSwitch.TAB_BAR.isOn(it) }
 
-    // groups: the link to Drawer tabs and folders.
-    fun section(groups: SettingItem): SettingsSection = SettingsSection(
+    // groups: the link to Drawer tabs and folders. room: those to the space
+    // on both sides of the bar, on the App drawer page (DrawerRoomRows).
+    fun section(groups: SettingItem, room: List<SettingItem>): SettingsSection = SettingsSection(
         TITLE,
-        listOf(SettingItem.Preview(PreviewKind.DRAWER), groups) + bar() + tabs() + tabRows.swiping()
+        listOf(SettingItem.Preview(PreviewKind.DRAWER), groups) + bar() + room + tabs() + tabRows.swiping()
     )
 
     fun link(): SettingItem = SettingItem.SectionLink(

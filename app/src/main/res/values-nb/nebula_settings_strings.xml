@@ -962,6 +962,8 @@
     <string name="home_room_above_bar">Avstand over søkefeltet</string>
     <string name="drawer_room_top">Avstand over appene</string>
     <string name="drawer_room_bottom">Avstand under appene</string>
+    <string name="drawer_room_above_tabs">Avstand over fanelinjen</string>
+    <string name="drawer_room_below_tabs">Avstand under fanelinjen</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">Slipp på en opptatt plass</string>
     <string name="drop_overlap_none">Flytter det unna</string>

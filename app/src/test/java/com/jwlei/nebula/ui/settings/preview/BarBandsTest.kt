@@ -21,17 +21,19 @@ class BarBandsTest {
         assertEquals(emptyList(), BarBands.bar(Measure.BAR_WIDTH, bar, seen = true))
     }
 
-    // The tab bar at the top has the room over the apps over it.
+    // The apps' room is next to them, the tab bar's on its far side.
     @Test
-    fun theDrawersRoomIsOutsideItsTabs() {
+    fun theDrawersRoomIsNextToItsAppsAndOutsideItsTabs() {
         val around = BarBands.Drawer(
-            apps = Band(10f, 50f, 90f, 150f), ends = Band(10f, 30f, 90f, 150f), side = 10f, over = 6f, under = 8f
+            apps = Band(10f, 50f, 90f, 150f), tabs = Band(0f, 30f, 100f, 44f), tabsBelow = false,
+            room = BarBands.Room(side = 10f, over = 6f, under = 8f, outside = 4f)
         )
         assertEquals(
             listOf(Band(0f, 50f, 10f, 150f), Band(90f, 50f, 100f, 150f)),
             BarBands.drawer(Measure.DRAWER_SIDES, around)
         )
-        assertEquals(listOf(Band(10f, 24f, 90f, 30f)), BarBands.drawer(Measure.DRAWER_TOP, around))
+        assertEquals(listOf(Band(10f, 44f, 90f, 50f)), BarBands.drawer(Measure.DRAWER_TOP, around))
+        assertEquals(listOf(Band(10f, 26f, 90f, 30f)), BarBands.drawer(Measure.DRAWER_TABS, around))
         assertEquals(listOf(Band(10f, 150f, 90f, 158f)), BarBands.drawer(Measure.DRAWER_BOTTOM, around))
     }
 

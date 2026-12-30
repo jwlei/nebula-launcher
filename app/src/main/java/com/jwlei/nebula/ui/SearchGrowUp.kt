@@ -9,7 +9,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 internal object SearchGrowUp {
 
     fun inDrawer(prefs: LauncherPrefs): Boolean =
-        DrawerSearchRow.fieldPlacement(prefs) == DrawerBarPlacement.BOTTOM &&
+        DrawerSearchRow.fieldPlacement(prefs).atBottom &&
             SearchBarConfig.decode(prefs.search.searchBarConfig).drawer.resultsUp
 
     // header: a row that names those after it. named: a row a header names.

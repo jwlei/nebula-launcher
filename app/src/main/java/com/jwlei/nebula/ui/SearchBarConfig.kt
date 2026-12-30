@@ -190,12 +190,26 @@ data class DrawerSearchBarConfig(
 
 // Where the drawer's search field sits (C7).
 enum class DrawerBarPlacement {
-    TOP, BOTTOM, HIDDEN;
+    TOP, BOTTOM, HIDDEN,
+
+    // Nebula: at the bottom, over the drawer's dock and a tab bar there
+    // (DrawerBarOverDock); BOTTOM is under both.
+    ABOVE_DOCK;
+
+    val atBottom: Boolean get() = this == BOTTOM || this == ABOVE_DOCK
 
     companion object {
         fun fromConfig(config: DrawerSearchBarConfig): DrawerBarPlacement {
             entries.firstOrNull { it.name.equals(config.placement, ignoreCase = true) }?.let { return it }
             return if (config.enabled) TOP else HIDDEN
+        }
+
+        // Nebula: where the field goes, shown or not: with no dock to be
+        // over, Above dock is Bottom, and is there again with the dock.
+        fun of(prefs: com.jwlei.nebula.data.LauncherPrefs): DrawerBarPlacement {
+            val stored = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer.place
+            val noDock = stored == ABOVE_DOCK && !com.jwlei.nebula.data.DrawerExtras.of(prefs).dock.enabled
+            return if (noDock) BOTTOM else stored
         }
     }
 }

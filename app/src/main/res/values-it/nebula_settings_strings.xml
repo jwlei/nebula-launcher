@@ -949,6 +949,8 @@
     <string name="home_room_above_bar">Spazio sopra la barra di ricerca</string>
     <string name="drawer_room_top">Spazio sopra le app</string>
     <string name="drawer_room_bottom">Spazio sotto le app</string>
+    <string name="drawer_room_above_tabs">Spazio sopra la barra delle schede</string>
+    <string name="drawer_room_below_tabs">Spazio sotto la barra delle schede</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
     <string name="drop_overlap">Rilascio su un posto occupato</string>
     <string name="drop_overlap_none">Sposta l’elemento</string>

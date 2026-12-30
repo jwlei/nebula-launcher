@@ -940,6 +940,8 @@
     <string name="home_room_above_bar">Abstand über der Suchleiste</string>
     <string name="drawer_room_top">Abstand über den Apps</string>
     <string name="drawer_room_bottom">Abstand unter den Apps</string>
+    <string name="drawer_room_above_tabs">Abstand über der Tab-Leiste</string>
+    <string name="drawer_room_below_tabs">Abstand unter der Tab-Leiste</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
     <string name="drop_overlap">Ablegen auf belegtem Platz</string>
     <string name="drop_overlap_none">Macht Platz</string>

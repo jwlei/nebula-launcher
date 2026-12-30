@@ -940,6 +940,8 @@
     <string name="home_room_above_bar">Arama çubuğunun üstündeki boşluk</string>
     <string name="drawer_room_top">Uygulamaların üstündeki boşluk</string>
     <string name="drawer_room_bottom">Uygulamaların altındaki boşluk</string>
+    <string name="drawer_room_above_tabs">Sekme çubuğunun üstündeki boşluk</string>
+    <string name="drawer_room_below_tabs">Sekme çubuğunun altındaki boşluk</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
     <string name="drop_overlap">Dolu bir yere bırakma</string>
     <string name="drop_overlap_none">Öğeyi kenara iter</string>

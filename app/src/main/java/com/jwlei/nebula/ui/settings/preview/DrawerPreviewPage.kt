@@ -4,6 +4,9 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DrawerLetters
+import com.jwlei.nebula.ui.DrawerSearchRow
+import com.jwlei.nebula.ui.DrawerAppsRoom
+import com.jwlei.nebula.ui.DrawerBarPlacement
 import com.jwlei.nebula.ui.DrawerSortPlace
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -75,10 +78,16 @@ internal class DrawerPreviewPage {
             val bySearch = DrawerSortPlace.of(prefs, hasTabs = false).searchRow
             setOf(part, if (bySearch) DrawerPart.SEARCH else DrawerPart.TABS)
         }
+        // A bar at the bottom is over the dock or under it.
+        DrawerPart.SEARCH -> if (DrawerBarPlacement.of(prefs).atBottom) setOf(part, DrawerPart.DOCK) else setOf(part)
         else -> setOf(part)
     }
 
     companion object {
+        // The apps' room at the tab bar's end, which is seen against it.
+        private fun roomByTabs(prefs: LauncherPrefs): Int =
+            if (DrawerSearchRow.tabsAtBottom(prefs)) DrawerAppsRoom.bottom(prefs) else prefs.drawer.drawerPaddingV
+
         private val groups = listOf<Pair<DrawerPart, (LauncherPrefs) -> List<Any?>>>(
             DrawerPart.SEARCH to {
                 listOf(
@@ -89,7 +98,7 @@ internal class DrawerPreviewPage {
             DrawerPart.TABS to {
                 listOf(
                     it.drawer.drawerTabBar, it.drawer.drawerTabStyle, it.drawer.drawerTabContent,
-                    it.drawer.drawerTabAlign,
+                    it.drawer.drawerTabAlign, it.drawer.drawerTabGap, roomByTabs(it),
                     it.drawer.drawerWorkTab, it.drawer.drawerDefaultTab, it.drawer.drawerHideAllTab,
                     DrawerExtras.of(it).tabFit
                 )

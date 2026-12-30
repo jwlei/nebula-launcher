@@ -160,6 +160,7 @@ class BackupRoundTripTest {
             drawerPaddingH = 16,
             drawerPaddingV = 10,
             drawerPaddingBottom = 24,
+            drawerTabGap = 6,
             drawerPullSearch = com.jwlei.nebula.ui.DrawerPullSearch.INDEX,
             drawerSwipeIndicator = true,
             drawerSwipeHaptic = false,

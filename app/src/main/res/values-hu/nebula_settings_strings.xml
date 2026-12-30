@@ -939,6 +939,8 @@
     <string name="home_room_above_bar">Távolság a keresősáv felett</string>
     <string name="drawer_room_top">Távolság az appok felett</string>
     <string name="drawer_room_bottom">Távolság az appok alatt</string>
+    <string name="drawer_room_above_tabs">Távolság a lapsáv felett</string>
+    <string name="drawer_room_below_tabs">Távolság a lapsáv alatt</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
     <string name="drop_overlap">Ejtés foglalt helyre</string>
     <string name="drop_overlap_none">Félretolja az elemet</string>

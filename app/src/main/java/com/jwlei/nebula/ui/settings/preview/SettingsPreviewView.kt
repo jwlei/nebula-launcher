@@ -646,7 +646,11 @@ class SettingsPreviewView @JvmOverloads constructor(
                 drawnBand(field.parent as View), drawnBand(field), atTop = drawerSearchOnTop, seen = pageBarSeen()
             )
         }
-        Measure.DRAWER_SIDES, Measure.DRAWER_TOP, Measure.DRAWER_BOTTOM ->
+        Measure.DRAWER_DOCK -> drawerDock?.panel?.takeIf { it.isShown && it.width > 0 }?.let { panel ->
+            val gap = (panel.layoutParams as? MarginLayoutParams)?.bottomMargin ?: 0
+            BarBands.underDock(drawnBand(panel), gap * drawnScale(panel))
+        }
+        Measure.DRAWER_SIDES, Measure.DRAWER_TOP, Measure.DRAWER_BOTTOM, Measure.DRAWER_TABS ->
             measurePrefs?.let(::drawerAround)?.let { BarBands.drawer(measure, it) }
         else -> null
     }
@@ -702,14 +706,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         val scale = drawnScale(items)
         return BarBands.Drawer(
             apps = apps,
-            ends = when {
-                tabs == null -> apps
-                drawerTabsBelow -> apps.copy(bottom = tabs.bottom)
-                else -> apps.copy(top = tabs.top)
-            },
-            side = dp(prefs.drawer.drawerPaddingH) * scale,
-            over = dp(prefs.drawer.drawerPaddingV) * scale,
-            under = dp(com.jwlei.nebula.ui.DrawerAppsRoom.bottom(prefs)) * scale
+            tabs = tabs,
+            tabsBelow = drawerTabsBelow,
+            room = com.jwlei.nebula.ui.DrawerAppsRoom.of(prefs, tabs != null).let {
+                BarBands.Room(
+                    side = dp(prefs.drawer.drawerPaddingH) * scale, over = dp(it.over) * scale,
+                    under = dp(it.under) * scale, outside = dp(it.tabs) * scale
+                )
+            }
         )
     }
 
@@ -2662,6 +2666,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // it would be a second row of the same icons.
         val placement = com.jwlei.nebula.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.jwlei.nebula.ui.DrawerBarPlacement.TOP
+        val searchOverDock = placement == com.jwlei.nebula.ui.DrawerBarPlacement.ABOVE_DOCK
         drawerSearchOnTop = searchTop
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.jwlei.nebula.ui.DrawerBarPlacement.HIDDEN }
@@ -2676,9 +2681,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             sortBar,
             listFrame,
             favoritesLow,
+            searchRow.takeIf { searchOverDock },
             dock,
             tabs.takeIf { tabsBottom },
-            searchRow.takeIf { !searchTop }
+            searchRow.takeIf { !searchTop && !searchOverDock }
         )
         parts.forEach { content.addView(it, matchWidth()) }
         listOf(
@@ -3070,25 +3076,23 @@ class SettingsPreviewView @JvmOverloads constructor(
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
 
     // The drawer's padding settings: the sides pull the columns in, the
-    // top and bottom hold the rows off the field (DrawerController). A tab
-    // bar moves in with the rows: the gap goes outside it, and the rows drop
-    // theirs on that side (#353).
+    // top and bottom hold the rows off what is next to them, and a tab bar
+    // has its own on its far side (DrawerAppsRoom).
     private fun applyDrawerPadding(prefs: LauncherPrefs) {
         val side = dp(prefs.drawer.drawerPaddingH)
-        val over = dp(prefs.drawer.drawerPaddingV)
-        val under = dp(com.jwlei.nebula.ui.DrawerAppsRoom.bottom(prefs))
         val tabs = drawerTabsView?.takeIf { drawerStack?.shows(DrawerPart.TABS) != false }
-        val top = if (tabs != null && !drawerTabsBelow) 0 else over
-        val bottom = if (tabs != null && drawerTabsBelow) 0 else under
+        val room = com.jwlei.nebula.ui.DrawerAppsRoom.of(prefs, tabs != null)
+        val outside = dp(room.tabs)
         // Beside the letter column, as in the drawer.
         val letters = dp(com.jwlei.nebula.ui.AlphabetLook.roomDp(prefs))
         val left = prefs.drawer.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
         drawerItems?.setPadding(
-            side + if (left) letters else 0, top, side + if (left) 0 else letters, bottom + dp(DRAWER_ROW_GAP_DP)
+            side + if (left) letters else 0, dp(room.over),
+            side + if (left) 0 else letters, dp(room.under) + dp(DRAWER_ROW_GAP_DP)
         )
         (tabs?.layoutParams as? MarginLayoutParams)?.let { lp ->
-            lp.topMargin = if (drawerTabsBelow) 0 else over
-            lp.bottomMargin = if (drawerTabsBelow) under else 0
+            lp.topMargin = if (drawerTabsBelow) 0 else outside
+            lp.bottomMargin = if (drawerTabsBelow) outside else 0
             tabs.layoutParams = lp
         }
     }
