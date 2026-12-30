@@ -19,14 +19,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
+import androidx.lifecycle.Lifecycle
 import com.jwlei.nebula.runLogged
 
 // Nebula: the screenshot for blur's picture without the accessibility service,
 // through Android's screen capture. Android asks the user each time, and the
 // yes is good for one capture, which ends with the picture: BackdropCapture
 // stops it, ScreenCaptureService does after a few seconds whatever happens.
-// ready: allowed, and the screen can be shot. off: declined, or ended from
-// outside. Neither comes after stop().
+// ready: allowed, and the screen can be shot. off: declined, left before it
+// began (CaptureSteps), or ended from outside. Once it runs, neither comes
+// after stop().
 @RequiresApi(Build.VERSION_CODES.R)
 internal class ScreenCapture(
     private val activity: ComponentActivity,
@@ -35,7 +37,7 @@ internal class ScreenCapture(
 ) : Shutter {
 
     private val main = Handler(Looper.getMainLooper())
-    private var asking = false
+    private val steps = CaptureSteps()
     private var projection: MediaProjection? = null
     private var display: VirtualDisplay? = null
     private var reader: ImageReader? = null
@@ -43,7 +45,7 @@ internal class ScreenCapture(
     // kept: it is the screen as it is now.
     private var last: Image? = null
 
-    val running: Boolean get() = display != null
+    val running: Boolean get() = steps.running
 
     private val consent = activity.registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(), ::answered
@@ -57,17 +59,13 @@ internal class ScreenCapture(
         }
     }
 
-    // A new try by hand: an ask closed by a Home press never answered.
-    fun forgetAsk() {
-        asking = false
-    }
+    fun forgetAsk() = steps.forgetAsk()
 
     override fun whenOpen(now: () -> Unit) = if (running) now() else ask()
 
     // What Android is about to ask, the first time, then Android's own.
     private fun ask() {
-        if (asking) return
-        asking = true
+        if (!steps.ask()) return
         ScreenCaptureNote.explain(activity, onDeclined = ::declined) {
             val manager = activity.getSystemService(MediaProjectionManager::class.java)
             runCatching { consent.launch(request(manager)) }.onFailure { declined() }
@@ -84,26 +82,27 @@ internal class ScreenCapture(
         }
 
     private fun declined() {
-        asking = false
+        steps.declined()
         off()
     }
 
     private fun answered(result: ActivityResult) {
         val data = result.data
         if (result.resultCode != Activity.RESULT_OK || data == null) return declined()
+        steps.allowed()
         ScreenCaptureService.start(activity, result.resultCode, data) { granted ->
-            asking = false
-            if (granted == null || !open(granted)) {
+            projection = granted
+            val inFront = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            if (steps.started(granted != null, inFront) && granted != null && open(granted)) {
+                ready()
+            } else {
                 stop()
                 off()
-            } else {
-                ready()
             }
         }
     }
 
     private fun open(granted: MediaProjection): Boolean {
-        projection = granted
         granted.registerCallback(ended, main)
         val size = BackdropAge.screen(activity)
         runLogged("capture the screen for blur") {
@@ -121,7 +120,7 @@ internal class ScreenCapture(
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, frames.surface, null, null
             )
         }
-        return running
+        return display != null
     }
 
     override fun shoot(then: (Shot?) -> Unit) {
@@ -132,8 +131,10 @@ internal class ScreenCapture(
         then(buffer?.let { Shot(it, null, image::close) })
     }
 
+    // Where none was given, the service has stopped by itself.
     fun stop() {
-        val was = projection ?: return
+        if (!steps.stop()) return
+        val was = projection
         projection = null
         display?.release()
         display = null
@@ -141,8 +142,8 @@ internal class ScreenCapture(
         last = null
         reader?.close()
         reader = null
-        was.unregisterCallback(ended)
-        was.stop()
+        was?.unregisterCallback(ended)
+        was?.stop()
         ScreenCaptureService.stop(activity)
     }
 

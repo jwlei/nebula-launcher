@@ -32,11 +32,16 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        projection = runCatching { capture(intent) }
+        val given = runCatching { capture(intent) }
             .onFailure { Diagnostics.caught("start the screen capture for blur", it) }
             .getOrNull()
-        timer.postDelayed(::stopSelf, LIMIT_MS)
-        if (then == null) stopSelf() else then(projection)
+        projection = given
+        // With nothing to capture, or nobody to do it, there is nothing to wait
+        // for. That goes for a refused startForeground too: Android takes the
+        // refusal for the start it waits for, and staying on would leave a
+        // service that never came to the foreground.
+        if (given == null || then == null) stopSelf() else timer.postDelayed(::stopSelf, LIMIT_MS)
+        then?.invoke(given)
         return START_NOT_STICKY
     }
 
