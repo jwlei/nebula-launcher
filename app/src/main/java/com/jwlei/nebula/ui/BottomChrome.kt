@@ -1,7 +1,5 @@
 package com.jwlei.nebula.ui
 
-import com.jwlei.nebula.data.LauncherPrefs
-
 // The vertical layout of the home screen's bottom chrome: the dock, the
 // desktop search bar, the swipe arrow and the page indicator, and the
 // floor the workspace ends on. Every number is a height above the window's
@@ -12,26 +10,8 @@ import com.jwlei.nebula.data.LauncherPrefs
 internal object BottomChrome {
 
     // Where the desktop search bar landed after resolving its placement
-    // against the current dock state.
+    // against the current dock state (DockShape.slot).
     enum class BarSlot { ABOVE_DOCK, BELOW_DOCK, BOTTOM, TOP }
-
-    fun barSlot(bar: DesktopSearchBarConfig, dockEnabled: Boolean): BarSlot? =
-        when (SearchBarPlacement.fromName(bar.placement)) {
-            SearchBarPlacement.NONE, SearchBarPlacement.WIDGET -> null
-            SearchBarPlacement.DOCK_ABOVE -> if (dockEnabled) BarSlot.ABOVE_DOCK else null
-            SearchBarPlacement.DOCK_BELOW -> if (dockEnabled) BarSlot.BELOW_DOCK else null
-            SearchBarPlacement.PERSISTENT -> if (dockEnabled) BarSlot.BELOW_DOCK else BarSlot.BOTTOM
-            SearchBarPlacement.TOP -> BarSlot.TOP
-        }
-
-    // The dock background can span the window only on a row of its own
-    // with no search bar below. Use the same width before and after layout.
-    fun edgeToEdge(prefs: LauncherPrefs, slot: BarSlot?, sideBySide: Boolean = false): Boolean {
-        val bottomRow = !sideBySide && slot != BarSlot.BELOW_DOCK
-        // Nebula: no room beside the background is its side margin at 0 (DockFrame).
-        val toEdges = prefs.dock.dockBgBehindNav || DockFrame.bgSide(prefs) == 0
-        return bottomRow && prefs.dock.dockBgStyle != DockBgStyle.NONE && toEdges
-    }
 
     // Nebula: barGap is an above-dock bar's gap to the dock, in px (null: the
     // band's, SearchBarGap), barHeight how tall any bar is, in dp.

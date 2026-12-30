@@ -17,12 +17,12 @@ class BottomChromeTest {
         // Nebula: room beside the background is its side margin (DockFrame), not a switch.
         val prefs = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.ROUNDED))
         val inset = SurfaceSpacing.with(prefs, SurfaceId.DOCK) { it.copy(bgMarginSide = 20) }
-        val below = BottomChrome.barSlot(DesktopSearchBarConfig.FRESH, dockEnabled = true)
+        val below = DockShape.slot(DockShape.barPlacement(prefs, DesktopSearchBarConfig.FRESH), dockEnabled = true)
         assertEquals(BarSlot.BELOW_DOCK, below)
-        assertEquals(false, BottomChrome.edgeToEdge(prefs, below))
-        assertEquals(true, BottomChrome.edgeToEdge(prefs, null))
-        assertEquals(false, BottomChrome.edgeToEdge(prefs, BarSlot.ABOVE_DOCK, sideBySide = true))
-        assertEquals(false, BottomChrome.edgeToEdge(inset, null))
+        assertEquals(false, DockShape.edges(prefs, below, sideBySide = false).toBottom)
+        assertEquals(true, DockShape.edges(prefs, null, sideBySide = false).toBottom)
+        assertEquals(false, DockShape.edges(prefs, BarSlot.ABOVE_DOCK, sideBySide = true).toBottom)
+        assertEquals(false, DockShape.edges(inset, null, sideBySide = false).toBottom)
     }
 
     private fun layout(
