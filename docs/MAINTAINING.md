@@ -106,7 +106,7 @@ which git and a script see to ("The code's name", below).
 | Web search can be off: search finds only what is on the phone. One switch for every search, whichever bar or gesture starts it: the bars differ only in how they look and where they sit, never in how search behaves (no per-bar Search the web, no drawer field that opens the search window) | pref `searchWeb` (tested in `WebSearchOffTest`); `data/SearchUnify.kt` carries the old per-bar `web` and `globalOnTap` out of the search bar config, in the store and in backups (the home bar's value becomes the one, `SearchUnifyTest`); `SearchMarks.hasProviders`, `SearchSwitches`, `SearchResultsAdapter` and `AppDrawerAdapter.footerTypes` (says nothing matched), `LauncherActivity.startVoiceSearch`; the switch is `SearchRows.web`, on the Search page |
 | What is set on the home screen itself (one app's icon and name, an icon's gestures, a widget, a stack, a folder's style, the home page) is said in Settings, on a page or as a search result, in the menus' own words; the Widgets page starts with a row for each widget, to its own page | `ui/settings/HowToRow.kt` (tested against the menus' texts), `SettingItem.tells`, `ui/settings/YourWidgets.kt` (tested), `Actions.openItem` |
 | Icons and labels names the pages with Custom labels, which its Icon labels and Label shadow do not reach, as Icon size names those with an icon size of their own | `ui/settings/OwnLabelPages.kt` (tested), `LabelGroup.noting`, beside `ownIconSizePages` in `IconFitHint.kt` |
-| The drawer's tab bar has a page of its own, linked from App drawer and from Drawer tabs and folders with how the bar is set; Smart folders is in App drawer's Layout | `ui/settings/TabBarPage.kt` (tested), `GroupListRow.TabBar` |
+| The drawer's tab bar has a page of its own, linked from App drawer and from Drawer tabs and folders with how the bar is set; Smart folders and tabs is in App drawer's Layout | `ui/settings/TabBarPage.kt` (tested), `GroupListRow.TabBar` |
 | Even row spacing is one switch on Icons and labels, under Single-line labels, that a page's Custom labels can set otherwise (App drawer, Folders, Search by index, Search); upstream's switch on each page is carried into that once, as the store opens and as a backup is read. Search has Custom labels of its own, and its results are the app drawer's until it is on | `data/EvenRowsMove.kt` (tested), `LabelOverride.evenRows`, `LabelContext.SEARCH` with `LabelConfig.search`/`place`/`drawn`, `LabelStyler.evenRows`, `ui/settings/LabelLineRows.kt`; `drawerEvenRows`, `folderEvenRows` and `IndexApps.evenRows` stay as fields and are off after the move |
 | Resize on a home screen icon or folder opens with a card of sizes at a tap: a reset arrow for one cell, 2x and 4x | `data/IconSizePresets.kt` (tested), `ui/IconSizeCard.kt` (`IconSizeChoice`, held by `WidgetController`) |
 | Tabs that don't fit (#24): the drawer's tab bar scrolls sideways, as upstream's, or goes on in more rows, each lower than the bar of one (`DrawerTabs.ROW_DP`). There the selected tab wears the bar's mark itself, and a held tab moves up and down too | `DrawerExtras.tabFit` (`DrawerTabFit`), `ui/DrawerTabs.kt` (the TabLayout of `drawerTabs`, which also sets the Tab type's mark for the drawer and its preview), `ui/TabRows.kt` (tested), `TabPill.underline` and `whenSelected`, `TabReorder.follow` |
@@ -936,8 +936,26 @@ What's new (`<versionCode>.txt`), in this order:
 | Part | What is in it |
 |---|---|
 | `To do after updating:` | Only when the reader has to do something. Said first, with what stays as it was |
-| `New and improved:` | Three to seven features people would update for, the biggest first. `- <title>`, at most 60 characters, over one indented line of at most 260 |
+| `New and improved:` | Up to fifteen features that pass "What is featured", below, the biggest first. `- <title>`, at most 60 characters, over one indented line of at most 260 |
 | `Fixed:` | One paragraph with the few faults most people met. Left out when there are none |
+
+**What is featured** is decided before anything is written, change by change.
+Fifteen is the most there is room for, not a number to reach: a release with
+four real features has four. A change is featured when someone who has never
+opened its settings page would be glad to be told of it:
+
+- it lets them do something Nebula could not do before, or
+- something they use often now works in another way, or
+- it takes away a reason not to use Nebula, as a new language or one permission
+  less does.
+
+Everything else is a small improvement or a fix. It is in the full changelog,
+and What's new covers it with its last line, "Plus many smaller improvements
+and fixes". That is where these go, however much work they were: one more
+choice in a setting, a slider, a new default, a new name, a setting that moved,
+a clearer page, a better preview. Several small changes to one thing are not a
+feature together unless they add up to something people can now do. Two that
+serve one purpose are one feature. In doubt, it is a small one.
 
 `CHANGELOG.md`, and the full list on a test build's page: `#### <place>`
 headings (Home screen, Dock, App drawer, Folders, Widgets, Search, Gestures

@@ -106,6 +106,8 @@ internal object OldNames {
         R.string.lock_drawer_order to R.string.was_lock_drawer_order,
         R.string.drawer_tabs_folders to R.string.was_drawer_tabs_folders,
         R.string.tab_mark to R.string.drawer_tab_style,
+        // Supernova's name for it, from when they were folders only.
+        R.string.smart_folders_tabs to R.string.smart_folders,
         R.string.folder_card_side to R.string.was_folder_card_side,
         R.string.folder_card_across to R.string.was_folder_card_across,
         R.string.folder_look_grow to R.string.was_folder_look_grow,

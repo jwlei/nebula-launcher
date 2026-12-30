@@ -1382,8 +1382,9 @@
     <string name="group_all_hidden">已隱藏</string>
     <string name="needs_all_tab_shown">開啟「隱藏「全部」分頁」時不會使用</string>
     <string name="group_folder_letter_hint">資料夾會顯示在應用程式清單中對應的字母位置。如要使用這裡的順序，請在「應用程式抽屜」頁面將「資料夾位置」設為「清單頂端」。將資料夾向上拖曳到「分頁」，即可變成分頁。</string>
-    <string name="group_smart_hint">標示為「智慧」的資料夾和分頁是依應用程式類別自動建立。如要移除，請在「應用程式抽屜」頁面關閉「智慧資料夾」。</string>
-    <string name="smart_folders_about">依應用程式類別在應用程式抽屜中建立資料夾或分頁。輕觸即可選擇類別。關閉後，你未變更過的資料夾或分頁會移除。</string>
+    <string name="group_smart_hint">標示為「智慧」的資料夾和分頁是依應用程式類別自動建立。如要移除，請在「應用程式抽屜」頁面關閉「智慧資料夾和分頁」。</string>
+    <string name="smart_folders_tabs">智慧資料夾和分頁</string>
+    <string name="smart_folders_about">依類別（例如遊戲）將應用程式分到資料夾或分頁。輕觸即可選擇。關閉後，你未變更過的資料夾或分頁會移除。</string>
     <string name="smart_sheet_about">選擇要建立的應用程式類別。每個類別會自動收入對應的應用程式，包括之後安裝的應用程式。</string>
     <string name="smart_make_as">建立為</string>
     <string name="smart_as_folders_hint">資料夾會顯示在應用程式清單中，其中的應用程式不會另外出現在清單中。</string>
@@ -1644,5 +1645,5 @@
     <string name="icon_size_original">原始大小</string>
     <string name="tile_background">方塊背景</string>
     <string name="tile_background_note">圖示和名稱後方的底板，採用小工具的樣式</string>
-    <string name="about_license_lists">「智慧資料夾」用來分類的應用程式清單來自 Lawnchair，著作權所有 2024 Lawnchair，依 Apache License 2.0 授權。</string>
+    <string name="about_license_lists">「智慧資料夾和分頁」用來分類的應用程式清單來自 Lawnchair，著作權所有 2024 Lawnchair，依 Apache License 2.0 授權。</string>
 </resources>

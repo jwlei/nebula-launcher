@@ -1400,8 +1400,9 @@
     <string name="group_all_hidden">gizli</string>
     <string name="needs_all_tab_shown">Tümü sekmesini gizle açıkken kullanılmaz</string>
     <string name="group_folder_letter_hint">Klasörler, uygulama listesinde kendi harflerinde durur. Buradaki sırayı kullanmak için Uygulama çekmecesi sayfasında Klasör yerleşimi\'ni Listenin başında olarak ayarlayın. Birini sekme yapmak için yukarı, Sekmeler\'e sürükleyin.</string>
-    <string name="group_smart_hint">Akıllı olarak işaretlenen klasörler ve sekmeler sizin için uygulama kategorisine göre oluşturuldu. Kaldırmak için Uygulama çekmecesi sayfasında Akıllı klasörler\'i kapatın.</string>
-    <string name="smart_folders_about">Uygulama çekmecesinde uygulama kategorisine göre klasörler veya sekmeler oluşturur. Hangisi olacağını seçmek için dokunun. Kapatıldığında değiştirmedikleriniz kaldırılır.</string>
+    <string name="group_smart_hint">Akıllı olarak işaretlenen klasörler ve sekmeler sizin için uygulama kategorisine göre oluşturuldu. Kaldırmak için Uygulama çekmecesi sayfasında Akıllı klasörler ve sekmeler\'i kapatın.</string>
+    <string name="smart_folders_tabs">Akıllı klasörler ve sekmeler</string>
+    <string name="smart_folders_about">Uygulamalarınızı Oyunlar gibi kategorilere göre klasörlere veya sekmelere ayırır. Seçmek için dokunun. Kapatıldığında değiştirmediğiniz klasörler veya sekmeler kaldırılır.</string>
     <string name="smart_sheet_about">Oluşturulacak uygulama kategorilerini seçin. Her biri, sonradan yükledikleriniz dahil, uygulamalarını kendiliğinden alır.</string>
     <string name="smart_make_as">Şu şekilde oluştur</string>
     <string name="smart_as_folders_hint">Klasörler uygulama listesinde durur ve uygulamalarını listeden çıkarır.</string>
@@ -1668,5 +1669,5 @@
     <string name="icon_size_original">Özgün boyut</string>
     <string name="tile_background">Kutu arka planı</string>
     <string name="tile_background_note">Simgenin ve adının arkasında, widget\'ların stilinde bir yüzey</string>
-    <string name="about_license_lists">Akıllı klasörlerin sıralamada kullandığı uygulama listeleri Lawnchair\'den gelir, telif hakkı 2024 Lawnchair, Apache License 2.0 kapsamında.</string>
+    <string name="about_license_lists">Akıllı klasörler ve sekmelerin sıralamada kullandığı uygulama listeleri Lawnchair\'den gelir, telif hakkı 2024 Lawnchair, Apache License 2.0 kapsamında.</string>
 </resources>

@@ -1400,8 +1400,9 @@
     <string name="group_all_hidden">ausgeblendet</string>
     <string name="needs_all_tab_shown">Ohne Wirkung, solange der Tab „Alle“ ausgeblendet ist</string>
     <string name="group_folder_letter_hint">Ordner stehen in der App-Liste bei ihrem Buchstaben. Damit die Reihenfolge hier gilt, stelle „Platzierung der Ordner“ auf der Seite „App-Drawer“ auf „Am Anfang der Liste“. Ziehe einen nach oben zu „Tabs“, um daraus einen Tab zu machen.</string>
-    <string name="group_smart_hint">Ordner und Tabs mit der Markierung „Intelligent“ wurden nach App-Kategorie für dich erstellt. Schalte „Intelligente Ordner“ auf der Seite „App-Drawer“ aus, um sie zu entfernen.</string>
-    <string name="smart_folders_about">Erstellt im App-Drawer Ordner oder Tabs nach App-Kategorie. Tippe, um zu wählen, welche. Beim Ausschalten werden die entfernt, die du nicht geändert hast.</string>
+    <string name="group_smart_hint">Ordner und Tabs mit der Markierung „Intelligent“ wurden nach App-Kategorie für dich erstellt. Schalte „Intelligente Ordner und Tabs“ auf der Seite „App-Drawer“ aus, um sie zu entfernen.</string>
+    <string name="smart_folders_tabs">Intelligente Ordner und Tabs</string>
+    <string name="smart_folders_about">Sortiert deine Apps nach Kategorie, zum Beispiel Spiele, in Ordner oder Tabs. Tippe, um auszuwählen. Beim Ausschalten werden die Ordner oder Tabs entfernt, die du nicht geändert hast.</string>
     <string name="smart_sheet_about">Wähle die App-Kategorien, die erstellt werden sollen. Jede nimmt ihre Apps von selbst auf, auch die, die du später installierst.</string>
     <string name="smart_make_as">Erstellen als</string>
     <string name="smart_as_folders_hint">Ordner liegen in der App-Liste und nehmen ihre Apps aus ihr heraus.</string>
@@ -1668,5 +1669,5 @@
     <string name="icon_size_original">Originalgröße</string>
     <string name="tile_background">Kachelhintergrund</string>
     <string name="tile_background_note">Eine Fläche hinter dem Icon und seinem Namen, im Stil der Widgets</string>
-    <string name="about_license_lists">Die App-Listen, nach denen Intelligente Ordner sortieren, stammen von Lawnchair, Copyright 2024 Lawnchair, unter der Apache License 2.0.</string>
+    <string name="about_license_lists">Die App-Listen, nach denen Intelligente Ordner und Tabs sortieren, stammen von Lawnchair, Copyright 2024 Lawnchair, unter der Apache License 2.0.</string>
 </resources>

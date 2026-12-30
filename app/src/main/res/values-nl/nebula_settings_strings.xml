@@ -1399,8 +1399,9 @@
     <string name="group_all_hidden">verborgen</string>
     <string name="needs_all_tab_shown">Niet gebruikt zolang Tabblad Alle verbergen aanstaat</string>
     <string name="group_folder_letter_hint">Mappen staan bij hun letter in de app-lijst. Zet Plaats van mappen op Bovenaan de lijst op de pagina App-lade om de volgorde hier te gebruiken. Sleep er een omhoog naar Tabbladen om er een tabblad van te maken.</string>
-    <string name="group_smart_hint">Mappen en tabbladen met de aanduiding Slim zijn voor je gemaakt, op app-categorie. Zet Slimme mappen uit op de pagina App-lade om ze te verwijderen.</string>
-    <string name="smart_folders_about">Maakt mappen of tabbladen in de app-lade op app-categorie. Tik om te kiezen welke. Als je dit uitzet, worden de mappen en tabbladen verwijderd die je niet hebt gewijzigd.</string>
+    <string name="group_smart_hint">Mappen en tabbladen met de aanduiding Slim zijn voor je gemaakt, op app-categorie. Zet Slimme mappen en tabbladen uit op de pagina App-lade om ze te verwijderen.</string>
+    <string name="smart_folders_tabs">Slimme mappen en tabbladen</string>
+    <string name="smart_folders_about">Sorteert je apps op categorie, zoals Games, in mappen of tabbladen. Tik om te kiezen. Als je dit uitzet, worden de mappen of tabbladen verwijderd die je niet hebt gewijzigd.</string>
     <string name="smart_sheet_about">Kies de app-categorieën die je wilt maken. Elke categorie neemt vanzelf de bijbehorende apps op, ook apps die je later installeert.</string>
     <string name="smart_make_as">Maken als</string>
     <string name="smart_as_folders_hint">Mappen staan in de app-lijst en halen hun apps daaruit weg.</string>
@@ -1666,5 +1667,5 @@
     <string name="icon_size_original">Oorspronkelijk formaat</string>
     <string name="tile_background">Tegelachtergrond</string>
     <string name="tile_background_note">Een ondergrond achter het icoon en de naam, in de stijl van de widgets</string>
-    <string name="about_license_lists">De app-lijsten waarop Slimme mappen sorteert, komen van Lawnchair, copyright 2024 Lawnchair, onder de Apache License 2.0.</string>
+    <string name="about_license_lists">De app-lijsten waarop Slimme mappen en tabbladen sorteert, komen van Lawnchair, copyright 2024 Lawnchair, onder de Apache License 2.0.</string>
 </resources>

@@ -1434,8 +1434,9 @@
     <string name="group_all_hidden">ukryta</string>
     <string name="needs_all_tab_shown">Nieużywane, gdy włączone jest „Ukryj zakładkę Wszystkie”</string>
     <string name="group_folder_letter_hint">Foldery znajdują się na liście aplikacji przy swojej literze. Aby używać kolejności stąd, ustaw „Położenie folderów” na „Na początku listy” na stronie „Menu aplikacji”. Przeciągnij folder w górę, do sekcji „Zakładki”, aby zmienić go w zakładkę.</string>
-    <string name="group_smart_hint">Foldery i zakładki oznaczone jako Inteligentny zostały utworzone dla Ciebie według kategorii aplikacji. Wyłącz Inteligentne foldery na stronie Menu aplikacji, aby je usunąć.</string>
-    <string name="smart_folders_about">Tworzy foldery lub zakładki w menu aplikacji według kategorii aplikacji. Dotknij, aby wybrać które. Wyłączenie usuwa te, których nie zmieniono.</string>
+    <string name="group_smart_hint">Foldery i zakładki oznaczone jako Inteligentny zostały utworzone dla Ciebie według kategorii aplikacji. Wyłącz Inteligentne foldery i zakładki na stronie Menu aplikacji, aby je usunąć.</string>
+    <string name="smart_folders_tabs">Inteligentne foldery i zakładki</string>
+    <string name="smart_folders_about">Porządkuje aplikacje według kategorii, na przykład Gry, w folderach lub zakładkach. Dotknij, aby wybrać. Wyłączenie usuwa foldery lub zakładki, których nie zmieniono.</string>
     <string name="smart_sheet_about">Wybierz kategorie aplikacji do utworzenia. Każda sama zbiera swoje aplikacje, także te zainstalowane później.</string>
     <string name="smart_make_as">Utwórz je jako</string>
     <string name="smart_as_folders_hint">Foldery znajdują się na liście aplikacji i zabierają z niej swoje aplikacje.</string>
@@ -1712,5 +1713,5 @@
     <string name="icon_size_original">Rozmiar pierwotny</string>
     <string name="tile_background">Tło kafelka</string>
     <string name="tile_background_note">Powierzchnia za ikoną i jej nazwą, w stylu widżetów</string>
-    <string name="about_license_lists">Listy aplikacji, według których sortują Inteligentne foldery, pochodzą z Lawnchair, copyright 2024 Lawnchair, na licencji Apache License 2.0.</string>
+    <string name="about_license_lists">Listy aplikacji, według których sortują Inteligentne foldery i zakładki, pochodzą z Lawnchair, copyright 2024 Lawnchair, na licencji Apache License 2.0.</string>
 </resources>

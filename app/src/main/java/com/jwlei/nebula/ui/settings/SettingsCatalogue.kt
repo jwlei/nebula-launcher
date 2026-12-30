@@ -1076,7 +1076,7 @@ object SettingsCatalogue {
                 DrawerTopRowPinsRows.fill(viewModel),
                 DrawerTopRowPinsRows.excluded(context, viewModel),
                 SettingItem.Toggle(
-                    R.string.smart_folders,
+                    R.string.smart_folders_tabs,
                     get = { it.drawer.smartFolders },
                     // Nebula: On shows what it would make first, and so
                     // does a tap on the row; a Reset or an Undo asks nothing.

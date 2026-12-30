@@ -1417,8 +1417,9 @@
     <string name="group_all_hidden">oculta</string>
     <string name="needs_all_tab_shown">Não é usado com Ocultar a aba Todos ativado</string>
     <string name="group_folder_letter_hint">As pastas ficam na letra delas na lista de apps. Para usar a ordem daqui, defina Posição das pastas como No topo da lista na página Gaveta de apps. Arraste uma pasta para Abas, acima, para transformá-la em aba.</string>
-    <string name="group_smart_hint">As pastas e abas marcadas como Inteligente foram criadas para você, por categoria de app. Desative Pastas inteligentes na página Gaveta de apps para removê-las.</string>
-    <string name="smart_folders_about">Cria pastas ou abas na gaveta de apps por categoria de app. Toque para escolher quais. Ao desativar, as que você não alterou são removidas.</string>
+    <string name="group_smart_hint">As pastas e abas marcadas como Inteligente foram criadas para você, por categoria de app. Desative Pastas e abas inteligentes na página Gaveta de apps para removê-las.</string>
+    <string name="smart_folders_tabs">Pastas e abas inteligentes</string>
+    <string name="smart_folders_about">Organiza seus apps por categoria, como Jogos, em pastas ou abas. Toque para escolher. Ao desativar, as pastas ou abas que você não alterou são removidas.</string>
     <string name="smart_sheet_about">Escolha as categorias de apps a criar. Cada uma reúne seus apps sozinha, inclusive os que você instalar depois.</string>
     <string name="smart_make_as">Criar como</string>
     <string name="smart_as_folders_hint">As pastas ficam na lista de apps e tiram seus apps dela.</string>
@@ -1690,5 +1691,5 @@
     <string name="icon_size_original">Tamanho original</string>
     <string name="tile_background">Fundo do bloco</string>
     <string name="tile_background_note">Uma superfície atrás do ícone e do nome, no estilo dos widgets</string>
-    <string name="about_license_lists">As listas de apps usadas pelas Pastas inteligentes para organizar vêm do Lawnchair, copyright 2024 Lawnchair, sob a Apache License 2.0.</string>
+    <string name="about_license_lists">As listas de apps usadas pelas Pastas e abas inteligentes para organizar vêm do Lawnchair, copyright 2024 Lawnchair, sob a Apache License 2.0.</string>
 </resources>

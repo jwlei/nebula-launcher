@@ -1383,8 +1383,9 @@
     <string name="group_all_hidden">非表示</string>
     <string name="needs_all_tab_shown">「「すべて」タブを非表示」がオンの間は使用されません</string>
     <string name="group_folder_letter_hint">フォルダは、アプリ一覧でその名前の文字の位置に表示されます。ここでの順序を使うには、「アプリドロワー」ページで「フォルダの位置」を「一覧の先頭」に設定してください。「タブ」までドラッグするとタブになります。</string>
-    <string name="group_smart_hint">「スマート」と付いたフォルダとタブは、アプリのカテゴリごとに自動で作成されたものです。削除するには、アプリドロワーのページでスマートフォルダをオフにします。</string>
-    <string name="smart_folders_about">アプリのカテゴリごとに、アプリドロワーにフォルダまたはタブを作成します。タップしてどちらにするか選べます。オフにすると、変更していないものが削除されます。</string>
+    <string name="group_smart_hint">「スマート」と付いたフォルダとタブは、アプリのカテゴリごとに自動で作成されたものです。削除するには、アプリドロワーのページで「スマートフォルダとタブ」をオフにします。</string>
+    <string name="smart_folders_tabs">スマートフォルダとタブ</string>
+    <string name="smart_folders_about">アプリをゲームなどのカテゴリごとに、フォルダまたはタブに分けます。タップして選べます。オフにすると、変更していないフォルダやタブが削除されます。</string>
     <string name="smart_sheet_about">作成するアプリのカテゴリを選んでください。それぞれ、後からインストールしたものも含めて、該当するアプリを自動で取り込みます。</string>
     <string name="smart_make_as">作成する形式</string>
     <string name="smart_as_folders_hint">フォルダはアプリ一覧に置かれ、中のアプリは一覧から外れます。</string>
@@ -1646,5 +1647,5 @@
     <string name="icon_size_original">元のサイズ</string>
     <string name="tile_background">タイルの背景</string>
     <string name="tile_background_note">アイコンと名前の後ろに敷く背景。ウィジェットのスタイルに合わせます</string>
-    <string name="about_license_lists">スマートフォルダが分類に使うアプリのリストは Lawnchair のものです（Copyright 2024 Lawnchair、Apache License 2.0）。</string>
+    <string name="about_license_lists">「スマートフォルダとタブ」が分類に使うアプリのリストは Lawnchair のものです（Copyright 2024 Lawnchair、Apache License 2.0）。</string>
 </resources>

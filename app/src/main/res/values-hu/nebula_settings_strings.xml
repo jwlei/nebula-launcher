@@ -1399,8 +1399,9 @@
     <string name="group_all_hidden">rejtett</string>
     <string name="needs_all_tab_shown">Nem használatos, amíg Az Összes lap elrejtése be van kapcsolva</string>
     <string name="group_folder_letter_hint">A mappák a betűjüknél jelennek meg az alkalmazáslistában. Az itteni sorrend használatához állítsa a Mappák helye beállítást A lista tetején értékre az Alkalmazásfiók oldalon. Húzzon egyet a Lapok közé, ha lappá szeretné alakítani.</string>
-    <string name="group_smart_hint">Az Intelligens jelölésű mappák és lapok az alkalmazások kategóriái alapján készültek. Eltávolításukhoz kapcsolja ki az Intelligens mappák beállítást az Alkalmazásfiók oldalon.</string>
-    <string name="smart_folders_about">Mappákat vagy lapokat hoz létre az alkalmazásfiókban az alkalmazások kategóriái szerint. Koppintson a kiválasztásukhoz. Kikapcsoláskor a nem módosítottak eltűnnek.</string>
+    <string name="group_smart_hint">Az Intelligens jelölésű mappák és lapok az alkalmazások kategóriái alapján készültek. Eltávolításukhoz kapcsolja ki az Intelligens mappák és lapok beállítást az Alkalmazásfiók oldalon.</string>
+    <string name="smart_folders_tabs">Intelligens mappák és lapok</string>
+    <string name="smart_folders_about">Kategóriák (például Játékok) szerint mappákba vagy lapokra rendezi az alkalmazásokat. Koppintson a kiválasztáshoz. Kikapcsoláskor a nem módosított mappák vagy lapok eltűnnek.</string>
     <string name="smart_sheet_about">Válassza ki a létrehozandó alkalmazáskategóriákat. Mindegyik magától gyűjti be az alkalmazásait, a később telepítetteket is.</string>
     <string name="smart_make_as">Létrehozás módja</string>
     <string name="smart_as_folders_hint">A mappák az alkalmazáslistában jelennek meg, és az alkalmazásaik kikerülnek belőle.</string>
@@ -1666,5 +1667,5 @@
     <string name="icon_size_original">Eredeti méret</string>
     <string name="tile_background">Csempe háttere</string>
     <string name="tile_background_note">Alap az ikon és a neve mögött, a modulok stílusában</string>
-    <string name="about_license_lists">Az Intelligens mappák rendezéséhez használt alkalmazáslisták a Lawnchairből származnak, copyright 2024 Lawnchair, az Apache License 2.0 feltételei szerint.</string>
+    <string name="about_license_lists">Az Intelligens mappák és lapok rendezéséhez használt alkalmazáslisták a Lawnchairből származnak, copyright 2024 Lawnchair, az Apache License 2.0 feltételei szerint.</string>
 </resources>

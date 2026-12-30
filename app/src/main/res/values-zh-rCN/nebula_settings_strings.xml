@@ -1383,8 +1383,9 @@
     <string name="group_all_hidden">已隐藏</string>
     <string name="needs_all_tab_shown">开启“隐藏‘全部’标签页”时不起作用</string>
     <string name="group_folder_letter_hint">文件夹按字母顺序排在应用列表中。如需使用此处的顺序，请在“应用抽屉”页面中将“文件夹位置”设为“列表顶部”。将文件夹向上拖到“标签页”中，即可将其变为标签页。</string>
-    <string name="group_smart_hint">标有“智能”的文件夹和标签页是按应用类别为你创建的。在“应用抽屉”页面关闭“智能文件夹”即可移除它们。</string>
-    <string name="smart_folders_about">按应用类别在应用抽屉中创建文件夹或标签页。点按可选择哪一种。关闭后会移除你未更改过的那些。</string>
+    <string name="group_smart_hint">标有“智能”的文件夹和标签页是按应用类别为你创建的。在“应用抽屉”页面关闭“智能文件夹和标签页”即可移除它们。</string>
+    <string name="smart_folders_tabs">智能文件夹和标签页</string>
+    <string name="smart_folders_about">按类别（例如游戏）将应用归入文件夹或标签页。点按即可选择。关闭后会移除你未更改过的文件夹或标签页。</string>
     <string name="smart_sheet_about">选择要创建的应用类别。每个类别会自动收入属于它的应用，包括你以后安装的应用。</string>
     <string name="smart_make_as">创建为</string>
     <string name="smart_as_folders_hint">文件夹位于应用列表中，其中的应用会从列表中移出。</string>
@@ -1646,5 +1647,5 @@
     <string name="icon_size_original">原始大小</string>
     <string name="tile_background">磁贴背景</string>
     <string name="tile_background_note">图标及其名称后面的底板，采用微件的样式</string>
-    <string name="about_license_lists">智能文件夹用于分类的应用列表来自 Lawnchair，版权所有 2024 Lawnchair，采用 Apache License 2.0 许可。</string>
+    <string name="about_license_lists">“智能文件夹和标签页”用于分类的应用列表来自 Lawnchair，版权所有 2024 Lawnchair，采用 Apache License 2.0 许可。</string>
 </resources>

@@ -1844,11 +1844,12 @@
     <string name="needs_all_tab_shown">Not used while Hide the All tab is on</string>
     <!-- Under the folders: where they go by letter, and what Smart on one means. -->
     <string name="group_folder_letter_hint">Folders sit at their letter in the app list. To use the order here, set Folder placement to At the top of the list on the App drawer page. Drag one up into Tabs to make it a tab.</string>
-    <string name="group_smart_hint">Folders and tabs marked Smart were made for you, by app category. Turn off Smart folders on the App drawer page to remove them.</string>
-    <string name="smart_folders_about">Makes folders or tabs in the app drawer by app category. Tap to choose which. Turning it off removes the ones you have not changed.</string>
-    <!-- The Smart folders sheet, opened from its row on the App drawer page: under the title, over the list of app categories. -->
+    <string name="group_smart_hint">Folders and tabs marked Smart were made for you, by app category. Turn off Smart folders and tabs on the App drawer page to remove them.</string>
+    <string name="smart_folders_tabs">Smart folders and tabs</string>
+    <string name="smart_folders_about">Sorts your apps by category, such as Games, into folders or tabs. Tap to choose. Turning it off removes the folders or tabs you have not changed.</string>
+    <!-- The sheet of Smart folders and tabs, opened from its row on the App drawer page: under the title, over the list of app categories. -->
     <string name="smart_sheet_about">Choose the app categories to make. Each one takes in its apps by itself, also the ones you install later.</string>
-    <!-- Over the choice between Folders and Tabs in the Smart folders sheet. -->
+    <!-- Over the choice between Folders and Tabs in that sheet. -->
     <string name="smart_make_as">Make them as</string>
     <string name="smart_as_folders_hint">Folders sit in the app list, and take their apps out of it.</string>
     <string name="smart_as_tabs_hint">Tabs sit in the drawer\'s tab bar. Their apps stay in the main list too.</string>
@@ -2169,5 +2170,5 @@
     <string name="tile_background">Tile background</string>
     <string name="tile_background_note">A plate behind the icon and its name, in the widgets\' style</string>
     <!-- After the licence text in About. -->
-    <string name="about_license_lists">The app lists that Smart folders sort by come from Lawnchair, copyright 2024 Lawnchair, under the Apache License 2.0.</string>
+    <string name="about_license_lists">The app lists that Smart folders and tabs sort by come from Lawnchair, copyright 2024 Lawnchair, under the Apache License 2.0.</string>
 </resources>

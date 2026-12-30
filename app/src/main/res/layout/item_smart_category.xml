@@ -16,7 +16,7 @@
         android:minHeight="48dp"
         android:paddingStart="@dimen/space_ms"
         android:paddingEnd="0dp"
-        android:text="@string/smart_folders"
+        android:text="@string/smart_folders_tabs"
         android:textColor="@color/textPrimary"
         android:textSize="@dimen/text_body" />
 

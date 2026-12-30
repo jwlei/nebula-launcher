@@ -1433,8 +1433,9 @@
     <string name="group_all_hidden">skryto</string>
     <string name="needs_all_tab_shown">Nepoužívá se při zapnuté možnosti Skrýt kartu Vše</string>
     <string name="group_folder_letter_hint">Složky jsou v seznamu aplikací u svého písmena. Chcete-li použít pořadí zde, nastavte Umístění složek na stránce Nabídka aplikací na Na začátku seznamu. Přetažením složky nahoru do Karet z ní vytvoříte kartu.</string>
-    <string name="group_smart_hint">Složky a karty označené Chytrá byly vytvořeny za vás podle kategorií aplikací. Odeberete je vypnutím možnosti Chytré složky na stránce Nabídka aplikací.</string>
-    <string name="smart_folders_about">Vytvoří v nabídce aplikací složky nebo karty podle kategorií aplikací. Klepnutím vyberete které. Vypnutím odeberete ty, které jste nezměnili.</string>
+    <string name="group_smart_hint">Složky a karty označené Chytrá byly vytvořeny za vás podle kategorií aplikací. Odeberete je vypnutím možnosti Chytré složky a karty na stránce Nabídka aplikací.</string>
+    <string name="smart_folders_tabs">Chytré složky a karty</string>
+    <string name="smart_folders_about">Roztřídí aplikace podle kategorie, například Hry, do složek nebo karet. Klepnutím vyberete, co se má vytvořit. Vypnutím odeberete složky nebo karty, které jste nezměnili.</string>
     <string name="smart_sheet_about">Vyberte kategorie aplikací, které se mají vytvořit. Každá si své aplikace přidá sama, i ty, které nainstalujete později.</string>
     <string name="smart_make_as">Vytvořit jako</string>
     <string name="smart_as_folders_hint">Složky jsou v seznamu aplikací a jejich aplikace z něj zmizí.</string>
@@ -1710,5 +1711,5 @@
     <string name="icon_size_original">Původní velikost</string>
     <string name="tile_background">Pozadí dlaždice</string>
     <string name="tile_background_note">Podklad za ikonou a jejím názvem ve stylu widgetů</string>
-    <string name="about_license_lists">Seznamy aplikací, podle kterých řadí Chytré složky, pocházejí z projektu Lawnchair, copyright 2024 Lawnchair, pod licencí Apache License 2.0.</string>
+    <string name="about_license_lists">Seznamy aplikací, podle kterých řadí Chytré složky a karty, pocházejí z projektu Lawnchair, copyright 2024 Lawnchair, pod licencí Apache License 2.0.</string>
 </resources>

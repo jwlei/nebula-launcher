@@ -14,7 +14,7 @@
 
     <TextView
         style="@style/SheetTitle"
-        android:text="@string/smart_folders" />
+        android:text="@string/smart_folders_tabs" />
 
     <TextView
         android:layout_width="match_parent"

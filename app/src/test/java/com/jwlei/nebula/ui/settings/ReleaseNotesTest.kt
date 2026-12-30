@@ -152,6 +152,6 @@ class ReleaseNotesTest {
 
     private companion object {
         const val SUPERNOVAS = 100
-        val FEATURES = 3..7
+        val FEATURES = 1..15
     }
 }

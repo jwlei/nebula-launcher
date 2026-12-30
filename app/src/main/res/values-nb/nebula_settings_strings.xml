@@ -1434,8 +1434,9 @@
     <string name="group_all_hidden">skjult</string>
     <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
-    <string name="group_smart_hint">Mapper og faner merket Smart ble laget for deg, etter appkategori. Slå av Smarte mapper på siden Appskuff for å fjerne dem.</string>
-    <string name="smart_folders_about">Lager mapper eller faner i appskuffen etter appkategori. Trykk for å velge hvilke. Når du slår det av, fjernes de du ikke har endret.</string>
+    <string name="group_smart_hint">Mapper og faner merket Smart ble laget for deg, etter appkategori. Slå av Smarte mapper og faner på siden Appskuff for å fjerne dem.</string>
+    <string name="smart_folders_tabs">Smarte mapper og faner</string>
+    <string name="smart_folders_about">Sorterer appene dine etter kategori, for eksempel Spill, i mapper eller faner. Trykk for å velge. Når du slår det av, fjernes mappene eller fanene du ikke har endret.</string>
     <string name="smart_sheet_about">Velg appkategoriene som skal lages. Hver av dem tar inn appene sine selv, også de du installerer senere.</string>
     <string name="smart_make_as">Lag dem som</string>
     <string name="smart_as_folders_hint">Mapper ligger i applisten og tar appene sine ut av den.</string>
@@ -1763,5 +1764,5 @@
     <!-- Edit of a home screen icon or folder resized to more than one cell. -->
     <string name="tile_background">Bakgrunn på flisen</string>
     <string name="tile_background_note">En plate bak ikonet og navnet, i samme stil som widgetene</string>
-    <string name="about_license_lists">Applistene som Smarte mapper sorterer etter, kommer fra Lawnchair, opphavsrett 2024 Lawnchair, under Apache License 2.0.</string>
+    <string name="about_license_lists">Applistene som Smarte mapper og faner sorterer etter, kommer fra Lawnchair, opphavsrett 2024 Lawnchair, under Apache License 2.0.</string>
 </resources>
