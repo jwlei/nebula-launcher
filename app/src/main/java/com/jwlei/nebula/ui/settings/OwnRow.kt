@@ -15,6 +15,9 @@ abstract class OwnRow : SettingItem() {
     // Whether it sits on the page's cards, or stands outside them.
     open val inCard: Boolean = true
 
+    // Whether it is a line itself: the card draws no hairline on either side.
+    open val isRule: Boolean = false
+
     abstract fun holder(inflater: LayoutInflater, parent: ViewGroup): RecyclerView.ViewHolder
 
     abstract fun bind(holder: RecyclerView.ViewHolder, prefs: LauncherPrefs)
@@ -24,5 +27,7 @@ abstract class OwnRow : SettingItem() {
         const val UPDATE_GUIDE = 101
         const val MENU_ITEM = 102
         const val MENU_PLACES = 103
+        const val MENU_FIXED = 104
+        const val MENU_RULE = 105
     }
 }

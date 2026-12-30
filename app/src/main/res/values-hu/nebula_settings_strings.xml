@@ -687,10 +687,7 @@
     <string name="popup_shape_pills">Különálló kapszulák</string>
     <string name="popup_shape_roomy">Lekerekített és tágas</string>
     <string name="popup_items_summary">Választható – kezdőképernyő: %1$d · fiók: %2$d</string>
-    <string name="popup_items_note">A bejelölt elem csak ott látszik, ahol használható. A moduloknál mindig ott van az Alkalmazásinformáció, a Törlés és az Átméretezés.</string>
-    <string name="popup_items_all">Minden menü</string>
-    <string name="popup_items_home_only">Csak a kezdőképernyőn</string>
-    <string name="popup_items_drawer_only">Csak az alkalmazásfiókban</string>
+    <string name="popup_items_note">A menü sorrendjében. A moduloknál mindig ott van az Alkalmazásinformáció, a Törlés és az Átméretezés.</string>
     <string name="popup_items_drawer_bars">Az alkalmazásfiók lapjai és keresősávja</string>
     <string name="popup_row_notifications">Értesítések</string>
     <string name="popup_row_split">Megnyitás osztott képernyőn</string>

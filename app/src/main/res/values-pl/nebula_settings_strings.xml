@@ -698,10 +698,7 @@
     <string name="popup_shape_pills">Osobne pigułki</string>
     <string name="popup_shape_roomy">Zaokrąglone i przestronne</string>
     <string name="popup_items_summary">Opcjonalne: %1$d na ekranie głównym · %2$d w menu aplikacji</string>
-    <string name="popup_items_note">Zaznaczona pozycja pojawia się tylko tam, gdzie można jej użyć. Widżety zawsze mają „O aplikacji”, „Usuń” i „Zmień rozmiar”.</string>
-    <string name="popup_items_all">Wszystkie menu</string>
-    <string name="popup_items_home_only">Tylko na ekranie głównym</string>
-    <string name="popup_items_drawer_only">Tylko w menu aplikacji</string>
+    <string name="popup_items_note">W kolejności z menu. Widżety zawsze mają „O aplikacji”, „Usuń” i „Zmień rozmiar”.</string>
     <string name="popup_items_drawer_bars">Zakładki i pasek wyszukiwania menu aplikacji</string>
     <string name="popup_row_notifications">Powiadomienia</string>
     <string name="popup_row_split">Otwórz na podzielonym ekranie</string>

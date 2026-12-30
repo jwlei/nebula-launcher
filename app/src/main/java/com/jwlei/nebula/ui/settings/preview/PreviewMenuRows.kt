@@ -2,12 +2,14 @@ package com.jwlei.nebula.ui.settings.preview
 
 import android.os.Build
 import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.MenuItemOrder
 import com.jwlei.nebula.ui.MenuPlace
+import com.jwlei.nebula.ui.MenuZone
 import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.PopupRows
 
 // Nebula: the rows the long-press menu's preview shows: those a home app's
-// menu has (LauncherActivity's item menu), in its order. Add to and Edit
+// menu has (LauncherActivity's item menu), in its order (MenuItemOrder). Add to and Edit
 // always; the others and the app's shortcut only as Menu rows sets them. A
 // sample notification on top while notifications are set to show.
 internal object PreviewMenuRows {
@@ -33,28 +35,28 @@ internal object PreviewMenuRows {
     // What is folded under Add to.
     val addTo = listOf(R.string.existing_folder, R.string.new_folder_group)
 
-    // In the order the menu adds them; null for one that is always there.
-    private val order = listOf(
-        PopupExtraRow.REMOVE to Row.REMOVE,
-        null to Row.ADD_TO,
+    private val fixed = mapOf(MenuItemOrder.Fixed.ADD_TO to Row.ADD_TO, MenuItemOrder.Fixed.EDIT to Row.EDIT)
+
+    private val choices = mapOf(
         PopupExtraRow.WIDGETS to Row.WIDGETS,
         PopupExtraRow.RESIZE to Row.RESIZE,
-        PopupExtraRow.APP_INFO to Row.APP_INFO,
-        null to Row.EDIT,
         PopupExtraRow.SPLIT_SCREEN to Row.SPLIT,
         PopupExtraRow.SHARE to Row.SHARE,
         PopupExtraRow.PLAY_STORE to Row.STORE,
         PopupExtraRow.CLOSE_APP to Row.CLOSE_APP,
         PopupExtraRow.RELAUNCH to Row.RELAUNCH,
         PopupExtraRow.SAVE_APK to Row.SAVE_APK,
-        // It ends the menu, after Remove (MenuPlace).
+        PopupExtraRow.APP_INFO to Row.APP_INFO,
+        PopupExtraRow.REMOVE to Row.REMOVE,
         PopupExtraRow.UNINSTALL to Row.UNINSTALL
     )
 
     // popupItemsHome as stored: "" is the home menu's defaults.
     fun of(popupItemsHome: String, notifications: Boolean, sdk: Int = Build.VERSION.SDK_INT): Shown {
         val set = PopupRows.offered(PopupRows.decode(popupItemsHome, PopupRows.homeDefaults), sdk)
-        val rows = order.filter { (choice, _) -> choice == null || choice in set }.map { it.second }
+        val rows = MenuItemOrder.of(MenuZone.TOP).mapNotNull {
+            if (it is MenuItemOrder.Choice) choices[it.row].takeIf { _ -> it.row in set } else fixed[it]
+        }
         return Shown(notifications, rows, shortcut = PopupExtraRow.SHORTCUTS in set)
     }
 }

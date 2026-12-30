@@ -885,10 +885,7 @@
     <string name="popup_shape_roomy">Rounded and roomy</string>
     <!-- How many of the rows that can be left out are ticked, not all the rows of the menu. -->
     <string name="popup_items_summary">Optional: %1$d on Home · %2$d in the drawer</string>
-    <string name="popup_items_note">A ticked item shows only where it can be used. Widgets always have App info, Remove and Resize.</string>
-    <string name="popup_items_all">All menus</string>
-    <string name="popup_items_home_only">Only on the home screen</string>
-    <string name="popup_items_drawer_only">Only in the app drawer</string>
+    <string name="popup_items_note">Listed in the menu\'s order. Widgets always have App info, Remove and Resize.</string>
     <string name="popup_items_drawer_bars">Drawer tabs and search bar</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="popup_row_split">Open in split screen</string>

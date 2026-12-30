@@ -94,27 +94,21 @@ enum class PopupExtraRow {
 object PopupRows {
     const val NONE_TOKEN = "NONE"
 
-    // HIDE only makes sense in the drawer (the workspace has Remove).
-    // Nebula: UNINSTALL can be ticked for home too, beside its Remove; off
-    // there until it is (homeDefaults). In the menu's own order, where
-    // Uninstall ends the actions (MenuPlace) and the shortcuts come last.
-    val homeChoices = listOf(
-        PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE, PopupExtraRow.SPLIT_SCREEN, PopupExtraRow.SHARE,
-        PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
-        PopupExtraRow.APP_INFO, PopupExtraRow.REMOVE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS,
-        PopupExtraRow.NOTIFICATIONS
-    )
-
     // Nebula: what only an icon on the home screen, in the dock or in a folder
     // of theirs has.
-    val homeOnly = listOf(PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE, PopupExtraRow.REMOVE)
+    private val homeOnly = setOf(PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE, PopupExtraRow.REMOVE)
 
-    // Pin to favorites is by the shortcuts (MenuPlace.CONTEXT); Drawer groups is
-    // in Add to, the first row under it.
-    val drawerChoices = listOf(
+    // What only the drawer has: HIDE makes no sense on the workspace, which has
+    // Remove. Nebula: Drawer lock is in its tabs' and search bar's menus.
+    private val drawerOnly = setOf(
         PopupExtraRow.FAVORITES_ROW, PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK,
         PopupExtraRow.DRAWER_LOCK
-    ) + (homeChoices - homeOnly.toSet())
+    )
+
+    // Nebula: in the menu's own order (MenuItemOrder). UNINSTALL can be ticked
+    // for home too, beside its Remove; off there until it is (homeDefaults).
+    val homeChoices: List<PopupExtraRow> = MenuItemOrder.ticked - drawerOnly
+    val drawerChoices: List<PopupExtraRow> = MenuItemOrder.ticked - homeOnly + PopupExtraRow.DRAWER_LOCK
 
     // Nebula: the rows that work on this Android. From 14 on it ends no other
     // app's processes, so Close app would do nothing and Relaunch be a plain

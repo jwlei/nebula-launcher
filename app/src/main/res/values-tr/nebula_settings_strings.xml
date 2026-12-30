@@ -688,10 +688,7 @@
     <string name="popup_shape_pills">Ayrı kapsüller</string>
     <string name="popup_shape_roomy">Yuvarlak ve ferah</string>
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
-    <string name="popup_items_note">İşaretli bir öğe yalnızca kullanılabildiği yerde görünür. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
-    <string name="popup_items_all">Tüm menüler</string>
-    <string name="popup_items_home_only">Yalnızca ana ekranda</string>
-    <string name="popup_items_drawer_only">Yalnızca uygulama çekmecesinde</string>
+    <string name="popup_items_note">Menüdeki sırayla. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
     <string name="popup_items_drawer_bars">Çekmece sekmeleri ve arama çubuğu</string>
     <string name="popup_row_notifications">Bildirimler</string>
     <string name="popup_row_split">Bölünmüş ekranda aç</string>

@@ -697,10 +697,7 @@
     <string name="popup_shape_pills">Samostatné pilulky</string>
     <string name="popup_shape_roomy">Zaoblený a prostorný</string>
     <string name="popup_items_summary">Volitelné: %1$d na ploše · %2$d v nabídce aplikací</string>
-    <string name="popup_items_note">Zaškrtnutá položka se zobrazí jen tam, kde ji lze použít. Widgety mají vždy Informace o aplikaci, Odebrat a Změnit velikost.</string>
-    <string name="popup_items_all">Všechny nabídky</string>
-    <string name="popup_items_home_only">Pouze na ploše</string>
-    <string name="popup_items_drawer_only">Pouze v nabídce aplikací</string>
+    <string name="popup_items_note">Pořadí je stejné jako v nabídce. Widgety mají vždy Informace o aplikaci, Odebrat a Změnit velikost.</string>
     <string name="popup_items_drawer_bars">Karty a vyhledávací pole nabídky aplikací</string>
     <string name="popup_row_notifications">Oznámení</string>
     <string name="popup_row_split">Otevřít na rozdělené obrazovce</string>

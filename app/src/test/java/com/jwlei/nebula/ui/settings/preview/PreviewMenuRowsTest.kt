@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class PreviewMenuRowsTest {
 
     private val always = listOf(Row.ADD_TO, Row.EDIT)
-    private val untouched = listOf(Row.REMOVE, Row.ADD_TO, Row.RESIZE, Row.APP_INFO, Row.EDIT)
+    private val untouched = listOf(Row.ADD_TO, Row.RESIZE, Row.EDIT, Row.APP_INFO, Row.REMOVE)
 
     @Test
     fun addToHoldsTheFoldersAsAHomeAppsDoes() {

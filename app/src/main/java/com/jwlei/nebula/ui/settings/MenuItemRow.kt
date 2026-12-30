@@ -14,6 +14,7 @@ import com.jwlei.nebula.databinding.ItemSettingMenuPlacesBinding
 import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.PopupMenus
 import com.jwlei.nebula.ui.PopupRows
+import com.jwlei.nebula.ui.dp
 
 // Nebula: one optional row of the long-press menus, with a tick for the home
 // screen's menus and one for the app drawer's (MenuItemsPage). A row that only
@@ -63,6 +64,11 @@ internal class MenuItemRow(
 
         fun bind(item: MenuItemRow, prefs: LauncherPrefs) {
             binding.menuItemTitle.setText(item.title)
+            // It is inside Add to, the row over it.
+            val inset = if (item.row == PopupExtraRow.DRAWER_GROUPS) itemView.context.dp(INSIDE_DP) else 0
+            binding.menuItemTitle.setPaddingRelative(
+                inset, binding.menuItemTitle.paddingTop, 0, binding.menuItemTitle.paddingBottom
+            )
             val (home, drawer) = item.ticks(prefs)
             binding.menuItemHomeCell.isInvisible = !item.onHome
             binding.menuItemNotHome.isVisible = !item.onHome
@@ -85,6 +91,10 @@ internal class MenuItemRow(
                 context.getString(R.string.a11y_named, context.getString(item.title), context.getString(place))
             box.setOnCheckedChangeListener { _, checked -> item.change { set(checked) } }
         }
+    }
+
+    private companion object {
+        private const val INSIDE_DP = 16
     }
 
     // The names of the two columns, over the first row of ticks.

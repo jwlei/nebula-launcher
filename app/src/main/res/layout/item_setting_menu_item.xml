@@ -49,7 +49,8 @@
             android:layout_width="10dp"
             android:layout_height="2dp"
             android:layout_gravity="center"
-            android:background="@color/settingsDivider" />
+            android:alpha="0.5"
+            android:background="@color/settingsTextSecondary" />
     </FrameLayout>
 
     <FrameLayout
@@ -77,6 +78,7 @@
             android:layout_width="10dp"
             android:layout_height="2dp"
             android:layout_gravity="center"
-            android:background="@color/settingsDivider" />
+            android:alpha="0.5"
+            android:background="@color/settingsTextSecondary" />
     </FrameLayout>
 </LinearLayout>

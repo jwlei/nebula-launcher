@@ -682,10 +682,7 @@
     <string name="popup_shape_pills">獨立膠囊</string>
     <string name="popup_shape_roomy">圓潤寬鬆</string>
     <string name="popup_items_summary">選用項目：主畫面 %1$d 項 · 抽屜 %2$d 項</string>
-    <string name="popup_items_note">勾選的項目只會在可用的地方顯示。小工具一律有「應用程式資訊」、「移除」和「調整大小」。</string>
-    <string name="popup_items_all">所有選單</string>
-    <string name="popup_items_home_only">僅在主畫面上</string>
-    <string name="popup_items_drawer_only">僅在應用程式抽屜中</string>
+    <string name="popup_items_note">依選單中的順序排列。小工具一律有「應用程式資訊」、「移除」和「調整大小」。</string>
     <string name="popup_items_drawer_bars">抽屜分頁和搜尋列</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_split">在分割畫面中開啟</string>

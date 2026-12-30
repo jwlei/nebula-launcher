@@ -683,10 +683,7 @@
     <string name="popup_shape_pills">個別のピル</string>
     <string name="popup_shape_roomy">丸みとゆとりのある形</string>
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
-    <string name="popup_items_note">選んだ項目は、使える場所でだけ表示されます。ウィジェットには常に「アプリ情報」「削除」「サイズを変更」があります。</string>
-    <string name="popup_items_all">すべてのメニュー</string>
-    <string name="popup_items_home_only">ホーム画面のみ</string>
-    <string name="popup_items_drawer_only">アプリドロワーのみ</string>
+    <string name="popup_items_note">メニューと同じ順序です。ウィジェットには常に「アプリ情報」「削除」「サイズを変更」があります。</string>
     <string name="popup_items_drawer_bars">ドロワーのタブと検索バー</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_split">分割画面で開く</string>

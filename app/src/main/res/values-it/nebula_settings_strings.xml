@@ -693,10 +693,7 @@
     <string name="popup_shape_pills">Pillole separate</string>
     <string name="popup_shape_roomy">Arrotondato e spazioso</string>
     <string name="popup_items_summary">Facoltative: %1$d nella Home · %2$d nel cassetto</string>
-    <string name="popup_items_note">Una voce selezionata compare solo dove si può usare. I widget hanno sempre “Informazioni app”, “Rimuovi” e “Ridimensiona”.</string>
-    <string name="popup_items_all">Tutti i menu</string>
-    <string name="popup_items_home_only">Solo nella schermata Home</string>
-    <string name="popup_items_drawer_only">Solo nel cassetto delle app</string>
+    <string name="popup_items_note">Nell’ordine del menu. I widget hanno sempre “Informazioni app”, “Rimuovi” e “Ridimensiona”.</string>
     <string name="popup_items_drawer_bars">Schede e barra di ricerca del cassetto</string>
     <string name="popup_row_notifications">Notifiche</string>
     <string name="popup_row_split">Apri a schermo diviso</string>

@@ -693,10 +693,7 @@
     <string name="popup_shape_pills">Pílulas separadas</string>
     <string name="popup_shape_roomy">Arredondado e espaçoso</string>
     <string name="popup_items_summary">Opcionais: %1$d na tela inicial · %2$d na gaveta</string>
-    <string name="popup_items_note">Uma opção marcada só aparece onde pode ser usada. Os widgets sempre têm Informações do app, Remover e Redimensionar.</string>
-    <string name="popup_items_all">Todos os menus</string>
-    <string name="popup_items_home_only">Só na tela inicial</string>
-    <string name="popup_items_drawer_only">Só na gaveta de apps</string>
+    <string name="popup_items_note">Na ordem do menu. Os widgets sempre têm Informações do app, Remover e Redimensionar.</string>
     <string name="popup_items_drawer_bars">Abas e barra de pesquisa da gaveta</string>
     <string name="popup_row_notifications">Notificações</string>
     <string name="popup_row_split">Abrir em tela dividida</string>

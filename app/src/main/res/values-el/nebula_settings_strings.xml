@@ -688,10 +688,7 @@
     <string name="popup_shape_pills">Ξεχωριστές κάψουλες</string>
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
-    <string name="popup_items_note">Ένα επιλεγμένο στοιχείο εμφανίζεται μόνο όπου μπορεί να χρησιμοποιηθεί. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
-    <string name="popup_items_all">Όλα τα μενού</string>
-    <string name="popup_items_home_only">Μόνο στην αρχική οθόνη</string>
-    <string name="popup_items_drawer_only">Μόνο στο συρτάρι εφαρμογών</string>
+    <string name="popup_items_note">Με τη σειρά του μενού. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
     <string name="popup_items_drawer_bars">Καρτέλες και γραμμή αναζήτησης του συρταριού</string>
     <string name="popup_row_notifications">Ειδοποιήσεις</string>
     <string name="popup_row_split">Άνοιγμα σε διαίρεση οθόνης</string>

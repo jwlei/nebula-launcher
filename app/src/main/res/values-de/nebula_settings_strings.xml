@@ -688,10 +688,7 @@
     <string name="popup_shape_pills">Einzelne Pillen</string>
     <string name="popup_shape_roomy">Rund und luftig</string>
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
-    <string name="popup_items_note">Ein ausgewählter Eintrag erscheint nur dort, wo er nutzbar ist. Widgets haben immer „App-Info“, „Entfernen“ und „Größe ändern“.</string>
-    <string name="popup_items_all">Alle Menüs</string>
-    <string name="popup_items_home_only">Nur auf dem Startbildschirm</string>
-    <string name="popup_items_drawer_only">Nur im App-Drawer</string>
+    <string name="popup_items_note">In der Reihenfolge des Menüs. Widgets haben immer „App-Info“, „Entfernen“ und „Größe ändern“.</string>
     <string name="popup_items_drawer_bars">Tabs und Suchleiste des App-Drawers</string>
     <string name="popup_row_notifications">Benachrichtigungen</string>
     <string name="popup_row_split">Im geteilten Bildschirm öffnen</string>

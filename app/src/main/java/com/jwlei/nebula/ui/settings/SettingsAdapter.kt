@@ -107,6 +107,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             visible[position] !is SettingItem.Preview && visible[position] !is AboutBanner &&
             visible[position] !is LockButtons && (visible[position] as? OwnRow)?.inCard != false
 
+    // Whether a hairline goes under the row at position: not by a row that is a
+    // line itself (OwnRow.isRule).
+    fun hasHairline(position: Int): Boolean =
+        listOf(position, position + 1).none { (visible.getOrNull(it) as? OwnRow)?.isRule == true }
+
     fun isLabel(position: Int): Boolean = position in visible.indices && visible[position] is SettingItem.Header
 
     // The group label over the row at position: the nearest Header at or

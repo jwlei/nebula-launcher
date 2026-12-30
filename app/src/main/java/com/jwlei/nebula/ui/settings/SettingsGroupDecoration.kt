@@ -72,7 +72,8 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         val last: Boolean,
         val place: SettingsBlocks.Place,
         val below: SettingsBlocks.Place,
-        val textStart: Int
+        val textStart: Int,
+        val hairline: Boolean
     )
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dividerPaint = Paint()
@@ -143,7 +144,8 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         val last = adapter.endsCard(position)
         val below = if (last) SettingsBlocks.Place(0) else adapter.placeOf(position + 1)
         return Slice(
-            adapter.startsCard(position), last, adapter.placeOf(position), below, adapter.textStart(position)
+            adapter.startsCard(position), last, adapter.placeOf(position), below, adapter.textStart(position),
+            hairline = adapter.hasHairline(position)
         )
     }
 
@@ -164,7 +166,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             blockPaint.color = SettingsBlocks.tint(cardColor, toward, openness(child, row, tracks))
             drawRounded(canvas, blockPaint, upper, lower)
         }
-        if (!row.last && SettingsBlocks.divided(row.place, row.below)) drawDivider(canvas, child, row)
+        if (!row.last && row.hairline && SettingsBlocks.divided(row.place, row.below)) drawDivider(canvas, child, row)
     }
 
     // How open the tinted block the row is in is: part of the way while the

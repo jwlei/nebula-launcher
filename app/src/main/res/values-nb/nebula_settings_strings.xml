@@ -687,10 +687,7 @@
     <string name="popup_shape_pills">Egne piller</string>
     <string name="popup_shape_roomy">Avrundet og luftig</string>
     <string name="popup_items_summary">Valgfrie: %1$d på startskjermen · %2$d i skuffen</string>
-    <string name="popup_items_note">Et avkrysset valg vises bare der det kan brukes. Moduler har alltid Appinfo, Fjern og Endre størrelse.</string>
-    <string name="popup_items_all">Alle menyer</string>
-    <string name="popup_items_home_only">Bare på startskjermen</string>
-    <string name="popup_items_drawer_only">Bare i appskuffen</string>
+    <string name="popup_items_note">I samme rekkefølge som i menyen. Moduler har alltid Appinfo, Fjern og Endre størrelse.</string>
     <string name="popup_items_drawer_bars">Faner og søkefelt i appskuffen</string>
     <string name="popup_row_notifications">Varsler</string>
     <string name="popup_row_split">Åpne i delt skjerm</string>

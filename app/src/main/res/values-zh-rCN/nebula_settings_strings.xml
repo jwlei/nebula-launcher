@@ -683,10 +683,7 @@
     <string name="popup_shape_pills">独立胶囊</string>
     <string name="popup_shape_roomy">圆润宽松</string>
     <string name="popup_items_summary">可选：主屏幕 %1$d 项 · 抽屉 %2$d 项</string>
-    <string name="popup_items_note">勾选的项目只在可用的地方显示。微件始终有“应用信息”“移除”和“调整大小”。</string>
-    <string name="popup_items_all">所有菜单</string>
-    <string name="popup_items_home_only">仅在主屏幕上</string>
-    <string name="popup_items_drawer_only">仅在应用抽屉中</string>
+    <string name="popup_items_note">按菜单中的顺序排列。微件始终有“应用信息”“移除”和“调整大小”。</string>
     <string name="popup_items_drawer_bars">抽屉标签页和搜索栏</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_split">在分屏中打开</string>
