@@ -660,7 +660,10 @@ sets it:
 
 No number goes out twice: `release.py` makes no build whose number is not above
 that of every published one, which it reads from `nebula/release.properties` at
-each build's tag and at the commit the `nebula-dev` pre-release names. Gradle
+each build's tag and at the commit the `nebula-dev` pre-release names. A build
+that went out any other way, as in Google Play's closed test, has no tag to
+read: its number is added by hand to `used_codes.txt` beside `release.py`,
+right after the upload. Gradle
 itself knows only the public releases, by the highest `<versionCode>.txt` in
 `fastlane/metadata/android/en-US/changelogs`: it refuses a public build under
 that, and a test build that is not above it. So a build made by hand with
