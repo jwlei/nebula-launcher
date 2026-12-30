@@ -966,13 +966,14 @@
     <string name="old_style_icons_all_themed">すべてのアイコンがテーマ別の間は使用されません</string>
     <string name="lock_home_layout">レイアウトをロック</string>
     <string name="lock_home_layout_summary">アイコンとウィジェットの位置を固定します。解除するには、ホーム画面の空いている場所を長押ししてから、南京錠を長押しします</string>
-    <string name="lock_relock_summary">ホーム画面でロックを解除しても、アプリを開くか画面がオフになると、レイアウトが再びロックされます</string>
+    <string name="lock_relock_summary">ホーム画面でレイアウトのロックを、またはドロワーでアプリドロワーのロックを解除しても、アプリを開くか画面がオフになると再びロックされます</string>
     <string name="lock_drawer_order">アプリドロワーをロック</string>
     <string name="lock_drawer_order_summary">アプリ、フォルダ、タブ、ドロワーのドックが動かなくなります</string>
     <string name="lock_home_done">アイコンとウィジェットの位置を固定しました</string>
     <string name="unlock_home_done">アイコンとウィジェットを移動できます</string>
     <string name="unlock_drawer_done">アプリドロワーでアプリ、フォルダ、タブを移動できます</string>
     <string name="drawer_locked_toast">アプリドロワーはロックされています</string>
+    <string name="drawer_unlocked_until_launch">アプリを開くか画面をオフにするまで、アプリドロワーのロックを解除しました</string>
     <string name="desktop_auto_relock_stays">レイアウトはロック解除のままになります（「ホーム画面」ページの「レイアウトをロック」で再びロックできます）</string>
     <string name="index_columns">ボタンの列数</string>
     <string name="color_name_red">赤</string>

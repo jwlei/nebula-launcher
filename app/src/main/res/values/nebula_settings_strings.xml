@@ -1295,7 +1295,7 @@
     <!-- K1: the locks as rows. -->
     <string name="lock_home_layout">Lock layout</string>
     <string name="lock_home_layout_summary">Icons and widgets stay put. To unlock, hold an empty spot on the home screen, then hold the padlock</string>
-    <string name="lock_relock_summary">After you unlock from the home screen, the layout locks again when you open an app or the screen turns off</string>
+    <string name="lock_relock_summary">After you unlock the layout from the home screen, or the app drawer from the drawer, it locks again when you open an app or the screen turns off</string>
     <string name="lock_drawer_order">Lock app drawer</string>
     <string name="lock_drawer_order_summary">Apps, folders, tabs and the drawer dock stay put</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
@@ -1303,6 +1303,7 @@
     <string name="unlock_home_done">Icons and widgets can be moved</string>
     <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the app drawer</string>
     <string name="drawer_locked_toast">App drawer is locked</string>
+    <string name="drawer_unlocked_until_launch">App drawer unlocked until you open an app or turn off the screen</string>
     <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again with Lock layout, on the Home screen page)</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->

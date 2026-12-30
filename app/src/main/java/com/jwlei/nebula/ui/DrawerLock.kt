@@ -16,6 +16,10 @@ import com.jwlei.nebula.data.LauncherPrefs
 // arrange the drawer.
 internal object DrawerLock {
 
+    // Unlocked from the drawer with Relock automatically on, and not yet
+    // locked again (#42).
+    private val relock = Relock()
+
     fun on(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).locked
 
     // True, with the message, when the drawer is locked.
@@ -32,13 +36,44 @@ internal object DrawerLock {
             return
         }
         val bar = PillBar.make(host, R.string.drawer_locked_toast, Snackbar.LENGTH_LONG)
-            .setAction(R.string.desktop_unlock) {
-                viewModel.editDrawerExtras { copy(locked = false) }
-                PillToast.makeText(context, R.string.unlock_drawer_done, Toast.LENGTH_SHORT).show()
-            }
+            .setAction(R.string.desktop_unlock) { unlock(context, viewModel) }
         // Above the drawer, as the undo bar.
         bar.view.elevation = context.dp(OVER_DRAWER_ELEVATION_DP).toFloat()
         bar.show()
+    }
+
+    // The drawer's own menus' row: says what a tap will do, and does it.
+    fun addRow(menu: NebulaPopupMenu, context: Context, viewModel: LauncherViewModel) {
+        if (on(viewModel.state.value.prefs)) {
+            menu.addRow(context.getString(R.string.unlock_drawer), R.drawable.ic_lock_open) {
+                unlock(context, viewModel)
+            }
+        } else {
+            menu.addRow(context.getString(R.string.lock_drawer), R.drawable.ic_padlock) {
+                setByHand(viewModel, locked = true)
+                PillToast.makeText(context, R.string.drawer_locked_toast, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // For a change made now: Relock automatically, when on, locks it again.
+    private fun unlock(context: Context, viewModel: LauncherViewModel) {
+        val relocks = viewModel.state.value.prefs.home.desktopAutoRelock
+        viewModel.editDrawerExtras { copy(locked = false) }
+        relock.unlocked(relocks)
+        val said = if (relocks) R.string.drawer_unlocked_until_launch else R.string.unlock_drawer_done
+        PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
+    }
+
+    // An app was opened or the screen went off (DesktopLock.relockIfPending).
+    fun relockIfPending(viewModel: LauncherViewModel) {
+        if (relock.due()) viewModel.editDrawerExtras { copy(locked = true) }
+    }
+
+    // Set in Settings, or locked from the drawer: nothing pending undoes it.
+    fun setByHand(viewModel: LauncherViewModel, locked: Boolean) {
+        relock.setByHand()
+        viewModel.editDrawerExtras { copy(locked = locked) }
     }
 
     private const val OVER_DRAWER_ELEVATION_DP = 18

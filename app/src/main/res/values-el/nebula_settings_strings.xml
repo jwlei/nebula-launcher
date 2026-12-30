@@ -975,13 +975,14 @@
     <string name="old_style_icons_all_themed">Δεν χρησιμοποιείται όσο κάθε εικονίδιο είναι θεματικό</string>
     <string name="lock_home_layout">Κλείδωμα διάταξης</string>
     <string name="lock_home_layout_summary">Τα εικονίδια και τα γραφικά στοιχεία μένουν στη θέση τους. Για ξεκλείδωμα, κρατήστε πατημένο ένα κενό σημείο στην αρχική οθόνη και μετά το λουκέτο</string>
-    <string name="lock_relock_summary">Αφού ξεκλειδώσετε από την αρχική οθόνη, η διάταξη κλειδώνει ξανά όταν ανοίξετε μια εφαρμογή ή σβήσει η οθόνη</string>
+    <string name="lock_relock_summary">Αφού ξεκλειδώσετε τη διάταξη από την αρχική οθόνη ή το συρτάρι εφαρμογών από το ίδιο το συρτάρι, κλειδώνει ξανά όταν ανοίξετε μια εφαρμογή ή σβήσει η οθόνη</string>
     <string name="lock_drawer_order">Κλείδωμα συρταριού εφαρμογών</string>
     <string name="lock_drawer_order_summary">Οι εφαρμογές, οι φάκελοι, οι καρτέλες και το Dock συρταριού μένουν στη θέση τους</string>
     <string name="lock_home_done">Τα εικονίδια και τα γραφικά στοιχεία μένουν στη θέση τους</string>
     <string name="unlock_home_done">Τα εικονίδια και τα γραφικά στοιχεία μπορούν να μετακινηθούν</string>
     <string name="unlock_drawer_done">Οι εφαρμογές, οι φάκελοι και οι καρτέλες μπορούν να μετακινηθούν στο συρτάρι εφαρμογών</string>
     <string name="drawer_locked_toast">Το συρτάρι εφαρμογών είναι κλειδωμένο</string>
+    <string name="drawer_unlocked_until_launch">Το συρτάρι εφαρμογών ξεκλειδώθηκε μέχρι να ανοίξετε μια εφαρμογή ή να σβήσει η οθόνη</string>
     <string name="desktop_auto_relock_stays">Η διάταξη μένει ξεκλείδωτη (κλειδώστε την ξανά με το Κλείδωμα διάταξης, στη σελίδα Αρχική οθόνη)</string>
     <string name="index_columns">Στήλες κουμπιών</string>
     <string name="color_name_red">Κόκκινο</string>

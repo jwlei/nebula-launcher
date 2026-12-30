@@ -984,13 +984,14 @@
     <string name="old_style_icons_all_themed">Não é usado enquanto todos os ícones são temáticos</string>
     <string name="lock_home_layout">Bloquear layout</string>
     <string name="lock_home_layout_summary">Os ícones e widgets ficam no lugar. Para desbloquear, mantenha pressionado um espaço vazio da tela inicial e depois o cadeado</string>
-    <string name="lock_relock_summary">Depois de desbloqueado na tela inicial, o layout é bloqueado de novo quando você abre um app ou a tela se apaga</string>
+    <string name="lock_relock_summary">Depois de desbloquear o layout na tela inicial, ou a gaveta de apps na própria gaveta, o bloqueio volta quando você abre um app ou a tela se apaga</string>
     <string name="lock_drawer_order">Bloquear gaveta de apps</string>
     <string name="lock_drawer_order_summary">Apps, pastas, abas e o dock da gaveta ficam no lugar</string>
     <string name="lock_home_done">Os ícones e widgets ficam no lugar</string>
     <string name="unlock_home_done">Os ícones e widgets podem ser movidos</string>
     <string name="unlock_drawer_done">Apps, pastas e abas podem ser movidos na gaveta de apps</string>
     <string name="drawer_locked_toast">A gaveta de apps está bloqueada</string>
+    <string name="drawer_unlocked_until_launch">Gaveta de apps desbloqueada até você abrir um app ou desligar a tela</string>
     <string name="desktop_auto_relock_stays">O layout continua desbloqueado (bloqueie de novo com Bloquear layout, na página Tela inicial)</string>
     <string name="index_columns">Colunas de botões</string>
     <string name="color_name_red">Vermelho</string>

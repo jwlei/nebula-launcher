@@ -965,13 +965,14 @@
     <string name="old_style_icons_all_themed">所有圖示都使用主題圖示時不會套用</string>
     <string name="lock_home_layout">鎖定版面配置</string>
     <string name="lock_home_layout_summary">圖示和小工具會固定不動。如要解鎖，請長按主畫面的空白處，然後長按鎖頭</string>
-    <string name="lock_relock_summary">從主畫面解鎖後，只要開啟應用程式或螢幕關閉，版面配置就會再次鎖定</string>
+    <string name="lock_relock_summary">從主畫面解鎖版面配置，或從抽屜中解鎖應用程式抽屜後，只要開啟應用程式或螢幕關閉，就會再次鎖定</string>
     <string name="lock_drawer_order">鎖定應用程式抽屜</string>
     <string name="lock_drawer_order_summary">應用程式、資料夾、分頁和抽屜 Dock 會固定不動</string>
     <string name="lock_home_done">圖示和小工具已固定不動</string>
     <string name="unlock_home_done">圖示和小工具可以移動</string>
     <string name="unlock_drawer_done">應用程式抽屜中的應用程式、資料夾和分頁可以移動</string>
     <string name="drawer_locked_toast">應用程式抽屜已鎖定</string>
+    <string name="drawer_unlocked_until_launch">應用程式抽屜已解鎖，直到你開啟應用程式或關閉螢幕</string>
     <string name="desktop_auto_relock_stays">版面配置會保持解鎖（如要再次鎖定，請使用「主畫面」頁面的「鎖定版面配置」）</string>
     <string name="index_columns">按鈕欄數</string>
     <string name="color_name_red">紅色</string>

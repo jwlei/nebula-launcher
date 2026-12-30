@@ -1145,6 +1145,7 @@ object SettingsCatalogue {
                     .blockedWhen(tabRows.noPageLoop),
                 // Nebula (K1): as the main list's Lock app drawer.
                 LockRows.drawer(viewModel).leadingCard(),
+                LockRows.relock(viewModel),
                 SettingItem.Header(R.string.group_drawer_opening),
                 seeAlso.row(animations.drawerOpening(), R.string.group_animations),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).

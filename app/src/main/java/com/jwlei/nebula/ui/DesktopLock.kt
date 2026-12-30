@@ -15,11 +15,8 @@ import java.lang.ref.WeakReference
 object DesktopLock {
 
     // Unlocked from edit mode's padlock or the "locked" message, with
-    // Relock automatically on, and not yet locked again (#539). Held in
-    // memory only: it is cleared by the next app launch or screen off, and a
-    // fresh process starts from the stored switch as it is.
-    @Volatile
-    private var relockPending = false
+    // Relock automatically on, and not yet locked again (#539).
+    private val relock = Relock()
 
     // The "locked" message up now. Asked again while it is up, it stays and
     // starts its time again rather than giving way to a new one, which
@@ -65,22 +62,21 @@ object DesktopLock {
     fun unlock(viewModel: LauncherViewModel): Boolean {
         val relocks = viewModel.state.value.prefs.home.desktopAutoRelock
         viewModel.set(Pref.desktopLocked, false)
-        relockPending = relocks
+        relock.unlocked(relocks)
         return relocks
     }
 
     // An app was opened or the screen went off: a layout unlocked with
     // Relock automatically on locks again.
     fun relockIfPending(viewModel: LauncherViewModel) {
-        if (!relockPending) return
-        relockPending = false
+        if (!relock.due()) return
         if (!viewModel.state.value.prefs.home.desktopLocked) viewModel.set(Pref.desktopLocked, true)
     }
 
     // Lock layout set by hand, in Settings or in edit mode: that is the
     // layout's state from now on, with nothing pending to undo it.
     fun setByHand(viewModel: LauncherViewModel, locked: Boolean) {
-        relockPending = false
+        relock.setByHand()
         viewModel.set(Pref.desktopLocked, locked)
     }
 

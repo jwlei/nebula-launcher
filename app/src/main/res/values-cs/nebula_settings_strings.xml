@@ -992,13 +992,14 @@
     <string name="old_style_icons_all_themed">Nepoužívá se, když jsou všechny ikony tematické</string>
     <string name="lock_home_layout">Uzamknout rozvržení</string>
     <string name="lock_home_layout_summary">Ikony a widgety zůstanou na místě. Odemknete ho podržením prázdného místa na ploše a pak podržením zámku</string>
-    <string name="lock_relock_summary">Když rozvržení odemknete z plochy, znovu se uzamkne po otevření aplikace nebo vypnutí obrazovky</string>
+    <string name="lock_relock_summary">Když z plochy odemknete rozvržení nebo z nabídky aplikací tuto nabídku, znovu se uzamkne po otevření aplikace nebo vypnutí obrazovky</string>
     <string name="lock_drawer_order">Uzamknout nabídku aplikací</string>
     <string name="lock_drawer_order_summary">Aplikace, složky, karty a dok nabídky zůstanou na místě</string>
     <string name="lock_home_done">Ikony a widgety zůstanou na místě</string>
     <string name="unlock_home_done">Ikony a widgety lze přesouvat</string>
     <string name="unlock_drawer_done">Aplikace, složky a karty lze v nabídce aplikací přesouvat</string>
     <string name="drawer_locked_toast">Nabídka aplikací je uzamčena</string>
+    <string name="drawer_unlocked_until_launch">Nabídka aplikací zůstane odemčená, dokud neotevřete aplikaci nebo nevypnete obrazovku</string>
     <string name="desktop_auto_relock_stays">Rozvržení zůstane odemčené (znovu ho uzamknete možností Uzamknout rozvržení na stránce Plocha)</string>
     <string name="index_columns">Sloupce tlačítek</string>
     <string name="color_name_red">Červená</string>

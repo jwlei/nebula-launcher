@@ -984,13 +984,14 @@
     <string name="old_style_icons_all_themed">Non usato quando tutte le icone sono a tema</string>
     <string name="lock_home_layout">Blocca layout</string>
     <string name="lock_home_layout_summary">Icone e widget restano al loro posto. Per sbloccare, tieni premuto un punto vuoto della schermata Home, poi il lucchetto</string>
-    <string name="lock_relock_summary">Dopo lo sblocco dalla schermata Home, il layout si blocca di nuovo quando apri un’app o si spegne lo schermo</string>
+    <string name="lock_relock_summary">Dopo aver sbloccato il layout dalla schermata Home, o il cassetto delle app dal cassetto stesso, si blocca di nuovo quando apri un’app o si spegne lo schermo</string>
     <string name="lock_drawer_order">Blocca cassetto delle app</string>
     <string name="lock_drawer_order_summary">App, cartelle, schede e dock del cassetto restano al loro posto</string>
     <string name="lock_home_done">Icone e widget restano al loro posto</string>
     <string name="unlock_home_done">Icone e widget si possono spostare</string>
     <string name="unlock_drawer_done">App, cartelle e schede si possono spostare nel cassetto delle app</string>
     <string name="drawer_locked_toast">Il cassetto delle app è bloccato</string>
+    <string name="drawer_unlocked_until_launch">Cassetto delle app sbloccato finché non apri un’app o spegni lo schermo</string>
     <string name="desktop_auto_relock_stays">Il layout resta sbloccato (bloccalo di nuovo con “Blocca layout”, nella pagina “Schermata Home”)</string>
     <string name="index_columns">Colonne di pulsanti</string>
     <string name="color_name_red">Rosso</string>

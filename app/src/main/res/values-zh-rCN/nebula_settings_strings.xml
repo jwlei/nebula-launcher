@@ -966,13 +966,14 @@
     <string name="old_style_icons_all_themed">所有图标均为主题图标时不起作用</string>
     <string name="lock_home_layout">锁定布局</string>
     <string name="lock_home_layout_summary">图标和微件保持原位。如需解锁，请按住主屏幕的空白处，然后按住挂锁</string>
-    <string name="lock_relock_summary">从主屏幕解锁后，打开应用或屏幕关闭时，布局会重新锁定</string>
+    <string name="lock_relock_summary">从主屏幕解锁布局，或从抽屉中解锁应用抽屉后，打开应用或屏幕关闭时会重新锁定</string>
     <string name="lock_drawer_order">锁定应用抽屉</string>
     <string name="lock_drawer_order_summary">应用、文件夹、标签页和抽屉 Dock 栏的位置保持不变</string>
     <string name="lock_home_done">图标和微件将保持原位</string>
     <string name="unlock_home_done">图标和微件可以移动</string>
     <string name="unlock_drawer_done">可以在应用抽屉中移动应用、文件夹和标签页</string>
     <string name="drawer_locked_toast">应用抽屉已锁定</string>
+    <string name="drawer_unlocked_until_launch">应用抽屉已解锁，打开应用或关闭屏幕后重新锁定</string>
     <string name="desktop_auto_relock_stays">布局保持解锁状态（可在“主屏幕”页面中通过“锁定布局”重新锁定）</string>
     <string name="index_columns">按钮列数</string>
     <string name="color_name_red">红色</string>

@@ -984,13 +984,14 @@
     <string name="old_style_icons_all_themed">No se usa mientras todos los iconos sean temáticos</string>
     <string name="lock_home_layout">Bloquear el diseño</string>
     <string name="lock_home_layout_summary">Los iconos y widgets no se mueven. Para desbloquearlo, mantén pulsado un espacio vacío de la pantalla de inicio y luego el candado</string>
-    <string name="lock_relock_summary">Tras desbloquearlo desde la pantalla de inicio, el diseño se bloquea de nuevo cuando abres una app o se apaga la pantalla</string>
+    <string name="lock_relock_summary">Tras desbloquear el diseño desde la pantalla de inicio, o el cajón de aplicaciones desde el propio cajón, se bloquea de nuevo cuando abres una app o se apaga la pantalla</string>
     <string name="lock_drawer_order">Bloquear el cajón de aplicaciones</string>
     <string name="lock_drawer_order_summary">Las apps, las carpetas, las pestañas y el dock del cajón no se mueven de su sitio</string>
     <string name="lock_home_done">Los iconos y widgets no se mueven</string>
     <string name="unlock_home_done">Los iconos y widgets se pueden mover</string>
     <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón de aplicaciones</string>
     <string name="drawer_locked_toast">El cajón de aplicaciones está bloqueado</string>
+    <string name="drawer_unlocked_until_launch">Cajón de aplicaciones desbloqueado hasta que abras una app o apagues la pantalla</string>
     <string name="desktop_auto_relock_stays">El diseño sigue desbloqueado (bloquéalo otra vez con “Bloquear el diseño”, en la página Pantalla de inicio)</string>
     <string name="index_columns">Columnas de botones</string>
     <string name="color_name_red">Rojo</string>

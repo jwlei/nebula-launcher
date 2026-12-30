@@ -974,13 +974,14 @@
     <string name="old_style_icons_all_themed">Niet gebruikt zolang elk icoon een thema heeft</string>
     <string name="lock_home_layout">Indeling vergrendelen</string>
     <string name="lock_home_layout_summary">Iconen en widgets blijven op hun plek. Houd een lege plek op het startscherm ingedrukt en daarna het hangslot om te ontgrendelen</string>
-    <string name="lock_relock_summary">Nadat je vanaf het startscherm hebt ontgrendeld, wordt de indeling weer vergrendeld als je een app opent of het scherm uitgaat</string>
+    <string name="lock_relock_summary">Nadat je de indeling vanaf het startscherm of de app-lade vanuit de lade hebt ontgrendeld, wordt deze weer vergrendeld als je een app opent of het scherm uitgaat</string>
     <string name="lock_drawer_order">App-lade vergrendelen</string>
     <string name="lock_drawer_order_summary">Apps, mappen, tabbladen en het dock in de app-lade blijven op hun plek</string>
     <string name="lock_home_done">Iconen en widgets blijven op hun plek</string>
     <string name="unlock_home_done">Iconen en widgets kunnen worden verplaatst</string>
     <string name="unlock_drawer_done">Apps, mappen en tabbladen kunnen in de app-lade worden verplaatst</string>
     <string name="drawer_locked_toast">App-lade is vergrendeld</string>
+    <string name="drawer_unlocked_until_launch">App-lade ontgrendeld tot je een app opent of het scherm uitzet</string>
     <string name="desktop_auto_relock_stays">De indeling blijft ontgrendeld (vergrendel die weer met Indeling vergrendelen, op de pagina Startscherm)</string>
     <string name="index_columns">Kolommen met knoppen</string>
     <string name="color_name_red">Rood</string>

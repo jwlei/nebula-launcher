@@ -993,13 +993,14 @@
     <string name="old_style_icons_all_themed">Не используется, пока все иконки тематические</string>
     <string name="lock_home_layout">Закрепить макет</string>
     <string name="lock_home_layout_summary">Иконки и виджеты остаются на месте. Чтобы открепить макет, удерживайте пустое место на главном экране, затем удерживайте замок</string>
-    <string name="lock_relock_summary">Если открепить макет с главного экрана, он снова закрепится, когда вы откроете приложение или экран выключится</string>
+    <string name="lock_relock_summary">Если открепить макет с главного экрана или меню приложений из самого меню, закрепление вернётся, когда вы откроете приложение или экран выключится</string>
     <string name="lock_drawer_order">Закрепить меню приложений</string>
     <string name="lock_drawer_order_summary">Приложения, папки, вкладки и док-панель меню остаются на своих местах</string>
     <string name="lock_home_done">Иконки и виджеты остаются на месте</string>
     <string name="unlock_home_done">Иконки и виджеты можно перемещать</string>
     <string name="unlock_drawer_done">Приложения, папки и вкладки в меню приложений можно перемещать</string>
     <string name="drawer_locked_toast">Меню приложений закреплено</string>
+    <string name="drawer_unlocked_until_launch">Меню приложений откреплено, пока вы не откроете приложение или не выключите экран</string>
     <string name="desktop_auto_relock_stays">Макет остаётся откреплённым (закрепить его снова: «Закрепить макет» на странице «Главный экран»)</string>
     <string name="index_columns">Столбцы кнопок</string>
     <string name="color_name_red">Красный</string>

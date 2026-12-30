@@ -1872,7 +1872,7 @@ class LauncherActivity :
             homeMotion.forget()
             privateSpaceCard.cancelPending()
             com.jwlei.nebula.ui.AppLock.relock()
-            com.jwlei.nebula.ui.DesktopLock.relockIfPending(viewModel)
+            com.jwlei.nebula.ui.relockIfPending(viewModel)
             val keepPage = !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage
             // Nebula: a folder left open behind an app stays, as the drawer does.
             val keepFolder = keepsFolder(fromAnotherApp = true)
@@ -4997,9 +4997,9 @@ class LauncherActivity :
         // A tap while another launch's prelude plays.
         if (launchPrelude.isBusy || homeMotion.isOpening) return
         appReturn = null
-        // A layout unlocked with Relock automatically on locks again as an
+        // A lock taken off with Relock automatically on goes on again as an
         // app opens (#539).
-        com.jwlei.nebula.ui.DesktopLock.relockIfPending(viewModel)
+        com.jwlei.nebula.ui.relockIfPending(viewModel)
         val prefs = viewModel.state.value.prefs
         // With animations off: no transition at all. Recent Android needs the
         // intent's own flag for that too (StillLaunch, launchIntentUri).
@@ -5214,6 +5214,8 @@ class LauncherActivity :
             }
         }
         addLockedAppsRow(menu, anchor)
+        // Nebula: here too, as the tab bar can be off (#42).
+        com.jwlei.nebula.ui.DrawerLock.addRow(menu, this, viewModel)
         menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) {
             startActivity(
                 Intent(this, SettingsActivity::class.java)
@@ -7817,6 +7819,7 @@ class LauncherActivity :
         if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.privacy.lockedApps.isNotEmpty()) {
             addLockedAppsRow(menu, anchor)
         }
+        com.jwlei.nebula.ui.DrawerLock.addRow(menu, this, viewModel)
         menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             openDrawerGroupSettings(null)
         }

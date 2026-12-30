@@ -8,9 +8,9 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ItemSettingLockButtonsBinding
 import com.jwlei.nebula.ui.DesktopLock
+import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PillToast
-import com.jwlei.nebula.ui.editDrawerExtras
 
 // Nebula: the two buttons at the top of Settings' main list: the home
 // screen's layout locked (desktopLocked, as its long-press has it) and the
@@ -30,7 +30,7 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
 
     fun toggleDrawer(): Int {
         val lock = !DrawerExtras.of(viewModel.state.value.prefs).locked
-        viewModel.editDrawerExtras { copy(locked = lock) }
+        DrawerLock.setByHand(viewModel, lock)
         return if (lock) R.string.lock_drawer_order_summary else R.string.unlock_drawer_done
     }
 

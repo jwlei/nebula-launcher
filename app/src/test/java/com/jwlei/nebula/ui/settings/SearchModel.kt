@@ -315,6 +315,7 @@ internal object SearchModel {
         label(R.string.group_pages),
         toggle(R.string.drawer_infinite),
         toggle(R.string.lock_drawer_order, R.string.lock_drawer_order_summary),
+        toggle(R.string.desktop_auto_relock, R.string.lock_relock_summary).nested(),
         label(R.string.group_drawer_opening),
         toggle(R.string.drawer_remember_position, R.string.drawer_remember_tab_summary),
         toggle(R.string.drawer_remember_scroll, R.string.drawer_remember_scroll_summary).nested(),

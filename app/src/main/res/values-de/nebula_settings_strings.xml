@@ -975,13 +975,14 @@
     <string name="old_style_icons_all_themed">Ohne Wirkung, solange alle Icons Themen-Icons sind</string>
     <string name="lock_home_layout">Layout sperren</string>
     <string name="lock_home_layout_summary">Icons und Widgets bleiben an ihrem Platz. Halte zum Entsperren eine leere Stelle auf dem Startbildschirm gedrückt und dann das Schloss</string>
-    <string name="lock_relock_summary">Nach dem Entsperren auf dem Startbildschirm wird das Layout wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
+    <string name="lock_relock_summary">Nach dem Entsperren des Layouts auf dem Startbildschirm oder des App-Drawers im Drawer wird wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
     <string name="lock_drawer_order">App-Drawer sperren</string>
     <string name="lock_drawer_order_summary">Apps, Ordner, Tabs und das Drawer-Dock bleiben an ihrem Platz</string>
     <string name="lock_home_done">Icons und Widgets bleiben an ihrem Platz</string>
     <string name="unlock_home_done">Icons und Widgets lassen sich verschieben</string>
     <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im App-Drawer verschieben</string>
     <string name="drawer_locked_toast">Der App-Drawer ist gesperrt</string>
+    <string name="drawer_unlocked_until_launch">App-Drawer entsperrt, bis du eine App öffnest oder den Bildschirm ausschaltest</string>
     <string name="desktop_auto_relock_stays">Das Layout bleibt entsperrt (mit „Layout sperren“ unter „Startbildschirm“ sperrst du es wieder)</string>
     <string name="index_columns">Tastenspalten</string>
     <string name="color_name_red">Rot</string>

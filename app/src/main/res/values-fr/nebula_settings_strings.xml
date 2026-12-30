@@ -984,13 +984,14 @@
     <string name="old_style_icons_all_themed">Non utilisé tant que toutes les icônes sont thématiques</string>
     <string name="lock_home_layout">Verrouiller la disposition</string>
     <string name="lock_home_layout_summary">Les icônes et widgets restent en place. Pour déverrouiller, maintenez un endroit vide de l’écran d’accueil, puis maintenez le cadenas</string>
-    <string name="lock_relock_summary">Après un déverrouillage depuis l’écran d’accueil, la disposition se reverrouille quand vous ouvrez une appli ou que l’écran s’éteint</string>
+    <string name="lock_relock_summary">Après le déverrouillage de la disposition depuis l’écran d’accueil, ou du tiroir d’applications depuis le tiroir, le verrouillage revient quand vous ouvrez une appli ou que l’écran s’éteint</string>
     <string name="lock_drawer_order">Verrouiller le tiroir d’applications</string>
     <string name="lock_drawer_order_summary">Les applis, les dossiers, les onglets et le dock du tiroir restent en place</string>
     <string name="lock_home_done">Les icônes et widgets restent en place</string>
     <string name="unlock_home_done">Les icônes et widgets peuvent être déplacés</string>
     <string name="unlock_drawer_done">Les applis, dossiers et onglets peuvent être déplacés dans le tiroir d’applications</string>
     <string name="drawer_locked_toast">Le tiroir d’applications est verrouillé</string>
+    <string name="drawer_unlocked_until_launch">Tiroir d’applications déverrouillé jusqu’à l’ouverture d’une appli ou l’extinction de l’écran</string>
     <string name="desktop_auto_relock_stays">La disposition reste déverrouillée (reverrouillez-la avec Verrouiller la disposition, sur la page Écran d’accueil)</string>
     <string name="index_columns">Colonnes de boutons</string>
     <string name="color_name_red">Rouge</string>

@@ -169,7 +169,8 @@ class EverydayPhrasesTest {
         // The page itself, and a switch whose name starts with Show.
         "hide an app" to (R.string.choose_hidden_apps by 3),
         "hide apps" to (R.string.choose_hidden_apps by 3),
-        "app lock" to (R.string.choose_private_apps by 3),
+        // Its page, and the App drawer page's lock and relock, which have both words.
+        "app lock" to (R.string.choose_private_apps by 4),
         // The link to the Widgets page and the rows that start with the word.
         "widgets" to (R.string.how_add_widget by 5),
         // Every page's switch for its labels: the drawer dock's page comes first.
