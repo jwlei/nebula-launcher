@@ -818,7 +818,7 @@
     <string name="dock_expanded_desc">Dokken er utvidet</string>
     <string name="dock_folded_desc">Dokken er foldet sammen</string>
     <string name="dock_settings">Innstillinger for dokken</string>
-    <string name="dock_hidden_now">Skjult nå. Slå av og på igjen for å vise den</string>
+    <string name="dock_hidden_now">Skjult</string>
     <string name="action_show_hide_status_bar">Vis/skjul statusfeltet</string>
     <string name="action_feed_is_off">Feeden er av</string>
     <string name="action_dock_is_off">Dokken er av</string>

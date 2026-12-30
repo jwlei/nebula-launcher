@@ -810,7 +810,7 @@
     <string name="dock_expanded_desc">Το Dock είναι ανεπτυγμένο</string>
     <string name="dock_folded_desc">Το Dock είναι συμπτυγμένο</string>
     <string name="dock_settings">Ρυθμίσεις Dock</string>
-    <string name="dock_hidden_now">Τώρα είναι κρυφό. Για να εμφανιστεί, απενεργοποιήστε και ενεργοποιήστε ξανά</string>
+    <string name="dock_hidden_now">Κρυφό</string>
     <string name="action_show_hide_status_bar">Εμφάνιση ή απόκρυψη της γραμμής κατάστασης</string>
     <string name="action_feed_is_off">Η ροή είναι ανενεργή</string>
     <string name="action_dock_is_off">Το Dock είναι ανενεργό</string>

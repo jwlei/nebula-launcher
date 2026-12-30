@@ -810,7 +810,7 @@
     <string name="dock_expanded_desc">Dock ausgeklappt</string>
     <string name="dock_folded_desc">Dock eingeklappt</string>
     <string name="dock_settings">Dock-Einstellungen</string>
-    <string name="dock_hidden_now">Gerade ausgeblendet. Zum Einblenden aus- und wieder einschalten</string>
+    <string name="dock_hidden_now">Ausgeblendet</string>
     <string name="action_show_hide_status_bar">Statusleiste ein- oder ausblenden</string>
     <string name="action_feed_is_off">Der Feed ist aus</string>
     <string name="action_dock_is_off">Das Dock ist aus</string>

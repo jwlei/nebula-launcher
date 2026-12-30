@@ -1047,7 +1047,7 @@
     <!-- The dock's long-press menu: opens the Dock page in Settings. Beside "Expand dock". -->
     <string name="dock_settings">Dock settings</string>
     <!-- Under the Show dock switch, on, while a gesture or an icon (Show or hide the dock) has hidden the dock. -->
-    <string name="dock_hidden_now">Hidden now. Turn off and on again to show it</string>
+    <string name="dock_hidden_now">Hidden</string>
     <string name="action_show_hide_status_bar">Show or hide the status bar</string>
     <string name="action_feed_is_off">The feed is off</string>
     <string name="action_dock_is_off">The dock is off</string>

@@ -816,7 +816,7 @@
     <string name="dock_expanded_desc">Dock déplié</string>
     <string name="dock_folded_desc">Dock replié</string>
     <string name="dock_settings">Paramètres du dock</string>
-    <string name="dock_hidden_now">Masqué pour le moment. Désactivez puis réactivez pour l\'afficher</string>
+    <string name="dock_hidden_now">Masqué</string>
     <string name="action_show_hide_status_bar">Afficher ou masquer la barre d’état</string>
     <string name="action_feed_is_off">Le flux est désactivé</string>
     <string name="action_dock_is_off">Le dock est désactivé</string>
