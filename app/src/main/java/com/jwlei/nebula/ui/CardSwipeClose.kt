@@ -43,8 +43,8 @@ class CardSwipeClose(private val windowMs: Long = WINDOW_MS) {
         return at != NONE && now - at in 0..windowMs
     }
 
-    private companion object {
-        const val NONE = Long.MIN_VALUE
+    companion object {
+        private const val NONE = Long.MIN_VALUE
 
         // A slow swipe and the system's own animation to home, with room
         // to spare; a card closed by a tap is never counted at all.

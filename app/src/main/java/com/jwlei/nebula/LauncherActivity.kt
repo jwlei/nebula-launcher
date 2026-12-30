@@ -2521,10 +2521,17 @@ class LauncherActivity :
     // (DockFoldTouch). Not while something holds the dock open, nor with a
     // docked widget's resize frame up: the press is that thing's.
     private fun foldsDockFromOutside(ev: MotionEvent): Boolean = when (ev.actionMasked) {
-        MotionEvent.ACTION_DOWN -> !dockResize.isUp && !pressOnDockBar(ev) && dockFoldTouch.pressOutside()
-        else -> dockFoldTouch.swallows(
-            ends = ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL
-        )
+        MotionEvent.ACTION_DOWN -> {
+            val folded = !dockResize.isUp && !pressOnDockBar(ev) && dockFoldTouch.pressOutside()
+            dockFoldLaunch.pressed(folded, SystemClock.uptimeMillis())
+            folded
+        }
+        else -> {
+            if (ev.actionMasked == MotionEvent.ACTION_UP) dockFoldLaunch.lifted()
+            dockFoldTouch.swallows(
+                ends = ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL
+            )
+        }
     }
 
     // Nebula: a docked widget's resize frame has its touches first, and a
