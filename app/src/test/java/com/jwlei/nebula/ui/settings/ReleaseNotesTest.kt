@@ -189,7 +189,7 @@ class ReleaseNotesTest {
         const val SUPERNOVAS = 100
         const val LONGEST = 90
         const val MOST = 15
-        const val MOST_IN_ALL = 25
+        const val MOST_IN_ALL = 30
         val HIGHLIGHTS = 3..5
     }
 }

@@ -773,7 +773,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      release's notes, which the APK carries: `Highlights:`, then up to three
      parts, `Added:`, `Fixed:` and `Adjusted:`, each a line of its own over its
      `- ` lines, no issue numbers or where a setting moved; a part with nothing
-     in it is left out. It has the biggest changes, at most 25 lines in all,
+     in it is left out. It has the biggest changes, at most 30 lines in all,
      highlights included: go through every commit since the last public release
      so nothing big is missed, and leave the rest to `CHANGELOG.md`, which it
      links to (`ReleaseNotesTest` checks the form). The README and the store
