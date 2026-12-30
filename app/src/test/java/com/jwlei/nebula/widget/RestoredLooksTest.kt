@@ -25,7 +25,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-private const val OLD = "com.jwlei.nebula/com.jwlei.nebula.widget."
 private const val NEW = "com.jwlei.nebula/com.jwlei.nebula.widget."
 
 // Nebula's own widgets through a backup and back, with all but Android itself:
@@ -133,7 +132,7 @@ class RestoredLooksTest {
     // As RenamedWidgets leaves it: every widget under its new class and a new
     // id, its look with it.
     private fun upgraded(): Phone {
-        val old = LauncherModel.serializer().let { Json.encodeToString(it, layout(OLD)) }
+        val old = LauncherModel.serializer().let { Json.encodeToString(it, layout(NEW)) }
         val named = Json.decodeFromString(LauncherModel.serializer(), RenamedClasses.text(old))
         val back = looks.keys.associateWith { it + 20 }
         return Phone(LostWidgets.layout(named, back.keys, back), KeptLooks.moved(looks, back))
@@ -161,15 +160,6 @@ class RestoredLooksTest {
         phone.assertWhole()
         // And once more, over the layout that is there now.
         phone.import(phone.export())
-        phone.boundTwice()
-        phone.assertWhole()
-    }
-
-    @Test
-    fun aBackupFromBeforeTheRenameBringsEveryLookBack() {
-        val written = Phone(layout(OLD), looks).export()
-        val phone = Phone(LauncherModel(), emptyMap())
-        phone.import(written)
         phone.boundTwice()
         phone.assertWhole()
     }
