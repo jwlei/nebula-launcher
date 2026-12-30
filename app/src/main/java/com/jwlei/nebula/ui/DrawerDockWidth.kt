@@ -4,6 +4,7 @@ import android.content.Context
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.settings.DrawerDockSettings
 import com.jwlei.nebula.ui.settings.DrawerDockSpacing
 import com.jwlei.nebula.ui.settings.SurfaceTemplate
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -14,6 +15,10 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 // margin is counted from the drawer's own side padding, so the full width is a
 // margin of less than 0 where the drawer has some.
 internal object DrawerDockWidth {
+
+    // The furthest in it could be before it had a Width: the drawer's side
+    // padding, its margin and its own side padding, each at its most.
+    const val ALWAYS_DP = DrawerAppsRoom.MAX_DP + DrawerDockSettings.ROOM_MAX - DrawerDockSpacing.SIDE_MIN
 
     private fun dock(prefs: LauncherPrefs): DrawerDock = DrawerExtras.of(prefs).dock
 
@@ -38,7 +43,7 @@ internal object DrawerDockWidth {
     fun leastSide(prefs: LauncherPrefs): Int = -inward(prefs)
 
     fun of(prefs: LauncherPrefs, columns: Int, screenDp: Int, density: Float = 1f): BarWidth =
-        BarWidth.dock(columns, iconDp(prefs, density), inward(prefs), screenDp)
+        BarWidth.dock(columns, iconDp(prefs, density), inward(prefs), screenDp, ALWAYS_DP)
 
     fun of(context: Context, prefs: LauncherPrefs): BarWidth =
         of(prefs, columns(context, prefs), BarWidth.screenDp(context), context.resources.displayMetrics.density)
@@ -57,7 +62,7 @@ internal object DrawerDockWidth {
     // and never so far in that its icons don't fit (BarWidth.drawn).
     fun margin(prefs: LauncherPrefs, width: BarWidth): Int {
         val padding = prefs.drawer.drawerPaddingH
-        val most = maxOf(width.mostSide, SurfaceSpacing.MARGIN_MAX) - padding + inward(prefs)
+        val most = width.mostDrawn - padding + inward(prefs)
         return DrawerDockSpacing.room(prefs).marginSide.coerceIn(-padding, most)
     }
 

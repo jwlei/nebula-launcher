@@ -11,8 +11,13 @@ import kotlin.math.roundToInt
 // stored, in dp. So nothing moves for a layout from before there was a Width,
 // and a phone on its side keeps the margins it has upright.
 // screenDp: the screen's width upright. leastDp: the narrowest the bar may
-// get with what it holds still fitting.
-internal class BarWidth(private val screenDp: Int, leastDp: Int) {
+// get with what it holds still fitting. alwaysDp: the margin it could have
+// before there was a Width.
+internal class BarWidth(
+    private val screenDp: Int,
+    leastDp: Int,
+    private val alwaysDp: Int = SurfaceSpacing.MARGIN_MAX
+) {
 
     // The furthest in from each side the slider takes it.
     val mostSide: Int = (screenDp - leastDp).coerceAtLeast(0) / 2
@@ -33,7 +38,9 @@ internal class BarWidth(private val screenDp: Int, leastDp: Int) {
     // The margin as drawn. One set on a wider screen (a tablet's backup) stops
     // where this bar gets too narrow, but never short of what the margins
     // always went to, so none of those moves.
-    fun drawn(side: Int): Int = side.coerceIn(0, maxOf(mostSide, SurfaceSpacing.MARGIN_MAX))
+    fun drawn(side: Int): Int = side.coerceIn(0, mostDrawn)
+
+    val mostDrawn: Int get() = maxOf(mostSide, alwaysDp)
 
     companion object {
         const val FULL = 100
@@ -75,9 +82,15 @@ internal class BarWidth(private val screenDp: Int, leastDp: Int) {
 
         // A dock with so many columns of icons, in from its own sides by inset.
         // Many of them already shrink to fit: those stop at most of the screen.
-        fun dock(columns: Int, iconDp: Float, inset: Int, screenDp: Int): BarWidth {
+        fun dock(
+            columns: Int,
+            iconDp: Float,
+            inset: Int,
+            screenDp: Int,
+            alwaysDp: Int = SurfaceSpacing.MARGIN_MAX
+        ): BarWidth {
             val icons = (columns.coerceAtLeast(1) * (iconDp + ICON_GAP_DP)).roundToInt() + 2 * inset
-            return BarWidth(screenDp, minOf(icons, (screenDp * DOCK_LEAST).roundToInt()))
+            return BarWidth(screenDp, minOf(icons, (screenDp * DOCK_LEAST).roundToInt()), alwaysDp)
         }
 
         // The magnifier and the bar's own ends round it.

@@ -48,8 +48,24 @@ class DrawerSizeTest {
     @Test
     fun aMarginFromAWiderScreenStopsOnThisOne() {
         val wide = DrawerDockWidth.with(prefs(), 400)
-        val most = maxOf(DrawerDockWidth.of(wide, columns = 5, screenDp = 400).mostSide, 96)
+        val most = maxOf(DrawerDockWidth.of(wide, columns = 5, screenDp = 400).mostSide, 112)
         assertEquals(most, margin(wide))
+    }
+
+    // The old sliders each at their most: 48 of the drawer's, 32 and 32 of
+    // the dock's, on a small phone.
+    @Test
+    fun theMostTheOldMarginsGaveIsDrawnAsItWas() {
+        val dock = DrawerDock(enabled = true, background = true, marginHDp = 32, paddingSideDp = -32)
+        val old = LauncherPrefs(
+            drawer = DrawerPrefs(drawerPaddingH = 48, drawerExtras = DrawerExtras(dock = dock).encode())
+        )
+        val width = DrawerDockWidth.of(old, columns = 5, screenDp = 360)
+
+        assertEquals(112, DrawerDockWidth.side(old))
+        assertEquals(32, DrawerDockWidth.margin(old, width))
+        // And its Width reads what is drawn.
+        assertEquals(112, width.drawn(DrawerDockWidth.side(old)))
     }
 
     @Test
