@@ -42,6 +42,18 @@ class FolderScrollHintTest {
         assertEquals(FolderHint.ARROW_STRIP, FolderScrollHint.of(turns))
     }
 
+    // What the row on a folder's own page shows and sets: the style of the
+    // folder's way, whichever way the Folders page's move.
+    @Test
+    fun `a style picked for one way leaves the other as it is`() {
+        val pages = FolderScrollHint.withStyle(DrawerExtras(), paged = true, FolderHint.SCROLLBAR)
+        assertEquals(FolderHint.SCROLLBAR, FolderScrollHint.style(pages, paged = true))
+        assertEquals(FolderHint.SOFT_EDGE, FolderScrollHint.style(pages, paged = false))
+        val scrolls = FolderScrollHint.withStyle(DrawerExtras(), paged = false, FolderHint.SOFT_ARROW)
+        assertEquals(FolderHint.SOFT_ARROW, FolderScrollHint.style(scrolls, paged = false))
+        assertEquals(FolderHint.DOTS, FolderScrollHint.style(scrolls, paged = true))
+    }
+
     @Test
     fun `switched off there is none`() {
         val off = DrawerExtras.with(moving(FolderScroll.HORIZONTAL)) { copy(folderScrollHint = false) }

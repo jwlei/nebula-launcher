@@ -54,8 +54,14 @@ internal object FolderScrollHint {
     // Null with the hint off. Pages and scrolling each keep a style of their
     // own: pages start with their dots, scrolling with a soft edge.
     fun of(prefs: LauncherPrefs): FolderHint? = DrawerExtras.of(prefs).run {
-        (if (prefs.folders.folderScroll.paged) folderHintPages else folderHintScroll).takeIf { folderScrollHint }
+        style(this, prefs.folders.folderScroll.paged).takeIf { folderScrollHint }
     }
+
+    // The style kept for the one or the other, and with another picked.
+    fun style(set: DrawerExtras, paged: Boolean): FolderHint = if (paged) set.folderHintPages else set.folderHintScroll
+
+    fun withStyle(set: DrawerExtras, paged: Boolean, picked: FolderHint): DrawerExtras =
+        if (paged) set.copy(folderHintPages = picked) else set.copy(folderHintScroll = picked)
 
     // The page dots under the apps (FolderPageDots): the Dots of a folder that
     // moves sideways. One that moves up and down has them at its side.

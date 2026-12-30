@@ -33,6 +33,8 @@ internal class FolderStylePage(
     private val resets: SettingsResets
 ) : ItemPage {
     private val rows = FolderStyleRows(context, viewModel, target, resets, actions.pickChoice)
+    // For what every folder has as one.
+    private val shared = SettingsCatalogue.Rows(context, viewModel, actions)
     private val dp: (Int) -> String = { context.getString(R.string.padding_dp_value, it) }
 
     override val section: SettingsSection by lazy {
@@ -44,7 +46,10 @@ internal class FolderStylePage(
                 FolderOpenRows.own(context, rows) +
                 FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
                 SettingItem.Header(R.string.group_open_folder_layout) +
-                FolderGridRows.own(context, rows) + naming() + spacing() + icons() + labels() +
+                FolderGridRows.own(context, rows) +
+                // Not the folder's own, so Reset this folder leaves it.
+                FolderScrollRows.ownHint(context, viewModel, shared) { rows.look().scroll } +
+                naming() + spacing() + icons() + labels() +
                 // Nebula: in the list too, as one widget's page has its Reset.
                 SettingItem.Row(
                     R.string.folder_style_reset, onClick = ::reset, look = SettingItem.RowLook(end = 0)
