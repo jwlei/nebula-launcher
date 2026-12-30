@@ -341,10 +341,9 @@ class FolderPopup(private val context: Context) {
                     binding.folderGrid.updateLayoutParams { height = grid.rows * cellHeight }
                     dots.show(pagesOf(count, grid.perPage))
                 }
-                val pageLength = if (scroll.vertical) grid.rows * cellHeight else gridWidth
                 if (scroll.paged) {
                     val turns = PagingAxis(binding.folderGrid, scroll.vertical)
-                    attachColumnPaging(binding.folderGrid, pageLength, smooth = animate, turns) { page, pages ->
+                    attachColumnPaging(binding.folderGrid, smooth = animate, turns) { page, pages ->
                         if (!closing && binding.root.hasWindowFocus()) {
                             val description = context.getString(R.string.page_desc, page + 1, pages)
                             binding.root.announceForAccessibility(description)

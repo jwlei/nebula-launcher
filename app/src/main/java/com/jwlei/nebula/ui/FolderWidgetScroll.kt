@@ -70,8 +70,7 @@ internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
     // Whether a swipe that way (dx < 0: left) brings more of it.
     fun turns(dx: Float): Boolean = across && list.canScrollHorizontally(if (dx < 0f) 1 else -1)
 
-    // page: the room the icons have, a page's size.
-    fun lay(grid: FolderWidgetGrid, page: FolderWidgetGrid.Box, from: Place, smooth: Boolean) {
+    fun lay(grid: FolderWidgetGrid, from: Place, smooth: Boolean) {
         list.clearOnScrollListeners()
         list.onFlingListener = null
         val way = way
@@ -79,7 +78,7 @@ internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
             list.layoutManager = PagedGridLayoutManager(grid.columns, grid.rows, way.vertical).apply {
                 startPage = from.page(perPage, way.paged)
             }
-            if (way.paged) settleOnPages(if (way.vertical) page.height else page.width, way.vertical, smooth)
+            if (way.paged) settleOnPages(way.vertical, smooth)
         } else {
             if (list.layoutManager !== columns) list.layoutManager = columns
             columns.spanCount = grid.columns
@@ -89,8 +88,8 @@ internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
         wearHint(settings.hint.takeIf { grid.scrolls }, way.vertical)
     }
 
-    private fun settleOnPages(length: Int, vertical: Boolean, smooth: Boolean) =
-        attachColumnPaging(list, length, smooth, PagingAxis(list, vertical)) { page, count ->
+    private fun settleOnPages(vertical: Boolean, smooth: Boolean) =
+        attachColumnPaging(list, smooth, PagingAxis(list, vertical)) { page, count ->
             list.announceForAccessibility(list.context.getString(R.string.page_desc, page + 1, count))
         }
 

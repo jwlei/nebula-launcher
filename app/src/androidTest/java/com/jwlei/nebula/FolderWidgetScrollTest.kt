@@ -68,8 +68,7 @@ class FolderWidgetScrollTest {
         scroll.sideways = sideways
         scroll.settings = set
         val grid = FolderWidgetGrid(2, 1, CELL, CELL, scrolls = true)
-        val page = FolderWidgetGrid.Box(2 * CELL, CELL)
-        scroll.lay(grid, page, place, smooth = false)
+        scroll.lay(grid, place, smooth = false)
         list.adapter = Tiles()
         around.addView(list, FrameLayout.LayoutParams(2 * CELL, CELL))
         around.measure(

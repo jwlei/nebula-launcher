@@ -22,9 +22,12 @@ class PagedGridLayoutManager(
 ) : RecyclerView.LayoutManager() {
 
     // Nebula: an open folder's change as its apps come and go (FolderPopup).
+    // Up and down, a page is then of another height: it stays on the one
+    // that has the first app in view, as the same px are between two pages.
     var rows: Int = rows
         set(value) {
             if (field == value) return
+            if (vertical) startPage = (page.roundToInt() * field / value).toFloat()
             field = value
             requestLayout()
         }

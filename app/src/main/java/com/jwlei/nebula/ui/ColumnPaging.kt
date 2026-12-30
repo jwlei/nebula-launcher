@@ -7,19 +7,20 @@ import androidx.recyclerview.widget.RecyclerView
 // swipe, settling with its columns square to the edges. PagerSnapHelper
 // centres a single column instead: an even column count cut the tiles at
 // both edges in half after every swipe, and a fling moved one column.
+// A page's length is asked for at each swipe: an open folder's pages change
+// height as its apps come and go.
 // onPage: the page come to rest, and how many there are. Again for a screen
 // reader's swipe past the first or last one (EdgeSwipe).
 internal fun attachColumnPaging(
     grid: RecyclerView,
-    pageWidth: Int,
     smooth: Boolean,
     turns: PagingAxis = PagingAxis(grid, vertical = false),
     onPage: (page: Int, pages: Int) -> Unit
 ) {
-    if (pageWidth <= 0) return
     val announcements = PageAnnouncements(initialPage = 0)
     val edge = EdgeSwipe()
     fun settled(offset: Int, pastEdge: Boolean = false) {
+        val pageWidth = turns.page
         val page = offset / pageWidth
         val pages = (turns.range + pageWidth - 1) / pageWidth
         val turned = announcements.select(page, pages) == PageAnnouncements.Change.TURN
@@ -34,6 +35,8 @@ internal fun attachColumnPaging(
     }
     grid.onFlingListener = object : RecyclerView.OnFlingListener() {
         override fun onFling(velocityX: Int, velocityY: Int): Boolean {
+            val pageWidth = turns.page
+            if (pageWidth <= 0) return false
             val offset = turns.offset
             val page = offset / pageWidth
             val target = ((if (turns.along(velocityX, velocityY) > 0) page + 1 else page) * pageWidth)
@@ -51,7 +54,8 @@ internal fun attachColumnPaging(
 
         override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
             val pastEdge = edge.endedAt(newState)
-            if (newState != RecyclerView.SCROLL_STATE_IDLE) return
+            val pageWidth = turns.page
+            if (newState != RecyclerView.SCROLL_STATE_IDLE || pageWidth <= 0) return
             // A drag let go without a fling settles on the nearer page.
             val offset = turns.offset
             val target = (((offset + pageWidth / 2) / pageWidth) * pageWidth).coerceIn(0, turns.maxOffset)
@@ -70,10 +74,11 @@ internal class PagingAxis(private val grid: RecyclerView, private val vertical: 
     val range: Int
         get() = if (vertical) grid.computeVerticalScrollRange() else grid.computeHorizontalScrollRange()
 
-    private val extent: Int
+    // A page's length: what is in view.
+    val page: Int
         get() = if (vertical) grid.computeVerticalScrollExtent() else grid.computeHorizontalScrollExtent()
 
-    val maxOffset: Int get() = (range - extent).coerceAtLeast(0)
+    val maxOffset: Int get() = (range - page).coerceAtLeast(0)
 
     // Of an amount across and one down, the one that goes this way.
     fun along(across: Int, down: Int): Int = if (vertical) down else across

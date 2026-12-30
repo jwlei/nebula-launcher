@@ -137,7 +137,7 @@ internal class FolderWidgetTiles(
             val strip = if (whole.scrolls && scroll.dotsUnder) dp(FolderScrollHint.DOTS_UNDER_DP) else 0
             val room = Box(width, (height - strip).coerceAtLeast(1))
             setPadding(0, 0, 0, strip)
-            scroll.lay(if (strip > 0) fit(shown, longest, room) else whole, room, from, smooth)
+            scroll.lay(if (strip > 0) fit(shown, longest, room) else whole, from, smooth)
         }
         // Set again even when it is the same one: its tiles are made anew,
         // at their cells' new size.
