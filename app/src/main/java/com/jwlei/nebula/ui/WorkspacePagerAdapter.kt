@@ -33,7 +33,8 @@ import kotlin.math.roundToInt
 // How much of the desktop's vertical padding survives in landscape. The pref
 // is a portrait number of dp; the same value against a landscape window is a
 // far larger share of a much shorter height.
-private const val LANDSCAPE_PADDING_V_SCALE = 0.45f
+// Nebula: the gaps under the grid shrink by it as well (BottomChrome).
+internal const val LANDSCAPE_PADDING_V_SCALE = 0.45f
 
 // The page padding above and below the grid, in pixels. The dock chrome
 // spaces the page indicator and the swipe arrow in the one under it.

@@ -14,7 +14,8 @@ import kotlin.test.assertNull
 // The two distances under Space below grid: between the dock and a search bar
 // stacked with it, whichever is on top, and from the lower of them down to the
 // navigation bar. Set, each is drawn as the number its row shows; unset,
-// nothing stands anywhere else than it did.
+// nothing stands anywhere else than it did. On a screen held sideways a set one
+// shrinks as the grid's padding does.
 class ChromeGapsTest {
 
     private fun prefs(place: SearchBarPlacement, bare: Boolean = false, dock: Boolean = true) = LauncherPrefs(
@@ -80,7 +81,7 @@ class ChromeGapsTest {
                 val set = prefs.withGap(dp)
                 assertEquals(dp, SearchBarGap.dock(set))
                 assertEquals(dp, between(set))
-                assertEquals(dp, between(set, landscape = true))
+                assertEquals(pagePaddingVPx(dp, 1f, landscape = true), between(set, landscape = true))
             }
         }
     }
@@ -114,9 +115,27 @@ class ChromeGapsTest {
                 val set = prefs.withFoot(dp)
                 assertEquals(dp, SearchBarFoot.of(set.bar()))
                 assertEquals(dp, chrome(set).barBottom - NAV)
-                assertEquals(dp, chrome(set, landscape = true).barBottom - NAV)
             }
         }
+    }
+
+    // A dp past the default moves nothing far when the phone is held sideways,
+    // where the default is a tight one, and no slider's end takes the grid.
+    @Test
+    fun sidewaysTheSpaceBelowGoesOnFromWhereItWas() {
+        val under = prefs(SearchBarPlacement.PERSISTENT)
+        val alone = prefs(SearchBarPlacement.PERSISTENT, dock = false)
+        val dock = prefs(SearchBarPlacement.DOCK_ABOVE)
+        fun raised(dp: Int) = SurfaceSpacing.with(dock, SurfaceId.DOCK) { it.copy(marginBottom = dp) }
+        fun foot(prefs: LauncherPrefs) =
+            chrome(prefs, landscape = true).let { minOf(it.barBottom, it.dockBottom) - NAV }
+        fun lone(prefs: LauncherPrefs) = chrome(prefs, landscape = true).barBottom - NAV
+
+        assertEquals(listOf(8, 8, 21), listOf(under, under.withFoot(18), under.withFoot(48)).map(::foot))
+        assertEquals(listOf(16, 16, 30), listOf(alone, alone.withFoot(18), alone.withFoot(48)).map(::lone))
+        assertEquals(listOf(10, 10, 27), listOf(dock, raised(11), raised(48)).map(::foot))
+        assertEquals(4, lone(alone.withFoot(4)))
+        assertEquals(4, foot(raised(4)))
     }
 
     @Test

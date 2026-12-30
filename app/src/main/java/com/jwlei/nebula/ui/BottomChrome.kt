@@ -83,7 +83,16 @@ internal object BottomChrome {
         // Nebula: how far the lowest bar stands over the navigation bar, in px
         // (null: where its band puts it, SearchBarFoot).
         val barFoot: Int? = null
-    )
+    ) {
+        // Nebula: a gap somebody set, in px, as this screen draws it. It is a
+        // number for an upright screen, so on its side it shrinks as the
+        // page's own padding does (pagePaddingVPx), past what it is there
+        // unset where that is as much as upright (full).
+        fun sideways(gap: Int, full: Int = 0): Int = when {
+            !landscape || gap <= full -> gap
+            else -> full + ((gap - full) * LANDSCAPE_PADDING_V_SCALE).toInt()
+        }
+    }
 
     class Result(
         val dockBottom: Int,
@@ -120,7 +129,7 @@ internal object BottomChrome {
         // navigation bar as it is set to (barFoot), and the dock stands on it:
         // by the band, or by a gap of the bar's own (gapUnder), which is to
         // the background's edge, so the lift that edge has is not added.
-        val barFloor = (s.barFoot ?: barMargin) + s.navInset
+        val barFloor = (s.barFoot?.let(s::sideways) ?: barMargin) + s.navInset
         val ownGap = gapUnder(s).takeIf { slot == BarSlot.BELOW_DOCK && !sharedRow }
         val dockLift = if (ownGap == null) s.dockLift else 0
         val dockBottom = when {
@@ -128,7 +137,7 @@ internal object BottomChrome {
             slot == BarSlot.BELOW_DOCK -> barFloor + dp(s.barHeight) + (ownGap ?: barToDock)
             s.dockBehindNav -> 0
             s.dockFullBleed -> s.navInset
-            else -> (s.dockMargin ?: dp(10)) + s.navInset
+            else -> s.sideways(s.dockMargin ?: dp(DOCK_MARGIN_DP), full = dp(DOCK_MARGIN_DP)) + s.navInset
         }.let { if (s.dockBehindNav) it else (it + dockLift).coerceAtLeast(0) }
         // Where the dock's top edge sits, and the one number everything
         // stacked on the dock is spaced from.
@@ -147,13 +156,16 @@ internal object BottomChrome {
             // icons with no background, else the background's top edge, and
             // never over icons that one drawn in under them leaves higher.
             BarSlot.ABOVE_DOCK -> dockTop + when {
-                s.barGap != null && s.dockBare -> s.barGap - s.dockIconInset
-                s.barGap != null -> maxOf(s.barGap, -s.dockIconInset)
+                s.barGap != null && s.dockBare -> s.sideways(s.barGap) - s.dockIconInset
+                s.barGap != null -> maxOf(s.sideways(s.barGap), -s.dockIconInset)
                 s.landscape -> dp(DOCK_SEARCH_BAR_GAP_DP)
                 else -> dp(BAR_BAND_TO_DOCK_DP) + barMargin
             }
             BarSlot.BELOW_DOCK -> barFloor
-            BarSlot.BOTTOM -> (s.barFoot ?: if (s.landscape) dp(16) else barMargin) + s.navInset
+            BarSlot.BOTTOM -> {
+                val unset = if (s.landscape) dp(LONE_BAR_FOOT_LAND_DP) else barMargin
+                (s.barFoot?.let { s.sideways(it, full = unset) } ?: unset) + s.navInset
+            }
             BarSlot.TOP, null -> dp(16) + s.navInset
         }
         val barEdge = barBottom + dp(s.barHeight)
@@ -248,8 +260,8 @@ internal object BottomChrome {
     // lower.
     private fun gapUnder(s: Spec): Int? = when {
         s.barGapUnder == null -> null
-        s.dockBare -> s.barGapUnder - s.dockIconFoot
-        else -> maxOf(s.barGapUnder, -s.dockIconFoot)
+        s.dockBare -> s.sideways(s.barGapUnder) - s.dockIconFoot
+        else -> maxOf(s.sideways(s.barGapUnder), -s.dockIconFoot)
     }
 
     // A bar pinned at the top: its top margin, just under the status bar,
@@ -277,6 +289,10 @@ internal object BottomChrome {
     // and how much more a below-dock bar's dock clears it by.
     const val BAR_BAND_DP = 90
     const val BAR_BAND_TO_DOCK_DP = 6
+    // A floating dock's distance from the navigation bar until it is set, and
+    // a bar's in landscape with no dock.
+    private const val DOCK_MARGIN_DP = 10
+    private const val LONE_BAR_FOOT_LAND_DP = 16
     // The gap between the dock and an above-dock search bar in landscape.
     private const val DOCK_SEARCH_BAR_GAP_DP = 4
     // A top bar's gap under the status bar, and the workspace's under it.
