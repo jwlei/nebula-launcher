@@ -1,7 +1,6 @@
 package com.jwlei.nebula
 
 import android.app.Activity
-import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -149,17 +148,6 @@ object AppLanguage {
 
             override fun onActivityResumed(activity: Activity) = keepPhoneDefault(app)
         })
-    }
-
-    // Activity lifecycle callbacks that ignore what they don't override.
-    private open class ActivityEvents : Application.ActivityLifecycleCallbacks {
-        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-        override fun onActivityStarted(activity: Activity) = Unit
-        override fun onActivityResumed(activity: Activity) = Unit
-        override fun onActivityPaused(activity: Activity) = Unit
-        override fun onActivityStopped(activity: Activity) = Unit
-        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-        override fun onActivityDestroyed(activity: Activity) = Unit
     }
 
     // The language alone, as AppCompat builds its override: every other

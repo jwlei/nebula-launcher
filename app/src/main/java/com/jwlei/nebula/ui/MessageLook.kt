@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
-import android.app.ActivityManager
+import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -9,6 +10,7 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
+import com.jwlei.nebula.ActivityEvents
 import com.jwlei.nebula.R
 
 // Nebula: every message wears the look of the Undo bar (PillBar): the raised
@@ -23,15 +25,28 @@ fun outlinedDialog(context: Context): MaterialAlertDialogBuilder = MaterialAlert
 }
 
 // A toast that looks as PillBar's bars do. Android shows an app's own only
-// while the app is in front: behind another, the message is a plain one.
+// while one of its screens is in front, and drops it unseen otherwise, under
+// another app's prompt too: the message is a plain one then.
 object PillToast {
+
+    private var resumed = 0
+
+    fun watch(app: Application) = app.registerActivityLifecycleCallbacks(object : ActivityEvents() {
+        override fun onActivityResumed(activity: Activity) {
+            resumed++
+        }
+
+        override fun onActivityPaused(activity: Activity) {
+            resumed--
+        }
+    })
 
     fun makeText(context: Context, @StringRes text: Int, duration: Int): Toast =
         makeText(context, context.getText(text), duration)
 
     @Suppress("DEPRECATION")
     fun makeText(context: Context, text: CharSequence, duration: Int): Toast =
-        if (inFront()) {
+        if (resumed > 0) {
             Toast(context).also {
                 it.duration = duration
                 it.view = pill(context, text)
@@ -57,11 +72,6 @@ object PillToast {
                 resources.displayMetrics.widthPixels - 2 * context.dp(SIDE_DP)
             )
         }
-    }
-
-    private fun inFront(): Boolean {
-        val state = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
-        return state.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
     private const val SIDE_DP = 24
