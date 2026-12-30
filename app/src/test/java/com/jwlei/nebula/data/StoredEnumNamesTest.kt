@@ -23,6 +23,7 @@ import com.jwlei.nebula.ui.IndexFill
 import com.jwlei.nebula.ui.LetterPlace
 import com.jwlei.nebula.ui.MenuAnimation
 import com.jwlei.nebula.ui.MenuHintLook
+import com.jwlei.nebula.ui.MenuZone
 import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.ReturningHome
 import com.jwlei.nebula.ui.SearchAppTab
@@ -94,6 +95,7 @@ class StoredEnumNamesTest {
         LetterPlace.entries to "TOP CENTER BOTTOM",
         MenuAnimation.entries to "GROW ROWS UNROLL",
         MenuHintLook.entries to "SOFT_EDGE SOFT_ARROW ARROW_STRIP SCROLLBAR CUT_ROW",
+        MenuZone.entries to "TOP BOTTOM",
         ReturningHome.entries to "NONE ICONS_SETTLE ROWS_RISE",
         IconGesture.entries to "UP DOWN LEFT RIGHT DOUBLE_TAP",
         // HomeScreens; a style's gestures are stored as the grid's are.

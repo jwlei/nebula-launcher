@@ -660,6 +660,10 @@
     <string name="drawer_grow_keywords">底部, 顶部, 反向, 倒序, 颠倒, 拇指, 够不到, 单手, 对齐, 从底部开始</string>
     <string name="popup_arrow">显示箭头</string>
     <string name="popup_arrow_summary">从菜单指向你长按的项目的小箭头</string>
+    <string name="menu_context_at">应用快捷方式的位置</string>
+    <string name="menu_context_at_value">%1$s · 包括“移到主屏幕”等菜单项</string>
+    <string name="menu_context_divider">分隔线</string>
+    <string name="menu_context_divider_summary">在应用快捷方式与菜单其余部分之间显示一条线</string>
     <string name="menu_hint">滚动提示</string>
     <string name="menu_hint_summary">菜单项过多、无法全部显示时出现</string>
     <string name="menu_hint_look">提示样式</string>
@@ -1489,6 +1493,7 @@
     <string name="badge_keywords">角标数字, 通知数量, 通知圆点, 小红点</string>
     <string name="badge_pops_keywords">角标动画, 弹出, 圆环, 脉冲, 小红点动画</string>
     <string name="popup_rows_keywords">上下文菜单, 卸载, 应用信息, 关闭应用</string>
+    <string name="menu_context_keywords">上下文菜单, 快捷方式优先, 快捷方式在顶部, 顺序, 分隔, 线条</string>
     <string name="menu_hint_keywords">更多菜单项, 溢出, 滚动条, 滚动箭头, 淡出, 渐隐边缘</string>
     <string name="menu_animation_keywords">长按菜单, 弹出菜单, 打开, 动效, 过渡, 逐行, 放大, 展开, 卷帘</string>
     <string name="double_tap_keywords">双击息屏, 关闭屏幕, 锁屏, 手电筒, 截屏, 截图, 相机, 电源菜单, 音量</string>

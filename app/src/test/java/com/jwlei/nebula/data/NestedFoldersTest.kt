@@ -42,6 +42,15 @@ class NestedFoldersTest {
     )
 
     @Test
+    fun theFoldersOnHomeAreInPageOrderThenTheDocksWithoutThoseInside() {
+        val items = listOf(
+            folder("D", container = ContainerType.DOCK), folder("Q", x = 3).copy(page = 1), folder("P", x = 4)
+        ) + nested.items
+        assertEquals(listOf("O", "P", "Q", "D"), NestedFolders.onHome(items, dock = true).map { it.id })
+        assertEquals(listOf("O", "P", "Q"), NestedFolders.onHome(items, dock = false).map { it.id })
+    }
+
+    @Test
     fun contentsReachEveryLevel() {
         assertEquals(listOf("a", "I", "b", "c"), NestedFolders.contents(nested.items, "O").map { it.id })
         assertEquals(listOf("a", "b", "c"), NestedFolders.leaves(nested.items, "O").map { it.id })

@@ -659,6 +659,10 @@
     <string name="drawer_grow_keywords">底部, 頂端, 反向, 倒序, 顛倒, 拇指, 單手, 對齊, 從底部開始</string>
     <string name="popup_arrow">顯示箭頭</string>
     <string name="popup_arrow_summary">以小箭頭從選單指向你長按的項目</string>
+    <string name="menu_context_at">應用程式捷徑的位置</string>
+    <string name="menu_context_at_value">%1$s · 包括「移到主畫面」等項目</string>
+    <string name="menu_context_divider">分隔線</string>
+    <string name="menu_context_divider_summary">在應用程式捷徑與選單其餘部分之間顯示一條線</string>
     <string name="menu_hint">捲動提示</string>
     <string name="menu_hint_summary">選單項目超出可顯示的空間時顯示</string>
     <string name="menu_hint_look">提示樣式</string>
@@ -1488,6 +1492,7 @@
     <string name="badge_keywords">標記數字, 通知數量, 通知圓點, 紅點, 角標</string>
     <string name="badge_pops_keywords">標記動畫, 彈出, 圓環, 脈動</string>
     <string name="popup_rows_keywords">內容選單, 解除安裝, 應用程式資訊, 關閉應用程式</string>
+    <string name="menu_context_keywords">內容選單, 捷徑優先, 捷徑在頂端, 順序, 分隔, 線條</string>
     <string name="menu_hint_keywords">更多項目, 溢出, 捲軸, 捲動箭頭, 淡化, 邊緣淡化</string>
     <string name="menu_animation_keywords">長按選單, 彈出式選單, 開啟, 動態效果, 轉場, 逐列, 放大, 捲開, 滾動</string>
     <string name="double_tap_keywords">輕觸兩下休眠, 點兩下, 關閉螢幕, 鎖定螢幕, 手電筒, 螢幕截圖, 相機, 電源選單, 音量</string>

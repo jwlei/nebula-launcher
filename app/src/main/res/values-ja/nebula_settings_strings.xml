@@ -660,6 +660,10 @@
     <string name="drawer_grow_keywords">下, 上, 逆, 反転, 逆さま, 親指, 届く, 片手, 片手操作, 配置, 下から並べる</string>
     <string name="popup_arrow">矢印を表示</string>
     <string name="popup_arrow_summary">メニューから長押しした対象に向けて小さな矢印を表示します</string>
+    <string name="menu_context_at">アプリのショートカットの位置</string>
+    <string name="menu_context_at_value">%1$s · 「ホームに移動」などの項目も含む</string>
+    <string name="menu_context_divider">区切り線</string>
+    <string name="menu_context_divider_summary">アプリのショートカットとメニューの残りの項目の間に線を表示します</string>
     <string name="menu_hint">スクロールのヒント</string>
     <string name="menu_hint_summary">メニューの項目が収まりきらないときに表示します</string>
     <string name="menu_hint_look">ヒントのスタイル</string>
@@ -1489,6 +1493,7 @@
     <string name="badge_keywords">バッジの数字, 通知の件数, 通知ドット, 未読数</string>
     <string name="badge_pops_keywords">バッジのアニメーション, 通知ドット, ポップ, リング, 点滅, パルス</string>
     <string name="popup_rows_keywords">コンテキストメニュー, アンインストール, アプリ情報, アプリを終了</string>
+    <string name="menu_context_keywords">コンテキストメニュー, ショートカットを先頭に, ショートカットを上に, 順序, 区切り, 線</string>
     <string name="menu_hint_keywords">続きの項目, 収まらない, はみ出す, スクロールバー, スクロール矢印, フェード, 端をぼかす</string>
     <string name="menu_animation_keywords">長押しメニュー, ポップアップ, 開き方, 動き, 切り替え, トランジション, 順に表示, 拡大, 広げる, 巻く</string>
     <string name="double_tap_keywords">ダブルタップでスリープ, 画面をオフ, 画面をロック, 画面消灯, ライト, 懐中電灯, スクリーンショット, スクショ, カメラ, 電源メニュー, 音量</string>

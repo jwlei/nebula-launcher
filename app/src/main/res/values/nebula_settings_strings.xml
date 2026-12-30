@@ -855,9 +855,9 @@
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
-    <!-- Long-press menu: where an app's shortcuts are in it, Top or Bottom (tab_bar_top, tab_bar_bottom), which %1$s is. Remove from folder is remove_from_folder. -->
+    <!-- Long-press menu: where an app's shortcuts are in it, Top or Bottom (tab_bar_top, tab_bar_bottom), which %1$s is. Move to Home is remove_from_folder. -->
     <string name="menu_context_at">Position of app shortcuts</string>
-    <string name="menu_context_at_value">%1$s · with rows such as Remove from folder</string>
+    <string name="menu_context_at_value">%1$s · with rows such as Move to Home</string>
     <string name="menu_context_divider">Divider</string>
     <string name="menu_context_divider_summary">A line between the app shortcuts and the rest of the menu</string>
     <!-- What shows that the long-press menu has more rows than fit, and its looks. -->

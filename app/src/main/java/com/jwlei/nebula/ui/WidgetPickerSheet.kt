@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.os.Build
 
-// The standalone add-widget sheet (the popup menu's per-app "Widgets" row).
+// The standalone add-widget sheet, for a place that asks for one widget.
 // The home edit mode hosts the same adapter in an in-activity sheet.
 object WidgetPickerSheet {
 

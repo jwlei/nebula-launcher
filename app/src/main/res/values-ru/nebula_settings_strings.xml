@@ -675,6 +675,10 @@
     <string name="drawer_grow_keywords">снизу, сверху, наоборот, перевернуть, большой палец, дотянуться, одной рукой, выравнивание, расти снизу</string>
     <string name="popup_arrow">Показывать стрелку</string>
     <string name="popup_arrow_summary">Небольшая стрелка от меню к элементу, который вы удерживали</string>
+    <string name="menu_context_at">Положение ярлыков приложения</string>
+    <string name="menu_context_at_value">%1$s · вместе с пунктами вроде «Переместить на главный экран»</string>
+    <string name="menu_context_divider">Разделитель</string>
+    <string name="menu_context_divider_summary">Линия между ярлыками приложения и остальным меню</string>
     <string name="menu_hint">Подсказка о прокрутке</string>
     <string name="menu_hint_summary">Появляется, когда в меню больше пунктов, чем помещается</string>
     <string name="menu_hint_look">Стиль подсказки</string>
@@ -1540,6 +1544,7 @@
     <string name="badge_keywords">число на бейдже, количество уведомлений, точка уведомления</string>
     <string name="badge_pops_keywords">анимация бейджа, появление, кольцо, пульсация</string>
     <string name="popup_rows_keywords">меню долгого нажатия, удалить, о приложении, закрыть приложение</string>
+    <string name="menu_context_keywords">контекстное меню, сначала ярлыки, ярлыки сверху, порядок, разделитель, линия</string>
     <string name="menu_hint_keywords">ещё пункты, не помещается, полоса прокрутки, стрелка прокрутки, затухание, исчезающий край</string>
     <string name="menu_animation_keywords">контекстное меню, долгое нажатие, всплывающее меню, открытие, движение, переход, каскад, рост, развёртывание, рулон</string>
     <string name="double_tap_keywords">двойной тап, выключить экран, блокировка экрана, фонарик, скриншот, снимок экрана, камера, меню питания, громкость</string>

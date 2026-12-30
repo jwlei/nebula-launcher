@@ -675,6 +675,10 @@
     <string name="drawer_grow_keywords">dół, góra, odwrotnie, od dołu, do góry nogami, kciuk, zasięg, jedną ręką, wyrównanie, od dołu do góry</string>
     <string name="popup_arrow">Pokazuj strzałkę</string>
     <string name="popup_arrow_summary">Mała strzałka od menu do przytrzymanego elementu</string>
+    <string name="menu_context_at">Pozycja skrótów aplikacji</string>
+    <string name="menu_context_at_value">%1$s · z wierszami takimi jak Przenieś na ekran główny</string>
+    <string name="menu_context_divider">Linia podziału</string>
+    <string name="menu_context_divider_summary">Linia między skrótami aplikacji a resztą menu</string>
     <string name="menu_hint">Wskazówka przewijania</string>
     <string name="menu_hint_summary">Pojawia się, gdy menu ma więcej wierszy, niż się mieści</string>
     <string name="menu_hint_look">Styl wskazówki</string>
@@ -1540,6 +1544,7 @@
     <string name="badge_keywords">liczba na plakietce, liczba powiadomień, kropka powiadomień, licznik</string>
     <string name="badge_pops_keywords">animacja plakietki, wyskakiwanie, pierścień, pulsowanie</string>
     <string name="popup_rows_keywords">menu kontekstowe, odinstaluj, o aplikacji, zamknij aplikację</string>
+    <string name="menu_context_keywords">menu kontekstowe, najpierw skróty, skróty na górze, kolejność, separator, linia</string>
     <string name="menu_hint_keywords">więcej wierszy, przepełnienie, pasek przewijania, strzałka przewijania, zanikanie, zanikająca krawędź</string>
     <string name="menu_animation_keywords">menu podręczne, menu kontekstowe, wyskakujące, otwieranie, ruch, przejście, kaskada, powiększanie, rozwijanie, zwijanie</string>
     <string name="double_tap_keywords">podwójne stuknięcie, usypianie, wyłącz ekran, blokada ekranu, latarka, zrzut ekranu, aparat, menu zasilania, głośność</string>

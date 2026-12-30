@@ -48,6 +48,7 @@ class DrawerExtrasTest {
         listOf(
             Triple("locked", true, before.locked),
             Triple("menuArrow", true, before.menuArrow),
+            Triple("menuContextDivider", true, before.menuContextDivider),
             Triple("menuScrollHint", true, before.menuScrollHint),
             Triple("menuHintLook", MenuHintLook.SOFT_EDGE, before.menuHintLook),
             Triple("menuAnimation", MenuAnimation.GROW, before.menuAnimation),
@@ -75,6 +76,7 @@ class DrawerExtrasTest {
             "folderHintScroll" to "SPARKLES",
             "captureMethod" to "TELEPATHY",
             "menuAnimation" to "SPARKLES",
+            "menuContextAt" to "MIDDLE",
             "folderAnimation" to "ORIGAMI",
             "folderNameAt" to "MIDDLE",
             "smartKind" to "STACKS"
@@ -116,6 +118,7 @@ class DrawerExtrasTest {
     fun aChangedSettingComesBackAsStored() {
         val changed = listOf(
             DrawerExtras(menuArrow = false),
+            DrawerExtras(menuContextAt = com.jwlei.nebula.ui.MenuZone.BOTTOM, menuContextDivider = false),
             DrawerExtras(menuScrollHint = false, menuHintLook = MenuHintLook.SCROLLBAR),
             DrawerExtras(menuAnimation = MenuAnimation.ROWS),
             DrawerExtras(badgePops = true),

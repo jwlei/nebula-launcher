@@ -665,6 +665,10 @@
     <string name="drawer_grow_keywords">unten, oben, umgekehrt, umkehren, auf dem kopf, daumen, erreichbar, einhändig, eine hand, ausrichten, von unten aufbauen</string>
     <string name="popup_arrow">Pfeil anzeigen</string>
     <string name="popup_arrow_summary">Ein kleiner Pfeil vom Menü zu dem, was du gedrückt gehalten hast</string>
+    <string name="menu_context_at">Position der App-Verknüpfungen</string>
+    <string name="menu_context_at_value">%1$s · mit Einträgen wie „Auf den Startbildschirm“</string>
+    <string name="menu_context_divider">Trennlinie</string>
+    <string name="menu_context_divider_summary">Eine Linie zwischen den App-Verknüpfungen und dem Rest des Menüs</string>
     <string name="menu_hint">Scrollhinweis</string>
     <string name="menu_hint_summary">Erscheint, wenn das Menü mehr Einträge hat, als Platz ist</string>
     <string name="menu_hint_look">Stil des Hinweises</string>
@@ -1506,6 +1510,7 @@
     <string name="badge_keywords">badge-zahl, anzahl der benachrichtigungen, benachrichtigungspunkt</string>
     <string name="badge_pops_keywords">badge-animation, aufploppen, ring, pulsieren, benachrichtigungspunkt</string>
     <string name="popup_rows_keywords">kontextmenü, deinstallieren, app-info, app schließen</string>
+    <string name="menu_context_keywords">Kontextmenü, Verknüpfungen zuerst, Verknüpfungen oben, Reihenfolge, Trenner, Linie</string>
     <string name="menu_hint_keywords">mehr einträge, überlauf, scrollleiste, scrollpfeil, verblassen, weicher rand</string>
     <string name="menu_animation_keywords">kontextmenü, popup, gedrückt halten, öffnen, bewegung, übergang, nacheinander, wachsen, ausrollen, rollen</string>
     <string name="double_tap_keywords">doppeltippen, doppelt tippen, bildschirm ausschalten, bildschirm sperren, taschenlampe, screenshot, kamera, ein/aus-menü, lautstärke</string>

@@ -674,6 +674,10 @@
     <string name="drawer_grow_keywords">dole, nahoře, obráceně, vzhůru nohama, palec, dosah, jedna ruka, jednou rukou, zarovnat, od spodu, zdola</string>
     <string name="popup_arrow">Zobrazit šipku</string>
     <string name="popup_arrow_summary">Malá šipka od nabídky k tomu, co jste dlouze stiskli</string>
+    <string name="menu_context_at">Pozice zástupců aplikace</string>
+    <string name="menu_context_at_value">%1$s · i s řádky jako Přesunout na plochu</string>
+    <string name="menu_context_divider">Oddělovač</string>
+    <string name="menu_context_divider_summary">Čára mezi zástupci aplikace a zbytkem nabídky</string>
     <string name="menu_hint">Náznak posouvání</string>
     <string name="menu_hint_summary">Zobrazí se, když má nabídka víc řádků, než se vejde</string>
     <string name="menu_hint_look">Styl náznaku</string>
@@ -1539,6 +1543,7 @@
     <string name="badge_keywords">číslo odznaku, počet oznámení, tečka oznámení</string>
     <string name="badge_pops_keywords">animace odznaku, vyskočit, kruh, pulzování</string>
     <string name="popup_rows_keywords">kontextová nabídka, vyskakovací nabídka, odinstalovat, informace o aplikaci, zavřít aplikaci</string>
+    <string name="menu_context_keywords">kontextová nabídka, zástupci první, zástupci nahoře, pořadí, oddělovač, čára</string>
     <string name="menu_hint_keywords">další řádky, přetečení, posuvník, šipka posouvání, slábnutí, mizející okraj</string>
     <string name="menu_animation_keywords">nabídka po dlouhém stisku, vyskakovací nabídka, otevírání, pohyb, přechod, postupně, zvětšení, rozvinout</string>
     <string name="double_tap_keywords">dvojitým klepnutím uspat, vypnout obrazovku, zamknout obrazovku, svítilna, baterka, snímek obrazovky, fotoaparát, nabídka napájení, vypnutí, hlasitost</string>

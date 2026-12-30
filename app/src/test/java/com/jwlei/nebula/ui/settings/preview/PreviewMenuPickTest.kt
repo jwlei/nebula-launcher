@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 // The few rows the long-press menu's preview has at rest.
 class PreviewMenuPickTest {
 
-    private val always = listOf(Row.REMOVE, Row.NEW_FOLDER, Row.APP_INFO, Row.EDIT)
+    private val always = listOf(Row.REMOVE, Row.ADD_TO, Row.APP_INFO, Row.EDIT)
     private val pick = PreviewMenuPick()
 
     @Test

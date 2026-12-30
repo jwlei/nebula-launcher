@@ -664,6 +664,10 @@
     <string name="drawer_grow_keywords">onder, boven, omgekeerd, ondersteboven, duim, bereik, één hand, uitlijnen, van onderaf, onderaan beginnen</string>
     <string name="popup_arrow">Pijl tonen</string>
     <string name="popup_arrow_summary">Een pijltje van het menu naar wat je ingedrukt hebt gehouden</string>
+    <string name="menu_context_at">Positie van app-snelkoppelingen</string>
+    <string name="menu_context_at_value">%1$s · met rijen zoals Naar startscherm</string>
+    <string name="menu_context_divider">Scheidingslijn</string>
+    <string name="menu_context_divider_summary">Een lijn tussen de app-snelkoppelingen en de rest van het menu</string>
     <string name="menu_hint">Scrollhint</string>
     <string name="menu_hint_summary">Verschijnt als het menu meer rijen heeft dan er passen</string>
     <string name="menu_hint_look">Stijl van hint</string>
@@ -1505,6 +1509,7 @@
     <string name="badge_keywords">badgegetal, aantal meldingen, meldingsstip, bolletje</string>
     <string name="badge_pops_keywords">badge-animatie, pop, ring, puls</string>
     <string name="popup_rows_keywords">contextmenu, snelmenu, verwijderen, app-info, app sluiten</string>
+    <string name="menu_context_keywords">contextmenu, snelkoppelingen eerst, snelkoppelingen bovenaan, volgorde, scheiding, lijn</string>
     <string name="menu_hint_keywords">meer rijen, scrollbalk, scrollpijl, vervagen, vervagende rand</string>
     <string name="menu_animation_keywords">contextmenu, pop-up, openen, beweging, overgang, na elkaar, groeien, uitrollen, rollen</string>
     <string name="double_tap_keywords">dubbeltikken om te vergrendelen, scherm uitzetten, scherm vergrendelen, zaklamp, screenshot, schermafbeelding, camera, aan/uit-menu, volume</string>

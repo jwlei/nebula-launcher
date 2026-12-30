@@ -13,12 +13,11 @@ import kotlin.test.assertTrue
 // Menu rows sets them: Uninstall only once it is ticked for home.
 class PreviewMenuRowsTest {
 
-    private val always = listOf(Row.REMOVE, Row.NEW_FOLDER, Row.APP_INFO, Row.EDIT)
+    private val always = listOf(Row.REMOVE, Row.ADD_TO, Row.APP_INFO, Row.EDIT)
 
     @Test
-    fun addToShowsWithTheActionsAsIconsOnly() {
-        assertEquals(listOf(R.string.add_to_home, R.string.move_to_tab), PreviewMenuRows.addTo(icons = true))
-        assertEquals(emptyList(), PreviewMenuRows.addTo(icons = false))
+    fun addToHoldsTheFoldersAsAHomeAppsDoes() {
+        assertEquals(listOf(R.string.existing_folder, R.string.new_folder_group), PreviewMenuRows.addTo)
     }
 
     @Test

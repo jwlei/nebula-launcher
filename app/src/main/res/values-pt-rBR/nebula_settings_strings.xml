@@ -670,6 +670,10 @@
     <string name="drawer_grow_keywords">embaixo, em cima, inverter, invertido, de cabeça para baixo, polegar, alcance, uma mão, alinhar, crescer de baixo para cima</string>
     <string name="popup_arrow">Mostrar seta</string>
     <string name="popup_arrow_summary">Uma pequena seta do menu até o item pressionado</string>
+    <string name="menu_context_at">Posição dos atalhos do app</string>
+    <string name="menu_context_at_value">%1$s · com itens como Mover para a tela inicial</string>
+    <string name="menu_context_divider">Divisória</string>
+    <string name="menu_context_divider_summary">Uma linha entre os atalhos do app e o resto do menu</string>
     <string name="menu_hint">Indicação de rolagem</string>
     <string name="menu_hint_summary">Aparece quando o menu tem mais itens do que cabem</string>
     <string name="menu_hint_look">Estilo da indicação</string>
@@ -1523,6 +1527,7 @@
     <string name="badge_keywords">número no ícone, contagem de notificações, ponto de notificação, bolinha</string>
     <string name="badge_pops_keywords">animação do emblema, bolinha, saltar, anel, pulsar</string>
     <string name="popup_rows_keywords">menu de contexto, desinstalar, informações do app, fechar app</string>
+    <string name="menu_context_keywords">menu de contexto, atalhos primeiro, atalhos em cima, ordem, separador, linha</string>
     <string name="menu_hint_keywords">mais itens, mais linhas, transbordar, barra de rolagem, seta de rolagem, esmaecer, borda esmaecida</string>
     <string name="menu_animation_keywords">menu de contexto, menu ao manter pressionado, pop-up, abertura, movimento, transição, cascata, crescer, desenrolar, enrolar</string>
     <string name="double_tap_keywords">dois toques, toque duplo, apagar tela, desligar tela, bloquear tela, lanterna, captura de tela, print, câmera, menu liga/desliga, volume</string>

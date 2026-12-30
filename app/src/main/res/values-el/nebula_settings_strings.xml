@@ -665,6 +665,10 @@
     <string name="drawer_grow_keywords">κάτω, επάνω, αντίστροφα, ανάποδα, αντίχειρας, ένα χέρι, στοίχιση, από κάτω προς τα πάνω</string>
     <string name="popup_arrow">Εμφάνιση βέλους</string>
     <string name="popup_arrow_summary">Ένα μικρό βέλος από το μενού προς αυτό που πατήσατε παρατεταμένα</string>
+    <string name="menu_context_at">Θέση των συντομεύσεων εφαρμογής</string>
+    <string name="menu_context_at_value">%1$s · μαζί με γραμμές όπως «Μετακίνηση στην Αρχική οθόνη»</string>
+    <string name="menu_context_divider">Διαχωριστικό</string>
+    <string name="menu_context_divider_summary">Μια γραμμή ανάμεσα στις συντομεύσεις εφαρμογής και το υπόλοιπο μενού</string>
     <string name="menu_hint">Υπόδειξη κύλισης</string>
     <string name="menu_hint_summary">Εμφανίζεται όταν το μενού έχει περισσότερες γραμμές από όσες χωράνε</string>
     <string name="menu_hint_look">Στυλ υπόδειξης</string>
@@ -1506,6 +1510,7 @@
     <string name="badge_keywords">αριθμός ένδειξης, πλήθος ειδοποιήσεων, κουκκίδα ειδοποίησης</string>
     <string name="badge_pops_keywords">κίνηση ένδειξης, animation, αναπήδηση, δακτύλιος, παλμός</string>
     <string name="popup_rows_keywords">μενού περιβάλλοντος, απεγκατάσταση, πληροφορίες εφαρμογής, κλείσιμο εφαρμογής</string>
+    <string name="menu_context_keywords">μενού περιβάλλοντος, πρώτα οι συντομεύσεις, συντομεύσεις επάνω, σειρά, διαχωριστικό, γραμμή</string>
     <string name="menu_hint_keywords">περισσότερες γραμμές, υπερχείλιση, γραμμή κύλισης, βέλος κύλισης, σβήσιμο, άκρη που σβήνει</string>
     <string name="menu_animation_keywords">μενού παρατεταμένου πατήματος, αναδυόμενο μενού, popup, άνοιγμα, κίνηση, μετάβαση, διαδοχικά, μεγέθυνση, ξετύλιγμα, ρολό</string>
     <string name="double_tap_keywords">διπλό πάτημα για κλείδωμα, σβήσιμο οθόνης, κλείδωμα οθόνης, φακός, στιγμιότυπο οθόνης, screenshot, κάμερα, μενού λειτουργίας, ένταση ήχου</string>

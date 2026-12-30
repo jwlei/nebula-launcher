@@ -60,7 +60,17 @@ class FoldPlanTest {
         listOf(true, false).forEach { icons -> assertEquals("Add to Home", alone(home, icons)) }
     }
 
-    // A home screen or dock app's menu, or a locked home screen and drawer.
+    // A home app's Add to with no folder on the home screen yet.
+    @Test
+    fun oneAloneIsStillUnderAGroupThatIsAlwaysThere() {
+        listOf(true, false).forEach { icons ->
+            val plan = FoldPlan.of(listOf(newFolder), icons, always = true)
+            assertNull(plan.alone)
+            assertEquals(listOf("New folder"), plan.under.map { "${plan.words(it)}" })
+        }
+    }
+
+    // A locked home screen and drawer.
     @Test
     fun noneLeavesNothing() {
         listOf(true, false).forEach { icons ->

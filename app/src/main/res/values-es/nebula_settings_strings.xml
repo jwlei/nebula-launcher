@@ -670,6 +670,10 @@
     <string name="drawer_grow_keywords">abajo, arriba, inverso, invertido, al revés, pulgar, alcance, una mano, alinear, desde abajo</string>
     <string name="popup_arrow">Mostrar flecha</string>
     <string name="popup_arrow_summary">Una pequeña flecha del menú a lo que mantuviste pulsado</string>
+    <string name="menu_context_at">Posición de los accesos directos</string>
+    <string name="menu_context_at_value">%1$s · con filas como Mover a inicio</string>
+    <string name="menu_context_divider">Separador</string>
+    <string name="menu_context_divider_summary">Una línea entre los accesos directos de la app y el resto del menú</string>
     <string name="menu_hint">Indicador de desplazamiento</string>
     <string name="menu_hint_summary">Aparece cuando el menú tiene más filas de las que caben</string>
     <string name="menu_hint_look">Estilo del indicador</string>
@@ -1523,6 +1527,7 @@
     <string name="badge_keywords">globos, contador de notificaciones, punto de notificación</string>
     <string name="badge_pops_keywords">animación de insignias, aparecer, anillo, pulso</string>
     <string name="popup_rows_keywords">menú contextual, desinstalar, información de la app, cerrar app</string>
+    <string name="menu_context_keywords">menú contextual, accesos directos primero, accesos directos arriba, orden, separador, línea</string>
     <string name="menu_hint_keywords">más filas, desbordamiento, barra de desplazamiento, flecha de desplazamiento, difuminado, borde difuminado</string>
     <string name="menu_animation_keywords">menú contextual, menú emergente, apertura, movimiento, transición, cascada, crecer, desenrollar, enrollar</string>
     <string name="double_tap_keywords">doble toque para bloquear, apagar pantalla, bloquear pantalla, linterna, captura de pantalla, cámara, menú de encendido, volumen</string>

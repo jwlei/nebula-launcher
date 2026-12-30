@@ -670,6 +670,10 @@
     <string name="drawer_grow_keywords">basso, alto, contrario, invertito, sottosopra, pollice, raggiungere, una mano, allinea, dal basso verso l’alto</string>
     <string name="popup_arrow">Mostra freccia</string>
     <string name="popup_arrow_summary">Una piccola freccia dal menu all’elemento che hai tenuto premuto</string>
+    <string name="menu_context_at">Posizione delle scorciatoie</string>
+    <string name="menu_context_at_value">%1$s · con voci come Sposta nella Home</string>
+    <string name="menu_context_divider">Divisore</string>
+    <string name="menu_context_divider_summary">Una linea tra le scorciatoie delle app e il resto del menu</string>
     <string name="menu_hint">Suggerimento di scorrimento</string>
     <string name="menu_hint_summary">Appare quando il menu ha più voci di quante ce ne stiano</string>
     <string name="menu_hint_look">Stile del suggerimento</string>
@@ -1523,6 +1527,7 @@
     <string name="badge_keywords">numero badge, numero di notifiche, pallino notifiche</string>
     <string name="badge_pops_keywords">animazione badge, comparsa, anello, pulsazione</string>
     <string name="popup_rows_keywords">menu contestuale, disinstalla, informazioni app, chiudi app</string>
+    <string name="menu_context_keywords">menu contestuale, scorciatoie per prime, scorciatoie in alto, ordine, separatore, linea</string>
     <string name="menu_hint_keywords">altre righe, altre voci, barra di scorrimento, freccia di scorrimento, dissolvenza, bordo sfumato</string>
     <string name="menu_animation_keywords">menu contestuale, popup, apertura, movimento, transizione, cascata, espansione, srotola, arrotola</string>
     <string name="double_tap_keywords">doppio tap, doppio tocco per spegnere, spegni schermo, blocca schermo, torcia, screenshot, fotocamera, menu di accensione, volume</string>

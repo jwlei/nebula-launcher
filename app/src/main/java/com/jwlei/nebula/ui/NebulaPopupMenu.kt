@@ -740,7 +740,8 @@ class NebulaPopupMenu(
     ) {
         beginGroup(Group.SHORTCUT)
         val art = MenuIcon.Art(icon ?: context.packageManager.defaultActivityIcon)
-        shortcutViews += addGroupRow(shortcutRow(label, art, sub = false, onLongPress, onClick), shortcutCard ?: content)
+        val row = shortcutRow(label, art, sub = false, onLongPress, onClick)
+        shortcutViews += addGroupRow(row, shortcutCard ?: content)
         rowCount++
     }
 

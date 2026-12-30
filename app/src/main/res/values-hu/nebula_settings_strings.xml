@@ -664,6 +664,10 @@
     <string name="drawer_grow_keywords">alul, felül, fordított, fejjel lefelé, hüvelykujj, elérés, egy kéz, egykezes, igazítás, alulról felfelé</string>
     <string name="popup_arrow">Nyíl megjelenítése</string>
     <string name="popup_arrow_summary">Kis nyíl a menütől a hosszan megnyomott elemhez</string>
+    <string name="menu_context_at">Alkalmazás-parancsikonok helye</string>
+    <string name="menu_context_at_value">%1$s · az olyan sorokkal együtt, mint az Áthelyezés a kezdőképernyőre</string>
+    <string name="menu_context_divider">Elválasztó</string>
+    <string name="menu_context_divider_summary">Vonal az alkalmazás-parancsikonok és a menü többi része között</string>
     <string name="menu_hint">Görgetésjelző</string>
     <string name="menu_hint_summary">Akkor látható, ha a menünek több sora van, mint amennyi elfér</string>
     <string name="menu_hint_look">Jelző stílusa</string>
@@ -1505,6 +1509,7 @@
     <string name="badge_keywords">jelvény száma, értesítések száma, értesítési pont, pötty</string>
     <string name="badge_pops_keywords">jelvény animációja, felugrás, gyűrű, lüktetés</string>
     <string name="popup_rows_keywords">helyi menü, hosszú megnyomás, eltávolítás, alkalmazásinformáció, alkalmazás bezárása</string>
+    <string name="menu_context_keywords">helyi menü, parancsikonok elöl, parancsikonok felül, sorrend, elválasztó, vonal</string>
     <string name="menu_hint_keywords">több sor, túlnyúlás, görgetősáv, görgetés nyíl, elhalványulás, elhalványuló szél</string>
     <string name="menu_animation_keywords">felugró menü, hosszú megnyomás, megnyitás, mozgás, áttűnés, növekedés, legördülés, lenyílás</string>
     <string name="double_tap_keywords">dupla koppintás alvó mód, képernyő kikapcsolása, képernyő zárolása, zseblámpa, lámpa, képernyőkép, kamera, bekapcsológomb menüje, hangerő</string>

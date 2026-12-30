@@ -144,6 +144,8 @@ class BackupRoundTripTest {
                 bars = listOf(DrawerPiece.TABS, DrawerPiece.SEARCH, DrawerPiece.DOCK),
                 sortSide = DrawerSortSide.BAR_BESIDE_END,
                 menuAnimation = MenuAnimation.UNROLL,
+                menuContextAt = com.jwlei.nebula.ui.MenuZone.BOTTOM,
+                menuContextDivider = false,
                 folderAppSize = 130,
                 folderIconPlate = false,
                 folderDimBeside = FolderBehindBeside(drawer = 0, drawerWas = 35),

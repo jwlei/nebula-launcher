@@ -670,6 +670,10 @@
     <string name="drawer_grow_keywords">bas, haut, inverser, inversé, à l\'envers, pouce, à portée, une main, aligner, partir du bas</string>
     <string name="popup_arrow">Afficher une flèche</string>
     <string name="popup_arrow_summary">Une petite flèche du menu vers l’élément sur lequel vous avez appuyé longuement</string>
+    <string name="menu_context_at">Position des raccourcis de l’appli</string>
+    <string name="menu_context_at_value">%1$s · avec des lignes comme Déplacer vers l’accueil</string>
+    <string name="menu_context_divider">Séparateur</string>
+    <string name="menu_context_divider_summary">Une ligne entre les raccourcis de l’appli et le reste du menu</string>
     <string name="menu_hint">Indice de défilement</string>
     <string name="menu_hint_summary">S’affiche quand le menu a plus de lignes qu’il n’y a de place</string>
     <string name="menu_hint_look">Style de l’indice</string>
@@ -1523,6 +1527,7 @@
     <string name="badge_keywords">nombre, compteur de notifications, point de notification, badge</string>
     <string name="badge_pops_keywords">animation des pastilles, badge, rebond, anneau, pulsation</string>
     <string name="popup_rows_keywords">menu contextuel, désinstaller, infos sur l\'appli, fermer l\'appli</string>
+    <string name="menu_context_keywords">menu contextuel, raccourcis en premier, raccourcis en haut, ordre, séparateur, ligne</string>
     <string name="menu_hint_keywords">plus de lignes, débordement, barre de défilement, flèche de défilement, fondu, bord estompé</string>
     <string name="menu_animation_keywords">menu d\'appui long, menu contextuel, popup, ouverture, mouvement, transition, cascade, agrandir, dérouler, enrouler</string>
     <string name="double_tap_keywords">double appui pour éteindre, éteindre l\'écran, verrouiller l\'écran, lampe de poche, lampe torche, capture d\'écran, appareil photo, menu marche/arrêt, volume</string>

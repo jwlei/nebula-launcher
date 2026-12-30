@@ -664,6 +664,10 @@
     <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
     <string name="popup_arrow">Vis pil</string>
     <string name="popup_arrow_summary">En liten pil fra menyen til det du trykket lenge på</string>
+    <string name="menu_context_at">Plassering av appsnarveier</string>
+    <string name="menu_context_at_value">%1$s · sammen med rader som Flytt til startskjermen</string>
+    <string name="menu_context_divider">Skillelinje</string>
+    <string name="menu_context_divider_summary">En linje mellom appsnarveiene og resten av menyen</string>
     <string name="menu_hint">Rullehint</string>
     <string name="menu_hint_summary">Vises når menyen har flere rader enn det er plass til</string>
     <string name="menu_hint_look">Stil på hintet</string>
@@ -1574,6 +1578,7 @@
     <string name="badge_keywords">merke, varselprikk, prikker, antall varsler, tall</string>
     <string name="badge_pops_keywords">animasjon på merker, merkeanimasjon, ring, puls</string>
     <string name="popup_rows_keywords">langt trykk, trykk lenge, kontekstmeny, avinstaller, appinfo, lukk app</string>
+    <string name="menu_context_keywords">kontekstmeny, hurtigmeny, snarveier først, snarveier øverst, rekkefølge, skille, strek</string>
     <string name="menu_hint_keywords">flere rader, rulle, bla, rullefelt, pil, uttoning, scroll</string>
     <string name="menu_animation_keywords">menyen ved langt trykk, åpning, bevegelse, overgang, voks, vokser, rader, rull, popup</string>
     <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>

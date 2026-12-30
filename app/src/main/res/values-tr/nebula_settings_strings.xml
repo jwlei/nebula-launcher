@@ -665,6 +665,10 @@
     <string name="drawer_grow_keywords">alt, üst, ters, baş aşağı, başparmak, erişim, tek el, hizalama, alttan başla</string>
     <string name="popup_arrow">Oku göster</string>
     <string name="popup_arrow_summary">Menüden uzun bastığınız öğeye küçük bir ok</string>
+    <string name="menu_context_at">Uygulama kısayollarının konumu</string>
+    <string name="menu_context_at_value">%1$s · Ana ekrana taşı gibi satırlarla birlikte</string>
+    <string name="menu_context_divider">Ayırıcı</string>
+    <string name="menu_context_divider_summary">Uygulama kısayolları ile menünün geri kalanı arasında bir çizgi</string>
     <string name="menu_hint">Kaydırma ipucu</string>
     <string name="menu_hint_summary">Menüde sığandan fazla satır olduğunda görünür</string>
     <string name="menu_hint_look">İpucu stili</string>
@@ -1506,6 +1510,7 @@
     <string name="badge_keywords">rozet sayısı, bildirim sayısı, bildirim noktası</string>
     <string name="badge_pops_keywords">rozet animasyonu, belirme, halka, nabız, bildirim noktası</string>
     <string name="popup_rows_keywords">bağlam menüsü, kaldır, sil, uygulama bilgileri, uygulamayı kapat</string>
+    <string name="menu_context_keywords">bağlam menüsü, önce kısayollar, kısayollar üstte, sıra, ayırıcı, çizgi</string>
     <string name="menu_hint_keywords">daha fazla satır, taşma, kaydırma çubuğu, kaydırma oku, solma, solan kenar</string>
     <string name="menu_animation_keywords">uzun basma menüsü, açılır menü, açılış, hareket, geçiş, art arda, büyüme, açılma, rulo</string>
     <string name="double_tap_keywords">çift dokunarak kapat, ekranı kapat, ekranı kilitle, el feneri, fener, ekran görüntüsü, kamera, güç menüsü, ses</string>
