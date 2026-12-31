@@ -5741,12 +5741,15 @@ class LauncherActivity :
             }
         } + topRowMenu.actions(app) + listOfNotNull(
             IconAction(R.id.a11y_remove, R.string.remove) { removeDrawerShortcut(app) }
-                .takeIf { DrawerShortcuts.isOne(app) && !drawerLocked }
+                .takeIf { DrawerShortcuts.isOne(app) }
         )
     }
 
-    // Nebula: a shortcut taken out of the drawer's list, with an Undo.
-    private fun removeDrawerShortcut(app: LaunchableApp) {
+    // Nebula: a shortcut taken out of the drawer's list, with an Undo. A locked
+    // drawer keeps it, and says so.
+    private fun removeDrawerShortcut(app: LaunchableApp, source: android.widget.PopupWindow? = null) {
+        if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)) return
+        source?.dismissForAction()
         val back = com.jwlei.nebula.ui.DrawerShortcutEdits.remove(viewModel, app) ?: return
         if (com.jwlei.nebula.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
             drawer.undo.offer(getString(R.string.item_removed), onUndo = back)
@@ -5772,11 +5775,8 @@ class LauncherActivity :
             addDrawerPlaces(this, extras, app, inFolder = source != null)
         }
         topRowMenu.rows(menu, app, anchor)
-        if (!drawerLocked) {
-            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
-                source?.dismissForAction()
-                removeDrawerShortcut(app)
-            }
+        menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+            removeDrawerShortcut(app, source)
         }
         addAppInfoRow(menu, extras, app.packageName, app.className, app.userSerial)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {

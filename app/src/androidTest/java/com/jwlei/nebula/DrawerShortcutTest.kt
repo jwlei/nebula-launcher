@@ -147,6 +147,21 @@ class DrawerShortcutTest {
         assertNull("still listed", device.findObject(By.text(NAME)))
     }
 
+    // Left out of the menu, it looked as if the shortcut could never go (#54).
+    @Test
+    fun aLockedDrawerSaysWhyItStaysAndCanBeUnlockedThere() {
+        runBlocking { preferences.updateDrawerExtras { it.copy(locked = true) } }
+        hold(find(By.text(NAME)))
+        click(By.text(context.getString(R.string.remove)))
+        find(By.text(context.getString(R.string.drawer_locked_toast)))
+        assertEquals("removed from a locked drawer", 1, shortcuts().size)
+
+        click(By.text(context.getString(R.string.desktop_unlock)))
+        hold(find(By.text(NAME)))
+        click(By.text(context.getString(R.string.remove)))
+        waitFor { shortcuts().isEmpty() }
+    }
+
     @Test
     fun onTheHomeScreenItIsAShortcutAndMovesBack() {
         hold(find(By.text(NAME)))
