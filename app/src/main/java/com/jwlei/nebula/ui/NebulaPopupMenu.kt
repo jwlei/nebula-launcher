@@ -12,6 +12,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
@@ -1025,9 +1026,7 @@ class NebulaPopupMenu(
         lastGroup = group
     }
 
-    private fun gap(): View = View(context).apply {
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
-    }
+    private fun gap(): View = across(context, context.dp(6))
 
     // Nebula: once every row is in, each group to its place (MenuZone), parted
     // from the next. With the actions as icons the rows of where the item was
@@ -1221,10 +1220,10 @@ private fun ripple(context: Context): Drawable? {
 
 // The rule between two groups of rows. share: how much of the menu's width it
 // takes, centred; null for all but its margins.
-private fun divider(context: Context, color: Int, share: Float? = null): View = View(context).apply {
+private fun divider(context: Context, color: Int, share: Float? = null): View = across(context, context.dp(1)).apply {
     val side = share?.let { (1f - it) / 2 } ?: 0f
     background = InsetDrawable(color.toDrawable(), side, 0f, side, 0f)
-    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)).apply {
+    (layoutParams as LinearLayout.LayoutParams).apply {
         topMargin = context.dp(DIVIDER_MARGIN_DP)
         bottomMargin = context.dp(DIVIDER_MARGIN_DP)
         marginStart = if (share == null) context.dp(DIVIDER_INSET_DP) else 0
@@ -1239,6 +1238,13 @@ private fun placeIn(window: View, anchor: View, hosted: Boolean): IntArray {
     val origin = IntArray(2).also(window::getLocationOnScreen)
     anchor.getLocationOnScreen(at)
     return intArrayOf(at[0] - origin[0], at[1] - origin[1])
+}
+
+// What parts two groups: as wide as the menu's rows make it. An empty layout,
+// as a plain View asks for all the width it may have, and the menu, which is as
+// wide as its widest child, went across the screen (#53).
+private fun across(context: Context, height: Int): View = FrameLayout(context).apply {
+    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
 }
 
 // The system bars and cutouts round the window the menu opens in.
