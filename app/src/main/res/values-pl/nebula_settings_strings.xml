@@ -1112,6 +1112,9 @@
     <string name="check_updates_summary">Otwiera najnowsze wydanie w serwisie GitHub. Obtainium może instalować aktualizacje za Ciebie.</string>
     <string name="check_updates_store_summary">Otwiera aplikację %1$s, w której możesz sprawdzić, czy jest nowa wersja.</string>
     <string name="check_updates_keywords">nowa wersja, najnowsze wydanie, aktualizacja, pobierz, github, obtainium</string>
+    <string name="about_feedback">Problem lub sugestia</string>
+    <string name="about_feedback_summary">Zgłoś problem lub zaproponuj pomysł w serwisie GitHub</string>
+    <string name="about_suggest">Zaproponuj pomysł</string>
     <string name="screen_layouts">Układy ekranów (beta)</string>
     <string name="screen_wide_use">Osobny ekran główny po rozłożeniu</string>
     <string name="screen_wide_summary">Wewnętrzny ekran składanego telefonu lub tablet otrzymuje osobny ekran główny. Na początku to kopia Twojego, a widżety mogą wymagać ponownej konfiguracji.</string>
@@ -1582,7 +1585,7 @@
     <string name="quick_start_keywords">kreator, konfiguracja, pierwsze uruchomienie</string>
     <string name="reset_to_default_keywords">ustawienia fabryczne, wymaż, zacznij od nowa, zresetuj wszystko, resetuj wszystko</string>
     <string name="whats_new_keywords">lista zmian, changelog, informacje o wersji</string>
-    <string name="report_issue_keywords">błąd, opinia, kontakt, problem</string>
+    <string name="report_issue_keywords">błąd, opinia, kontakt, problem, prośba o funkcję</string>
     <string name="redraw_icons_keywords">odśwież ikony, zepsute ikony, złe ikony</string>
     <string name="home_room_keywords">krawędź ekranu</string>
     <string name="search_bar_place_keywords">pozycja, położenie, miejsce, góra, dół, na górze, na dole, przenieś pasek wyszukiwania, position</string>

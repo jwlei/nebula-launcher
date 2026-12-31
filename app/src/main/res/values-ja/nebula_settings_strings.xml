@@ -1085,6 +1085,9 @@
     <string name="check_updates_summary">GitHubで最新のリリースを開きます。Obtainiumを使うと、更新を任せることができます。</string>
     <string name="check_updates_store_summary">%1$sを開きます。新しいバージョンがあるか確認できます。</string>
     <string name="check_updates_keywords">新しいバージョン, 最新版, 最新リリース, アップデート, 更新, アップグレード, ダウンロード, github, obtainium</string>
+    <string name="about_feedback">問題の報告や提案</string>
+    <string name="about_feedback_summary">GitHubで問題を報告したり、アイデアを提案したりできます</string>
+    <string name="about_suggest">アイデアを提案</string>
     <string name="screen_layouts">画面ごとのレイアウト（ベータ版）</string>
     <string name="screen_wide_use">開いた画面に別のホーム画面を使用</string>
     <string name="screen_wide_summary">折りたたみ端末の内側の画面やタブレットで、専用のホーム画面を使います。最初は現在のホーム画面のコピーになり、ウィジェットは再設定が必要になる場合があります。</string>
@@ -1531,7 +1534,7 @@
     <string name="quick_start_keywords">ウィザード, セットアップ, 初期設定</string>
     <string name="reset_to_default_keywords">初期化, 消去, 最初からやり直す, すべてリセット, 全部リセット</string>
     <string name="whats_new_keywords">変更履歴, 更新履歴, リリースノート</string>
-    <string name="report_issue_keywords">バグ, 不具合, フィードバック, お問い合わせ, 問題</string>
+    <string name="report_issue_keywords">バグ, 不具合, フィードバック, お問い合わせ, 問題, 機能リクエスト</string>
     <string name="redraw_icons_keywords">アイコンを更新, アイコンが壊れた, アイコンがおかしい</string>
     <string name="home_room_keywords">画面の端</string>
     <string name="search_bar_place_keywords">位置, 場所, 上, 下, 検索バーを移動, position</string>

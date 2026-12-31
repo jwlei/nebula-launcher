@@ -75,10 +75,12 @@ import com.jwlei.nebula.ui.followLauncherAnimations
 import com.jwlei.nebula.ui.openForExport
 import com.jwlei.nebula.ui.reason
 import com.jwlei.nebula.ui.setTabIcon
+import com.jwlei.nebula.ui.settings.AboutLinks
 import com.jwlei.nebula.ui.settings.ChangedPage
 import com.jwlei.nebula.ui.settings.ColorPick
 import com.jwlei.nebula.ui.settings.ColorSheet
 import com.jwlei.nebula.ui.settings.EnumLabels
+import com.jwlei.nebula.ui.settings.FeedbackForms
 import com.jwlei.nebula.ui.settings.GestureTitles
 import com.jwlei.nebula.ui.settings.HoldToReset
 import com.jwlei.nebula.ui.settings.LauncherStyleMenu
@@ -773,6 +775,7 @@ class SettingsActivity : AppCompatActivity() {
                 com.jwlei.nebula.ui.PermissionPrompts.forgetAsked(this)
                 PillToast.makeText(this, R.string.permission_asks_reset_done, Toast.LENGTH_SHORT).show()
             },
+            giveFeedback = ::giveFeedback,
             showCrashLog = ::showCrashLog,
             onBadgesEnabled = {
                 com.jwlei.nebula.ui.PermissionPrompts
@@ -2766,6 +2769,16 @@ class SettingsActivity : AppCompatActivity() {
                 ).show()
             }
         }
+    }
+
+    // Nebula: About > Issue or suggestion. Each has a GitHub form of its own.
+    private fun giveFeedback() {
+        val forms = listOf(
+            R.string.about_report_issue to FeedbackForms.issueUrl(this),
+            R.string.about_suggest to FeedbackForms.suggestionUrl(this)
+        )
+        pickSheet(getString(R.string.about_feedback), forms.map { (label, _) -> getString(label) })
+            .one { which -> AboutLinks.open(this, forms[which].second) }
     }
 
     // About > Crash log. Nothing to share: say so. Otherwise share it as a

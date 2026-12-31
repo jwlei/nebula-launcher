@@ -1454,6 +1454,12 @@
     <string name="check_updates_store_summary">Opens %1$s, where you can check for a new version.</string>
     <string name="check_updates_keywords">new version, latest release, upgrade, download, github, obtainium</string>
 
+    <!-- About: the row for GitHub. A tap asks which of the two it is:
+         Report an issue, or Suggest an idea. -->
+    <string name="about_feedback">Issue or suggestion</string>
+    <string name="about_feedback_summary">Report a problem or suggest an idea on GitHub</string>
+    <string name="about_suggest">Suggest an idea</string>
+
     <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
     <string name="screen_layouts">Screen layouts (beta)</string>
     <string name="screen_wide_use">Separate home screen when unfolded</string>
@@ -2022,7 +2028,7 @@
     <string name="quick_start_keywords">wizard, setup, onboarding</string>
     <string name="reset_to_default_keywords">factory reset, erase, start over, reset everything, reset all</string>
     <string name="whats_new_keywords">changelog, release notes</string>
-    <string name="report_issue_keywords">bug, feedback, contact, problem</string>
+    <string name="report_issue_keywords">bug, feedback, contact, problem, feature request</string>
     <string name="redraw_icons_keywords">refresh icons, broken icons, wrong icons</string>
     <string name="home_room_keywords">screen edge</string>
     <string name="search_bar_place_keywords">position, location, top, bottom, move search bar</string>

@@ -1103,6 +1103,9 @@
     <string name="check_updates_summary">Apre l’ultima versione su GitHub. Obtainium può installare gli aggiornamenti per te.</string>
     <string name="check_updates_store_summary">Apre %1$s, dove puoi controllare se c’è una nuova versione.</string>
     <string name="check_updates_keywords">nuova versione, ultima versione, aggiorna, aggiornamento, scarica, download, github, obtainium</string>
+    <string name="about_feedback">Problema o suggerimento</string>
+    <string name="about_feedback_summary">Segnala un problema o suggerisci un\'idea su GitHub</string>
+    <string name="about_suggest">Suggerisci un\'idea</string>
     <string name="screen_layouts">Layout per schermo (beta)</string>
     <string name="screen_wide_use">Schermata Home separata da aperto</string>
     <string name="screen_wide_summary">Lo schermo interno di un pieghevole, o un tablet, ha una schermata Home tutta sua. All’inizio è una copia della tua e potrebbe essere necessario configurare di nuovo i widget.</string>
@@ -1565,7 +1568,7 @@
     <string name="quick_start_keywords">procedura guidata, configurazione, primo avvio</string>
     <string name="reset_to_default_keywords">ripristino di fabbrica, cancella, ricomincia, reset, reimposta tutto, resetta tutto</string>
     <string name="whats_new_keywords">changelog, note di rilascio, modifiche</string>
-    <string name="report_issue_keywords">bug, errore, feedback, contatta, problema</string>
+    <string name="report_issue_keywords">bug, errore, feedback, contatta, problema, richiesta di funzionalità</string>
     <string name="redraw_icons_keywords">aggiorna icone, icone rotte, icone sbagliate</string>
     <string name="home_room_keywords">bordo dello schermo</string>
     <string name="search_bar_place_keywords">posizione, collocazione, in alto, in basso, sposta la barra di ricerca</string>

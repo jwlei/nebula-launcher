@@ -150,7 +150,7 @@ class SearchWordsTest {
             R.string.export_backup, R.string.auto_backups, R.string.backup_folder, R.string.import_backup,
             R.string.quick_start, R.string.reset_to_default
         ),
-        R.string.about to listOf(R.string.about_whats_new, R.string.about_report_issue, R.string.about_license),
+        R.string.about to listOf(R.string.about_whats_new, R.string.about_feedback, R.string.about_license),
         R.string.labs to listOf(R.string.launcher_styles_use, R.string.screen_landscape_restart),
         R.string.home_list to listOf(R.string.list_grow, R.string.list_apps_layout, R.string.list_page_behavior),
         R.string.list_page_backgrounds to listOf(R.string.list_container_border),
@@ -291,7 +291,7 @@ class SearchWordsTest {
         R.string.quick_start to listOf("wizard", "setup"),
         R.string.reset_to_default to listOf("factory", "start over", "reset everything"),
         R.string.about_whats_new to listOf("changelog", "release notes"),
-        R.string.about_report_issue to listOf("bug", "feedback"),
+        R.string.about_feedback to listOf("bug", "feedback", "report an issue", "suggest", "feature request"),
         R.string.launcher_styles_use to listOf(
             "a-z", "alphabet", "list", "index", "launcher style", "home screen style"
         ),
@@ -397,7 +397,7 @@ class SearchWordsTest {
         R.string.auto_backups to listOf("backup", "gjenopprett", "restore"),
         R.string.import_backup to listOf("backup", "gjenopprett", "gjenoppretting", "nova"),
         R.string.about_whats_new to listOf("endringslogg"),
-        R.string.about_report_issue to listOf("feil", "tilbakemelding"),
+        R.string.about_feedback to listOf("feil", "tilbakemelding", "forslag"),
         R.string.launcher_styles_use to listOf("a-å", "alfabet", "liste", "forbokstav", "startskjermstil"),
         R.string.redraw_icons to listOf("ødelagte ikoner"),
         R.string.list_page_behavior to listOf("listens oppførsel"),

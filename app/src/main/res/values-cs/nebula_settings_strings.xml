@@ -1111,6 +1111,9 @@
     <string name="check_updates_summary">Otevře nejnovější vydání na GitHubu. Obtainium může aktualizace instalovat za vás.</string>
     <string name="check_updates_store_summary">Otevře %1$s, kde můžete zkontrolovat, zda je k dispozici nová verze.</string>
     <string name="check_updates_keywords">nová verze, aktualizace, nejnovější vydání, stáhnout, github, obtainium</string>
+    <string name="about_feedback">Problém nebo návrh</string>
+    <string name="about_feedback_summary">Nahlaste problém nebo navrhněte nápad na GitHubu</string>
+    <string name="about_suggest">Navrhnout nápad</string>
     <string name="screen_layouts">Rozvržení obrazovek (beta)</string>
     <string name="screen_wide_use">Samostatná plocha po rozložení</string>
     <string name="screen_wide_summary">Vnitřní obrazovka skládacího telefonu nebo tablet dostane vlastní plochu. Začne jako kopie té vaší a její widgety může být potřeba znovu nastavit.</string>
@@ -1581,7 +1584,7 @@
     <string name="quick_start_keywords">průvodce, nastavení, první spuštění</string>
     <string name="reset_to_default_keywords">tovární nastavení, vymazat, začít znovu, resetovat vše, reset</string>
     <string name="whats_new_keywords">seznam změn, poznámky k vydání, novinky</string>
-    <string name="report_issue_keywords">chyba, zpětná vazba, kontakt, problém</string>
+    <string name="report_issue_keywords">chyba, zpětná vazba, kontakt, problém, požadavek na funkci</string>
     <string name="redraw_icons_keywords">obnovit ikony, rozbité ikony, špatné ikony</string>
     <string name="home_room_keywords">okraj obrazovky</string>
     <string name="search_bar_place_keywords">pozice, umístění, nahoře, dole, přesunout vyhledávací pole</string>

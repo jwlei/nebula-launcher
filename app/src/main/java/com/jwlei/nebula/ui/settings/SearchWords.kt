@@ -147,7 +147,8 @@ internal object SearchWords {
         R.string.quick_start_keywords to listOf(R.string.quick_start),
         R.string.reset_to_default_keywords to listOf(R.string.reset_to_default),
         R.string.whats_new_keywords to listOf(R.string.about_whats_new),
-        R.string.report_issue_keywords to listOf(R.string.about_report_issue),
+        R.string.report_issue_keywords to listOf(R.string.about_feedback),
+        R.string.about_report_issue to listOf(R.string.about_feedback),
         // What a row offers or is part of, by the texts that name it there.
         R.string.settings_section_drawer to listOf(R.string.drawer_opening, R.string.drawer_closing),
         R.string.drawer_opening_keywords to listOf(R.string.drawer_opening),

@@ -186,6 +186,8 @@ object SettingsCatalogue {
         val pickLanguage: () -> Unit = {},
         val openDefaultLauncher: () -> Unit = {},
         val resetPermissionAsks: () -> Unit = {},
+        // About > Issue or suggestion: asks which, then opens its GitHub form.
+        val giveFeedback: () -> Unit = {},
         // About > Crash log: share the crash handler's log, or clear it.
         val showCrashLog: () -> Unit = {},
         // Fired only on a genuine user enable, so the activity can route to
@@ -2335,10 +2337,10 @@ object SettingsCatalogue {
                     onClick = { AboutLinks.open(context, context.getString(R.string.about_privacy_url)) }
                 ).describedBy(R.string.about_privacy_summary),
                 SettingItem.Row(
-                    R.string.about_report_issue,
-                    subtitle = { context.getString(R.string.about_report_issue_summary) },
-                    onClick = { AboutLinks.open(context, AboutLinks.newIssueUrl(context)) }
-                ).describedBy(R.string.about_report_issue_summary),
+                    R.string.about_feedback,
+                    subtitle = { context.getString(R.string.about_feedback_summary) },
+                    onClick = actions.giveFeedback
+                ).describedBy(R.string.about_feedback_summary),
                 SettingItem.Row(
                     R.string.crash_log,
                     subtitle = {

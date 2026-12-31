@@ -1103,6 +1103,9 @@
     <string name="check_updates_summary">Ouvre la dernière version sur GitHub. Obtainium peut installer les mises à jour pour vous.</string>
     <string name="check_updates_store_summary">Ouvre %1$s, où vous pouvez vérifier s’il existe une nouvelle version.</string>
     <string name="check_updates_keywords">nouvelle version, dernière version, mise à jour, mettre à jour, maj, télécharger, github, obtainium</string>
+    <string name="about_feedback">Problème ou suggestion</string>
+    <string name="about_feedback_summary">Signaler un problème ou proposer une idée sur GitHub</string>
+    <string name="about_suggest">Proposer une idée</string>
     <string name="screen_layouts">Dispositions d’écran (bêta)</string>
     <string name="screen_wide_use">Écran d’accueil distinct une fois déplié</string>
     <string name="screen_wide_summary">L’écran intérieur d’un pliable, ou une tablette, reçoit son propre écran d’accueil. C’est au départ une copie du vôtre, et ses widgets seront peut-être à reconfigurer.</string>
@@ -1565,7 +1568,7 @@
     <string name="quick_start_keywords">assistant, configuration, premiers pas</string>
     <string name="reset_to_default_keywords">réinitialisation d\'usine, effacer, repartir de zéro, tout réinitialiser, tout remettre à zéro</string>
     <string name="whats_new_keywords">journal des modifications, notes de version, changelog</string>
-    <string name="report_issue_keywords">bug, avis, commentaires, contact, problème</string>
+    <string name="report_issue_keywords">bug, avis, commentaires, contact, problème, demande de fonctionnalité</string>
     <string name="redraw_icons_keywords">actualiser les icônes, icônes cassées, mauvaises icônes</string>
     <string name="home_room_keywords">bord de l\'écran</string>
     <string name="search_bar_place_keywords">position, emplacement, haut, bas, déplacer la barre de recherche</string>

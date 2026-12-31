@@ -1093,6 +1093,9 @@
     <string name="check_updates_summary">Megnyitja a legújabb kiadást a GitHubon. Az Obtainium telepítheti Ön helyett a frissítéseket.</string>
     <string name="check_updates_store_summary">Megnyitja ezt: %1$s. Ott ellenőrizheti, hogy van-e új verzió.</string>
     <string name="check_updates_keywords">új verzió, legújabb kiadás, frissítés, letöltés, github, obtainium</string>
+    <string name="about_feedback">Hiba vagy javaslat</string>
+    <string name="about_feedback_summary">Hiba bejelentése vagy ötlet javaslása a GitHubon</string>
+    <string name="about_suggest">Ötlet javaslása</string>
     <string name="screen_layouts">Képernyő-elrendezések (béta)</string>
     <string name="screen_wide_use">Külön kezdőképernyő kihajtva</string>
     <string name="screen_wide_summary">Az összehajtható telefon belső képernyője vagy a táblagép saját kezdőképernyőt kap. Ez a jelenlegi másolataként indul, és lehet, hogy a moduljait újra be kell állítani.</string>
@@ -1547,7 +1550,7 @@
     <string name="quick_start_keywords">varázsló, beállítás, első lépések</string>
     <string name="reset_to_default_keywords">gyári beállítások, törlés, újrakezdés, minden visszaállítása, összes visszaállítása</string>
     <string name="whats_new_keywords">változáslista, változásnapló, kiadási megjegyzések</string>
-    <string name="report_issue_keywords">hiba, visszajelzés, kapcsolat, probléma</string>
+    <string name="report_issue_keywords">hiba, visszajelzés, kapcsolat, probléma, funkciókérés</string>
     <string name="redraw_icons_keywords">ikonok frissítése, hibás ikonok, rossz ikonok</string>
     <string name="home_room_keywords">képernyő széle</string>
     <string name="search_bar_place_keywords">pozíció, elhelyezés, felül, alul, keresősáv áthelyezése</string>

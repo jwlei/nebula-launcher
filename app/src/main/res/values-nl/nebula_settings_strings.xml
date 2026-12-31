@@ -1093,6 +1093,9 @@
     <string name="check_updates_summary">Opent de nieuwste release op GitHub. Obtainium kan updates voor je installeren.</string>
     <string name="check_updates_store_summary">Opent %1$s, waar je kunt controleren of er een nieuwe versie is.</string>
     <string name="check_updates_keywords">nieuwe versie, nieuwste release, update, bijwerken, upgrade, downloaden, github, obtainium</string>
+    <string name="about_feedback">Probleem of suggestie</string>
+    <string name="about_feedback_summary">Meld een probleem of stel een idee voor op GitHub</string>
+    <string name="about_suggest">Idee voorstellen</string>
     <string name="screen_layouts">Schermindelingen (bèta)</string>
     <string name="screen_wide_use">Apart startscherm als uitgeklapt</string>
     <string name="screen_wide_summary">Het binnenscherm van een vouwtelefoon, of een tablet, krijgt een eigen startscherm. Het begint als een kopie van het jouwe, en de widgets moeten misschien opnieuw worden ingesteld.</string>
@@ -1547,7 +1550,7 @@
     <string name="quick_start_keywords">wizard, configuratie, instellen, eerste keer</string>
     <string name="reset_to_default_keywords">fabrieksinstellingen, wissen, opnieuw beginnen, alles resetten, alles terugzetten</string>
     <string name="whats_new_keywords">changelog, releaseopmerkingen, wijzigingen</string>
-    <string name="report_issue_keywords">bug, fout, feedback, contact, probleem</string>
+    <string name="report_issue_keywords">bug, fout, feedback, contact, probleem, functieverzoek</string>
     <string name="redraw_icons_keywords">iconen vernieuwen, kapotte iconen, verkeerde iconen</string>
     <string name="home_room_keywords">schermrand</string>
     <string name="search_bar_place_keywords">positie, locatie, boven, onder, zoekbalk verplaatsen</string>

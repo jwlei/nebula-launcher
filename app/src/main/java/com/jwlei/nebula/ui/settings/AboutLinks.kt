@@ -22,19 +22,6 @@ object AboutLinks {
         }
     }
 
-    // A new GitHub issue on the bug report form, its version and device
-    // fields filled in (the form reads field values from the query by their
-    // ids in .github/ISSUE_TEMPLATE/bug_report.yml). The person sees all of
-    // it before anything is sent.
-    fun newIssueUrl(context: Context): String {
-        val version = NebulaApp.versionLabel(context).orEmpty()
-        val device = "${Build.MANUFACTURER} ${Build.MODEL}, " +
-            "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-        return context.getString(R.string.about_source_url) + "/issues/new?template=bug_report.yml" +
-            "&version=" + android.net.Uri.encode(version) +
-            "&device=" + android.net.Uri.encode(device)
-    }
-
     // Nebula: the newest public release's page (UpdateCheck). GitHub sends
     // this address on to it, and leaves the dev pre-release out.
     fun latestReleaseUrl(context: Context): String =
@@ -55,7 +42,7 @@ object AboutLinks {
     )
 
     // The version row's tap and long press (#279), for a report started on GitHub
-    // rather than from Report an issue. Android 13+ confirms a copy itself.
+    // rather than from Issue or suggestion. Android 13+ confirms a copy itself.
     fun copyDeviceDetails(context: Context) {
         val clip = android.content.ClipData.newPlainText(context.getString(R.string.app_name), deviceDetails(context))
         context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(clip)

@@ -1094,6 +1094,9 @@
     <string name="check_updates_summary">Ανοίγει την τελευταία έκδοση στο GitHub. Το Obtainium μπορεί να εγκαθιστά τις ενημερώσεις για εσάς.</string>
     <string name="check_updates_store_summary">Ανοίγει την εφαρμογή %1$s, όπου μπορείτε να ελέγξετε αν υπάρχει νέα έκδοση.</string>
     <string name="check_updates_keywords">νέα έκδοση, τελευταία έκδοση, αναβάθμιση, ενημέρωση, λήψη, update, github, obtainium</string>
+    <string name="about_feedback">Πρόβλημα ή πρόταση</string>
+    <string name="about_feedback_summary">Αναφέρετε ένα πρόβλημα ή προτείνετε μια ιδέα στο GitHub</string>
+    <string name="about_suggest">Πρόταση ιδέας</string>
     <string name="screen_layouts">Διατάξεις οθόνης (beta)</string>
     <string name="screen_wide_use">Ξεχωριστή αρχική οθόνη στο ξεδίπλωμα</string>
     <string name="screen_wide_summary">Η εσωτερική οθόνη μιας αναδιπλούμενης συσκευής ή ένα tablet αποκτά δική του αρχική οθόνη. Ξεκινά ως αντίγραφο της δικής σας και τα γραφικά στοιχεία της ίσως χρειαστούν ξανά ρύθμιση.</string>
@@ -1548,7 +1551,7 @@
     <string name="quick_start_keywords">οδηγός, αρχική ρύθμιση, setup</string>
     <string name="reset_to_default_keywords">εργοστασιακή επαναφορά, διαγραφή, από την αρχή, επαναφορά όλων, πλήρης επαναφορά</string>
     <string name="whats_new_keywords">αρχείο αλλαγών, σημειώσεις έκδοσης, changelog</string>
-    <string name="report_issue_keywords">σφάλμα, σχόλια, επικοινωνία, πρόβλημα, bug</string>
+    <string name="report_issue_keywords">σφάλμα, σχόλια, επικοινωνία, πρόβλημα, bug, αίτημα λειτουργίας</string>
     <string name="redraw_icons_keywords">ανανέωση εικονιδίων, χαλασμένα εικονίδια, λάθος εικονίδια</string>
     <string name="home_room_keywords">άκρη οθόνης</string>
     <string name="search_bar_place_keywords">θέση, τοποθεσία, πάνω, κάτω, μετακίνηση γραμμής αναζήτησης, position</string>

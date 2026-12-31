@@ -1094,6 +1094,9 @@
     <string name="check_updates_summary">GitHub\'daki en son sürümü açar. Obtainium güncellemeleri sizin için yükleyebilir.</string>
     <string name="check_updates_store_summary">%1$s uygulamasını açar. Yeni sürüm olup olmadığını orada denetleyebilirsiniz.</string>
     <string name="check_updates_keywords">yeni sürüm, son sürüm, güncelleme, güncelle, yükseltme, indir, github, obtainium</string>
+    <string name="about_feedback">Sorun veya öneri</string>
+    <string name="about_feedback_summary">GitHub\'da sorun bildirin veya fikir önerin</string>
+    <string name="about_suggest">Fikir öner</string>
     <string name="screen_layouts">Ekran düzenleri (beta)</string>
     <string name="screen_wide_use">Katlanır açıkken ayrı ana ekran</string>
     <string name="screen_wide_summary">Katlanabilir telefonun iç ekranı veya tablet, kendi ana ekranına sahip olur. Sizinkinin kopyası olarak başlar ve widget\'larının yeniden kurulması gerekebilir.</string>
@@ -1548,7 +1551,7 @@
     <string name="quick_start_keywords">sihirbaz, kurulum, başlangıç</string>
     <string name="reset_to_default_keywords">fabrika ayarları, sil, baştan başla, her şeyi sıfırla, tümünü sıfırla</string>
     <string name="whats_new_keywords">değişiklik günlüğü, sürüm notları</string>
-    <string name="report_issue_keywords">hata, geri bildirim, iletişim, sorun</string>
+    <string name="report_issue_keywords">hata, geri bildirim, iletişim, sorun, özellik isteği</string>
     <string name="redraw_icons_keywords">simgeleri yenile, bozuk simgeler, yanlış simgeler</string>
     <string name="home_room_keywords">ekran kenarı</string>
     <string name="search_bar_place_keywords">konum, yer, üst, alt, üstte, altta, arama çubuğunu taşı, position</string>

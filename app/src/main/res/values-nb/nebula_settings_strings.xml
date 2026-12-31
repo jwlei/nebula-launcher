@@ -1127,6 +1127,9 @@
     <string name="check_updates_summary">Åpner den nyeste versjonen på GitHub. Obtainium kan installere oppdateringer for deg.</string>
     <string name="check_updates_store_summary">Åpner %1$s, der du kan se etter en ny versjon.</string>
     <string name="check_updates_keywords">ny versjon, nyeste versjon, oppgrader, last ned, github, obtainium</string>
+    <string name="about_feedback">Problem eller forslag</string>
+    <string name="about_feedback_summary">Rapporter et problem eller foreslå en idé på GitHub</string>
+    <string name="about_suggest">Foreslå en idé</string>
     <string name="screen_layouts">Skjermoppsett (beta)</string>
     <string name="screen_wide_use">Separat startskjerm når telefonen er brettet ut</string>
     <string name="screen_wide_summary">Den indre skjermen på en brettbar telefon, eller et nettbrett, får sin egen startskjerm. Den starter som en kopi av din, og modulene på den må kanskje settes opp på nytt.</string>
@@ -1616,7 +1619,7 @@
     <string name="quick_start_keywords">veiviser, oppsett</string>
     <string name="reset_to_default_keywords">fabrikkinnstillinger, slett, begynn på nytt, tilbakestill alt, nullstill alt</string>
     <string name="whats_new_keywords">endringslogg, versjonsmerknader</string>
-    <string name="report_issue_keywords">feil, tilbakemelding, kontakt</string>
+    <string name="report_issue_keywords">feil, tilbakemelding, kontakt, funksjonsønske</string>
     <string name="redraw_icons_keywords">oppdater ikoner, ødelagte ikoner, feil ikoner</string>
     <string name="home_room_keywords">marg, skjermkant</string>
     <string name="search_bar_place_keywords">posisjon, plass, øverst, nederst, oppe, nede, flytt søkefeltet</string>
