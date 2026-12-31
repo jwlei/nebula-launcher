@@ -1,49 +1,52 @@
 Make it yours. Keep it yours. Keep it fast.
 
-Nebula Launcher is a home screen you can shape down to the last border and blur, with a live preview of every change. It has no internet permission, so nothing you do on it leaves your phone. And it is built light, so it starts fast and stays quick.
+Nebula Launcher is a home screen that can work and look exactly the way you want. Organize your apps your way, find any of them in a tap or two, and put everything you touch where one hand reaches it. It has no internet permission, so Nebula itself cannot send anything off your phone.
 
-<b>Make it yours</b>
-• See every change on your own wallpaper before you keep it, and undo it with a tap
-• Start from one of seven finished looks, and save your own under a name
+Organize your apps
+• Sort the app drawer by name or by use, or drag your apps into your own order
+• Split it into tabs and folders
+• Let Nebula sort your apps by kind, such as Games or Shopping, as folders or as tabs
+• Pin your favorite apps in a row in the app drawer, followed by the apps you used last
+• Swipe up on the dock, the row of apps at the bottom of your home screen, to see up to five rows. Swipe down to fold the dock again
+
+Find them fast
+• Tap a letter to see only the apps that start with it
+• Slide your finger along the alphabet to jump through your apps
+• Search for apps, contacts and phone settings, or set a timer, an alarm or an event
+• Search a website you use straight from Nebula. The results open in your browser
+
+Use it with one hand
+• Put the search bar and the tabs at the top or the bottom
+• Have the letters and buttons on the left or the right
+• Let apps and search results start at the bottom, by your thumb
+• Choose the order of the search bar, tabs and dock on the screen, by dragging them in Settings
+
+Make it yours
+• See every change on your own wallpaper before you keep it, and undo the change with a tap
+• Start from one of seven finished looks, and save your own
 • Choose the color, blur, corners and border of the dock, app drawer, folders, menus, search bars and widgets
-• Let everything take your wallpaper's colors, or go pure black or glass
+• Let everything take your wallpaper's colors, or go pure black or see-through like glass
 • Use icon packs, give all icons one shape, and pick your own font for app names
-• Choose how apps, folders, menus and search open and close
+• Pick the animations for apps, folders, menus and search
 
-<b>Keep it yours</b>
-• No internet permission: Nebula cannot send anything anywhere
-• No account, no ads, no tracking
-• Lock private apps behind your fingerprint, face or PIN
-• Every other permission is optional, and only used by the feature that asks for it
-• Open source under the AGPL-3.0
-
-<b>Keep it fast</b>
-• A small app that is quick from the first start
-• Finished icons are kept on your phone, so scrolling doesn't wait for them
-• Nothing runs in the background unless a feature you turn on needs it
-
-<b>Home screen and app drawer</b>
-• Choose how many apps fit on a page, and make any app or folder larger, like a widget
-• Have up to five rows in the dock, with some hidden until you swipe up, and another dock inside the app drawer
-• Put several widgets in one spot and swipe between them. Nebula has its own Clock, Calendar, Media player, Battery, At a glance, Photo frame and Screen time
-• Give one folder another look than the rest, with more than twenty ways to arrange its icon
-• Sort the app drawer into tabs, and hide apps you rarely use
+Build your home screen
+• Make the icon of any app or folder larger, up to the size of a widget
+• Put several widgets in one spot and swipe between them
+• Place widgets in the dock, next to your apps
+• Use Nebula's own widgets, such as Clock, Calendar, Media player, Battery and Photo frame
 • Choose what a swipe or double tap does, on the home screen and on every icon
 
-<b>Find your apps</b>
-• Search by index: tap a letter to see only the apps that start with it
-• Slide your finger along the alphabet to jump through your apps
-• Search finds apps, contacts and phone settings, sets timers and alarms, and creates events
-
-<b>Yours to keep</b>
-• Save your whole setup to a file, and restore it on a new phone
-• Nebula also saves a backup by itself before big changes
+Private and light
+• No account, no ads, no tracking, and open source under the AGPL-3.0
+• Take private apps out of the app drawer and search, and open them in Nebula only with your fingerprint, face or PIN
+• Quick from the first start, and nothing runs in the background unless a feature you turn on needs it
+• Save your whole setup to a file and restore it on a new phone. Nebula also saves a backup by itself before big changes
 • Bring your setup from Supernova, Nova Launcher, Lawnchair or Smart Launcher
-• In seventeen languages
+• Use Nebula in seventeen languages
 
 Nebula is an independent fork of Supernova by tanujnotes, an open source launcher.
 
-<b>Permissions</b>
-Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen, open recent apps, quick settings or the power menu, or take a screenshot. Blur needs one picture of your wallpaper, taken by Android's screen capture, which asks you first, or by the accessibility service. That service reads no screen content and nothing you type. All of these are off until you turn the feature on.
+Permissions
+Contacts for search and the feed (an extra page beside your home screen), calendar for the feed's events and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen, open recent apps, quick settings or the power menu, or take a screenshot. Blur needs a picture of your wallpaper. Android's screen capture takes it after asking you, or the accessibility service does, if you choose that. The picture stays on your phone. Apart from that picture, the service reads nothing on your screen and nothing you type. All of these are off until you turn the feature on.
 
 Source, issues and the privacy policy: https://github.com/jwlei/nebula-launcher
