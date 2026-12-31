@@ -212,8 +212,9 @@ class BackdropCapture(
                 drops.renew()
                 settle()
             }
-            // The surfaces keep their colour, or the picture of before.
-            drops.reached(BackdropStore.wallpaperId(activity)) -> Unit
+            // The surfaces keep their colour, or the picture of before. One
+            // asked for here says so, the last try the home screen's or not.
+            drops.reached(BackdropStore.wallpaperId(activity)) -> giveUp()
             taking == null && clear() -> {
                 // Of an earlier wallpaper, if one is still waited for.
                 if (!forced) screen?.forgetAsk()
@@ -221,6 +222,8 @@ class BackdropCapture(
             }
             forced && tries++ < RETRIES -> soon()
             auto && inFront() -> clearAgain.start()
+            // Settings never got clear: nothing would ask again.
+            forced -> giveUp()
         }
     }
 
@@ -249,6 +252,18 @@ class BackdropCapture(
         over = emptyList()
     }
 
+    // No picture is coming, and whoever asked for it is told: at once, or out of
+    // sight on the way back in (capture, by onResume).
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun giveUp() {
+        if (forced && !inFront()) {
+            screen?.stop()
+            return
+        }
+        if (forced) PillToast.makeText(activity, R.string.wallpaper_capture_failed, Toast.LENGTH_LONG).show()
+        callOff()
+    }
+
     private fun inFront(): Boolean = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 
     // In front with nothing over it. Settings has its focus in a dialog while
@@ -275,10 +290,7 @@ class BackdropCapture(
         val wallpaper = BackdropStore.wallpaperId(activity)
         drops.drop(wallpaper)
         if (drops.reached(wallpaper) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            if (forced && inFront()) {
-                PillToast.makeText(activity, R.string.wallpaper_capture_failed, Toast.LENGTH_LONG).show()
-            }
-            callOff()
+            giveUp()
         } else {
             settle(AGAIN_MS)
         }
