@@ -73,6 +73,10 @@ internal object SearchModel {
         label(R.string.group_app_behavior),
         toggle(R.string.preview_auto_collapse, R.string.preview_auto_collapse_summary),
         toggle(R.string.results_keyboard, R.string.results_keyboard_summary),
+        label(R.string.group_hold),
+        row(R.string.hold_menu).searchableBy(R.string.hold_keywords),
+        row(R.string.hold_drag).searchableBy(R.string.hold_keywords),
+        row(R.string.drag_waits),
         label(R.string.settings_look),
         row(R.string.settings_palette).searchableBy(R.string.material_surfaces),
         colors(SurfaceId.SETTINGS, R.string.settings_own_colors)

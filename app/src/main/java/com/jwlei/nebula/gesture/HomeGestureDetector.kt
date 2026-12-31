@@ -5,6 +5,7 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
+import com.jwlei.nebula.ui.HoldDelay
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -135,8 +136,10 @@ class HomeGestureDetector(
         // deciding at the lift means saying so by hand. The moving case - a
         // drag whose long-press timer fires mid-swipe - is cancelled at the
         // source instead, by the view that owns the press.
+        // Nebula: with a time of its own set for a hold, what is held says so
+        // (suppressSwipe), sooner or later than Android's here.
         override fun onLongPress(e: MotionEvent) {
-            swipeTracking = false
+            if (!HoldDelay.own) swipeTracking = false
         }
     })
 

@@ -476,7 +476,7 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
                 contentOwnsTouch = false
                 downX = ev.x
                 downY = ev.y
-                postDelayed(longPressCheck, ViewConfiguration.getLongPressTimeout().toLong())
+                postDelayed(longPressCheck, com.jwlei.nebula.ui.HoldDelay.menuMs)
             }
             MotionEvent.ACTION_MOVE ->
                 if (abs(ev.x - downX) > touchSlop || abs(ev.y - downY) > touchSlop) {

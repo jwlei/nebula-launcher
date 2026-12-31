@@ -138,6 +138,9 @@ class LiveDragController(
         // menus open at that finger.
         fun onGestureDown(ev: MotionEvent)
 
+        // Nebula: a press has been held for an item's menu.
+        fun onItemHeld()
+
         // Sends the cancel to everything under a drag that has just begun.
         fun cancelTouchesBelow(cancel: MotionEvent)
         fun animateWallpaperZoom(target: Float)
@@ -213,7 +216,7 @@ class LiveDragController(
 
         // How long the finger stays out of the window's area before the
         // home screen takes the drag.
-        val exitDelayMs: Long get() = WINDOW_EXIT_DELAY_MS
+        val exitDelayMs: Long get() = HoldDelay.wait(WINDOW_EXIT_DELAY_MS)
 
         // Let go out of the window's area before that delay is up: true, the
         // home screen takes it there and then; false, it goes back as it was,
@@ -371,6 +374,16 @@ class LiveDragController(
     // until then), and the first finger of the gesture.
     private var pendingDragPointerId = -1
     private var downPointerId = -1
+    // Nebula: how far into the press an armed one may become a drag
+    // (HoldDelay.dragMs), whether its finger moved off before that, and the
+    // tick that says the time has come.
+    private var pressedAt = 0L
+    private var pendingDragAfter = 0L
+    private var pendingStrayed = false
+    private val dragReady = Runnable {
+        if (pendingDrag != null) binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+    }
+    private var menuAlone = false
     private var dragTarget: DragTarget = DragTarget.None
     var settlingItemId: String? = null
         private set
@@ -439,6 +452,8 @@ class LiveDragController(
             host.onGestureDown(ev)
             pressRawX = ev.rawX
             pressRawY = ev.rawY
+            pressedAt = ev.eventTime
+            edgeFlipHandler.removeCallbacks(dragReady)
             downPointerId = ev.getPointerId(0)
             // A press armed with no finger on the screen (TalkBack's or a
             // keyboard's long-press) never sees its lift. A new press is past
@@ -539,6 +554,10 @@ class LiveDragController(
                             (rawY - pendingDragStartY).toDouble()
                         ) > context.dp(12)
                     ) {
+                        if (ev.eventTime - pressedAt < pendingDragAfter) {
+                            stray(ev, window)
+                            return true
+                        }
                         pendingDrag = null
                         pendingDragWindow = null
                         val inWindow = pendingWindowDrag
@@ -562,7 +581,6 @@ class LiveDragController(
                         }
                         return true
                     }
-                    Unit
                 }
                 // That finger lifting is the lift, whatever else is down.
                 MotionEvent.ACTION_POINTER_UP -> {
@@ -571,7 +589,6 @@ class LiveDragController(
                         pendingDragWindow = null
                         activeItemPopup?.makeModal()
                     }
-                    Unit
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     pendingDrag = null
@@ -580,8 +597,25 @@ class LiveDragController(
                 }
                 else -> Unit
             }
+            return pendingStrayed
         }
         return false
+    }
+
+    // Nebula: the finger moved off before the item may come along (Hold to
+    // drag). The menu stays, and nothing under it reads the move as a swipe,
+    // to the lift or to the drag, should the finger stay down that long.
+    private fun stray(ev: MotionEvent, window: PopupWindow?) {
+        if (pendingStrayed) return
+        pendingStrayed = true
+        cancelBelow(ev, window)
+    }
+
+    private fun cancelBelow(ev: MotionEvent, window: PopupWindow?) {
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        if (window != null) window.contentView?.dispatchTouchEvent(cancel) else host.cancelTouchesBelow(cancel)
+        cancel.recycle()
     }
 
     // The picture is held where the finger that lifted it pressed: the
@@ -620,10 +654,7 @@ class LiveDragController(
         if (began) {
             windowDrag = WindowDragState(drag, anchor, payload, window)
             keepWindowDragEvent(ev)
-            val cancel = MotionEvent.obtain(ev)
-            cancel.action = MotionEvent.ACTION_CANCEL
-            if (window != null) window.contentView?.dispatchTouchEvent(cancel) else host.cancelTouchesBelow(cancel)
-            cancel.recycle()
+            cancelBelow(ev, window)
         }
         return began
     }
@@ -737,6 +768,10 @@ class LiveDragController(
         pendingWindowDrag = null
         lockedArm = null
         pendingStays = false
+        pendingStrayed = false
+        // With no menu there is nothing to hold longer for.
+        pendingDragAfter = if (menu == null) 0L else HoldDelay.dragMs
+        host.onItemHeld()
         // An accessibility service's Long press (TalkBack's actions, Switch
         // Access, Voice Access): no finger is down, so nothing can be
         // dragged, and the menu is an ordinary one from the start (#604).
@@ -745,6 +780,10 @@ class LiveDragController(
         val serviceLongPress = menu != null && window !in fingersIn &&
             context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true
         activeItemPopup = menu?.invoke()
+        if (menuAlone) {
+            activeItemPopup?.makeModal()
+            return
+        }
         // Ancestors (workspace pager, drawer list, the drawer sheet's own
         // drag-to-close) must not steal the held gesture for a scroll: before
         // the drag threshold is crossed, or at all under a locked desktop's
@@ -766,6 +805,23 @@ class LiveDragController(
         pendingDragStartX = Float.NaN
         pendingDragStartY = Float.NaN
         pendingDragPointerId = -1
+        tickWhenReady()
+    }
+
+    // Nebula: only where the drag comes later than the menu, whose own tick
+    // says it otherwise.
+    private fun tickWhenReady() {
+        edgeFlipHandler.removeCallbacks(dragReady)
+        val left = pressedAt + pendingDragAfter - android.os.SystemClock.uptimeMillis()
+        if (pendingDragAfter > HoldDelay.menuMs && left > 0) edgeFlipHandler.postDelayed(dragReady, left)
+    }
+
+    // Nebula: what a hold on the view opens, without the hold: a gesture's
+    // Open long-press menu. No finger holds the item, so nothing is armed.
+    fun openMenuOf(view: View) {
+        menuAlone = true
+        view.performLongClick()
+        menuAlone = false
     }
 
     // The window's own drag for the press just armed in it (WindowDrag),
@@ -1423,7 +1479,7 @@ class LiveDragController(
         if (direction == edgeFlipDirection) return
         cancelEdgeFlip()
         edgeFlipDirection = direction
-        if (direction != 0) scheduleEdgeFlip(EDGE_FLIP_DELAY_MS)
+        if (direction != 0) scheduleEdgeFlip(HoldDelay.wait(EDGE_FLIP_DELAY_MS))
     }
 
     private fun scheduleEdgeFlip(delayMs: Long) {
@@ -1432,7 +1488,7 @@ class LiveDragController(
                 edgeFlipPending = null
                 if (flipPageForDrag(edgeFlipDirection)) {
                     edgeFlipPending = this
-                    edgeFlipHandler.postDelayed(this, EDGE_FLIP_REPEAT_MS)
+                    edgeFlipHandler.postDelayed(this, HoldDelay.wait(EDGE_FLIP_REPEAT_MS))
                 }
             }
         }

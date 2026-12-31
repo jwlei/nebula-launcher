@@ -5,6 +5,7 @@ package com.jwlei.nebula.data
 
 import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
+import com.jwlei.nebula.ui.DragWaits
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerPageEffect
@@ -559,7 +560,14 @@ data class GesturePrefs(
     val homeButtonOnMainPage: Boolean = true,
     // On (the default): Home from an app, from recents or the screen turning
     // off goes to the default page. Off keeps the page the user left (#317).
-    val homeReturnToDefaultPage: Boolean = true
+    val homeReturnToDefaultPage: Boolean = true,
+    // Nebula: how long a hold takes to open a menu, and to start a drag, in
+    // ms from the press; 0 is Android's own time, and a drag that starts with
+    // the menu. The waits of a drag under way are quicker or slower together
+    // (ui/HoldDelay).
+    val holdMenuMs: Int = 0,
+    val holdDragMs: Int = 0,
+    val dragWaits: DragWaits = DragWaits.NORMAL
 )
 
 // The long-press menu.

@@ -221,7 +221,7 @@ private class PageTurns(
 
     private val turn = object : Runnable {
         override fun run() {
-            if (turnPage()) handler.postDelayed(this, AGAIN_MS)
+            if (turnPage()) handler.postDelayed(this, HoldDelay.wait(AGAIN_MS))
         }
     }
 
@@ -240,7 +240,7 @@ private class PageTurns(
         if (side == this.side) return
         this.side = side
         handler.removeCallbacks(turn)
-        if (side != 0) handler.postDelayed(turn, HOLD_MS)
+        if (side != 0) handler.postDelayed(turn, HoldDelay.wait(HOLD_MS))
     }
 
     private fun turnPage(): Boolean {

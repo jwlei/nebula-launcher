@@ -14,6 +14,7 @@ import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.HoldLinearLayout
 import com.jwlei.nebula.ui.LabelContext
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LabelStyler
@@ -45,7 +46,7 @@ class ListLook(context: Context, prefs: LauncherPrefs) {
 }
 
 // An app or a folder: its icon, then its name beside it, or under it as a tile.
-class AppRow(context: Context) : LinearLayout(context) {
+class AppRow(context: Context) : HoldLinearLayout(context) {
 
     val icon = ImageView(context)
 

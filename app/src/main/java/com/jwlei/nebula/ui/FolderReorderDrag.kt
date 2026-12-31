@@ -169,7 +169,7 @@ class FolderReorderDrag(
         if (next == target) return
         target = next
         handler.removeCallbacks(reorder)
-        if (next >= 0) handler.postDelayed(reorder, REORDER_DELAY_MS)
+        if (next >= 0) handler.postDelayed(reorder, HoldDelay.wait(REORDER_DELAY_MS))
     }
 
     // The member in the hand moves to the place waited on. False when there
@@ -313,7 +313,7 @@ private class GridEdgeScroll(
             val across = if (vertical) 0 else flipSide * grid.width
             val down = if (vertical) flipSide * grid.height else 0
             if (smooth()) grid.smoothScrollBy(across, down) else grid.scrollBy(across, down)
-            handler.postDelayed(this, PAGE_FLIP_REPEAT_MS)
+            handler.postDelayed(this, HoldDelay.wait(PAGE_FLIP_REPEAT_MS))
         }
     }
 
@@ -339,7 +339,7 @@ private class GridEdgeScroll(
         if (side == flipSide) return
         flipSide = side
         handler.removeCallbacks(flip)
-        if (side != 0) handler.postDelayed(flip, PAGE_FLIP_DELAY_MS)
+        if (side != 0) handler.postDelayed(flip, HoldDelay.wait(PAGE_FLIP_DELAY_MS))
     }
 
     fun stop() {

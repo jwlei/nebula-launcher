@@ -33,7 +33,6 @@ object TabSwipe {
     private class Swipes(list: RecyclerView, private val tabs: TabLayout) : RecyclerView.SimpleOnItemTouchListener() {
         private val far = FAR_DP * list.resources.displayMetrics.density
         private val slop = ViewConfiguration.get(list.context).scaledTouchSlop.toFloat()
-        private val held = ViewConfiguration.getLongPressTimeout()
         private var downX = 0f
         private var downY = 0f
 
@@ -44,7 +43,7 @@ object TabSwipe {
                 downY = e.y
             }
             return e.actionMasked == MotionEvent.ACTION_MOVE && tabs.isShown &&
-                e.eventTime - e.downTime < held && sideways(e.x - downX, e.y - downY, slop)
+                e.eventTime - e.downTime < HoldDelay.menuMs && sideways(e.x - downX, e.y - downY, slop)
         }
 
         override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {

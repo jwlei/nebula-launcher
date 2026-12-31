@@ -121,10 +121,10 @@ class ActionRunner(
                 launchShortcut(bound.payload)
                 true
             }
-            // Only a folder's own icon knows which folder it means; the swipe
+            // Only the icon knows which folder or menu it means; the swipe
             // path (LauncherActivity.runIconGesture) launches the item or opens
-            // the folder.
-            GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER -> false
+            // the folder or the menu.
+            GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER, GestureAction.OPEN_MENU -> false
             GestureAction.LAUNCH_INTENT -> {
                 bound.payload?.let(host::launchIntentUri)
                 bound.payload != null

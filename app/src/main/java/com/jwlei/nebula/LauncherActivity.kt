@@ -101,6 +101,7 @@ import com.jwlei.nebula.data.gestureKey
 import com.jwlei.nebula.data.gestureLabel
 import com.jwlei.nebula.data.gestureTarget
 import com.jwlei.nebula.data.opensFolderOn
+import com.jwlei.nebula.data.opensMenuOn
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerTarget
 import com.jwlei.nebula.data.FolderToDrawer
@@ -3396,6 +3397,7 @@ class LauncherActivity :
                     // The stateIn placeholder would paint an empty workspace
                     // for one frame before the real layout decodes.
                     if (!state.loaded) return@collect
+                    com.jwlei.nebula.ui.HoldDelay.follow(state.prefs)
                     if (awaitsScreen(state)) return@collect
                     if (awaitsMode(state)) return@collect
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
@@ -6985,6 +6987,7 @@ class LauncherActivity :
                 val inDrawerDock = com.jwlei.nebula.data.DockGesture.keyOf(item.id) != null
                 addAll(com.jwlei.nebula.gesture.ActionShortcut.folderChoices(inDrawerDock))
             }
+            add(GestureAction.OPEN_MENU)
             addAll(com.jwlei.nebula.gesture.ActionShortcut.homeChoices)
         }
         com.jwlei.nebula.ui.ActionPickerSheet.show(
@@ -8170,6 +8173,8 @@ class LauncherActivity :
         menuTouchX = ev.x
     }
 
+    override fun onItemHeld() = gestureDetector.suppressSwipe(up = true, down = true, sideways = true)
+
     // Release the hierarchy under a drag that has just begun: the anchor
     // drops its press, the pager or list under it never reads the movement
     // as a scroll, and the gesture detector, which saw the same down, lets
@@ -8637,7 +8642,7 @@ class LauncherActivity :
                 // Not with a second finger down on the home screen: that is
                 // a two-finger gesture, the home screen's.
                 MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (
-                    !swiped && (hold != null || !gestureDetector.sawSecondFinger)
+                    !swiped && mayStillSwipe(v, inFolder = hold != null)
                 ) {
                     val min = gestureDetector.minSwipeDistance.toFloat()
                     val gesture = IconGesture.swipeOf(event.rawX - startX, event.rawY - startY, min, swipes)
@@ -8651,6 +8656,11 @@ class LauncherActivity :
             swiped || doubleTap?.onTouch(v, event) == true
         }
     }
+
+    // Nebula: nor once the icon has been held: its menu is open.
+    private fun mayStillSwipe(icon: View, inFolder: Boolean): Boolean =
+        (inFolder || !gestureDetector.sawSecondFinger) &&
+            (icon as? com.jwlei.nebula.ui.HoldTimed)?.holdPress?.held != true
 
     // Nebula: the swipes left and right of the icon pressed, which the home
     // pages and a paged dock keep out of; cleared on every press.
@@ -8717,6 +8727,11 @@ class LauncherActivity :
             return
         }
         val target = item.gestureTarget(gesture)
+        // Nebula: over the icon as it stands, in a folder's open card too.
+        if (item.opensMenuOn(gesture)) {
+            nudgeIcon(v, gesture, atRest = true) { drag.openMenuOf(v) }
+            return
+        }
         // A folder's own position action is resolved against the swiped icon,
         // its item opening out of it unless the icon sat in a folder card that
         // has just closed.

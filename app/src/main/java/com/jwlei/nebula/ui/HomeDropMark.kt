@@ -104,7 +104,7 @@ class HomeDropMark(
         shown.filled = 0f
         if (on) {
             host.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            filling = play(HOLD_MS) { shown.filled = it }
+            filling = play(holdMs) { shown.filled = it }
         }
         host.invalidate()
     }
@@ -144,6 +144,8 @@ class HomeDropMark(
         // or overshooting the top row just under it, takes nothing away. The
         // drags that show the plate wait this long (exitDelayMs).
         const val HOLD_MS = 600L
+
+        val holdMs: Long get() = HoldDelay.wait(HOLD_MS)
 
         private const val ENTER_MS = 180L
     }

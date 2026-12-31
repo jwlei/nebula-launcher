@@ -670,6 +670,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             var lastTouchX = 0f
             var lastTouchY = 0f
             val touchSlop = android.view.ViewConfiguration.get(canvas.context).scaledTouchSlop
+            // Nebula: edit mode's hold, at the time set for it.
+            val holdPress = HoldPress(canvas)
             canvas.setOnTouchListener { view, event ->
                 when (event.actionMasked) {
                     android.view.MotionEvent.ACTION_DOWN -> {
@@ -685,14 +687,15 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     android.view.MotionEvent.ACTION_MOVE ->
                         if (hypot(event.x - lastTouchX, event.y - lastTouchY) > touchSlop) {
                             view.cancelLongPress()
+                            holdPress.stop()
                         }
                     // The lift of a stream the page took itself, before the
                     // click below runs: the wallpaper may want this tap
                     // (#379), and the page decides (onPageTap).
                     android.view.MotionEvent.ACTION_UP,
-                    android.view.MotionEvent.ACTION_POINTER_UP -> canvas.onPageTap(event)
+                    android.view.MotionEvent.ACTION_POINTER_UP -> if (!holdPress.held) canvas.onPageTap(event)
                 }
-                false
+                holdPress.onTouch(event)
             }
             canvas.setOnClickListener {
                 val p = placement(lastTouchX, lastTouchY)
@@ -700,8 +703,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
 
             canvas.setOnLongClickListener {
-                host.onCanvasLongPress()
-                true
+                if (!holdPress.waiting) host.onCanvasLongPress()
+                !holdPress.waiting
             }
             canvas.spokenName = { canvas.context.getString(R.string.page_desc, page + 1, realPageCount) }
             // Drops arrive through the activity's drag layer, which finds the

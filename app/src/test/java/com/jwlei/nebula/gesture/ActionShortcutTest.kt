@@ -66,6 +66,17 @@ class ActionShortcutTest {
         assertEquals(GestureBinding(GestureAction.OPEN_FOLDER), decoded)
     }
 
+    // The menu is the icon's the gesture is on.
+    @Test
+    fun openMenuIsOnlyOfferedOnAnIcon() {
+        assert(GestureAction.OPEN_MENU !in GestureDefaults.pickerActions)
+        assert(GestureAction.OPEN_MENU !in HomeButtonAction.choices)
+        assert(GestureAction.OPEN_MENU !in ActionShortcut.homeChoices)
+        val stored = ActionShortcut.encode(GestureAction.OPEN_MENU)
+        assertEquals(GestureBinding(GestureAction.OPEN_MENU), ActionShortcut.decode(stored))
+        assertNull(ActionShortcut.decodeExternal(stored))
+    }
+
     @Test
     fun decodeReturnsNullForForeignUris() {
         assertNull(ActionShortcut.decode(null))

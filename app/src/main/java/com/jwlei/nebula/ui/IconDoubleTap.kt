@@ -34,7 +34,7 @@ class IconDoubleTap(private val view: View, private val onDoubleTap: () -> Unit)
             if (firstUpAt != NONE && isSecondTap(firstUpAt, event.downTime, timeoutMs)) view.removeCallbacks(singleTap)
         }
         val tap = event.actionMasked == MotionEvent.ACTION_UP &&
-            event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() &&
+            event.eventTime - event.downTime < HoldDelay.menuMs &&
             hypot(event.rawX - downX, event.rawY - downY) <= slop
         if (tap) {
             cancelPress(v, event)

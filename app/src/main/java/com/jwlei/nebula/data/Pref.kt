@@ -11,6 +11,7 @@ import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.DockBgStyle
+import com.jwlei.nebula.ui.DragWaits
 import com.jwlei.nebula.ui.DrawerAppsRoom
 import com.jwlei.nebula.ui.DrawerPageEffect
 import com.jwlei.nebula.ui.DrawerSort
@@ -27,6 +28,7 @@ import com.jwlei.nebula.ui.DrawerTransition
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderPreviewStyle
 import com.jwlei.nebula.ui.FolderScroll
+import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
@@ -328,6 +330,9 @@ object Pref {
     // Nebula: data/ThemedIconLook.
     val themedIconLook = text("themed_icon_look")
     val lockMethod = choice("lock_method", LockMethod.entries)
+    val holdMenuMs = int("hold_menu_ms", 0..HoldDelay.MAX_MS)
+    val holdDragMs = int("hold_drag_ms", 0..HoldDelay.MAX_MS)
+    val dragWaits = choice("drag_waits", DragWaits.entries)
     val badgeColor = text("badge_color")
     val badgePosition = choice("badge_position", BadgePosition.entries)
     val badgeScale = float("badge_scale", BADGE_SCALE_MIN..BADGE_SCALE_MAX)

@@ -11,6 +11,7 @@ import com.jwlei.nebula.modes.ListGrow
 import com.jwlei.nebula.modes.RowSwipe
 import com.jwlei.nebula.search.SearchChip
 import com.jwlei.nebula.ui.BadgeStyle
+import com.jwlei.nebula.ui.DragWaits
 import com.jwlei.nebula.ui.DrawerBarPlacement
 import com.jwlei.nebula.ui.DrawerClosing
 import com.jwlei.nebula.ui.DrawerGrow
@@ -113,7 +114,9 @@ class StoredEnumNamesTest {
             "INDEX_SEARCH RECENTS QUICK_SETTINGS ASSISTANT LAUNCH_APP LAUNCH_SHORTCUT LAUNCH_FOLDER_ITEM " +
             "OPEN_FOLDER TOGGLE_STATUS_BAR TOGGLE_DOCK JUMP_TO_PAGE DESKTOP_PREVIEWS OPEN_FEED VOICE_SEARCH " +
             "PRIVATE_SPACE LAUNCH_INTENT SEARCH_QUERY FLASHLIGHT SCREENSHOT POWER_MENU OPEN_CAMERA " +
-            "MEDIA_PLAY_PAUSE MEDIA_NEXT MEDIA_PREVIOUS VOLUME_PANEL SHOW_ALARMS LOCKED_APPS EXPAND_DOCK",
+            "MEDIA_PLAY_PAUSE MEDIA_NEXT MEDIA_PREVIOUS VOLUME_PANEL SHOW_ALARMS LOCKED_APPS EXPAND_DOCK " +
+            "OPEN_MENU",
+        DragWaits.entries to "QUICK NORMAL SLOW",
         // SearchBarConfig
         SearchBarPlacement.entries to "NONE DOCK_ABOVE DOCK_BELOW PERSISTENT TOP WIDGET",
         SearchBarChip.entries to "VOICE ASSISTANT DATE PLAY_STORE SETTINGS LENS",

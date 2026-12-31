@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.IconDoubleTap
 import kotlin.math.hypot
 
@@ -50,7 +51,7 @@ class WidgetTapHold(
     }
 
     private fun isTap(event: MotionEvent): Boolean =
-        event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() &&
+        event.eventTime - event.downTime < HoldDelay.menuMs &&
             hypot(event.rawX - downX, event.rawY - downY) <= slop
 
     private fun onTap(event: MotionEvent) {

@@ -560,6 +560,7 @@ object SettingsCatalogue {
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
         val subPages = SubPageLinks(context, viewModel, actions)
         val seeAlso = SeeAlso(context, actions)
+        val holds = HoldRows(context, viewModel, actions)
         val animations = AnimationRows(context, viewModel, actions)
         // Nebula: the rows every surface page has, and the colour row its
         // border's colour is picked on.
@@ -2139,7 +2140,8 @@ object SettingsCatalogue {
             ) + template.room(SurfaceId.POPUP, popupRoom) +
                 SettingItem.Header(R.string.group_menu_opening) +
                 MenuHintRows.of(context, viewModel, rows) +
-                MenuAnimationRow.onMenuPage(context, viewModel, rows)
+                MenuAnimationRow.onMenuPage(context, viewModel, rows) +
+                seeAlso.row(holds.menu(), R.string.launcher_settings)
         ),
         SettingsSection(
             R.string.gestures,
@@ -2163,6 +2165,7 @@ object SettingsCatalogue {
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_DOWN),
                 // Nebula: an icon's own, set in its Edit.
                 HowToRow.row(context, HowToRow.HowTo.ICON_GESTURES),
+                seeAlso.row(holds.menu(), R.string.launcher_settings),
                 // The Home button pressed while home shows.
                 SettingItem.Header(R.string.group_home_button),
                 SettingItem.Row(

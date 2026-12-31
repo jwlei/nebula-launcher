@@ -275,7 +275,7 @@ class DrawerReorderDrag(
         if (spot.index == tabs?.shown()?.index) return
         hovering = spot
         spot.view.isPressed = true
-        handler.postDelayed(switchTab, HomeDropMark.HOLD_MS)
+        handler.postDelayed(switchTab, HomeDropMark.holdMs)
     }
 
     private fun leaveTab() {
@@ -304,7 +304,7 @@ class DrawerReorderDrag(
         if (mergeAim == aim) return
         clearMerge()
         mergeAim = aim
-        handler.postDelayed(armMerge, MERGE_HOLD_MS)
+        handler.postDelayed(armMerge, HoldDelay.wait(MERGE_HOLD_MS))
     }
 
     private fun clearMerge() {
@@ -352,7 +352,7 @@ class DrawerReorderDrag(
     }
 
     // Home only after a hold on the plate (HomeDropMark).
-    override val exitDelayMs: Long get() = HomeDropMark.HOLD_MS
+    override val exitDelayMs: Long get() = HomeDropMark.holdMs
     override val leavesOnRelease: Boolean get() = false
 
     override fun pictureRect(): RectF? {

@@ -510,7 +510,7 @@ class WorkspaceDrops(
             onPreview()
         }
         pendingReorder = run
-        reorderHandler.postDelayed(run, REORDER_HOVER_DELAY_MS)
+        reorderHandler.postDelayed(run, HoldDelay.wait(REORDER_HOVER_DELAY_MS))
     }
 
     override fun cancelReorderPreview(animate: Boolean) {

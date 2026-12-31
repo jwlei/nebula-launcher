@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
+import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.dp
 import kotlin.math.hypot
 
@@ -17,7 +18,7 @@ import kotlin.math.hypot
 open class HomePieceFrame(context: Context) : FrameLayout(context) {
 
     var onHold: (View) -> Unit = {}
-    protected open val holdMs: Long = ViewConfiguration.getLongPressTimeout().toLong()
+    protected open val holdMs: Long get() = HoldDelay.menuMs
 
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f

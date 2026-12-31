@@ -61,7 +61,7 @@ class OverhangHold(
         pressed = hit
         downX = ev.x
         downY = ev.y
-        pager.postDelayed(held, ViewConfiguration.getLongPressTimeout().toLong())
+        pager.postDelayed(held, HoldDelay.menuMs)
     }
 
     private fun letGo() {

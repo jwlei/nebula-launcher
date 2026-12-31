@@ -79,6 +79,7 @@ object EnumLabels {
         GestureAction.LAUNCH_SHORTCUT -> R.string.action_launch_shortcut
         GestureAction.LAUNCH_FOLDER_ITEM -> R.string.action_first_item_in_folder
         GestureAction.OPEN_FOLDER -> R.string.open_folder
+        GestureAction.OPEN_MENU -> R.string.action_open_menu
         GestureAction.TOGGLE_STATUS_BAR -> R.string.action_show_hide_status_bar
         GestureAction.TOGGLE_DOCK -> R.string.action_show_hide_dock
         GestureAction.EXPAND_DOCK -> R.string.action_expand_dock
@@ -105,6 +106,13 @@ object EnumLabels {
     fun of(speed: AnimationSpeed): Int = when (speed) {
         AnimationSpeed.RELAXED -> R.string.anim_speed_relaxed
         AnimationSpeed.FAST -> R.string.anim_speed_fast
+    }
+
+    @StringRes
+    fun of(waits: com.jwlei.nebula.ui.DragWaits): Int = when (waits) {
+        com.jwlei.nebula.ui.DragWaits.QUICK -> R.string.drag_waits_quick
+        com.jwlei.nebula.ui.DragWaits.NORMAL -> R.string.drag_waits_normal
+        com.jwlei.nebula.ui.DragWaits.SLOW -> R.string.drag_waits_slow
     }
 
     @StringRes

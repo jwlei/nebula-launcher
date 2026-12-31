@@ -122,10 +122,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
                 )
                 setOnClickListener { entry.onTap(it) }
                 entry.onLongPress?.let { onLongPress ->
-                    setOnLongClickListener {
-                        onLongPress(it)
-                        true
-                    }
+                    setOnHoldListener(onLongPress)
                 }
                 IconActions.attach(this, entry.actions)
             }
@@ -185,7 +182,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
 
     // The icon over its label, the cell taking the entry's tap and hold.
     private fun labeledCell(entry: Entry, textColor: Int, iconSize: Int, look: CellLook?): LinearLayout {
-        val cell = LinearLayout(context).apply {
+        val cell = HoldLinearLayout(context).apply {
             orientation = VERTICAL
             gravity = android.view.Gravity.CENTER_HORIZONTAL
             setPadding(dp(4), dp(LABELED_CELL_VERTICAL_DP), dp(4), dp(LABELED_CELL_VERTICAL_DP))

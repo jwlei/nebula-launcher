@@ -38,7 +38,8 @@ object LauncherSettingsPage {
             // The page's old name finds its rows, as the one it has does: it
             // has no row of its own that OldNames could give it to.
             listOf(SettingItem.Preview(PreviewKind.SETTINGS)) +
-                (app(context, actions) + behavior(context, viewModel) + look(context, viewModel, actions))
+                (app(context, actions) + behavior(context, viewModel) + HoldRows(context, viewModel, actions).all() +
+                    look(context, viewModel, actions))
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 

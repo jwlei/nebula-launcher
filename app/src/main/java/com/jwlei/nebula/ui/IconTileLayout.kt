@@ -23,13 +23,24 @@ import com.jwlei.nebula.data.BlankIcon
 // click builds kept it from being drawn. A touch that does become a scroll
 // lets the press out when the scroll takes it.
 //
-// Only how the tile looks is early: the tap and the long-press keep
-// Android's own timing.
+// Only how the tile looks is early: the tap keeps Android's own timing, and
+// the long-press too unless Settings has a time for it (HoldPress).
 class IconTileLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : LinearLayout(context, attrs, defStyleAttr) {
+) : LinearLayout(context, attrs, defStyleAttr), HoldTimed {
+
+    // Nebula: its long press, at the time set for it. By lazy: a super
+    // constructor may ask before it is there.
+    override val holdPress by lazy { HoldPress(this) }
+
+    override fun performLongClick(): Boolean = !holdPress.waiting && super.performLongClick()
+
+    override fun cancelLongPress() {
+        super.cancelLongPress()
+        holdPress.stop()
+    }
 
     // A folder's: true as a finger lands on it, false as it lifts or a
     // scroll takes the touch. It gets the card's views ready (FolderParts).
@@ -94,6 +105,7 @@ class IconTileLayout @JvmOverloads constructor(
     // The click stays View's own.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (holdPress.onTouch(event)) return true
         val handled = super.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> if (handled && isClickable) {

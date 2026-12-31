@@ -78,6 +78,10 @@ fun LauncherItem.opensFolderOn(gesture: IconGesture): Boolean = itemType == Item
     ((swipeToOpen && gesture == IconGesture.UP) ||
         ActionShortcut.decode(gestureTarget(gesture))?.action == GestureAction.OPEN_FOLDER)
 
+// Whether the gesture opens the icon's own long-press menu.
+fun LauncherItem.opensMenuOn(gesture: IconGesture): Boolean =
+    ActionShortcut.decode(gestureTarget(gesture))?.action == GestureAction.OPEN_MENU
+
 // What the icon's touch handling and its swipe mark hang on, for the views'
 // change checks.
 val LauncherItem.gestureKey: String

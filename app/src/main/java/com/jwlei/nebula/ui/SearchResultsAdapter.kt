@@ -560,10 +560,7 @@ class SearchResultsAdapter(
             binding.root.setOnClickListener { callbacks.onApp(binding.topHitRow, hit.app) }
             // Long-press lifts the icon, not the card: the menu opens under it and
             // the icon alone leaves the row while it is dragged.
-            binding.root.setOnLongClickListener {
-                callbacks.onAppLongPress(binding.topHitIcon, hit.app)
-                true
-            }
+            binding.root.setOnHoldListener { callbacks.onAppLongPress(binding.topHitIcon, hit.app) }
             IconActions.attach(binding.root) { callbacks.appActions(hit.app) }
             val flow = binding.topHitShortcuts
             val key = hit.shortcuts.map { listOf(it.userSerial, it.packageName, it.shortcutId, it.label) } +
@@ -844,10 +841,7 @@ class SearchResultsAdapter(
             binding.resultApp.visibility = if (appName != null) View.VISIBLE else View.GONE
             binding.root.contentDescription = listOfNotNull(shortcut.label, appName).joinToString(", ")
             binding.root.setOnClickListener { callbacks.onShortcut(it, shortcut) }
-            binding.root.setOnLongClickListener {
-                callbacks.onShortcutLongPress(it, shortcut)
-                true
-            }
+            binding.root.setOnHoldListener { callbacks.onShortcutLongPress(it, shortcut) }
         }
 
         fun bindAction(action: SearchResult.Action) {
@@ -870,10 +864,7 @@ class SearchResultsAdapter(
             binding.resultLabel.text = contact.name
             binding.root.contentDescription = contact.name
             binding.root.setOnClickListener { callbacks.onContact(contact) }
-            binding.root.setOnLongClickListener {
-                callbacks.onContactLongPress(it, contact)
-                true
-            }
+            binding.root.setOnHoldListener { callbacks.onContactLongPress(it, contact) }
             // Card view (D4): call/message actions when a number is known.
             contact.phoneNumber?.let { number ->
                 addActionButton(R.drawable.ic_action_phone, R.string.contact_call) {
@@ -969,10 +960,7 @@ class SearchResultsAdapter(
             // A drawer folder is a drawer icon: its menu, and a drag home.
             // A home-screen folder is already on the home screen.
             if (folder.groupId != null) {
-                binding.root.setOnLongClickListener {
-                    callbacks.onFolderLongPress(it, folder)
-                    true
-                }
+                binding.root.setOnHoldListener { callbacks.onFolderLongPress(it, folder) }
             }
         }
 

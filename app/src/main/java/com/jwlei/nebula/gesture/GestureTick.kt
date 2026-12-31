@@ -27,10 +27,11 @@ object GestureTick {
     // on an app in the List style (modes/RowSwiper).
     fun onGestures(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).gestureHaptic
 
-    // Nothing, a target that is missing, and a folder's own item or the folder
-    // itself, which only its icon can open, do nothing on the home screen.
+    // Nothing, a target that is missing, and what only an icon can open (a
+    // folder's own item, the folder, its menu) do nothing on the home screen.
     private fun runs(bound: GestureBinding): Boolean = when (bound.action) {
-        GestureAction.NONE, GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER -> false
+        GestureAction.NONE, GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER,
+        GestureAction.OPEN_MENU -> false
         else -> !bound.action.needsPayload || !bound.payload.isNullOrBlank()
     }
 }

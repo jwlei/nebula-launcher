@@ -23,10 +23,7 @@ class DockMenu(
         attach(bar)
     }
 
-    fun attach(view: View) = view.setOnLongClickListener { held ->
-        open(held, ::addRows)
-        true
-    }
+    fun attach(view: View) = view.setOnHoldListener { held -> open(held, ::addRows) }
 
     private fun addRows(menu: NebulaPopupMenu) {
         // Only on a dock that expands.
