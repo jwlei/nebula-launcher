@@ -943,7 +943,7 @@ What's new (`<versionCode>.txt`), in this order:
 |---|---|
 | `To do after updating:` | Only when the reader has to do something. Said first, with what stays as it was |
 | `New and improved:` | Up to fifteen features that pass "What is featured", below, the biggest first. `- <title>`, at most 60 characters, over one indented line of at most 260 |
-| `Fixed:` | One paragraph with the few faults most people met. Left out when there are none |
+| `Fixed:` | One paragraph with the few faults most people met. Left out when there are none. A fix release with nothing new has this part alone |
 
 **What is featured** is decided before anything is written, change by change.
 Fifteen is the most there is room for, not a number to reach: a release with

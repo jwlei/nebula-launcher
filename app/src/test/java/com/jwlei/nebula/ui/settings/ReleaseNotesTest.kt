@@ -130,8 +130,8 @@ class ReleaseNotesTest {
     }
 
     // A few features, each with a sentence on what it is for, then the fixes
-    // as one paragraph; the rest is in CHANGELOG.md. release.py has the finer
-    // rules (poor_news).
+    // as one paragraph; the rest is in CHANGELOG.md. A fix release may have the
+    // fixes alone. release.py has the finer rules (poor_news).
     @Test
     fun everyNoteIsAFewFeaturesWithASentenceEach() {
         val files = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
@@ -141,8 +141,9 @@ class ReleaseNotesTest {
             val parts = ReleaseNotes.page(file.readText()).parts
             val names = parts.map { "${it.name}:" }
             assertEquals("${file.name} has its parts in order", ReleaseNotes.SECTIONS.filter { it in names }, names)
-            val features = parts.single { it.name == "New and improved" }.lines
-            assertTrue("${file.name} has ${features.size} features", features.size in FEATURES)
+            val features = parts.find { it.name == "New and improved" }?.lines.orEmpty()
+            val fixesAlone = names == listOf("Fixed:")
+            assertTrue("${file.name} has ${features.size} features", fixesAlone || features.size in FEATURES)
             parts.filter { it.name != "Fixed" }.flatMap { it.lines }.forEach {
                 assertTrue("${file.name}: ${it.text}", it.title.isNotEmpty() && it.text.endsWith("."))
             }

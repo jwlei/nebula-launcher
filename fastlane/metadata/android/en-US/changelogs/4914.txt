@@ -1,0 +1,2 @@
+Fixed:
+When you held an app, the menu that opened could stretch across almost the whole screen. Now the menu is only as wide as its longest row.

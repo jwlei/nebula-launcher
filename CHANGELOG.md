@@ -4,7 +4,16 @@ What is new in each release of Nebula Launcher, newest first. Changes are
 sorted by where in the app you will notice them. Tap an older release to open
 its list. A number such as #13 links to the request or bug report behind a change.
 
+### 0.5.0.1 (2026-12-31)
+
+#### Gestures and menus
+
+- **Fixed:** When you held an app, the menu that opened could stretch across almost the whole screen. Now the menu is only as wide as its longest row ([#53](https://github.com/jwlei/nebula-launcher/issues/53), [#59](https://github.com/jwlei/nebula-launcher/issues/59)).
+
 ### 0.5.0 (2026-12-31)
+
+<details>
+<summary>Show what was new</summary>
 
 #### To do after updating
 
@@ -96,6 +105,8 @@ its list. A number such as #13 links to the request or bug report behind a chang
 #### Other
 
 - **Improved: Less battery.** Nebula does less while you are in other apps, and its widgets no longer wake the phone every half hour.
+
+</details>
 
 ### 0.3.6.2 (2026-12-28)
 
