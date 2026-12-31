@@ -35,7 +35,7 @@ object ActionIcons {
         GestureAction.LAUNCH_SHORTCUT,
         GestureAction.LAUNCH_INTENT -> R.drawable.ic_action_drawer
         GestureAction.LAUNCH_FOLDER_ITEM -> R.drawable.ic_action_folder_item
-        GestureAction.OPEN_FOLDER -> R.drawable.ic_action_open_folder
+        GestureAction.OPEN_FOLDER, GestureAction.OPEN_CHOSEN_FOLDER -> R.drawable.ic_action_open_folder
         GestureAction.LONG_PRESS -> R.drawable.ic_action_long_press
         GestureAction.JUMP_TO_PAGE -> R.drawable.ic_action_jump_page
         GestureAction.NONE -> R.drawable.ic_action_drawer

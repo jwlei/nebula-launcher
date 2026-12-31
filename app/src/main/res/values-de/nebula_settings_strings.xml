@@ -834,6 +834,11 @@
     <string name="action_show_hide_dock">Dock ein- oder ausblenden</string>
     <string name="action_expand_dock">Dock aus- oder einklappen</string>
     <string name="action_long_press">Langes Drücken ausführen</string>
+    <string name="action_open_this_folder">Diesen Ordner öffnen</string>
+    <string name="action_choose_folder">Ordner zum Öffnen auswählen</string>
+    <string name="action_no_folders">Noch keine Ordner</string>
+    <string name="action_folder_gone">Ordner nicht gefunden</string>
+    <string name="action_open_named_folder">%1$s öffnen</string>
     <string name="action_dock_no_expand">Ausklappbares Dock ist aus</string>
     <string name="dock_expand_action">Dock ausklappen</string>
     <string name="dock_fold_action">Dock einklappen</string>

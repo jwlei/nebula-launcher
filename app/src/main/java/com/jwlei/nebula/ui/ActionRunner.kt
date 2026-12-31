@@ -10,6 +10,7 @@ import com.jwlei.nebula.RootLock
 import com.jwlei.nebula.SettingsActivity
 import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.NebulaDeviceAdmin
+import com.jwlei.nebula.data.FolderTarget
 import com.jwlei.nebula.data.LaunchTarget
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LockMethod
@@ -53,6 +54,8 @@ class ActionRunner(
         // The private space card, grown out of anchor (the action's home
         // icon) or, with none, from the middle of the home screen.
         fun openPrivateSpace(anchor: View?)
+        // Nebula: out of anchor as above. False when the folder is gone.
+        fun openFolder(target: FolderTarget, anchor: View?): Boolean
     }
 
     fun runGesture(gesture: Gesture): Boolean {
@@ -174,6 +177,10 @@ class ActionRunner(
                 host.openPrivateSpace(anchor)
                 true
             }
+            GestureAction.OPEN_CHOSEN_FOLDER -> {
+                openFolder(bound.payload, anchor)
+                true
+            }
             // Nebula: the phone's own controls.
             GestureAction.FLASHLIGHT,
             GestureAction.SCREENSHOT,
@@ -186,6 +193,13 @@ class ActionRunner(
             GestureAction.SHOW_ALARMS,
             GestureAction.LOCKED_APPS -> DeviceActionRunner.run(activity, bound.action)
         }
+    }
+
+    // A folder that is gone is said to be; the gesture keeps it, for an Undo
+    // or a restored backup to bring it back.
+    private fun openFolder(payload: String?, anchor: View?) {
+        val opened = FolderTarget.decode(payload)?.let { host.openFolder(it, anchor) } ?: false
+        if (!opened) PillToast.makeText(activity, R.string.action_folder_gone, Toast.LENGTH_SHORT).show()
     }
 
     // Payload is "pkg/cls@userSerial".

@@ -823,6 +823,11 @@
     <string name="action_show_hide_dock">Vis/skjul dokken</string>
     <string name="action_expand_dock">Utvid eller fold sammen dokken</string>
     <string name="action_long_press">Utfør langt trykk</string>
+    <string name="action_open_this_folder">Åpne denne mappen</string>
+    <string name="action_choose_folder">Velg en mappe som skal åpnes</string>
+    <string name="action_no_folders">Ingen mapper ennå</string>
+    <string name="action_folder_gone">Fant ikke mappen</string>
+    <string name="action_open_named_folder">Åpne %1$s</string>
     <string name="action_dock_no_expand">Utvidbar dokk er av</string>
     <string name="dock_expand_action">Utvid dokken</string>
     <string name="dock_fold_action">Fold sammen dokken</string>

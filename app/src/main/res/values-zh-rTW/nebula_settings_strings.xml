@@ -827,6 +827,11 @@
     <string name="action_show_hide_dock">顯示或隱藏 Dock</string>
     <string name="action_expand_dock">展開或收合 Dock</string>
     <string name="action_long_press">執行長按</string>
+    <string name="action_open_this_folder">開啟此資料夾</string>
+    <string name="action_choose_folder">選擇要開啟的資料夾</string>
+    <string name="action_no_folders">還沒有資料夾</string>
+    <string name="action_folder_gone">找不到資料夾</string>
+    <string name="action_open_named_folder">開啟 %1$s</string>
     <string name="action_dock_no_expand">可展開的 Dock 已關閉</string>
     <string name="dock_expand_action">展開 Dock</string>
     <string name="dock_fold_action">收合 Dock</string>

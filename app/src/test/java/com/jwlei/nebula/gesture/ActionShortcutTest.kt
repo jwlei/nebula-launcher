@@ -107,14 +107,19 @@ class ActionShortcutTest {
     }
 
     @Test
-    fun homeListAddsJumpToPage() {
+    fun homeListAddsJumpToPageAndAFolderToOpen() {
         // #454: the home shortcut list offers Jump to page; its page rides
         // in the uri, so the placed icon keeps it through a backup.
         val list = ActionShortcut.homeChoices
-        assertEquals(ActionShortcut.choices, list - GestureAction.JUMP_TO_PAGE)
+        assertEquals(ActionShortcut.choices, list - GestureAction.JUMP_TO_PAGE - GestureAction.OPEN_CHOSEN_FOLDER)
         assertEquals(GestureAction.DEFAULT_PAGE, list[list.indexOf(GestureAction.JUMP_TO_PAGE) - 1])
         val placed = ActionShortcut.decode(ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, "3"))
         assertEquals("3", placed?.payload)
+        val folder = ActionShortcut.encode(GestureAction.OPEN_CHOSEN_FOLDER, "drawer:Games?p=1")
+        assertEquals("drawer:Games?p=1", ActionShortcut.decode(folder)?.payload)
+        assertNull(ActionShortcut.decode(ActionShortcut.encode(GestureAction.OPEN_CHOSEN_FOLDER)))
+        assertNull(ActionShortcut.decodeExternal(folder))
+        assert(GestureAction.OPEN_CHOSEN_FOLDER in HomeButtonAction.choices)
     }
 
     @Test

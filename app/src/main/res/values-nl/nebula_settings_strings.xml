@@ -833,6 +833,11 @@
     <string name="action_show_hide_dock">Dock tonen of verbergen</string>
     <string name="action_expand_dock">Dock uitklappen of inklappen</string>
     <string name="action_long_press">Lang indrukken uitvoeren</string>
+    <string name="action_open_this_folder">Deze map openen</string>
+    <string name="action_choose_folder">Map kiezen om te openen</string>
+    <string name="action_no_folders">Nog geen mappen</string>
+    <string name="action_folder_gone">Map niet gevonden</string>
+    <string name="action_open_named_folder">%1$s openen</string>
     <string name="action_dock_no_expand">Uitklapbaar dock staat uit</string>
     <string name="dock_expand_action">Dock uitklappen</string>
     <string name="dock_fold_action">Dock inklappen</string>

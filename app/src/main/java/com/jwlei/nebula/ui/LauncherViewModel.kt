@@ -2170,6 +2170,7 @@ class LauncherViewModel(
                 // One edit, so the group is never briefly missing (the
                 // drawer's tabs would rebuild without it).
                 preferences.updateDrawerGroups { groups -> DrawerGroupEdit.apply(groups, group.id, name, keep) }
+                if (name != group.name) repository.drawerFolderRenamed(group.id, group.name, name)
             }
         }
         return name

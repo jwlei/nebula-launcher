@@ -84,12 +84,16 @@ enum class GestureAction {
 
     // Nebula: what a long press there does, without the hold: the menu of the
     // icon or folder the gesture is on, and edit mode for a home gesture.
-    LONG_PRESS;
+    LONG_PRESS,
+
+    // Nebula: a folder picked for it, on the home screen or in the drawer.
+    // Payload = data/FolderTarget. OPEN_FOLDER is the icon's own folder.
+    OPEN_CHOSEN_FOLDER;
 
     // Actions that mean nothing without a target.
     val needsPayload: Boolean
         get() = this == LAUNCH_APP || this == LAUNCH_SHORTCUT || this == JUMP_TO_PAGE ||
-            this == SEARCH_QUERY || this == LAUNCH_INTENT
+            this == SEARCH_QUERY || this == LAUNCH_INTENT || this == OPEN_CHOSEN_FOLDER
 
     companion object {
         // Nebula: Open drawer by letter, which 0.3.6-dev.1 had.
@@ -193,7 +197,7 @@ object GestureDefaults {
 
     // The launcher actions a gesture's picker offers. Launching an app, a
     // shortcut or an intent come from the picker's other tabs, a folder item
-    // and Open folder only from the folder's own swipe rows, and a saved search only ever
+    // and Open this folder only from the folder's own swipe rows, and a saved search only ever
     // from a pinned search - listed here, it showed up as a second
     // "Open search" that saved as Nothing.
     val pickerActions: List<GestureAction> = GestureAction.entries.filterNot {

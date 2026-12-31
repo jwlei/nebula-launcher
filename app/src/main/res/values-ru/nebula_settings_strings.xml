@@ -846,6 +846,11 @@
     <string name="action_show_hide_dock">Показать или скрыть док-панель</string>
     <string name="action_expand_dock">Развернуть или свернуть док-панель</string>
     <string name="action_long_press">Выполнить удержание</string>
+    <string name="action_open_this_folder">Открыть эту папку</string>
+    <string name="action_choose_folder">Выбрать папку для открытия</string>
+    <string name="action_no_folders">Папок пока нет</string>
+    <string name="action_folder_gone">Папка не найдена</string>
+    <string name="action_open_named_folder">Открыть %1$s</string>
     <string name="action_dock_no_expand">Раздвижная док-панель отключена</string>
     <string name="dock_expand_action">Развернуть док-панель</string>
     <string name="dock_fold_action">Свернуть док-панель</string>

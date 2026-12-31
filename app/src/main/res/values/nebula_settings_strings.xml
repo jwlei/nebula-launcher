@@ -1081,6 +1081,16 @@
     <string name="action_expand_dock">Expand or fold the dock</string>
     <!-- What a gesture can do, without the hold: what a long press there does. On an icon or folder it opens its menu, on the home screen edit mode. -->
     <string name="action_long_press">Perform long press</string>
+    <!-- What a folder's own gesture can do: open that folder. -->
+    <string name="action_open_this_folder">Open this folder</string>
+    <!-- What a gesture, the Home button or a home screen icon can do: open one folder, which is picked next. Also the title over the folders to pick from. -->
+    <string name="action_choose_folder">Choose a folder to open</string>
+    <!-- Said when there is no folder to pick. -->
+    <string name="action_no_folders">No folders yet</string>
+    <!-- Said when the folder that was picked has been deleted. -->
+    <string name="action_folder_gone">Folder not found</string>
+    <!-- The same action once a folder is picked: Open Games. %1$s: the folder's name, never declined. -->
+    <string name="action_open_named_folder">Open %1$s</string>
     <string name="action_dock_no_expand">Expandable dock is off</string>
     <string name="dock_expand_action">Expand dock</string>
     <string name="dock_fold_action">Fold dock</string>

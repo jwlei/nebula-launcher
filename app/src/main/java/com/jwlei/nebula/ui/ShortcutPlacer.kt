@@ -103,12 +103,16 @@ class ShortcutPlacer(
     }
 
     // A launcher action as an icon. Jump to page asks for its page first and
-    // is named after it.
+    // is named after it; Choose a folder to open, for its folder.
     private fun pickAction(action: GestureAction, cell: DropCell?) {
+        val look = PickerLook.of(activity, viewModel().state.value.prefs)
         if (action == GestureAction.JUMP_TO_PAGE) {
-            val look = PickerLook.of(activity, viewModel().state.value.prefs)
             PagePicker.show(look, viewModel().state.value.model.pageCount) { index, label ->
                 addIntentItem(ActionShortcut.encode(action, index.toString()), label, iconBase64 = null, cell)
+            }
+        } else if (action == GestureAction.OPEN_CHOSEN_FOLDER) {
+            FolderPicker.show(look, viewModel()) { target, label ->
+                addIntentItem(ActionShortcut.encode(action, target), label, iconBase64 = null, cell)
             }
         } else {
             addIntentItem(ActionShortcut.encode(action), activity.getString(EnumLabels.of(action)), null, cell)

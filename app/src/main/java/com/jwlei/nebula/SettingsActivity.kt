@@ -2376,6 +2376,8 @@ class SettingsActivity : AppCompatActivity() {
                 is com.jwlei.nebula.ui.ActionPick.Action -> GestureBinding(pick.action)
                 is com.jwlei.nebula.ui.ActionPick.Page ->
                     GestureBinding(GestureAction.JUMP_TO_PAGE, payload = pick.index.toString(), label = pick.label)
+                is com.jwlei.nebula.ui.ActionPick.Folder ->
+                    GestureBinding(GestureAction.OPEN_CHOSEN_FOLDER, payload = pick.target, label = pick.label)
                 is com.jwlei.nebula.ui.ActionPick.App -> GestureBinding(
                     GestureAction.LAUNCH_APP,
                     payload = "${pick.app.packageName}/${pick.app.className}@${pick.app.userSerial}",

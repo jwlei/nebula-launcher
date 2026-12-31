@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
-import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.LabelConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -84,11 +83,11 @@ class LauncherPreferences(private val context: Context) {
             if (next != stored) prefs[Pref.labelConfig.key] = next.encode()
         }
 
-        // Nebula: what Jump to page opens from the settings, as the pages of
-        // the home screen in mode get other numbers (PageTargets).
-        internal fun editPageTargets(prefs: MutablePreferences, mode: LauncherMode, targets: PageTargets) {
+        // Nebula: what Jump to page and Choose a folder to open open from the
+        // settings, as their pages or folder change (BoundTargets).
+        internal fun editTargets(prefs: MutablePreferences, follow: (LauncherPrefs) -> LauncherPrefs) {
             val before = decode(prefs)
-            val after = targets.settings(before, mode)
+            val after = follow(before)
             fun <T : Any> write(pref: PrefSpec<T>, value: (LauncherPrefs) -> T) {
                 if (value(after) != value(before)) PrefWrite(pref, value(after)).into(prefs)
             }

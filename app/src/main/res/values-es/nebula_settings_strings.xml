@@ -840,6 +840,11 @@
     <string name="action_show_hide_dock">Mostrar u ocultar el dock</string>
     <string name="action_expand_dock">Desplegar o plegar el dock</string>
     <string name="action_long_press">Hacer una pulsación larga</string>
+    <string name="action_open_this_folder">Abrir esta carpeta</string>
+    <string name="action_choose_folder">Elegir una carpeta para abrir</string>
+    <string name="action_no_folders">Aún no hay carpetas</string>
+    <string name="action_folder_gone">Carpeta no encontrada</string>
+    <string name="action_open_named_folder">Abrir %1$s</string>
     <string name="action_dock_no_expand">El dock desplegable está desactivado</string>
     <string name="dock_expand_action">Desplegar el dock</string>
     <string name="dock_fold_action">Plegar el dock</string>

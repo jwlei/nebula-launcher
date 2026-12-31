@@ -57,11 +57,14 @@ object ActionShortcut {
         GestureAction.PRIVATE_SPACE
     ) + DeviceActions.actions
 
+    private val withTarget = listOf(GestureAction.JUMP_TO_PAGE, GestureAction.OPEN_CHOSEN_FOLDER)
+
     // The home-screen shortcut list and the icon-swipe picker: the same,
     // with Jump to page after Go to home page, where the reference lists it.
     // Its page is picked when it is added.
+    // Nebula: and a folder to open, picked the same way.
     val homeChoices: List<GestureAction> = choices.flatMap {
-        if (it == GestureAction.DEFAULT_PAGE) listOf(it, GestureAction.JUMP_TO_PAGE) else listOf(it)
+        if (it == GestureAction.DEFAULT_PAGE) listOf(it) + withTarget else listOf(it)
     }
 
     // Nebula: what a folder's own gestures offer besides, first in the list:

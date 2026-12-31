@@ -828,6 +828,11 @@
     <string name="action_show_hide_dock">ドックを表示/非表示</string>
     <string name="action_expand_dock">ドックを展開/折りたたみ</string>
     <string name="action_long_press">長押しする</string>
+    <string name="action_open_this_folder">このフォルダを開く</string>
+    <string name="action_choose_folder">開くフォルダを選択</string>
+    <string name="action_no_folders">フォルダはまだありません</string>
+    <string name="action_folder_gone">フォルダが見つかりません</string>
+    <string name="action_open_named_folder">%1$sを開く</string>
     <string name="action_dock_no_expand">展開できるドックはオフです</string>
     <string name="dock_expand_action">ドックを展開</string>
     <string name="dock_fold_action">ドックを折りたたむ</string>

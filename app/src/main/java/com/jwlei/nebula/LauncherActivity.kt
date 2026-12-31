@@ -106,6 +106,7 @@ import com.jwlei.nebula.data.opensFolderOn
 import com.jwlei.nebula.data.longPressesOn
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerTarget
+import com.jwlei.nebula.data.FolderTarget
 import com.jwlei.nebula.data.FolderToDrawer
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherPrefs
@@ -385,6 +386,8 @@ class LauncherActivity :
                 override fun longPressHome() = this@LauncherActivity.longPressHome()
                 override fun openFeed() = feed.open()
                 override fun openPrivateSpace(anchor: View?) = privateSpaceCard.open(anchor)
+                override fun openFolder(target: FolderTarget, anchor: View?) =
+                    this@LauncherActivity.openFolder(target, anchor)
             }
         )
     }
@@ -2267,7 +2270,7 @@ class LauncherActivity :
                 GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
                 GestureAction.EXPAND_DOCK,
                 GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE, GestureAction.OPEN_DRAWER,
-                GestureAction.INDEX_SEARCH, GestureAction.LOCKED_APPS ->
+                GestureAction.INDEX_SEARCH, GestureAction.LOCKED_APPS, GestureAction.OPEN_CHOSEN_FOLDER ->
                     feed.close()
                 GestureAction.OPEN_SEARCH, GestureAction.SEARCH_QUERY -> feed.setBehindSearch(true)
                 else -> Unit
@@ -2979,12 +2982,8 @@ class LauncherActivity :
             onOpenFolder = { folder ->
                 if (folder.opensCard) {
                     openSearchCard(folder)
-                } else if (folder.itemId != null) {
-                    viewModel.state.value.model.items.firstOrNull { it.id == folder.itemId }
-                        ?.let { showFolderPopup(binding.workspacePager, it) }
                 } else {
-                    viewModel.drawerFolderGroups().firstOrNull { it.id == folder.groupId }
-                        ?.let { showDrawerFolderPopup(binding.workspacePager, it, viewModel.drawerFolderApps(it)) }
+                    (folder.itemId ?: folder.groupId)?.let { openFolder(FolderTarget(folder.itemId == null, it)) }
                 }
             },
             // A card launch from search hides the overlay, as every result does.
@@ -7078,6 +7077,11 @@ class LauncherActivity :
                     val target = com.jwlei.nebula.gesture.ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, page)
                     save(target, pick.label)
                 }
+                is com.jwlei.nebula.ui.ActionPick.Folder ->
+                    save(
+                        com.jwlei.nebula.gesture.ActionShortcut.encode(GestureAction.OPEN_CHOSEN_FOLDER, pick.target),
+                        pick.label
+                    )
                 // With the app's profile: a swipe can open a work app from a
                 // personal icon, and used to open its personal copy.
                 is com.jwlei.nebula.ui.ActionPick.App -> {
@@ -7395,6 +7399,30 @@ class LauncherActivity :
         drawerShown = ::drawer.isInitialized && drawer.isVisible && !drawer.isClosing
     )
 
+    // Nebula: how it opens for this show only: the folder keeps its own.
+    // Search and an action give the home screen itself for the icon they have
+    // none of (openFolder).
+    private fun placedLook(look: com.jwlei.nebula.data.FolderLook, prefs: LauncherPrefs, anchor: View) =
+        if (anchor === binding.workspacePager) {
+            look.withoutIcon(prefs.folders.folderMode)
+        } else {
+            look.centred(prefs.folders.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred)
+        }
+
+    // Nebula: the folder a search result or an action names, out of anchor or,
+    // with none, in the middle of the screen. False when it is not there.
+    private fun openFolder(target: FolderTarget, anchor: View? = null): Boolean {
+        val from = anchor ?: binding.workspacePager
+        val home = target.homeFolder(viewModel.state.value.model)
+        val group = target.drawerFolder(viewModel.drawerFolderGroups())
+        if (home == null && group == null) return false
+        // In place of a folder that is open, as one inside it opens.
+        activeFolderPopup?.dismissForAction()
+        home?.let { showFolderPopup(from, it) }
+        group?.let { showDrawerFolderPopup(from, it, viewModel.drawerFolderApps(it)) }
+        return true
+    }
+
     // outer: the folders it was opened through, for Back (FolderBack).
     private fun showFolderPopup(anchor: View, folder: LauncherItem, outer: List<OuterFolder> = emptyList()) {
         var folderAdapter: FolderMemberAdapter? = null
@@ -7481,9 +7509,7 @@ class LauncherActivity :
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = com.jwlei.nebula.ui.FolderLooks.opening(prefs, folder.folderLook)
         // Folder settings' Centered, for this show only: the folder keeps its own.
-        folderPopup.look = look.centred(
-            prefs.folders.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred
-        )
+        folderPopup.look = placedLook(look, prefs, anchor)
         folderPopup.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.jwlei.nebula.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.scrollHint = com.jwlei.nebula.ui.FolderScrollHint.of(prefs)
@@ -7801,9 +7827,7 @@ class LauncherActivity :
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = com.jwlei.nebula.ui.FolderLooks.opening(prefs, viewModel.groupFolderLook(group.id))
         // Folder settings' Centered, for this show only: the folder keeps its own.
-        folderPopup.look = look.centred(
-            prefs.folders.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred
-        )
+        folderPopup.look = placedLook(look, prefs, anchor)
         folderPopup.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.jwlei.nebula.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.scrollHint = com.jwlei.nebula.ui.FolderScrollHint.of(prefs)

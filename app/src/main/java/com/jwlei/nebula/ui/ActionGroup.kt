@@ -23,6 +23,7 @@ internal enum class ActionGroup(@StringRes val title: Int, val actions: List<Ges
             GestureAction.OPEN_FEED,
             GestureAction.DEFAULT_PAGE,
             GestureAction.JUMP_TO_PAGE,
+            GestureAction.OPEN_CHOSEN_FOLDER,
             GestureAction.DESKTOP_PREVIEWS,
             GestureAction.TOGGLE_DOCK,
             GestureAction.EXPAND_DOCK,

@@ -189,7 +189,7 @@ object FolderEditSheet {
         val toOpen = swipes?.toOpen
         var on = swipeToOpen
         gestures.override = { gesture ->
-            context.getString(R.string.open_folder)
+            context.getString(R.string.action_open_this_folder)
                 .takeIf { gesture == IconGesture.UP && toOpen?.opens?.invoke(on) == true }
         }
         gestures.show(swipes != null)

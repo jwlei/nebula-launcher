@@ -845,6 +845,11 @@
     <string name="action_show_hide_dock">Zobrazit nebo skrýt dok</string>
     <string name="action_expand_dock">Rozbalit nebo sbalit dok</string>
     <string name="action_long_press">Provést dlouhý stisk</string>
+    <string name="action_open_this_folder">Otevřít tuto složku</string>
+    <string name="action_choose_folder">Vybrat složku k otevření</string>
+    <string name="action_no_folders">Zatím žádné složky</string>
+    <string name="action_folder_gone">Složka nenalezena</string>
+    <string name="action_open_named_folder">Otevřít %1$s</string>
     <string name="action_dock_no_expand">Rozbalovací dok je vypnutý</string>
     <string name="dock_expand_action">Rozbalit dok</string>
     <string name="dock_fold_action">Sbalit dok</string>

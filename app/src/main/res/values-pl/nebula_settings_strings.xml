@@ -846,6 +846,11 @@
     <string name="action_show_hide_dock">Pokaż lub ukryj dock</string>
     <string name="action_expand_dock">Rozwiń lub zwiń dock</string>
     <string name="action_long_press">Wykonaj przytrzymanie</string>
+    <string name="action_open_this_folder">Otwórz ten folder</string>
+    <string name="action_choose_folder">Wybierz folder do otwarcia</string>
+    <string name="action_no_folders">Nie ma jeszcze folderów</string>
+    <string name="action_folder_gone">Nie znaleziono folderu</string>
+    <string name="action_open_named_folder">Otwórz %1$s</string>
     <string name="action_dock_no_expand">Rozwijany dock jest wyłączony</string>
     <string name="dock_expand_action">Rozwiń dock</string>
     <string name="dock_fold_action">Zwiń dock</string>

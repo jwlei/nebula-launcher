@@ -834,6 +834,11 @@
     <string name="action_show_hide_dock">Εμφάνιση ή απόκρυψη του Dock</string>
     <string name="action_expand_dock">Ανάπτυξη ή σύμπτυξη του Dock</string>
     <string name="action_long_press">Παρατεταμένο άγγιγμα</string>
+    <string name="action_open_this_folder">Άνοιγμα αυτού του φακέλου</string>
+    <string name="action_choose_folder">Επιλογή φακέλου για άνοιγμα</string>
+    <string name="action_no_folders">Δεν υπάρχουν ακόμη φάκελοι</string>
+    <string name="action_folder_gone">Ο φάκελος δεν βρέθηκε</string>
+    <string name="action_open_named_folder">Άνοιγμα: %1$s</string>
     <string name="action_dock_no_expand">Το επεκτάσιμο Dock είναι ανενεργό</string>
     <string name="dock_expand_action">Ανάπτυξη του Dock</string>
     <string name="dock_fold_action">Σύμπτυξη του Dock</string>

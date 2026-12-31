@@ -102,6 +102,14 @@ data class FolderLook(
         return if (on && asCard) copy(open = FolderOpen.SAME_ROW) else this
     }
 
+    // Opened with no icon to be beside (a gesture, the Home button, a search
+    // result): a card is in the middle of the screen. One with a place of its
+    // own (STATIC), or the whole screen, stays there.
+    fun withoutIcon(setting: com.jwlei.nebula.ui.FolderMode): FolderLook {
+        val asCard = mode(setting) == com.jwlei.nebula.ui.FolderMode.WINDOW && open != FolderOpen.STATIC
+        return if (asCard) copy(open = FolderOpen.STATIC, grow = FolderGrow.CENTER) else this
+    }
+
     companion object {
         // Of columns, as many as suit its apps; of rows, as many as fit.
         const val AUTO = 0

@@ -39,6 +39,8 @@ sealed class ActionPick {
     data object None : ActionPick()
     data class Action(val action: GestureAction, val label: String) : ActionPick()
     data class Page(val index: Int, val label: String) : ActionPick()
+    // Nebula: target is a FolderTarget, encoded.
+    data class Folder(val target: String, val label: String) : ActionPick()
     // A position in the folder the swiped icon stands for; index is 0-based.
     data class FolderItem(val index: Int, val label: String) : ActionPick()
     data class App(val app: LaunchableApp) : ActionPick()
@@ -256,6 +258,10 @@ class ActionPickerSheet private constructor(
                     PagePicker.show(PickerLook.of(context, state.prefs), state.model.pageCount) { index, pageLabel ->
                         picked(ActionPick.Page(index, pageLabel))
                     }
+                }
+                GestureAction.OPEN_CHOSEN_FOLDER -> {
+                    val look = PickerLook.of(context, viewModel.state.value.prefs)
+                    FolderPicker.show(look, viewModel) { target, name -> picked(ActionPick.Folder(target, name)) }
                 }
                 else -> picked(ActionPick.Action(action, label))
             }

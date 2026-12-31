@@ -8,6 +8,10 @@ import com.jwlei.nebula.R
 // this is only ever shown, never saved.
 internal fun Context.shownFolderName(label: String): String = label.ifBlank { getString(R.string.folder) }
 
+// Nebula: what Choose a folder to open is called once it has one: "Open Games".
+internal fun Context.openFolderName(label: String): String =
+    getString(R.string.action_open_named_folder, shownFolderName(label))
+
 // What a screen reader says as a folder opens: "Games folder opened", and
 // "Games folder opened, page 1 of 2" when it pages; "Folder opened" unnamed.
 // The word opened is the reference launcher's "Folder opened" (#613). A

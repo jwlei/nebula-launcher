@@ -840,6 +840,11 @@
     <string name="action_show_hide_dock">Mostra o nascondi il dock</string>
     <string name="action_expand_dock">Espandi o comprimi il dock</string>
     <string name="action_long_press">Esegui pressione prolungata</string>
+    <string name="action_open_this_folder">Apri questa cartella</string>
+    <string name="action_choose_folder">Scegli una cartella da aprire</string>
+    <string name="action_no_folders">Ancora nessuna cartella</string>
+    <string name="action_folder_gone">Cartella non trovata</string>
+    <string name="action_open_named_folder">Apri %1$s</string>
     <string name="action_dock_no_expand">Il dock espandibile è disattivato</string>
     <string name="dock_expand_action">Espandi il dock</string>
     <string name="dock_fold_action">Comprimi il dock</string>

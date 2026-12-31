@@ -12,6 +12,7 @@ import com.jwlei.nebula.modes.HomePlace
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.modes.LauncherModes
+import com.jwlei.nebula.ui.openFolderName
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import com.jwlei.nebula.modes.PieceRoom
 import com.jwlei.nebula.modes.ScreenKind
@@ -542,15 +543,32 @@ class LauncherRepository(private val context: Context) {
     suspend fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
         mutate { NewFolders.around(it, itemId, id() to name, others.map { app -> app to id() }) }
 
+    // Nebula: what opens it by its name goes by the new one (FolderRename).
     suspend fun renameFolder(folderId: String, name: String) {
-        mutate { current ->
-            current.copy(
-                items = current.items.map {
-                    if (it.id == folderId && it.itemType == ItemType.FOLDER) it.copy(label = name.trim()) else it
-                }
+        var renamed: FolderRename? = null
+        mutate(settings = { prefs, _ -> renamed?.let { LauncherPreferences.editTargets(prefs, it::everywhere) } }) {
+            current ->
+            val folder = current.items.firstOrNull { it.id == folderId && it.itemType == ItemType.FOLDER }
+                ?: return@mutate current
+            val rename = folderRename(FolderTarget(inDrawer = false, folderId), folder.label, name.trim())
+            renamed = rename
+            val next = current.copy(
+                items = current.items.map { if (it.id == folderId) it.copy(label = name.trim()) else it }
             )
+            LauncherModes.onEvery(next, rename::on)
         }
     }
+
+    // Nebula: the same for a drawer folder, whose own name is with the
+    // drawer's groups.
+    suspend fun drawerFolderRenamed(groupId: String, from: String, to: String) {
+        val rename = folderRename(FolderTarget(inDrawer = true, groupId), from, to)
+        mutate { LauncherModes.onEvery(it, rename::on) }
+        context.nebulaStore.edit { LauncherPreferences.editTargets(it, rename::everywhere) }
+    }
+
+    private fun folderRename(target: FolderTarget, from: String, to: String) =
+        FolderRename(target, context.openFolderName(from), context.openFolderName(to))
 
     // A placed shortcut's own label (a pinned shortcut, a launcher action,
     // a picked activity). An app icon's rename is an app override instead.
@@ -953,7 +971,7 @@ class LauncherRepository(private val context: Context) {
     // not by those of the phone held sideways or unfolded.
     private fun followInSettings(prefs: MutablePreferences, home: HomePlace, targets: PageTargets?) {
         if (targets == null || home.screen != ScreenKind.MAIN) return
-        LauncherPreferences.editPageTargets(prefs, home.mode, targets)
+        LauncherPreferences.editTargets(prefs) { targets.settings(it, home.mode) }
     }
 
     private fun pageName(page: Int): String = context.getString(R.string.page_number, page + 1)
