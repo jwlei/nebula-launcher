@@ -299,7 +299,7 @@ internal object SearchModel {
         toggle(R.string.drawer_top_row_fill, R.string.drawer_top_row_fill_summary)
             .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_row_excluded).searchableBy(R.string.drawer_favorites_row).nested(),
-        toggle(R.string.smart_folders, R.string.smart_folders_about),
+        toggle(R.string.smart_folders_tabs, R.string.smart_folders_about),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
         row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawer.drawerMatchDesktop }.nested(),

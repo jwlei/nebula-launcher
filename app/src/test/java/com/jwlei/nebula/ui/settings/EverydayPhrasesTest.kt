@@ -128,8 +128,8 @@ class EverydayPhrasesTest {
         "add a tab" to R.string.drawer_tabs_folders,
         "new tab" to R.string.drawer_tabs_folders,
         "categories" to R.string.drawer_tabs_folders,
-        "turn off smart folders" to R.string.smart_folders,
-        "folders made by itself" to R.string.smart_folders,
+        "turn off smart folders" to R.string.smart_folders_tabs,
+        "folders made by itself" to R.string.smart_folders_tabs,
         "lock apps with fingerprint" to R.string.choose_private_apps,
         "search engine" to R.string.search_web_provider,
         "accent color" to R.string.accent_color,
@@ -194,7 +194,7 @@ class EverydayPhrasesTest {
         // Wallpaper dim, whose words say "background".
         "drawer background" to (R.string.surface_colors by 2),
         // Copy automatic backups to a folder, with both words in its name.
-        "automatic folders" to (R.string.smart_folders by 2),
+        "automatic folders" to (R.string.smart_folders_tabs by 2),
         // Rows of recent apps, and Search's Suggested apps.
         "remove recent apps from the drawer" to (R.string.drawer_favorites_row by 2),
         "suggested apps" to (R.string.drawer_favorites_row by 2),
@@ -236,7 +236,7 @@ class EverydayPhrasesTest {
         // No word for it: its words are landscape, portrait and rotate.
         "let the home screen turn sideways" to R.string.home_orientation,
         // Nothing in it names Smart folders.
-        "get rid of the folders i didn't make" to R.string.smart_folders
+        "get rid of the folders i didn't make" to R.string.smart_folders_tabs
     )
 
     @Test
@@ -266,7 +266,7 @@ class EverydayPhrasesTest {
         "varslingspanel" to R.string.gesture_swipe_down,
         "standard launcher" to R.string.default_launcher,
         "tilbakestill alt" to R.string.reset_to_default,
-        "automatiske mapper" to R.string.smart_folders,
+        "automatiske mapper" to R.string.smart_folders_tabs,
         "hjemknapp" to R.string.home_press_action,
         "legg til fane" to R.string.drawer_tabs_folders,
         "endre farger" to R.string.accent_color,
