@@ -62,6 +62,7 @@ import com.jwlei.nebula.data.imports.PickedBackup
 import com.jwlei.nebula.data.packages
 import com.jwlei.nebula.data.withFolderBack
 import com.jwlei.nebula.data.withoutPackages
+import com.jwlei.nebula.data.appWithoutEntry
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -82,6 +83,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -167,12 +169,16 @@ class LauncherViewModel(
         prefs
     }
 
-    // Nebula: with the shortcuts in the drawer's list (DrawerShortcuts).
+    // Nebula: with the shortcuts in the drawer's list (DrawerShortcuts). Off
+    // the main thread: the system is asked about an app that isn't listed.
     private val listedAppsFlow = combine(
         appsFlow,
-        preferences.flow.map { com.jwlei.nebula.data.DrawerExtras.of(it).shortcuts }.distinctUntilChanged(),
-        com.jwlei.nebula.data.DrawerShortcuts::listed
-    )
+        preferences.flow.map { com.jwlei.nebula.data.DrawerExtras.of(it).shortcuts }.distinctUntilChanged()
+    ) { apps, shortcuts ->
+        com.jwlei.nebula.data.DrawerShortcuts.listed(apps, shortcuts) {
+            catalog.appWithoutEntry(getApplication(), it.packageName, it.userSerial)
+        }
+    }.flowOn(Dispatchers.Default)
 
     val state = combine(
         repository.modelFlow,

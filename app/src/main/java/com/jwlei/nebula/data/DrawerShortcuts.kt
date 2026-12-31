@@ -58,12 +58,20 @@ object DrawerShortcuts {
     )
 
     // The apps with the shortcuts after them. One whose app isn't listed
-    // (uninstalled, in a locked private space) is left out with it.
-    fun listed(apps: List<LaunchableApp>, shortcuts: List<DrawerShortcut>): List<LaunchableApp> {
-        if (shortcuts.isEmpty()) return apps
+    // (uninstalled, in a locked private space) is left out with it, unless the
+    // app is there and only has no icon to open it by, as the search in the
+    // phone's settings (#55): unlisted answers for those
+    // (appWithoutEntry). Nothing is listed before the apps are.
+    fun listed(
+        apps: List<LaunchableApp>,
+        shortcuts: List<DrawerShortcut>,
+        unlisted: (DrawerShortcut) -> LaunchableApp? = { null }
+    ): List<LaunchableApp> {
+        if (apps.isEmpty() || shortcuts.isEmpty()) return apps
         val owners = apps.associateBy { it.userSerial to it.packageName }
         return apps + shortcuts.mapNotNull { shortcut ->
-            owners[shortcut.userSerial to shortcut.packageName]?.let { entry(shortcut, it) }
+            val owner = owners[shortcut.userSerial to shortcut.packageName] ?: unlisted(shortcut)
+            owner?.let { entry(shortcut, it) }
         }
     }
 

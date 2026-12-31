@@ -38,6 +38,18 @@ class DrawerShortcutsTest {
         assertSame(other, DrawerShortcuts.listed(other, emptyList()))
     }
 
+    // The search in the phone's settings adds shortcuts and has no icon (#55).
+    @Test
+    fun `a shortcut of an app without an icon is listed, but not before the apps are`() {
+        val apps = listOf(browser.copy(packageName = "org.other"))
+        val owner = browser.copy(className = "", work = true)
+        val listed = DrawerShortcuts.listed(apps, listOf(site)) { owner }
+        assertEquals(apps + DrawerShortcuts.entry(site, owner), listed)
+        assertTrue(listed.last().work)
+
+        assertEquals(emptyList<LaunchableApp>(), DrawerShortcuts.listed(emptyList(), listOf(site)) { owner })
+    }
+
     @Test
     fun `one put on the home screen is a shortcut there, and an app stays an app`() {
         val app = LauncherItem(id = "a", itemType = ItemType.APP, packageName = "p", className = "p.Main")

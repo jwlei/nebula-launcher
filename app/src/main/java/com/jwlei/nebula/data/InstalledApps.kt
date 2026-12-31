@@ -1,9 +1,11 @@
 package com.jwlei.nebula.data
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 
@@ -33,3 +35,24 @@ internal object InstalledApps {
         return info.flags and ApplicationInfo.FLAG_INSTALLED == 0 && !archived
     }
 }
+
+// Nebula: the owner of a drawer shortcut that no scan lists: an app that is
+// installed and on but has no launcher entry (DrawerShortcuts.listed). Null for
+// one that has an entry, and in a locked private space, which shows nothing
+// anywhere.
+internal fun AppCatalog.appWithoutEntry(context: Context, packageName: String, userSerial: Long): LaunchableApp? =
+    runCatching {
+        val launcherApps = context.getSystemService(LauncherApps::class.java)
+        val userManager = context.getSystemService(UserManager::class.java)
+        val user = userForSerial(userSerial) ?: return null
+        val private = launcherApps.isPrivateProfile(user)
+        val hidden = private && userManager.isQuietModeEnabled(user)
+        val work = user != Process.myUserHandle() &&
+            ProfileState(launcherApps, userManager, ::serialFor).isWorkUser(user)
+        LaunchableApp(
+            packageName, className = "", label = "", userSerial = userSerial, privateSpace = private, work = work
+        ).takeIf {
+            !hidden && launcherApps.isPackageEnabled(packageName, user) &&
+                launcherApps.getActivityList(packageName, user).isEmpty()
+        }
+    }.getOrNull()
