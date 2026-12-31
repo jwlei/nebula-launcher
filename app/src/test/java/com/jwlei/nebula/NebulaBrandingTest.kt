@@ -86,6 +86,11 @@ class NebulaBrandingTest {
             val text = file.readText().trim()
             assertTrue("$file: up to 80 characters, no full stop", text.length <= 80 && text.last() !in ".\u3002")
         }
+        // F-Droid cuts off the rest, tags counted too.
+        languages.map { File(it, "full_description.txt") }.filter { it.isFile }.forEach { file ->
+            val length = file.readText().length
+            assertTrue("$file: up to 4000 characters, not $length", length <= 4000)
+        }
     }
 
     @Test

@@ -1,81 +1,44 @@
 <p><b>Gjør den til din. Hold den for deg selv. Hold den rask.</b></p>
 
-<p>Nebula Launcher for Android er en startskjerm der du ordner og finner appene dine på din måte, med alt innen rekkevidde for én hånd, og som du kan forme helt ned til siste kantlinje og uskarphet. Den har ikke internettillatelse, så ingenting du gjør i den, forlater telefonen. Og den er lett bygget, så den starter raskt og holder seg rask.</p>
+<p>Nebula Launcher er en startskjerm der du ordner og finner appene dine på din måte, med alt innen rekkevidde for én hånd. Den har ikke internettillatelse, så den kan ikke sende noe ut av telefonen.</p>
 
 <p><b>Ordne og finn appene dine</b></p>
 <ul>
-<li>Skuffen sortert etter navn eller bruk, gruppert etter bokstav eller i en rekkefølge du drar på plass</li>
-<li>Faner og mapper i skuffen, med en dokk i den som deles av alle faner, eller én per fane</li>
-<li>Søk etter forbokstav: trykk på en bokstav for å se bare appene som begynner med den</li>
-<li>En alfabetlinje i skuffen, for å hoppe til en bokstav</li>
-<li>Søk som også åpner innstillingssider og nettadresser, stiller timere og alarmer, oppretter avtaler og finner kinesiske og japanske appnavn etter lyden</li>
+<li>Sorter skuffen etter navn eller bruk, eller dra appene i din egen rekkefølge</li>
+<li>Del den i faner og mapper, og ha appene du bruker mest, i en dokk nederst</li>
+<li>Trykk på en bokstav for å se bare appene som begynner med den, eller dra fingeren langs alfabetet</li>
+<li>Søk etter apper, kontakter og innstillinger på telefonen, eller lag en timer, alarm eller avtale</li>
 </ul>
 
 <p><b>Bruk den med én hånd</b></p>
 <ul>
-<li>Søkefelt og faner øverst eller nederst i skuffen</li>
-<li>Bokstavene, sorteringsknappen og knappen for søk etter forbokstav til venstre eller høyre</li>
-<li>Apper og søkeresultater som vokser opp fra bunnen, ved tommelen din</li>
-<li>Et søkevindu rett over tastaturet, og mapper som alltid åpnes nederst</li>
+<li>Ha søkefeltet og fanene øverst eller nederst, og bokstavene til venstre eller høyre</li>
+<li>La apper og søkeresultater begynne nederst, ved tommelen din</li>
 </ul>
 
 <p><b>Gjør den til din</b></p>
 <ul>
-<li>Direkte forhåndsvisning: hver innstillingsside viser hva den endrer, på din egen bakgrunn, mens du endrer det, med angre og tilbakestill</li>
-<li>Dokk, skuff, mapper, menyer, søkefelt og moduler: hver med sin egen farge, opasitet, uskarphet og hjørner</li>
-<li>Ikoner, mapper og søkefelt av glass, klart eller frostet; helsvart også</li>
-<li>Kantlinjer hele veien rundt eller på noen sider, i hvilken som helst farge; fargeoverganger fra bakgrunnen din</li>
-<li>Skygger for dokker, søkefelt, menyer og moduler: farge, styrke og retning</li>
-<li>Material You: fargene fra bakgrunnen din i hele startskjermappen, eller en farge du velger selv</li>
-<li>Ikonpakker, ikonformer, fargede ikoner og din egen skrift for appnavn</li>
-<li>Animasjoner du velger for appskuffen, apper, mapper, startskjermsider, menyer og søk</li>
-<li>Mappeikoner i mange oppsett, med eller uten bakgrunn, for alle mapper eller én og én</li>
-<li>Sju forhåndsvalg: ferdige utseender du kan starte fra og endre</li>
-<li>Mine temaer: lagre et helt utseende under et navn og bytt mellom dem</li>
-<li>Satt opp i seks trinn, hvert av dem forhåndsvist på bakgrunnen din</li>
+<li>Se hver endring på din egen bakgrunn før du beholder den, og angre med ett trykk</li>
+<li>Start med ett av sju ferdige utseender, og lagre dine egne</li>
+<li>Velg farge, uskarphet, hjørner og kantlinje for dokken, skuffen, mapper, menyer, søkefelt og moduler</li>
+<li>La alt ta fargene fra bakgrunnen din, eller velg helsvart eller glass</li>
+<li>Bruk ikonpakker, gi alle ikoner samme form, og velg din egen skrift for appnavn</li>
+<li>Gjør en app eller mappe større, som en modul, og ha flere moduler på samme plass</li>
+<li>Velg hva et sveip eller dobbelttrykk gjør, på startskjermen og på hvert ikon</li>
 </ul>
 
 <p><b>Hold den for deg selv</b></p>
 <ul>
-<li>Ingen internettillatelse: Nebula kan ikke sende noe noe sted</li>
-<li>Ingen konto, ingen reklame, ingen analyse, og ingen behov for Google Play-tjenester</li>
-<li>Private apper bak fingeravtrykk, ansikt eller PIN-kode</li>
-<li>Alle andre tillatelser er valgfrie og brukes bare av funksjonen som ber om dem</li>
-<li>Åpen kildekode under AGPL-3.0</li>
-</ul>
-
-<p><b>Hold den rask</b></p>
-<ul>
-<li>En liten app, krympet og optimalisert når den bygges</li>
-<li>Oppstartskoden er kompilert på forhånd, så en ny installasjon starter raskt</li>
-<li>Ikoner bufres og lastes inn utenfor hovedtråden</li>
+<li>Ingen konto, ingen reklame, ingen sporing, og ingen behov for Google Play-tjenester</li>
+<li>Lås private apper bak fingeravtrykk, ansikt eller PIN-kode</li>
+<li>Lagre oppsettet ditt i en fil. Nebula tar også en sikkerhetskopi selv før store endringer</li>
+<li>Ta med oppsettet ditt fra Supernova by tanujnotes, Nova Launcher, Lawnchair eller Smart Launcher</li>
 <li>Ingenting kjører i bakgrunnen med mindre du slår på en funksjon som trenger det</li>
 </ul>
 
-<p><b>Startskjerm og skuff</b></p>
-<ul>
-<li>Justerbart rutenett, ikonstørrelse, etiketter og marger</li>
-<li>Ikoner og mapper som kan endre størrelse som moduler, fra én rute til hele siden</li>
-<li>En dokk med opptil tre rader, som pille, avrundet eller kvadratisk</li>
-<li>Modulstabler, og modulene Klokke, Kalender, Mediespiller, Batteri, Et raskt blikk, Bilderamme, Skjermtid og Åpen mappe</li>
-<li>Finplassering av moduler, og et søkefelt du kan plassere hvor som helst på en side</li>
-<li>Mapper som åpnes som et vindu, i fullskjerm eller fra kant til kant, med et utseende for alle eller én og én</li>
-<li>En jobbfane og skjulte apper</li>
-<li>Bevegelser på startskjermen og på enkeltikoner</li>
-<li>Fungerer med skjermlesere: alt du kan dra, og alle bevegelser, finnes også i skjermleserens meny</li>
-</ul>
-
-<p><b>Din å beholde</b></p>
-<ul>
-<li>Sikkerhetskopier hele oppsettet ditt til en fil, og gjenopprett det</li>
-<li>Automatiske sikkerhetskopier før et forhåndsvalg, en tilbakestilling eller en import, så alt kan angres</li>
-<li>Importer sikkerhetskopier fra Supernova by tanujnotes, eller delene du velger fra Nova Launcher, Lawnchair eller Smart Launcher</li>
-<li>På sytten språk</li>
-</ul>
-
-<p>Nebula er en uavhengig fork av Supernova by tanujnotes, startskjermappen med åpen kildekode som er inspirert av den populære Nova Launcher. Nova Launcher er et varemerke som tilhører eieren; Nebula har ingen tilknytning til det.</p>
+<p>Nebula finnes på sytten språk, og alt du kan dra eller sveipe, fungerer også med skjermleser. Den er en uavhengig fork av Supernova by tanujnotes, med åpen kildekode under AGPL-3.0. Nova Launcher er et varemerke som tilhører eieren; Nebula har ingen tilknytning til det.</p>
 
 <p><b>Tillatelser</b></p>
-<p>Kontakter for søk og feeden, kalender for avtalekortet og Kalender-modulen, telefon for snarveier som ringer direkte, varseltilgang for merker og det som spilles av, brukstilgang for Skjermtid-modulen. Tilgjengelighetstjenesten eller enhetsadministrator brukes til bevegelser som låser skjermen, åpner nylige apper, hurtiginnstillinger eller av/på-menyen, eller tar et skjermbilde, og tilgjengelighetstjenesten tar et bilde av bakgrunnen din til uskarphet. Den leser ikke skjerminnhold eller noe du skriver. Alt dette er av til du slår på funksjonen.</p>
+<p>Alt dette er av til du slår på en funksjon som trenger det: kontakter for søk og feeden, kalender for avtaler, telefon for snarveier som ringer direkte, varseltilgang for merker og det som spilles av, og brukstilgang for Skjermtid-modulen. Tilgjengelighetstjenesten eller enhetsadministrator brukes til bevegelser, som å låse skjermen. Uskarphet trenger ett bilde av bakgrunnen din, tatt av skjermopptaket i Android, som spør deg først, eller av tilgjengelighetstjenesten. Den tjenesten leser ikke skjerminnhold eller noe du skriver.</p>
 
 <p>Kildekode, saker og personvernerklæringen: https://github.com/jwlei/nebula-launcher</p>

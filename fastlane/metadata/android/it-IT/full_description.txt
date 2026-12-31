@@ -1,81 +1,44 @@
 <p><b>Rendilo tuo. Tienilo per te. Mantienilo veloce.</b></p>
 
-<p>Nebula Launcher per Android è una schermata Home in cui organizzi e trovi le app a modo tuo, con tutto a portata di una mano, e che puoi modellare fino all’ultimo bordo e all’ultima sfocatura. Non ha l’autorizzazione di accesso a Internet, quindi nulla di ciò che fai esce dal telefono. Ed è costruito per essere leggero, quindi si avvia in fretta e resta veloce.</p>
+<p>Nebula Launcher è una schermata Home in cui organizzi e trovi le tue app a modo tuo, con tutto a portata di una mano. Non ha l’autorizzazione per Internet, quindi non può inviare nulla fuori dal telefono.</p>
 
 <p><b>Organizza e trova le tue app</b></p>
 <ul>
-<li>Il cassetto ordinato per nome, per utilizzo, raggruppato per lettera o nell’ordine che decidi trascinando</li>
-<li>Schede e cartelle nel cassetto, con un dock al suo interno condiviso da tutte le schede o uno per scheda</li>
-<li>Cerca per iniziale: tocca una lettera per vedere solo le app che iniziano con quella lettera</li>
-<li>Barra alfabetica nel cassetto, per passare a una lettera</li>
-<li>Una ricerca che apre anche pagine delle impostazioni e indirizzi web, imposta timer e sveglie, crea eventi e trova i nomi delle app cinesi e giapponesi dal loro suono</li>
+<li>Ordina il cassetto per nome o per utilizzo, oppure trascina le app nell’ordine che vuoi</li>
+<li>Dividilo in schede e cartelle, con le app che usi di più in un dock in basso</li>
+<li>Tocca una lettera per vedere solo le app che iniziano così, o scorri il dito lungo l’alfabeto</li>
+<li>Cerca app, contatti e impostazioni del telefono, o crea un timer, una sveglia o un evento</li>
 </ul>
 
 <p><b>Usalo con una mano</b></p>
 <ul>
-<li>Barra di ricerca e schede in alto o in basso nel cassetto</li>
-<li>Lettere, pulsante Ordina e pulsante Cerca per iniziale a sinistra o a destra</li>
-<li>App e risultati di ricerca che crescono dal basso, vicino al pollice</li>
-<li>Una finestra di ricerca subito sopra la tastiera e cartelle che si aprono sempre in basso</li>
+<li>Metti la barra di ricerca e le schede in alto o in basso, e le lettere a sinistra o a destra</li>
+<li>Fai partire app e risultati di ricerca dal basso, vicino al pollice</li>
 </ul>
 
 <p><b>Rendilo tuo</b></p>
 <ul>
-<li>Anteprime dal vivo: ogni pagina delle impostazioni mostra ciò che cambia, sul tuo sfondo e mentre lo cambi, con annulla e ripristina</li>
-<li>Dock, cassetto, cartelle, menu, barre di ricerca e widget: colore, opacità, sfocatura e angoli per ognuno</li>
-<li>Icone, cartelle e barre di ricerca in vetro, limpido o satinato; anche nero puro</li>
-<li>Bordi su tutto il contorno o solo su alcuni lati, di qualsiasi colore; sfumature ricavate dal tuo sfondo</li>
-<li>Ombre per dock, barre di ricerca, menu e widget: colore, intensità e direzione</li>
-<li>Material You: i colori del tuo sfondo in tutto il launcher, o qualsiasi colore tu scelga</li>
-<li>Pacchetti di icone, forme delle icone, icone colorate e un carattere a tua scelta per i nomi delle app</li>
-<li>Animazioni a scelta per il cassetto delle app, le app, le cartelle, le pagine della Home, i menu e la ricerca</li>
-<li>Icone delle cartelle in molte disposizioni, con o senza sfondo, per tutte le cartelle o una per una</li>
-<li>Sette preset: stili già pronti da cui partire e da modificare</li>
-<li>I miei temi: salva un intero aspetto con un nome e passa da uno all’altro</li>
-<li>Si configura in sei passaggi, ognuno con l’anteprima sul tuo sfondo</li>
+<li>Guarda ogni modifica sul tuo sfondo prima di tenerla, e annullala con un tocco</li>
+<li>Parti da uno dei sette stili già pronti e salva i tuoi</li>
+<li>Scegli colore, sfocatura, angoli e bordo di dock, cassetto, cartelle, menu, barre di ricerca e widget</li>
+<li>Fai prendere a tutto i colori del tuo sfondo, oppure usa il nero puro o il vetro</li>
+<li>Usa pacchetti di icone, una sola forma per tutte e un font a tua scelta per i nomi</li>
+<li>Ingrandisci un’app o una cartella come un widget, e metti più widget nello stesso punto</li>
+<li>Scegli cosa fa uno scorrimento o un doppio tocco, nella schermata Home e su ogni icona</li>
 </ul>
 
 <p><b>Tienilo per te</b></p>
 <ul>
-<li>Nessuna autorizzazione di accesso a Internet: Nebula non può inviare nulla da nessuna parte</li>
-<li>Nessun account, nessuna pubblicità, nessuna analisi e nessun bisogno di Google Play Services</li>
-<li>App private protette da impronta, volto o PIN</li>
-<li>Ogni altra autorizzazione è facoltativa e viene usata solo dalla funzione che la richiede</li>
-<li>Open source con licenza AGPL-3.0</li>
+<li>Nessun account, nessuna pubblicità, nessun tracciamento e nessun bisogno di Google Play Services</li>
+<li>Blocca le app private con impronta, volto o PIN</li>
+<li>Salva la tua configurazione in un file. Nebula crea anche un backup prima delle modifiche importanti</li>
+<li>Porta la tua configurazione da Supernova by tanujnotes, Nova Launcher, Lawnchair o Smart Launcher</li>
+<li>Nulla resta attivo in background, a meno che tu non attivi una funzione che lo richiede</li>
 </ul>
 
-<p><b>Mantienilo veloce</b></p>
-<ul>
-<li>Un’app piccola, ridotta e ottimizzata in fase di compilazione</li>
-<li>Codice di avvio compilato in anticipo, così una nuova installazione si avvia in fretta</li>
-<li>Icone memorizzate nella cache e caricate fuori dal thread principale</li>
-<li>Nulla in esecuzione in background, a meno che non attivi una funzione che ne ha bisogno</li>
-</ul>
-
-<p><b>Schermata Home e cassetto</b></p>
-<ul>
-<li>Griglia, dimensione delle icone, etichette e margini regolabili</li>
-<li>Icone e cartelle ridimensionabili come i widget, da una sola cella all’intera pagina</li>
-<li>Un dock con un massimo di tre righe, a pillola, arrotondato o squadrato</li>
-<li>Pile di widget e i widget Orologio, Calendario, Lettore multimediale, Batteria, A colpo d’occhio, Cornice per foto, Tempo di utilizzo e Cartella aperta</li>
-<li>Posizionamento preciso dei widget e una barra di ricerca da mettere ovunque in una pagina</li>
-<li>Cartelle che si aprono in una finestra, a schermo intero o da bordo a bordo, con un aspetto per tutte o una per una</li>
-<li>Una scheda Lavoro e app nascoste</li>
-<li>Gesti sulla schermata Home e sulle singole icone</li>
-<li>Funziona con gli screen reader: ogni trascinamento e ogni gesto si trova anche nel menu dello screen reader</li>
-</ul>
-
-<p><b>Resta tuo</b></p>
-<ul>
-<li>Salva l’intera configurazione in un file e ripristinala</li>
-<li>Backup automatici prima di un preset, di un ripristino o di un’importazione, così puoi sempre tornare indietro</li>
-<li>Importa i backup di Supernova by tanujnotes, o le parti che scegli da Nova Launcher, Lawnchair o Smart Launcher</li>
-<li>In diciassette lingue</li>
-</ul>
-
-<p>Nebula è un fork indipendente di Supernova by tanujnotes, il launcher open source ispirato al popolare Nova Launcher. Nova Launcher è un marchio del rispettivo proprietario; Nebula non è affiliato a esso.</p>
+<p>Nebula è in diciassette lingue, e tutto ciò che si trascina o si scorre funziona anche con uno screen reader. È un fork indipendente di Supernova by tanujnotes, open source con licenza AGPL-3.0. Nova Launcher è un marchio del rispettivo proprietario; Nebula non è affiliato a esso.</p>
 
 <p><b>Autorizzazioni</b></p>
-<p>I contatti per la ricerca e il feed, il calendario per la card degli eventi e il widget Calendario, il telefono per le scorciatoie di chiamata diretta, l’accesso alle notifiche per i badge e ciò che è in riproduzione, l’accesso ai dati di utilizzo per il widget Tempo di utilizzo. Il servizio di accessibilità o l’amministrazione del dispositivo viene usato per i gesti che bloccano lo schermo, aprono le app recenti, le impostazioni rapide o il menu di accensione, oppure acquisiscono uno screenshot, e il servizio di accessibilità cattura un’immagine del tuo sfondo per la sfocatura. Non legge il contenuto dello schermo né ciò che scrivi. Tutto questo è disattivato finché non attivi la funzione.</p>
+<p>Tutto è disattivato finché non attivi una funzione che lo richiede: contatti per la ricerca e il feed, calendario per gli eventi, telefono per le scorciatoie di chiamata diretta, accesso alle notifiche per i badge e ciò che è in riproduzione, accesso ai dati di utilizzo per il widget Tempo di utilizzo. Il servizio di accessibilità o l’amministrazione del dispositivo serve per i gesti, come bloccare lo schermo. La sfocatura richiede un’immagine del tuo sfondo, presa dalla cattura schermo di Android, che prima te lo chiede, o dal servizio di accessibilità. Quel servizio non legge lo schermo né ciò che scrivi.</p>
 
 <p>Codice sorgente, segnalazioni e informativa sulla privacy: https://github.com/jwlei/nebula-launcher</p>

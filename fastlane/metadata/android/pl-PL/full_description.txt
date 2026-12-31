@@ -1,81 +1,44 @@
 <p><b>Urządź go po swojemu. Zachowaj go dla siebie. Niech pozostanie szybki.</b></p>
 
-<p>Nebula Launcher na Androida to ekran główny, na którym porządkujesz i znajdujesz aplikacje po swojemu, masz wszystko w zasięgu jednej ręki i dopracowujesz wygląd aż po ostatnie obramowanie i rozmycie. Nie ma uprawnienia dostępu do internetu, więc nic, co na nim robisz, nie opuszcza telefonu. Jest też lekki, więc szybko się uruchamia i pozostaje szybki.</p>
+<p>Nebula Launcher to ekran główny, na którym porządkujesz i znajdujesz aplikacje po swojemu, ze wszystkim w zasięgu jednej ręki. Nie ma uprawnienia dostępu do internetu, więc nie może niczego wysłać z Twojego telefonu.</p>
 
 <p><b>Porządkuj i znajduj aplikacje</b></p>
 <ul>
-<li>Menu aplikacji posortowane według nazwy lub użycia, pogrupowane literami albo w kolejności ułożonej przeciąganiem</li>
-<li>Zakładki i foldery w menu aplikacji, a w nim dock wspólny dla wszystkich zakładek lub osobny dla każdej</li>
-<li>Wyszukiwanie w indeksie: dotknij litery, aby zobaczyć tylko aplikacje, które się od niej zaczynają</li>
-<li>Pasek alfabetu w menu aplikacji, aby przejść do wybranej litery</li>
-<li>Wyszukiwanie, które otwiera też strony ustawień i adresy internetowe, ustawia minutniki i alarmy, tworzy wydarzenia oraz znajduje chińskie i japońskie nazwy aplikacji według wymowy</li>
+<li>Sortuj menu aplikacji według nazwy lub użycia albo przeciągnij aplikacje we własnej kolejności</li>
+<li>Podziel je na zakładki i foldery, a najczęściej używane aplikacje trzymaj w docku na dole</li>
+<li>Dotknij litery, aby zobaczyć tylko aplikacje, które się od niej zaczynają, lub przesuń palcem po alfabecie</li>
+<li>Szukaj aplikacji, kontaktów i ustawień telefonu albo ustaw minutnik, alarm lub wydarzenie</li>
 </ul>
 
 <p><b>Używaj go jedną ręką</b></p>
 <ul>
-<li>Pasek wyszukiwania i zakładki u góry lub u dołu menu aplikacji</li>
-<li>Litery, przycisk Sortuj i przycisk wyszukiwania w indeksie po lewej lub po prawej</li>
-<li>Aplikacje i wyniki wyszukiwania układane od dołu, blisko kciuka</li>
-<li>Okno wyszukiwania tuż nad klawiaturą i foldery, które zawsze otwierają się na dole</li>
+<li>Umieść pasek wyszukiwania i zakładki u góry lub u dołu, a litery po lewej lub po prawej</li>
+<li>Niech aplikacje i wyniki wyszukiwania zaczynają się od dołu, blisko kciuka</li>
 </ul>
 
 <p><b>Urządź go po swojemu</b></p>
 <ul>
-<li>Podgląd na żywo: każda strona ustawień od razu pokazuje zmiany na Twojej tapecie, z możliwością cofnięcia i zresetowania</li>
-<li>Dock, menu aplikacji, foldery, menu, paski wyszukiwania i widżety: osobny kolor, krycie, rozmycie i rogi dla każdego</li>
-<li>Szklane ikony, foldery i paski wyszukiwania, przezroczyste lub matowe; także czysta czerń</li>
-<li>Obramowania dookoła lub tylko z niektórych stron, w dowolnym kolorze; gradienty z Twojej tapety</li>
-<li>Cienie docków, pasków wyszukiwania, menu i widżetów: kolor, siła i kierunek</li>
-<li>Material You: kolory tapety w całym launcherze albo dowolny wybrany kolor</li>
-<li>Paczki ikon, kształty ikon, barwione ikony i własna czcionka nazw aplikacji</li>
-<li>Animacje do wyboru dla menu aplikacji, aplikacji, folderów, stron ekranu głównego, menu i wyszukiwania</li>
-<li>Ikony folderów w wielu układach, z tłem lub bez, dla wszystkich folderów albo dla każdego z osobna</li>
-<li>Siedem szablonów: gotowe style, od których możesz zacząć i które możesz zmieniać</li>
-<li>Moje motywy: zapisz cały wygląd pod nazwą i przełączaj się między motywami</li>
-<li>Konfiguracja w sześciu krokach, każdy z podglądem na Twojej tapecie</li>
+<li>Zobacz każdą zmianę na własnej tapecie, zanim ją zachowasz, i cofnij ją jednym dotknięciem</li>
+<li>Zacznij od jednego z siedmiu gotowych wyglądów i zapisuj własne</li>
+<li>Wybierz kolor, rozmycie, rogi i obramowanie docka, menu aplikacji, folderów, menu, pasków wyszukiwania i widżetów</li>
+<li>Nadaj wszystkiemu kolory tapety albo wybierz czystą czerń lub szkło</li>
+<li>Używaj pakietów ikon, nadaj ikonom jeden kształt i wybierz własną czcionkę nazw</li>
+<li>Powiększ aplikację lub folder jak widżet i umieść kilka widżetów w jednym miejscu</li>
+<li>Wybierz, co robi przesunięcie lub podwójne dotknięcie na ekranie głównym i na każdej ikonie</li>
 </ul>
 
 <p><b>Zachowaj go dla siebie</b></p>
 <ul>
-<li>Bez uprawnienia dostępu do internetu: Nebula nie może niczego nigdzie wysłać</li>
-<li>Bez konta, bez reklam, bez analityki i bez potrzeby korzystania z Usług Google Play</li>
-<li>Aplikacje prywatne chronione odciskiem palca, twarzą lub kodem PIN</li>
-<li>Każde inne uprawnienie jest opcjonalne i używa go tylko funkcja, która o nie prosi</li>
-<li>Otwarte oprogramowanie na licencji AGPL-3.0</li>
+<li>Bez konta, bez reklam, bez śledzenia i bez potrzeby korzystania z Usług Google Play</li>
+<li>Chroń prywatne aplikacje odciskiem palca, twarzą lub kodem PIN</li>
+<li>Zapisz swój układ w pliku. Nebula sama tworzy też kopię zapasową przed dużymi zmianami</li>
+<li>Przenieś układ z Supernova by tanujnotes, Nova Launcher, Lawnchair lub Smart Launcher</li>
+<li>Nic nie działa w tle, chyba że włączysz funkcję, która tego wymaga</li>
 </ul>
 
-<p><b>Niech pozostanie szybki</b></p>
-<ul>
-<li>Mała aplikacja, zmniejszona i zoptymalizowana podczas kompilacji</li>
-<li>Kod startowy skompilowany z wyprzedzeniem, więc świeża instalacja uruchamia się szybko</li>
-<li>Ikony trzymane w pamięci podręcznej i wczytywane poza wątkiem głównym</li>
-<li>Nic nie działa w tle, dopóki nie włączysz funkcji, która tego potrzebuje</li>
-</ul>
-
-<p><b>Ekran główny i menu aplikacji</b></p>
-<ul>
-<li>Regulowana siatka, rozmiar ikon, etykiety i marginesy</li>
-<li>Ikony i foldery o rozmiarze zmienianym tak jak w widżetach, od jednej komórki do całej strony</li>
-<li>Dock z maksymalnie trzema rzędami, w kształcie pigułki, zaokrąglony lub kwadratowy</li>
-<li>Stosy widżetów oraz widżety Zegar, Kalendarz, Odtwarzacz multimediów, Bateria, W skrócie, Ramka na zdjęcia, Czas przed ekranem i Otwarty folder</li>
-<li>Dokładne pozycjonowanie widżetów i pasek wyszukiwania, który możesz umieścić w dowolnym miejscu strony</li>
-<li>Foldery otwierane w oknie, na pełnym ekranie lub od krawędzi do krawędzi, o wyglądzie wspólnym dla wszystkich lub ustawianym osobno</li>
-<li>Zakładka Praca i ukryte aplikacje</li>
-<li>Gesty na ekranie głównym i na pojedynczych ikonach</li>
-<li>Działa z czytnikami ekranu: każde przeciągnięcie i każdy gest są też dostępne w menu czytnika</li>
-</ul>
-
-<p><b>Na zawsze Twój</b></p>
-<ul>
-<li>Kopia zapasowa całej konfiguracji w pliku i jej przywracanie</li>
-<li>Automatyczne kopie zapasowe przed użyciem szablonu, resetem lub importem, aby każdą z tych zmian można było cofnąć</li>
-<li>Import kopii zapasowych z Supernova by tanujnotes albo wybranych części z Nova Launchera, Lawnchaira lub Smart Launchera</li>
-<li>W siedemnastu językach</li>
-</ul>
-
-<p>Nebula to niezależny fork Supernova by tanujnotes, launchera o otwartym kodzie źródłowym inspirowanego popularnym Nova Launcherem. Nova Launcher jest znakiem towarowym swojego właściciela; Nebula nie jest z nim powiązana.</p>
+<p>Nebula jest dostępna w siedemnastu językach, a wszystko, co można przeciągnąć lub przesunąć, działa też z czytnikiem ekranu. To niezależny fork Supernova by tanujnotes, o otwartym kodzie na licencji AGPL-3.0. Nova Launcher jest znakiem towarowym swojego właściciela; Nebula nie jest z nim powiązana.</p>
 
 <p><b>Uprawnienia</b></p>
-<p>Kontakty do wyszukiwania i kanału informacji, kalendarz do karty wydarzeń i widżetu Kalendarz, telefon do skrótów bezpośredniego wybierania numeru, dostęp do powiadomień do plakietek i informacji o tym, co jest odtwarzane, dostęp do danych o użyciu do widżetu Czas przed ekranem. Usługa ułatwień dostępu lub administrator urządzenia służy do gestów, które blokują ekran, otwierają ostatnie aplikacje, szybkie ustawienia lub menu zasilania albo robią zrzut ekranu, a usługa ułatwień dostępu pobiera obraz tapety na potrzeby rozmycia. Nie odczytuje zawartości ekranu ani niczego, co wpisujesz. Wszystko to jest wyłączone, dopóki nie włączysz danej funkcji.</p>
+<p>Wszystko to jest wyłączone, dopóki nie włączysz funkcji, która tego wymaga: kontakty do wyszukiwania i kanału informacji, kalendarz do wydarzeń, telefon do skrótów bezpośredniego wybierania numeru, dostęp do powiadomień do plakietek i tego, co jest odtwarzane, oraz dostęp do danych o użyciu do widżetu Czas przed ekranem. Usługa ułatwień dostępu lub administrator urządzenia służy do gestów, takich jak blokowanie ekranu. Rozmycie wymaga jednego obrazu tapety, zrobionego przez przechwytywanie ekranu Androida, które najpierw pyta o zgodę, lub przez usługę ułatwień dostępu. Ta usługa nie odczytuje zawartości ekranu ani tego, co wpisujesz.</p>
 
 <p>Kod źródłowy, zgłoszenia i polityka prywatności: https://github.com/jwlei/nebula-launcher</p>
