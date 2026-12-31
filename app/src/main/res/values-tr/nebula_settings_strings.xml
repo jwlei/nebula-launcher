@@ -1439,6 +1439,9 @@
     <string name="smart_make_as">Şu şekilde oluştur</string>
     <string name="smart_as_folders_hint">Klasörler uygulama listesinde durur ve uygulamalarını listeden çıkarır.</string>
     <string name="smart_as_tabs_hint">Sekmeler çekmecenin sekme çubuğunda durur. Uygulamaları ana listede de kalır.</string>
+    <string name="smart_categories">Uygulama kategorileri</string>
+    <string name="discard_changes_title">Değişiklikler silinsin mi?</string>
+    <string name="discard_changes">Sil</string>
     <string name="category_shopping">Alışveriş</string>
     <string name="category_health">Sağlık</string>
     <string name="category_tools">Araçlar</string>

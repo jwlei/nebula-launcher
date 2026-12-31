@@ -1473,6 +1473,9 @@
     <string name="smart_make_as">Lag dem som</string>
     <string name="smart_as_folders_hint">Mapper ligger i applisten og tar appene sine ut av den.</string>
     <string name="smart_as_tabs_hint">Faner ligger i fanelinjen i skuffen. Appene deres blir også værende i hovedlisten.</string>
+    <string name="smart_categories">Appkategorier</string>
+    <string name="discard_changes_title">Forkaste endringene?</string>
+    <string name="discard_changes">Forkast</string>
     <string name="category_shopping">Shopping</string>
     <string name="category_health">Helse</string>
     <string name="category_tools">Verktøy</string>

@@ -1473,6 +1473,9 @@
     <string name="smart_make_as">Utwórz je jako</string>
     <string name="smart_as_folders_hint">Foldery znajdują się na liście aplikacji i zabierają z niej swoje aplikacje.</string>
     <string name="smart_as_tabs_hint">Zakładki znajdują się na pasku zakładek menu. Ich aplikacje zostają też na głównej liście.</string>
+    <string name="smart_categories">Kategorie aplikacji</string>
+    <string name="discard_changes_title">Odrzucić zmiany?</string>
+    <string name="discard_changes">Odrzuć</string>
     <string name="category_shopping">Zakupy</string>
     <string name="category_health">Zdrowie</string>
     <string name="category_tools">Narzędzia</string>

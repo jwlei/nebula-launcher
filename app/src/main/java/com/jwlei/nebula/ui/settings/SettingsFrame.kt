@@ -16,7 +16,7 @@ internal class SettingsFrame(
     // is kept: insets come again on every change, and a padding set is absolute.
     private val columns = listOf(
         binding.settingsToolbar, binding.settingsTabs, binding.previewFrame, binding.rootSearch,
-        binding.settingsRecycler, binding.tabPreview, binding.groupsPane
+        binding.settingsRecycler, binding.tabPreview, binding.groupsPane, binding.smartPane
     ).map(::Padded)
 
     private class Padded(val view: View) {
@@ -44,7 +44,7 @@ internal class SettingsFrame(
         for (part in columns) {
             when (part.view) {
                 binding.settingsRecycler -> part.view.updatePadding(bottom = part.bottom + room.listEnd(keyboard))
-                binding.groupsPane -> part.view.updatePadding(bottom = part.bottom + room.lists)
+                binding.groupsPane, binding.smartPane -> part.view.updatePadding(bottom = part.bottom + room.lists)
             }
         }
     }

@@ -1422,6 +1422,9 @@
     <string name="smart_make_as">作成する形式</string>
     <string name="smart_as_folders_hint">フォルダはアプリ一覧に置かれ、中のアプリは一覧から外れます。</string>
     <string name="smart_as_tabs_hint">タブはドロワーのタブバーに置かれます。中のアプリはメインの一覧にも残ります。</string>
+    <string name="smart_categories">アプリのカテゴリ</string>
+    <string name="discard_changes_title">変更を破棄しますか？</string>
+    <string name="discard_changes">破棄</string>
     <string name="category_shopping">ショッピング</string>
     <string name="category_health">ヘルスケア</string>
     <string name="category_tools">ツール</string>

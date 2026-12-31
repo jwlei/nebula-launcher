@@ -1897,12 +1897,17 @@
     <string name="group_smart_hint">Folders and tabs marked Smart were made for you, by app category. Turn off Smart folders and tabs on the App drawer page to remove them.</string>
     <string name="smart_folders_tabs">Smart folders and tabs</string>
     <string name="smart_folders_about">Sorts your apps by category, such as Games, into folders or tabs. Tap to choose. Turning it off removes the folders or tabs you have not changed.</string>
-    <!-- The sheet of Smart folders and tabs, opened from its row on the App drawer page: under the title, over the list of app categories. -->
+    <!-- The page of Smart folders and tabs, opened from its row on the App drawer page: under the title, over the list of app categories. -->
     <string name="smart_sheet_about">Choose the app categories to make. Each one takes in its apps by itself, also the ones you install later.</string>
-    <!-- Over the choice between Folders and Tabs in that sheet. -->
+    <!-- Over the choice between Folders and Tabs on that page. -->
     <string name="smart_make_as">Make them as</string>
     <string name="smart_as_folders_hint">Folders sit in the app list, and take their apps out of it.</string>
     <string name="smart_as_tabs_hint">Tabs sit in the drawer\'s tab bar. Their apps stay in the main list too.</string>
+    <!-- Over that page's list of app categories (Games, Social), each with a switch. -->
+    <string name="smart_categories">App categories</string>
+    <!-- A question on leaving that page with choices that were not applied, and its button that leaves without them. The other button is Cancel. -->
+    <string name="discard_changes_title">Discard changes?</string>
+    <string name="discard_changes">Discard</string>
     <!-- Smart folders' names, one for each category of app, beside the ones in strings.xml. -->
     <string name="category_shopping">Shopping</string>
     <string name="category_health">Health</string>

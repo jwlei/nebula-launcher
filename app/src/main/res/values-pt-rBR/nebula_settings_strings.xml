@@ -1456,6 +1456,9 @@
     <string name="smart_make_as">Criar como</string>
     <string name="smart_as_folders_hint">As pastas ficam na lista de apps e tiram seus apps dela.</string>
     <string name="smart_as_tabs_hint">As abas ficam na barra de abas da gaveta. Os apps delas continuam também na lista principal.</string>
+    <string name="smart_categories">Categorias de apps</string>
+    <string name="discard_changes_title">Descartar as alterações?</string>
+    <string name="discard_changes">Descartar</string>
     <string name="category_shopping">Compras</string>
     <string name="category_health">Saúde</string>
     <string name="category_tools">Ferramentas</string>

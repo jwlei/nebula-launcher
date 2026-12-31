@@ -2,7 +2,7 @@ package com.jwlei.nebula.data
 
 import kotlinx.serialization.Serializable
 
-// Nebula: what Smart folders makes a category as, the choice in its sheet
+// Nebula: what Smart folders makes a category as, the choice on its page
 // (DrawerExtras.smartKind). Every group it keeps is of the kind chosen last.
 @Serializable
 enum class SmartKind {
@@ -13,14 +13,14 @@ enum class SmartKind {
 }
 
 // Nebula: what Smart folders would make, worked out in one place for the
-// sheet that shows it first (ui/settings/groups/SmartGroupsSheet) and for the
+// page that shows it first (ui/settings/groups/SmartGroupsPage) and for the
 // pass an app install starts (LauncherViewModel.regenerateSmartFolders), so
-// the sheet shows exactly what its Confirm makes.
+// the page shows exactly what its Apply makes.
 object SmartGroupPlan {
 
     // One category with an app to hold. [apps] are its apps' keys in the
     // order given, [held] the folders its group in the drawer holds, and the
-    // shortcuts put in it, which stay in it. [ticked]: it is made, by a pass and unless the sheet says
+    // shortcuts put in it, which stay in it. [ticked]: it is made, by a pass and unless the page says
     // otherwise.
     data class Proposal(
         val category: SmartCategory,
@@ -77,8 +77,8 @@ object SmartGroupPlan {
 
     // A pass: the ticked ones. maxApps, on a new install: a bigger one is
     // left out as if the user had deleted it. confirmed: the categories made
-    // by the sheet's Apply (DrawerExtras.smartConfirmed); one newer than the
-    // first eight is left for the sheet to suggest until it is among them.
+    // by the page's Apply (DrawerExtras.smartConfirmed); one newer than the
+    // first eight is left for the page to suggest until it is among them.
     fun pass(
         proposals: List<Proposal>,
         kind: SmartKind,
@@ -91,7 +91,7 @@ object SmartGroupPlan {
         return Outcome(kept.map { group(it, kind) }, dismiss = tooBig.mapTo(HashSet()) { it.category.key })
     }
 
-    // The sheet's Confirm: exactly the ticked ones, as kind. One shown and
+    // The page's Apply: exactly the ticked ones, as kind. One shown and
     // not ticked is deleted, so no pass brings it back; a ticked one that was
     // deleted is back. everyOther: turning Smart folders on, which forgets
     // every category deleted before.
@@ -107,7 +107,7 @@ object SmartGroupPlan {
         return Outcome(made.map { group(it, kind) }, dismiss, revive = back - dismiss)
     }
 
-    // The categories ticked so far, after a Confirm: one that had no app and
+    // The categories ticked so far, after an Apply: one that had no app and
     // so wasn't shown stays as it was.
     fun confirmedAfter(before: Set<String>, outcome: Outcome): Set<String> =
         before - outcome.dismiss + outcome.groups.map { it.id }
@@ -123,7 +123,7 @@ object SmartGroupPlan {
         id = proposal.category.key
     )
 
-    // The smart folders a Confirm takes away for good, by id: not ticked, or
+    // The smart folders an Apply takes away for good, by id: not ticked, or
     // made a tab. Nothing holds them any more (withoutFolders). One a pass
     // leaves out while its category is empty is not among them.
     fun foldersGone(before: List<DrawerGroup>, after: List<DrawerGroup>, dismiss: Set<String>): Set<String> {

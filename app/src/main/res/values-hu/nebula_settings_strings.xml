@@ -1438,6 +1438,9 @@
     <string name="smart_make_as">Létrehozás módja</string>
     <string name="smart_as_folders_hint">A mappák az alkalmazáslistában jelennek meg, és az alkalmazásaik kikerülnek belőle.</string>
     <string name="smart_as_tabs_hint">A lapok a fiók lapsávjában jelennek meg. Az alkalmazásaik a fő listában is megmaradnak.</string>
+    <string name="smart_categories">Alkalmazáskategóriák</string>
+    <string name="discard_changes_title">Elveti a módosításokat?</string>
+    <string name="discard_changes">Elvetés</string>
     <string name="category_shopping">Vásárlás</string>
     <string name="category_health">Egészség</string>
     <string name="category_tools">Eszközök</string>

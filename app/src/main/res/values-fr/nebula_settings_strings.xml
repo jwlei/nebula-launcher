@@ -1456,6 +1456,9 @@
     <string name="smart_make_as">Les créer en tant que</string>
     <string name="smart_as_folders_hint">Les dossiers se trouvent dans la liste des applis et en retirent leurs applis.</string>
     <string name="smart_as_tabs_hint">Les onglets se trouvent dans la barre d’onglets du tiroir. Leurs applis restent aussi dans la liste principale.</string>
+    <string name="smart_categories">Catégories d’applis</string>
+    <string name="discard_changes_title">Abandonner les modifications ?</string>
+    <string name="discard_changes">Abandonner</string>
     <string name="category_shopping">Achats</string>
     <string name="category_health">Santé</string>
     <string name="category_tools">Outils</string>

@@ -1439,6 +1439,9 @@
     <string name="smart_make_as">Erstellen als</string>
     <string name="smart_as_folders_hint">Ordner liegen in der App-Liste und nehmen ihre Apps aus ihr heraus.</string>
     <string name="smart_as_tabs_hint">Tabs liegen in der Tab-Leiste des Drawers. Ihre Apps bleiben auch in der Hauptliste.</string>
+    <string name="smart_categories">App-Kategorien</string>
+    <string name="discard_changes_title">Änderungen verwerfen?</string>
+    <string name="discard_changes">Verwerfen</string>
     <string name="category_shopping">Shopping</string>
     <string name="category_health">Gesundheit</string>
     <string name="category_tools">Tools</string>

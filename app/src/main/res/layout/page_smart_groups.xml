@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Smart folders and tabs page (ui/settings/groups/
+     SmartGroupsPage), before anything is made: folders or tabs, and a switch
+     for each app category with its apps. The cards are the settings pages'
+     cards, here as views; Apply stays at the foot while they scroll. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:theme="@style/ThemeOverlay.Nebula.SettingsPage">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/smartScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/settings_gutter"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="@dimen/space_md">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_md"
+                android:layout_marginBottom="@dimen/space_lg"
+                android:text="@string/smart_sheet_about"
+                android:textColor="@color/settingsTextSecondary"
+                android:textSize="@dimen/text_secondary" />
+
+            <include
+                android:id="@+id/smartKindLabel"
+                layout="@layout/item_setting_group_label" />
+
+            <LinearLayout
+                android:id="@+id/smartKindCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_settings_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_md"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_md">
+
+                <com.jwlei.nebula.ui.SegmentGroup
+                    android:id="@+id/smartKind"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/smartKindFolders"
+                        style="@style/Widget.Nebula.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/group_folders_header" />
+
+                    <Button
+                        android:id="@+id/smartKindTabs"
+                        style="@style/Widget.Nebula.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/group_tabs_header" />
+                </com.jwlei.nebula.ui.SegmentGroup>
+
+                <!-- What the kind chosen does with its apps, or that tabs
+                     don't show. -->
+                <TextView
+                    android:id="@+id/smartKindHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/settingsTextSecondary"
+                    android:textSize="@dimen/text_secondary" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/space_lg" />
+
+            <include
+                android:id="@+id/smartCategoriesLabel"
+                layout="@layout/item_setting_group_label" />
+
+            <!-- A row for each category, added in code. -->
+            <LinearLayout
+                android:id="@+id/smartCategories"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_settings_card"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/smartNone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/space_md"
+                    android:text="@string/smart_none"
+                    android:textColor="@color/settingsTextSecondary"
+                    android:textSize="@dimen/text_secondary"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <Button
+        android:id="@+id/smartApply"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:layout_marginVertical="@dimen/space_xs"
+        android:enabled="false"
+        android:text="@string/icon_pack_apply"
+        tools:ignore="ButtonStyle" />
+</LinearLayout>

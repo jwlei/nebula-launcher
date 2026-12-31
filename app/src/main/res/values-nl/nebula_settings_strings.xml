@@ -1438,6 +1438,9 @@
     <string name="smart_make_as">Maken als</string>
     <string name="smart_as_folders_hint">Mappen staan in de app-lijst en halen hun apps daaruit weg.</string>
     <string name="smart_as_tabs_hint">Tabbladen staan in de tabbladbalk van de app-lade. De apps blijven ook in de hoofdlijst staan.</string>
+    <string name="smart_categories">App-categorieën</string>
+    <string name="discard_changes_title">Wijzigingen weggooien?</string>
+    <string name="discard_changes">Weggooien</string>
     <string name="category_shopping">Winkelen</string>
     <string name="category_health">Gezondheid</string>
     <string name="category_tools">Tools</string>

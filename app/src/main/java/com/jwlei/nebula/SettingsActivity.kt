@@ -133,6 +133,11 @@ class SettingsActivity : AppCompatActivity() {
     // on its first showing.
     private var groupsPane: com.jwlei.nebula.ui.settings.groups.DrawerGroupsPane? = null
 
+    // Nebula: the Smart folders and tabs page, in place of the list too.
+    private val smartPage by lazy {
+        com.jwlei.nebula.ui.settings.groups.SmartGroupsPage(this, binding.smartPane, viewModel, ::navigateBack)
+    }
+
     // The group whose page was open before a recreate, to open again.
     private var restoredGroup: String? = null
 
@@ -502,6 +507,8 @@ class SettingsActivity : AppCompatActivity() {
             }
             // From a group's own page back to the groups.
             onGroupsPage() && groupsPane?.handleBack() == true -> Unit
+            // Nebula: choices not applied are asked about first.
+            onSmartPage() && smartPage.handleBack() -> Unit
             else -> trail.back()?.let(::returnTo) ?: finish()
         }
     }
@@ -704,13 +711,10 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             // Nebula: the switch shows what is stored, on only once the
-            // sheet's Apply has turned it on.
+            // page's Apply has turned it on.
             showSmartGroups = {
-                afterAppsLoad {
-                    val stored = { adapter.updatePrefs(viewModel.state.value.prefs) }
-                    stored()
-                    com.jwlei.nebula.ui.settings.groups.SmartGroupsSheet.show(this, viewModel, stored)
-                }
+                adapter.updatePrefs(viewModel.state.value.prefs)
+                navigateTo(R.string.smart_folders_tabs, 0, flash = false)
             },
             showRowsAnew = { adapter.updatePrefs(viewModel.state.value.prefs) },
             openPaletteDialog = ::showPaletteSourcePicker,
@@ -854,6 +858,7 @@ class SettingsActivity : AppCompatActivity() {
             val sectionTitle = state.getInt(STATE_SECTION, 0)
             currentSection = sections.firstOrNull { it.title == sectionTitle && sectionTitle != 0 }
             restoredGroup = state.getString(STATE_GROUP)
+            smartPage.restore(state.getStringArray(STATE_SMART))
             // Let the list restore its scroll position on the first render.
             shownPage = currentTab to currentSection?.title
             // That scroll is a row position, so the accordions open then are
@@ -1074,6 +1079,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
+        smartPage.cardColor = groupCards.cardColor
         binding.settingsTabs.wear(surface, appliedAccent)
     }
 
@@ -1101,6 +1107,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
+        smartPage.save()?.let { outState.putStringArray(STATE_SMART, it) }
         itemPage?.let { outState.putString(STATE_FOLDER, it.key()) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
         outState.putBundle(STATE_PLACES, places.save())
@@ -1147,6 +1154,7 @@ class SettingsActivity : AppCompatActivity() {
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_tabs_folders to R.string.settings_section_drawer,
+        R.string.smart_folders_tabs to R.string.settings_section_drawer,
         com.jwlei.nebula.ui.settings.FolderStylePage.TITLE to R.string.settings_section_folders,
         R.string.action_index_search to R.string.settings_section_drawer,
         R.string.drawer_dock to R.string.settings_section_drawer,
@@ -1162,6 +1170,15 @@ class SettingsActivity : AppCompatActivity() {
     // its toolbar shows results in the list, and Back returns to the pane.
     private fun onGroupsPage(): Boolean =
         currentSection?.title == R.string.drawer_tabs_folders && !searchActive && currentTab == Tab.SETTINGS
+
+    // Nebula: that page is SmartGroupsPage's, and has no search to cover it.
+    private fun onSmartPage(): Boolean =
+        currentSection?.title == R.string.smart_folders_tabs && currentTab == Tab.SETTINGS
+
+    private fun showSmartPage(visible: Boolean) {
+        if (visible) binding.settingsPages.isVisible = false
+        smartPage.show(visible)
+    }
 
     private fun showGroupsPane(visible: Boolean) {
         binding.settingsPages.isVisible = !visible
@@ -1315,6 +1332,7 @@ class SettingsActivity : AppCompatActivity() {
 
         applyHeader(section)
         showGroupsPane(onGroupsPage())
+        showSmartPage(onSmartPage())
         // Nebula: rows submitted anew come in at once; only a fold or a
         // change of the same page's rows slides (FoldAnimator).
         showPageWhole()
@@ -1620,6 +1638,8 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsTabs.isVisible = root
         if (root) sayPage(getText(currentTab.title))
         ChangedPage.toolbar(binding, asPage, searchActive, menu = ChangedPage.canReset(section, itemPage))
+        // Nebula: a result would lead away from choices not applied.
+        if (onSmartPage()) binding.settingsSearchButton.isVisible = false
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
         // A page opened from the main list takes the keyboard down, whether
@@ -3419,6 +3439,7 @@ class SettingsActivity : AppCompatActivity() {
 
         private const val STATE_SECTION = "settings_section"
         private const val STATE_GROUP = "settings_group"
+        private const val STATE_SMART = "settings_smart_groups"
         private const val STATE_FOLDER = "settings_folder"
         private const val STATE_PLACES = "settings_places"
         private const val STATE_TRAIL = "settings_trail"

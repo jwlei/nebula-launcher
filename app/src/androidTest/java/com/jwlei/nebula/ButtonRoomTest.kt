@@ -64,10 +64,6 @@ class ButtonRoomTest {
         Place(
             "Placed icons", R.layout.sheet_placed_icons, SHEET,
             words(R.string.reset) to R.id.placedReset, words(R.string.icon_pack_apply) to R.id.placedApply
-        ),
-        Place(
-            "Smart folders", R.layout.sheet_smart_groups, SHEET,
-            words(R.string.cancel) to R.id.smartCancel, words(R.string.icon_pack_apply) to R.id.smartConfirm
         )
     )
 

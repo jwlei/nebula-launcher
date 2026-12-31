@@ -123,7 +123,7 @@ object SettingsCatalogue {
         val showChanged: () -> Unit = {},
         // Nebula: an icon pack for the apps in some places (PlacedIconsSheet).
         val showPlacedIcons: () -> Unit = {},
-        // Nebula: what Smart folders would make, to tick (SmartGroupsSheet).
+        // Nebula: what Smart folders would make, to choose from (SmartGroupsPage).
         val showSmartGroups: () -> Unit = {},
         // Nebula: the rows drawn again after a change that isn't in the prefs.
         val showRowsAnew: () -> Unit = {},
@@ -1394,6 +1394,9 @@ object SettingsCatalogue {
         // back returns there. It has no rows of its own: SettingsActivity
         // shows DrawerGroupsPane in the list's place.
         SettingsSection(R.string.drawer_tabs_folders, emptyList()),
+        // Nebula: opened from its switch on the App drawer page, and no rows
+        // of its own either (SmartGroupsPage).
+        SettingsSection(R.string.smart_folders_tabs, emptyList()),
         // The Desktop search bar's own page, opened from the Home screen
         // page (and the bar's long-press menu); back returns there.
         SettingsSection(

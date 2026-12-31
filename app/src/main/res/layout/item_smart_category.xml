@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: one app category in the Smart folders sheet: its tick, named
-     with how many apps it has, over the first of their icons. The tick
-     has a text here so it is never a nameless stop for TalkBack; the sheet
-     writes its own ("Games, 12 apps") over it. -->
+<!-- Nebula: one app category on the Smart folders and tabs page: a settings
+     switch row, its name over how many apps it has, and under it the first of
+     their icons. The whole of it is the switch. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingBottom="@dimen/space_sm">
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical">
 
-    <CheckBox
-        android:id="@+id/smartTick"
+    <View
+        android:id="@+id/smartDivider"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:paddingStart="@dimen/space_ms"
-        android:paddingEnd="0dp"
-        android:text="@string/smart_folders_tabs"
-        android:textColor="@color/textPrimary"
-        android:textSize="@dimen/text_body" />
+        android:layout_height="1dp"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:background="@color/settingsPageDivider" />
 
-    <!-- The tick says how many; the pictures are for the eye, and a tap on
-         them is a tap on the tick. -->
+    <include
+        android:id="@+id/smartRow"
+        layout="@layout/item_setting_toggle" />
+
+    <!-- The row says how many; the pictures are for the eye. -->
     <LinearLayout
         android:id="@+id/smartIcons"
         android:layout_width="match_parent"
         android:layout_height="32dp"
-        android:layout_marginStart="44dp"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:layout_marginBottom="@dimen/space_ms"
         android:gravity="center_vertical"
         android:importantForAccessibility="noHideDescendants"
         android:orientation="horizontal" />

@@ -1456,6 +1456,9 @@
     <string name="smart_make_as">Creale come</string>
     <string name="smart_as_folders_hint">Le cartelle stanno nell’elenco delle app e ne tolgono le proprie app.</string>
     <string name="smart_as_tabs_hint">Le schede stanno nella barra delle schede del cassetto. Le loro app restano anche nell’elenco principale.</string>
+    <string name="smart_categories">Categorie di app</string>
+    <string name="discard_changes_title">Ignorare le modifiche?</string>
+    <string name="discard_changes">Ignora</string>
     <string name="category_shopping">Acquisti</string>
     <string name="category_health">Salute</string>
     <string name="category_tools">Strumenti</string>

@@ -1472,6 +1472,9 @@
     <string name="smart_make_as">Vytvořit jako</string>
     <string name="smart_as_folders_hint">Složky jsou v seznamu aplikací a jejich aplikace z něj zmizí.</string>
     <string name="smart_as_tabs_hint">Karty jsou na panelu karet nabídky. Jejich aplikace zůstanou i v hlavním seznamu.</string>
+    <string name="smart_categories">Kategorie aplikací</string>
+    <string name="discard_changes_title">Zahodit změny?</string>
+    <string name="discard_changes">Zahodit</string>
     <string name="category_shopping">Nákupy</string>
     <string name="category_health">Zdraví</string>
     <string name="category_tools">Nástroje</string>

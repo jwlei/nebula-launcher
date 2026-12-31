@@ -1473,6 +1473,9 @@
     <string name="smart_make_as">Создать как</string>
     <string name="smart_as_folders_hint">Папки находятся в списке приложений и забирают из него свои приложения.</string>
     <string name="smart_as_tabs_hint">Вкладки находятся на панели вкладок меню. Их приложения остаются и в общем списке.</string>
+    <string name="smart_categories">Категории приложений</string>
+    <string name="discard_changes_title">Сбросить изменения?</string>
+    <string name="discard_changes">Сбросить</string>
     <string name="category_shopping">Покупки</string>
     <string name="category_health">Здоровье</string>
     <string name="category_tools">Инструменты</string>

@@ -1422,6 +1422,9 @@
     <string name="smart_make_as">创建为</string>
     <string name="smart_as_folders_hint">文件夹位于应用列表中，其中的应用会从列表中移出。</string>
     <string name="smart_as_tabs_hint">标签页位于抽屉的标签栏中，其中的应用也会保留在主列表中。</string>
+    <string name="smart_categories">应用类别</string>
+    <string name="discard_changes_title">要放弃更改吗？</string>
+    <string name="discard_changes">放弃</string>
     <string name="category_shopping">购物</string>
     <string name="category_health">健康</string>
     <string name="category_tools">工具</string>

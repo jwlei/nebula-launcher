@@ -2419,9 +2419,9 @@ class LauncherViewModel(
             ) to apps.associateBy(::hiddenKey)
         }
 
-    // Nebula: what the Smart folders sheet opens on: the categories with
+    // Nebula: what the Smart folders page opens on: the categories with
     // their ticks, their apps for the pictures, and folders or tabs as
-    // chosen last. turningOn: the switch is off, and Confirm turns it on.
+    // chosen last. turningOn: the switch is off, and Apply turns it on.
     class SmartPreview(
         val proposals: List<com.jwlei.nebula.data.SmartGroupPlan.Proposal>,
         val apps: Map<String, LaunchableApp>,
@@ -2438,7 +2438,7 @@ class LauncherViewModel(
         return SmartPreview(proposals, apps, DrawerExtras.of(prefs).smartKind, turningOn = !on)
     }
 
-    // The sheet's Confirm: exactly the ticked categories, as kind.
+    // The page's Apply: exactly the ticked categories, as kind.
     fun confirmSmartGroups(
         preview: SmartPreview,
         ticked: Set<com.jwlei.nebula.data.SmartCategory>,
