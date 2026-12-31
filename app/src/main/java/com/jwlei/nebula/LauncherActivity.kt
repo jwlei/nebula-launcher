@@ -101,7 +101,7 @@ import com.jwlei.nebula.data.gestureKey
 import com.jwlei.nebula.data.gestureLabel
 import com.jwlei.nebula.data.gestureTarget
 import com.jwlei.nebula.data.opensFolderOn
-import com.jwlei.nebula.data.opensMenuOn
+import com.jwlei.nebula.data.longPressesOn
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerTarget
 import com.jwlei.nebula.data.FolderToDrawer
@@ -380,6 +380,7 @@ class LauncherActivity :
                 override fun showMainDockPage() =
                     this@LauncherActivity.showMainDockPage(Animations.scrollPages(viewModel.state.value.prefs))
                 override fun showDesktopPreviews() = desktopPreviews.show()
+                override fun longPressHome() = this@LauncherActivity.longPressHome()
                 override fun openFeed() = feed.open()
                 override fun openPrivateSpace(anchor: View?) = privateSpaceCard.open(anchor)
             }
@@ -6987,7 +6988,7 @@ class LauncherActivity :
                 val inDrawerDock = com.jwlei.nebula.data.DockGesture.keyOf(item.id) != null
                 addAll(com.jwlei.nebula.gesture.ActionShortcut.folderChoices(inDrawerDock))
             }
-            add(GestureAction.OPEN_MENU)
+            add(GestureAction.LONG_PRESS)
             addAll(com.jwlei.nebula.gesture.ActionShortcut.homeChoices)
         }
         com.jwlei.nebula.ui.ActionPickerSheet.show(
@@ -8728,7 +8729,7 @@ class LauncherActivity :
         }
         val target = item.gestureTarget(gesture)
         // Nebula: over the icon as it stands, in a folder's open card too.
-        if (item.opensMenuOn(gesture)) {
+        if (item.longPressesOn(gesture)) {
             nudgeIcon(v, gesture, atRest = true) { drag.openMenuOf(v) }
             return
         }
@@ -8828,6 +8829,18 @@ class LauncherActivity :
     // page, so the pager and the canvas let it go.
     private fun startPageDrag() {
         if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel) || !pageDrag.start()) return
+        letGoOfPage()
+    }
+
+    // Nebula: what a hold on an empty spot does, for a gesture. The page still
+    // has the gesture's finger down: its lift was a tap, which closes edit mode.
+    private fun longPressHome() {
+        letGoOfPage()
+        editMode.enter()
+    }
+
+    // The views under the finger let the rest of the stream go.
+    private fun letGoOfPage() {
         val now = android.os.SystemClock.uptimeMillis()
         val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         super.dispatchTouchEvent(cancel)

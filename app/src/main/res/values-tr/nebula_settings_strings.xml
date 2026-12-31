@@ -823,7 +823,7 @@
     <string name="action_open_notifications">Bildirimleri aç</string>
     <string name="action_show_hide_dock">Dock\'u göster veya gizle</string>
     <string name="action_expand_dock">Dock\'u genişlet veya daralt</string>
-    <string name="action_open_menu">Uzun basma menüsünü aç</string>
+    <string name="action_long_press">Uzun basma yap</string>
     <string name="action_dock_no_expand">Genişleyen dock kapalı</string>
     <string name="dock_expand_action">Dock\'u genişlet</string>
     <string name="dock_fold_action">Dock\'u daralt</string>

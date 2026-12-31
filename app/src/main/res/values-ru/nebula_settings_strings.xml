@@ -835,7 +835,7 @@
     <string name="action_open_notifications">Открыть уведомления</string>
     <string name="action_show_hide_dock">Показать или скрыть док-панель</string>
     <string name="action_expand_dock">Развернуть или свернуть док-панель</string>
-    <string name="action_open_menu">Открыть контекстное меню</string>
+    <string name="action_long_press">Выполнить удержание</string>
     <string name="action_dock_no_expand">Раздвижная док-панель отключена</string>
     <string name="dock_expand_action">Развернуть док-панель</string>
     <string name="dock_fold_action">Свернуть док-панель</string>

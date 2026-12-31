@@ -822,7 +822,7 @@
     <string name="action_open_notifications">Értesítések megnyitása</string>
     <string name="action_show_hide_dock">Dokkoló megjelenítése vagy elrejtése</string>
     <string name="action_expand_dock">Dokkoló kinyitása vagy összecsukása</string>
-    <string name="action_open_menu">Felugró menü megnyitása</string>
+    <string name="action_long_press">Nyomva tartás végrehajtása</string>
     <string name="action_dock_no_expand">A kinyitható dokkoló ki van kapcsolva</string>
     <string name="dock_expand_action">Dokkoló kinyitása</string>
     <string name="dock_fold_action">Dokkoló összecsukása</string>

@@ -817,7 +817,7 @@ class LiveDragController(
     }
 
     // Nebula: what a hold on the view opens, without the hold: a gesture's
-    // Open long-press menu. No finger holds the item, so nothing is armed.
+    // Perform long press. No finger holds the item, so nothing is armed.
     fun openMenuOf(view: View) {
         menuAlone = true
         view.performLongClick()

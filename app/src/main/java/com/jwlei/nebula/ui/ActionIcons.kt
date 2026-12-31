@@ -36,7 +36,7 @@ object ActionIcons {
         GestureAction.LAUNCH_INTENT -> R.drawable.ic_action_drawer
         GestureAction.LAUNCH_FOLDER_ITEM -> R.drawable.ic_action_folder_item
         GestureAction.OPEN_FOLDER -> R.drawable.ic_action_open_folder
-        GestureAction.OPEN_MENU -> R.drawable.ic_action_open_menu
+        GestureAction.LONG_PRESS -> R.drawable.ic_action_long_press
         GestureAction.JUMP_TO_PAGE -> R.drawable.ic_action_jump_page
         GestureAction.NONE -> R.drawable.ic_action_drawer
         // Nebula: the phone's own controls (DeviceActions).

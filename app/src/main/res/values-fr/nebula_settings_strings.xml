@@ -829,7 +829,7 @@
     <string name="action_open_notifications">Ouvrir les notifications</string>
     <string name="action_show_hide_dock">Afficher ou masquer le dock</string>
     <string name="action_expand_dock">Déplier ou replier le dock</string>
-    <string name="action_open_menu">Ouvrir le menu contextuel</string>
+    <string name="action_long_press">Effectuer un appui long</string>
     <string name="action_dock_no_expand">Le dock dépliable est désactivé</string>
     <string name="dock_expand_action">Déplier le dock</string>
     <string name="dock_fold_action">Replier le dock</string>

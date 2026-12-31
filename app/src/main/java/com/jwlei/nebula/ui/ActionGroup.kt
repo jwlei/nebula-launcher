@@ -14,8 +14,8 @@ internal enum class ActionGroup(@StringRes val title: Int, val actions: List<Ges
             // A folder's own swipe: its first app or the folder, right under Nothing.
             GestureAction.LAUNCH_FOLDER_ITEM,
             GestureAction.OPEN_FOLDER,
-            // An icon's own menu.
-            GestureAction.OPEN_MENU,
+            // An icon's menu, or edit mode from the home screen.
+            GestureAction.LONG_PRESS,
             GestureAction.OPEN_DRAWER,
             GestureAction.OPEN_SEARCH,
             GestureAction.INDEX_SEARCH,

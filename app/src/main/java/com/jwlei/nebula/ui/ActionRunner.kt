@@ -47,6 +47,8 @@ class ActionRunner(
         // The dock's middle page, the one Home brings back.
         fun showMainDockPage()
         fun showDesktopPreviews()
+        // Nebula: as a hold on an empty spot does.
+        fun longPressHome()
         fun openFeed()
         // The private space card, grown out of anchor (the action's home
         // icon) or, with none, from the middle of the home screen.
@@ -121,10 +123,15 @@ class ActionRunner(
                 launchShortcut(bound.payload)
                 true
             }
-            // Only the icon knows which folder or menu it means; the swipe
-            // path (LauncherActivity.runIconGesture) launches the item or opens
-            // the folder or the menu.
-            GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER, GestureAction.OPEN_MENU -> false
+            // Only the icon knows which folder it means; the swipe path
+            // (LauncherActivity.runIconGesture) launches the item or opens
+            // the folder.
+            GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER -> false
+            // An icon's own never gets here: runIconGesture opens its menu.
+            GestureAction.LONG_PRESS -> {
+                host.longPressHome()
+                true
+            }
             GestureAction.LAUNCH_INTENT -> {
                 bound.payload?.let(host::launchIntentUri)
                 bound.payload != null

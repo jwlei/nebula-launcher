@@ -835,7 +835,7 @@
     <string name="action_open_notifications">Otwórz powiadomienia</string>
     <string name="action_show_hide_dock">Pokaż lub ukryj dock</string>
     <string name="action_expand_dock">Rozwiń lub zwiń dock</string>
-    <string name="action_open_menu">Otwórz menu podręczne</string>
+    <string name="action_long_press">Wykonaj przytrzymanie</string>
     <string name="action_dock_no_expand">Rozwijany dock jest wyłączony</string>
     <string name="dock_expand_action">Rozwiń dock</string>
     <string name="dock_fold_action">Zwiń dock</string>

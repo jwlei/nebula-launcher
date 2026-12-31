@@ -817,7 +817,7 @@
     <string name="action_open_notifications">打开通知栏</string>
     <string name="action_show_hide_dock">显示或隐藏 Dock 栏</string>
     <string name="action_expand_dock">展开或收起 Dock 栏</string>
-    <string name="action_open_menu">打开长按菜单</string>
+    <string name="action_long_press">执行长按</string>
     <string name="action_dock_no_expand">可展开的 Dock 栏已关闭</string>
     <string name="dock_expand_action">展开 Dock 栏</string>
     <string name="dock_fold_action">收起 Dock 栏</string>

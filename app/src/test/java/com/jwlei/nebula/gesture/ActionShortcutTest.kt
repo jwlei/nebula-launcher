@@ -66,14 +66,14 @@ class ActionShortcutTest {
         assertEquals(GestureBinding(GestureAction.OPEN_FOLDER), decoded)
     }
 
-    // The menu is the icon's the gesture is on.
+    // An icon's gestures add it themselves; the Home button is no place to hold.
     @Test
-    fun openMenuIsOnlyOfferedOnAnIcon() {
-        assert(GestureAction.OPEN_MENU !in GestureDefaults.pickerActions)
-        assert(GestureAction.OPEN_MENU !in HomeButtonAction.choices)
-        assert(GestureAction.OPEN_MENU !in ActionShortcut.homeChoices)
-        val stored = ActionShortcut.encode(GestureAction.OPEN_MENU)
-        assertEquals(GestureBinding(GestureAction.OPEN_MENU), ActionShortcut.decode(stored))
+    fun longPressIsOfferedToGesturesOnly() {
+        assert(GestureAction.LONG_PRESS in GestureDefaults.pickerActions)
+        assert(GestureAction.LONG_PRESS !in HomeButtonAction.choices)
+        assert(GestureAction.LONG_PRESS !in ActionShortcut.homeChoices)
+        val stored = ActionShortcut.encode(GestureAction.LONG_PRESS)
+        assertEquals(GestureBinding(GestureAction.LONG_PRESS), ActionShortcut.decode(stored))
         assertNull(ActionShortcut.decodeExternal(stored))
     }
 

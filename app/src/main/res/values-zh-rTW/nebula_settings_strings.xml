@@ -816,7 +816,7 @@
     <string name="action_open_notifications">開啟通知</string>
     <string name="action_show_hide_dock">顯示或隱藏 Dock</string>
     <string name="action_expand_dock">展開或收合 Dock</string>
-    <string name="action_open_menu">開啟長按選單</string>
+    <string name="action_long_press">執行長按</string>
     <string name="action_dock_no_expand">可展開的 Dock 已關閉</string>
     <string name="dock_expand_action">展開 Dock</string>
     <string name="dock_fold_action">收合 Dock</string>

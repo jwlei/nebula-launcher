@@ -817,7 +817,7 @@
     <string name="action_open_notifications">Vis varsler</string>
     <string name="action_show_hide_dock">Vis/skjul dokken</string>
     <string name="action_expand_dock">Utvid eller fold sammen dokken</string>
-    <string name="action_open_menu">Åpne hurtigmenyen</string>
+    <string name="action_long_press">Utfør langt trykk</string>
     <string name="action_dock_no_expand">Utvidbar dokk er av</string>
     <string name="dock_expand_action">Utvid dokken</string>
     <string name="dock_fold_action">Fold sammen dokken</string>

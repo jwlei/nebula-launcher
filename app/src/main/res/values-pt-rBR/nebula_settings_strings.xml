@@ -829,7 +829,7 @@
     <string name="action_open_notifications">Abrir notificações</string>
     <string name="action_show_hide_dock">Mostrar ou ocultar o dock</string>
     <string name="action_expand_dock">Expandir ou recolher o dock</string>
-    <string name="action_open_menu">Abrir o menu de contexto</string>
+    <string name="action_long_press">Executar toque longo</string>
     <string name="action_dock_no_expand">O dock expansível está desativado</string>
     <string name="dock_expand_action">Expandir o dock</string>
     <string name="dock_fold_action">Recolher o dock</string>

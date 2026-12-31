@@ -82,9 +82,9 @@ enum class GestureAction {
     // Nebula: the dock that folds expands, and folds again (ui/DockFold).
     EXPAND_DOCK,
 
-    // Nebula: the long-press menu of the icon the gesture is on, without the
-    // hold. Offered for an icon's own gestures alone: a home gesture has no icon.
-    OPEN_MENU;
+    // Nebula: what a long press there does, without the hold: the menu of the
+    // icon or folder the gesture is on, and edit mode for a home gesture.
+    LONG_PRESS;
 
     // Actions that mean nothing without a target.
     val needsPayload: Boolean
@@ -120,10 +120,11 @@ object HomeButtonAction {
             GestureAction.EXPAND_NOTIFICATIONS,
             GestureAction.DEFAULT_PAGE
         )
-        // Nebula: less its own two that need the accessibility service. The
+        // Nebula: less its own two that need the accessibility service, and
+        // the long press: the button is no place on the screen to hold. The
         // picker lists them all by group (ActionGroup).
         first + GestureDefaults.pickerActions.filterNot {
-            it in first || it in DeviceActions.needAccessibility
+            it in first || it in DeviceActions.needAccessibility || it == GestureAction.LONG_PRESS
         }
     }
 
@@ -198,7 +199,7 @@ object GestureDefaults {
     val pickerActions: List<GestureAction> = GestureAction.entries.filterNot {
         it == GestureAction.NONE || it == GestureAction.LAUNCH_APP || it == GestureAction.LAUNCH_SHORTCUT ||
             it == GestureAction.LAUNCH_INTENT || it == GestureAction.LAUNCH_FOLDER_ITEM ||
-            it == GestureAction.OPEN_FOLDER || it == GestureAction.OPEN_MENU || it == GestureAction.SEARCH_QUERY
+            it == GestureAction.OPEN_FOLDER || it == GestureAction.SEARCH_QUERY
     }
 
     // Whether a swipe up on the home screen pulls the drawer in, the gesture

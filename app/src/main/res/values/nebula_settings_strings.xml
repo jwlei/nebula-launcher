@@ -1064,8 +1064,8 @@
     <string name="action_show_hide_dock">Show or hide the dock</string>
     <!-- The dock that expands (Dock > Expandable dock): the action, what it waits on, and for a screen reader the bar's own action and what the dock now is. -->
     <string name="action_expand_dock">Expand or fold the dock</string>
-    <!-- What an icon's swipe or double tap can do: open the menu a long press on it opens. -->
-    <string name="action_open_menu">Open long-press menu</string>
+    <!-- What a gesture can do, without the hold: what a long press there does. On an icon or folder it opens its menu, on the home screen edit mode. -->
+    <string name="action_long_press">Perform long press</string>
     <string name="action_dock_no_expand">Expandable dock is off</string>
     <string name="dock_expand_action">Expand dock</string>
     <string name="dock_fold_action">Fold dock</string>
