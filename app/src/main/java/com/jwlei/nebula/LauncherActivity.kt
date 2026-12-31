@@ -1027,7 +1027,7 @@ class LauncherActivity :
     private var wallpaperZoomBroken = false
 
     // Shortcuts picked from the add sheet, placed on the page in view.
-    private val shortcutPlacer = com.jwlei.nebula.ui.ShortcutPlacer(this) { viewModel }
+    private val shortcutPlacer = com.jwlei.nebula.ui.ShortcutPlacer(this, ::shortcutItem) { viewModel }
 
     // An icon swipe waiting on an app's shortcut screen (the action picker's
     // Shortcuts tab): where its answer goes, its label and its target.

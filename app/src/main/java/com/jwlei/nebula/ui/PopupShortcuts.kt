@@ -1,5 +1,7 @@
 package com.jwlei.nebula.ui
 
+import android.content.pm.ShortcutInfo
+
 internal object PopupShortcuts {
     private const val MAX_SHORTCUTS = 4
 
@@ -16,7 +18,15 @@ internal object PopupShortcuts {
         rank: (T) -> Int,
         id: (T) -> String
     ): Listed<T> {
-        val sorted = shortcuts.sortedWith(compareByDescending(manifest).thenBy(rank).thenBy(id))
+        val sorted = sorted(shortcuts, manifest, rank, id)
         return Listed(sorted.take(MAX_SHORTCUTS), sorted.drop(MAX_SHORTCUTS))
     }
+
+    // Nebula: the whole list in that order, for the add sheet.
+    fun sorted(shortcuts: List<ShortcutInfo>): List<ShortcutInfo> =
+        sorted(shortcuts, { it.isDeclaredInManifest }, { it.rank }, { it.id })
+
+    private fun <T> sorted(
+        shortcuts: List<T>, manifest: (T) -> Boolean, rank: (T) -> Int, id: (T) -> String
+    ): List<T> = shortcuts.sortedWith(compareByDescending(manifest).thenBy(rank).thenBy(id))
 }

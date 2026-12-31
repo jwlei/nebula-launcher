@@ -25,6 +25,8 @@ import com.jwlei.nebula.ui.settings.EnumLabels
 // activity, so the shortcut screen's result is registered before it starts.
 class ShortcutPlacer(
     private val activity: ComponentActivity,
+    // Nebula: pins an app's own shortcut to Nebula, and what it is placed as.
+    private val pinned: (DragPayload.DrawerShortcut) -> ShortcutItem,
     private val viewModel: () -> LauncherViewModel
 ) {
     // Where a row's result lands: the cell a drag dropped it on (with
@@ -61,6 +63,18 @@ class ShortcutPlacer(
                 // chats) after its lock; refused, nothing opens.
                 val open = { openCreator(target, cell) }
                 if (!PackageLock.guardPackage(activity, target.packageName, open)) open()
+            }
+            is ShortcutTarget.Published -> {
+                val shortcut = target.shortcut
+                val add = {
+                    // The room first: a shortcut is only pinned for a place.
+                    landing(cell)?.let { at ->
+                        val item = pinned(shortcut)
+                        addPinnedShortcut(item.owner, shortcut.shortcutId, shortcut.label, item.iconBase64, at)
+                    }
+                    Unit
+                }
+                if (!PackageLock.guard(activity, viewModel(), shortcut.userSerial, shortcut.packageName, add)) add()
             }
             is ShortcutTarget.Contact -> {
                 val contact = target.contact

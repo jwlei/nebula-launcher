@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
@@ -63,6 +64,9 @@ sealed interface ShortcutTarget {
     // An app's CREATE_SHORTCUT activity (direct dial, a settings page, ...).
     data class Create(val packageName: String, val activityName: String) : ShortcutTarget
 
+    // Nebula: one an app's long-press menu has (PublishedShortcuts).
+    data class Published(val shortcut: DragPayload.DrawerShortcut) : ShortcutTarget
+
     // One of the launcher's own actions placed as a home icon.
     data class Action(val action: GestureAction) : ShortcutTarget
 
@@ -117,11 +121,13 @@ class WidgetPickerIcons(
     // An app's icon, by package and profile serial, badged for its profile.
     val app: (packageName: String, userSerial: Long) -> Drawable? = { _, _ -> null },
     // Anything else: a shortcut's own icon, a launcher action tile.
-    val render: (Drawable) -> Drawable = { it }
+    val render: (Drawable) -> Drawable = { it },
+    // Nebula: an app shortcut's, as the app's menu shows it.
+    val shortcut: (ShortcutInfo) -> Drawable? = { null }
 ) {
     companion object {
         fun of(catalog: com.jwlei.nebula.data.AppCatalog) =
-            WidgetPickerIcons(catalog::appIconFor, catalog::renderActionTile)
+            WidgetPickerIcons(catalog::appIconFor, catalog::renderActionTile) { catalog.shortcutIcon(it) }
     }
 }
 
@@ -181,7 +187,12 @@ object WidgetPickerGroups {
             .filter { it.activityInfo.packageName != context.packageName }
             .groupBy { it.activityInfo.packageName }
 
-        val packages = (widgetsByPackage.keys + shortcutsByPackage.keys).distinct()
+        // Nebula: and those of the apps' long-press menus. Not in one app's
+        // own picker, opened from the menu that has them.
+        val general = filterPackage == null && filter == null
+        val published = if (general) PublishedShortcuts.byPackage(context, me) else emptyMap()
+
+        val packages = (widgetsByPackage.keys + shortcutsByPackage.keys + published.keys).distinct()
         val personal = packages.mapNotNull { packageName ->
             val appLabel = runCatching {
                 pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
@@ -190,10 +201,12 @@ object WidgetPickerGroups {
                 ?: runCatching { pm.getApplicationIcon(packageName) }.getOrNull()
             val infos = widgetsByPackage[packageName].orEmpty()
             val resolves = shortcutsByPackage[packageName].orEmpty()
-            WidgetPickerGroup(packageName, appLabel, icon, infos.size, resolves.size) {
+            val menu = published[packageName].orEmpty()
+            WidgetPickerGroup(packageName, appLabel, icon, infos.size, menu.size + resolves.size) {
                 WidgetPickerContents(
                     widgetEntries(context, infos, appLabel, icon, grid),
-                    shortcutEntries(pm, appLabel, icon, resolves, icons)
+                    PublishedShortcuts.entries(menu, mySerial, icon, icons) +
+                        shortcutEntries(pm, appLabel, icon, resolves, icons)
                 )
             }
         }
@@ -244,7 +257,7 @@ object WidgetPickerGroups {
         )
     }.sortedWith(com.jwlei.nebula.data.LabelOrder.by { it.label })
 
-    // Widgets from work profiles, with the work badge on the app's name and
+    // Widgets (Nebula: and the apps' shortcuts) from work profiles, with the work badge on the app's name and
     // icon. Paused profiles offer none, and the private space stays out.
     private fun workGroups(
         context: Context,
@@ -264,22 +277,32 @@ object WidgetPickerGroups {
         }
         return profiles.flatMap { user ->
             val serial = userManager.getSerialNumberForUser(user)
-            runCatching { AppWidgetManager.getInstance(context).getInstalledProvidersForProfile(user) }
+            val published = if (filterPackage == null && filter == null) {
+                PublishedShortcuts.byPackage(context, user)
+            } else {
+                emptyMap()
+            }
+            val widgets = runCatching { AppWidgetManager.getInstance(context).getInstalledProvidersForProfile(user) }
                 .getOrDefault(emptyList())
                 .filter(WidgetFeatures::listable)
                 .filter { filterPackage == null || it.provider.packageName == filterPackage }
                 .filter { filter == null || filter(it) }
                 .groupBy { it.provider.packageName }
-                .mapNotNull { (packageName, infos) ->
-                    val app = runCatching { launcherApps.getApplicationInfo(packageName, 0, user) }.getOrNull()
-                        ?: return@mapNotNull null
-                    val appLabel = pm.getUserBadgedLabel(app.loadLabel(pm), user).toString()
-                    val icon = icons.app(packageName, serial)
-                        ?: runCatching { pm.getUserBadgedIcon(app.loadUnbadgedIcon(pm), user) }.getOrNull()
-                    WidgetPickerGroup("$serial/$packageName", appLabel, icon, infos.size, 0) {
-                        WidgetPickerContents(widgetEntries(context, infos, appLabel, icon, grid), emptyList())
-                    }
+            (widgets.keys + published.keys).mapNotNull { packageName ->
+                val app = runCatching { launcherApps.getApplicationInfo(packageName, 0, user) }.getOrNull()
+                    ?: return@mapNotNull null
+                val infos = widgets[packageName].orEmpty()
+                val menu = published[packageName].orEmpty()
+                val appLabel = pm.getUserBadgedLabel(app.loadLabel(pm), user).toString()
+                val icon = icons.app(packageName, serial)
+                    ?: runCatching { pm.getUserBadgedIcon(app.loadUnbadgedIcon(pm), user) }.getOrNull()
+                WidgetPickerGroup("$serial/$packageName", appLabel, icon, infos.size, menu.size) {
+                    WidgetPickerContents(
+                        widgetEntries(context, infos, appLabel, icon, grid),
+                        PublishedShortcuts.entries(menu, serial, icon, icons)
+                    )
                 }
+            }
         }
     }
 
