@@ -80,6 +80,7 @@ import com.jwlei.nebula.ui.settings.ColorPick
 import com.jwlei.nebula.ui.settings.ColorSheet
 import com.jwlei.nebula.ui.settings.EnumLabels
 import com.jwlei.nebula.ui.settings.GestureTitles
+import com.jwlei.nebula.ui.settings.HoldToReset
 import com.jwlei.nebula.ui.settings.LauncherStyleMenu
 import com.jwlei.nebula.ui.settings.Lock
 import com.jwlei.nebula.ui.settings.LockButtons
@@ -101,6 +102,7 @@ import com.jwlei.nebula.ui.settings.SettingsSection
 import com.jwlei.nebula.ui.settings.SettingsTabSwipe
 import com.jwlei.nebula.ui.settings.StylePickerSheet
 import com.jwlei.nebula.ui.settings.UpdateCheck
+import com.jwlei.nebula.ui.settings.nameIn
 import com.jwlei.nebula.ui.settings.noticeRow
 import com.jwlei.nebula.ui.textSizeOf
 import com.jwlei.nebula.ui.theme.PaletteSourceMode
@@ -170,6 +172,8 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula (F2): the page for one folder or one widget, while one is open;
     // its section joins the catalogue's for as long as it is.
     private var itemPage: com.jwlei.nebula.ui.settings.ItemPage? = null
+    private val shownItemPage: com.jwlei.nebula.ui.settings.ItemPage?
+        get() = itemPage?.takeIf { currentSection?.title == it.section.title }
     private lateinit var catalogueActions: SettingsCatalogue.Actions
 
     // Nebula: the preview scrolling away with the rows (U3).
@@ -604,6 +608,7 @@ class SettingsActivity : AppCompatActivity() {
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
         adapter.onShowNeeded = ::showNeeded
+        adapter.holdOf = ::holdOf
         resets = com.jwlei.nebula.ui.settings.SettingsResets(
             this, viewModel,
             menu = { view, labels, onPick ->
@@ -911,7 +916,7 @@ class SettingsActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backCallback)
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
         binding.settingsMoreButton.setOnClickListener { button ->
-            val item = itemPage?.takeIf { currentSection?.title == it.section.title }
+            val item = shownItemPage
             if (item != null) item.offerReset(button) else currentSection?.let { resets.offerPage(it, button) }
         }
         binding.settingsSearchInput.doAfterTextChanged {
@@ -1876,11 +1881,19 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    // Nebula: a row held resets with Hold to reset a setting on, but for one
+    // folder's or widget's own page: its rows are kept outside the prefs, and
+    // its menu resets them together (ItemPage).
+    private fun holdOf(item: SettingItem, prefs: com.jwlei.nebula.data.LauncherPrefs): SettingItem.Hold? {
+        val row = HoldToReset.target(item, prefs)?.takeIf { shownItemPage == null } ?: return item.hold
+        return SettingItem.Hold(R.string.reset) { resets.resetHeld(row, row.nameIn(this)) }
+    }
+
     // Nebula: a hold on a row of the list offers its reset, for the sliders and
     // choices, which a tap only leads to.
     private fun resetOnHold(hit: SettingsSearchIndex.Hit): SettingItem {
         val row = hitRow(hit, underPage = true)
-        val live = liveRow(hit.entry)?.takeIf { it.reset != null } ?: return row
+        val live = row.standsFor?.takeIf { it.reset != null } ?: return row
         row.hold = SettingItem.Hold(R.string.reset) {
             menuAnchor?.let { resets.offerRow(live, hit.entry.itemLabel, it) }
         }
@@ -1911,6 +1924,18 @@ class SettingsActivity : AppCompatActivity() {
         words: List<List<String>> = emptyList(),
         underPage: Boolean = false
     ): SettingItem {
+        // The page's own row does the work, with the hooks the index's copy
+        // of it leaves out.
+        val live = liveRow(hit.entry)
+        return hitCopy(hit, live, words, underPage).apply { standsFor = live }
+    }
+
+    private fun hitCopy(
+        hit: SettingsSearchIndex.Hit,
+        live: SettingItem?,
+        words: List<List<String>>,
+        underPage: Boolean
+    ): SettingItem {
         val entry = hit.entry
         val title = marked(entry.itemLabel, words)
         val open: () -> Unit = {
@@ -1927,9 +1952,6 @@ class SettingsActivity : AppCompatActivity() {
                 navigateTo(hidden.pageFrom(entry.sectionTitleRes), hiderOf(entry, hidden))
             }
         }
-        // The page's own row does the work, with the hooks the index's copy
-        // of it leaves out.
-        val live = liveRow(entry)
         if (live is SettingItem.Toggle && switchesInResults(live, entry)) {
             return SettingItem.Toggle(
                 entry.itemTitleRes,
@@ -2084,10 +2106,11 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Nebula: a lock's Relock automatically, in the menu of its button at the
-    // top of the main list: from search, and from edit mode's locked panel.
-    // The menu opens once the list is laid out with the button in it.
+    // top of the page that has it (LockButtons.pageIn): from search, and from
+    // edit mode's locked panel. The menu opens once the list is laid out with
+    // the button in it.
     private fun showRelock(lock: Lock) {
-        navigateTo(PageTrail.ROOT, RowSpot(0), flash = false)
+        navigateTo(LockButtons.pageIn(viewModel.state.value.prefs), RowSpot(0), flash = false)
         binding.settingsAppBar.setExpanded(true, false)
         val list = binding.settingsRecycler
         list.scrollToPosition(0)
@@ -2100,7 +2123,7 @@ class SettingsActivity : AppCompatActivity() {
         list.invalidate()
     }
 
-    private val lockButtons by lazy { LockButtons(viewModel) }
+    private val lockButtons by lazy { LockButtons(viewModel, onMainList = true) }
 
     // A row of the root list into view, a little below the top, unless it is
     // already among the first rows the open header shows.

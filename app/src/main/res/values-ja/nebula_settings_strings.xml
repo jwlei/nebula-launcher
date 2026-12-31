@@ -22,6 +22,7 @@
     <string name="settings_more">その他のオプション</string>
     <string name="reset_page_done">ページをデフォルトに戻しました</string>
     <string name="reset_page_nothing">このページはすでにデフォルトの状態です</string>
+    <string name="reset_row_nothing">すでにデフォルトです</string>
     <string name="reset_page_q">このページをリセットしますか？</string>
     <plurals name="reset_page_confirm">
         <item quantity="other">このページで変更した%1$d件の設定がデフォルトに戻ります。直後であれば元に戻せます。</item>
@@ -508,6 +509,11 @@
     <string name="undo_offer_summary">ホーム画面、フィード、お気に入り、ドロワーのドックから何かを削除すると、「元に戻す」ボタンを4秒間表示します。オフにすると、これらの削除は元に戻せません。</string>
     <string name="results_keyboard">結果のスクロール中もキーボードを表示</string>
     <string name="results_keyboard_summary">設定を検索するときの動作です。オフにすると、結果をスクロールしたときにキーボードが閉じます。</string>
+    <string name="hold_to_reset">設定を長押ししてリセット</string>
+    <string name="hold_to_reset_summary">設定を長押しするとデフォルトに戻ります。「元に戻す」ボタンを4秒間表示します。</string>
+    <string name="hold_to_reset_keywords">ロングタップ, 長押し, デフォルト, 初期値</string>
+    <string name="lock_buttons_on_top">ロックボタンを設定の一番上に表示</string>
+    <string name="lock_buttons_on_top_summary">「ホームをロック」と「ドロワーをロック」のボタンです。オフにすると、「言語とアプリ」の一番上に表示します。</string>
     <string name="group_hold">長押し</string>
     <string name="hold_menu">メニューを開く長押し</string>
     <string name="hold_menu_android">Android と同じ</string>

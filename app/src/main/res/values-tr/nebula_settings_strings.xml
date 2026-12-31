@@ -22,6 +22,7 @@
     <string name="settings_more">Diğer seçenekler</string>
     <string name="reset_page_done">Sayfa varsayılanlara sıfırlandı</string>
     <string name="reset_page_nothing">Bu sayfa zaten varsayılan değerlerinde</string>
+    <string name="reset_row_nothing">Zaten varsayılan değerinde</string>
     <string name="reset_page_q">Bu sayfa sıfırlansın mı?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">Bu sayfada değiştirilen %1$d ayar varsayılanına döner. Hemen ardından geri alabilirsiniz.</item>
@@ -512,6 +513,11 @@
     <string name="undo_offer_summary">Ana ekrandan, akıştan, favorilerden veya çekmece dock\'undan bir şey kaldırdığınızda 4 saniye boyunca Geri al düğmesi görünür. Kapalıyken bu kaldırmalar geri alınamaz.</string>
     <string name="results_keyboard">Sonuçları kaydırırken klavyeyi açık tut</string>
     <string name="results_keyboard_summary">Ayarlar\'da arama yaparken. Kapalıyken sonuçları kaydırınca klavye kapanır.</string>
+    <string name="hold_to_reset">Sıfırlama için basılı tutma</string>
+    <string name="hold_to_reset_summary">Bir ayarı varsayılanına döndürmek için basılı tutun. 4 saniye boyunca Geri al düğmesi görünür.</string>
+    <string name="hold_to_reset_keywords">uzun basma, basılı tutma, varsayılan, geri yükle</string>
+    <string name="lock_buttons_on_top">Kilit düğmeleri Ayarlar\'ın en üstünde</string>
+    <string name="lock_buttons_on_top_summary">Ana ekranı kilitle ve Çekmeceyi kilitle. Kapalıyken Dil ve uygulama sayfasının en üstünde dururlar.</string>
     <string name="group_hold">Dokunup basılı tutma</string>
     <string name="hold_menu">Menü için basılı tutma</string>
     <string name="hold_menu_android">Android ile aynı</string>

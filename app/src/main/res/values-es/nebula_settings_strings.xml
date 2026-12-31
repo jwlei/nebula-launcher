@@ -22,6 +22,7 @@
     <string name="settings_more">Más opciones</string>
     <string name="reset_page_done">Se restableció la página</string>
     <string name="reset_page_nothing">Esta página ya tiene los valores predeterminados</string>
+    <string name="reset_row_nothing">Ya tiene su valor predeterminado</string>
     <string name="reset_page_q">¿Restablecer esta página?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d ajuste modificado de esta página vuelve a su valor predeterminado. Puedes deshacerlo justo después.</item>
@@ -516,6 +517,11 @@
     <string name="undo_offer_summary">Aparece un botón Deshacer durante 4 segundos cuando quitas algo de la pantalla de inicio, el feed, los favoritos o el dock del cajón. Si se desactiva, no podrás deshacerlo.</string>
     <string name="results_keyboard">Mantener el teclado al desplazar los resultados</string>
     <string name="results_keyboard_summary">Al buscar en Ajustes. Si se desactiva, el teclado se cierra al desplazar los resultados.</string>
+    <string name="hold_to_reset">Pulsación larga para restablecer</string>
+    <string name="hold_to_reset_summary">Mantén pulsado un ajuste para devolverlo a su valor predeterminado. Aparece un botón Deshacer durante 4 segundos.</string>
+    <string name="hold_to_reset_keywords">pulsación larga, mantener presionado, predeterminado, restaurar</string>
+    <string name="lock_buttons_on_top">Botones de bloqueo al principio de Ajustes</string>
+    <string name="lock_buttons_on_top_summary">Bloquear inicio y Bloquear cajón. Si se desactiva, están al principio de Idioma y app.</string>
     <string name="group_hold">Mantener pulsado</string>
     <string name="hold_menu">Pulsación para menús</string>
     <string name="hold_menu_android">Como en Android</string>

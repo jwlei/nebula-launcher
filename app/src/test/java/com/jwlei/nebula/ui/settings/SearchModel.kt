@@ -73,6 +73,9 @@ internal object SearchModel {
         label(R.string.group_app_behavior),
         toggle(R.string.preview_auto_collapse, R.string.preview_auto_collapse_summary),
         toggle(R.string.results_keyboard, R.string.results_keyboard_summary),
+        toggle(R.string.hold_to_reset, R.string.hold_to_reset_summary)
+            .searchableBy(R.string.hold_to_reset_keywords),
+        toggle(R.string.lock_buttons_on_top, R.string.lock_buttons_on_top_summary),
         label(R.string.group_hold),
         row(R.string.hold_menu).searchableBy(R.string.hold_keywords),
         row(R.string.hold_drag).searchableBy(R.string.hold_keywords),

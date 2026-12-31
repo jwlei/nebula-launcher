@@ -22,6 +22,7 @@
     <string name="settings_more">Ещё</string>
     <string name="reset_page_done">Настройки страницы сброшены</string>
     <string name="reset_page_nothing">На этой странице всё и так по умолчанию</string>
+    <string name="reset_row_nothing">Уже по умолчанию</string>
     <string name="reset_page_q">Сбросить эту страницу?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d изменённая настройка на этой странице вернётся к значению по умолчанию. Сброс можно сразу отменить.</item>
@@ -520,6 +521,11 @@
     <string name="undo_offer_summary">Когда вы убираете что-то с главного экрана, из ленты, избранного или док-панели меню, на 4 секунды появляется кнопка «Отменить». Если отключить, отменить такое удаление будет нельзя.</string>
     <string name="results_keyboard">Не скрывать клавиатуру при прокрутке результатов</string>
     <string name="results_keyboard_summary">При поиске в настройках. Если отключить, прокрутка результатов скрывает клавиатуру.</string>
+    <string name="hold_to_reset">Удержание для сброса</string>
+    <string name="hold_to_reset_summary">Удерживайте настройку, чтобы вернуть её к значению по умолчанию. На 4 секунды появится кнопка «Отменить».</string>
+    <string name="hold_to_reset_keywords">долгое нажатие, удерживать, по умолчанию, восстановить</string>
+    <string name="lock_buttons_on_top">Кнопки закрепления вверху настроек</string>
+    <string name="lock_buttons_on_top_summary">«Закрепить макет» и «Закрепить меню». Если отключить, они будут вверху страницы «Язык и приложение».</string>
     <string name="group_hold">Удержание</string>
     <string name="hold_menu">Удержание для меню</string>
     <string name="hold_menu_android">Как в Android</string>

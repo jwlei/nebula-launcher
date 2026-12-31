@@ -2,26 +2,33 @@ package com.jwlei.nebula.ui.settings
 
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.databinding.ItemSettingLockButtonsBinding
 import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PillToast
 
-// Nebula: the two buttons at the top of Settings' main list: the home
+// Nebula: the two buttons at the top of Settings' main list, or of Language
+// and app for who never locks (AppPrefs.lockButtonsOnTop): the home
 // screen's layout locked (desktopLocked, as its long-press has it) and the
 // drawer locked (DrawerExtras.locked, DrawerLock), each saying what a tap
 // will do. A hold opens the lock's Relock automatically (Lock.openMenu).
 // The list's first row, so they scroll away with it. Like AboutBanner it
 // stands outside the cards, untitled, so search and group labels pass it
 // by.
-class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
+class LockButtons(
+    private val viewModel: LauncherViewModel,
+    // Whether this pair is the main list's, or Language and app's.
+    private val onMainList: Boolean
+) : SettingItem() {
     override val title: Int = 0
-    override val visibleIf: (LauncherPrefs) -> Boolean = { true }
+    override val visibleIf: (LauncherPrefs) -> Boolean = { it.app.lockButtonsOnTop == onMainList }
 
     // Each answers with whether it is locked now.
     private fun toggleHome(): Boolean {
@@ -80,5 +87,20 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
                 if (locked) R.drawable.ic_menu_lock else R.drawable.ic_lock_open, 0, 0, 0
             )
         }
+    }
+
+    companion object {
+        // The page they are on, by its title.
+        @StringRes
+        fun pageIn(prefs: LauncherPrefs): Int =
+            if (prefs.app.lockButtonsOnTop) PageTrail.ROOT else R.string.launcher_settings
+
+        // Which of the two pages has them.
+        fun place(viewModel: LauncherViewModel): SettingItem = Toggle(
+            R.string.lock_buttons_on_top,
+            get = { it.app.lockButtonsOnTop },
+            set = { viewModel.set(Pref.lockButtonsOnTop, it) },
+            subtitle = R.string.lock_buttons_on_top_summary
+        )
     }
 }

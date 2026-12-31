@@ -22,6 +22,7 @@
     <string name="settings_more">Mais opções</string>
     <string name="reset_page_done">Página redefinida para o padrão</string>
     <string name="reset_page_nothing">Esta página já está no padrão</string>
+    <string name="reset_row_nothing">Já está no padrão</string>
     <string name="reset_page_q">Redefinir esta página?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d configuração alterada nesta página volta ao padrão. Você pode desfazer logo em seguida.</item>
@@ -516,6 +517,11 @@
     <string name="undo_offer_summary">Um botão Desfazer aparece por 4 segundos quando você remove algo da tela inicial, do feed, dos favoritos ou do dock da gaveta. Quando desativado, não é possível desfazer essas remoções.</string>
     <string name="results_keyboard">Manter o teclado ao rolar os resultados</string>
     <string name="results_keyboard_summary">Ao pesquisar nas Configurações. Quando desativado, rolar os resultados fecha o teclado.</string>
+    <string name="hold_to_reset">Segurar para redefinir</string>
+    <string name="hold_to_reset_summary">Mantenha uma configuração pressionada para que ela volte ao padrão. Um botão Desfazer aparece por 4 segundos.</string>
+    <string name="hold_to_reset_keywords">toque longo, manter pressionado, padrão, restaurar</string>
+    <string name="lock_buttons_on_top">Botões de bloqueio no topo das Configurações</string>
+    <string name="lock_buttons_on_top_summary">Bloquear tela inicial e Bloquear gaveta. Quando desativado, eles ficam no topo de Idioma e app.</string>
     <string name="group_hold">Tocar e segurar</string>
     <string name="hold_menu">Segurar para abrir menus</string>
     <string name="hold_menu_android">Igual ao Android</string>

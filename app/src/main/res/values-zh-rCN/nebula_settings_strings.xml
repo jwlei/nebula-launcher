@@ -22,6 +22,7 @@
     <string name="settings_more">更多选项</string>
     <string name="reset_page_done">已将此页面恢复为默认设置</string>
     <string name="reset_page_nothing">此页面已是默认设置</string>
+    <string name="reset_row_nothing">已是默认值</string>
     <string name="reset_page_q">要重置此页面吗？</string>
     <plurals name="reset_page_confirm">
         <item quantity="other">此页面上有 %1$d 项更改过的设置将恢复为默认值。重置后可立即撤销。</item>
@@ -508,6 +509,11 @@
     <string name="undo_offer_summary">从主屏幕、信息流、收藏或抽屉 Dock 栏中移除内容时，“撤销”按钮会显示 4 秒。关闭后，这些移除操作无法撤销。</string>
     <string name="results_keyboard">滚动搜索结果时保留键盘</string>
     <string name="results_keyboard_summary">适用于在设置中搜索时。关闭后，滚动搜索结果会收起键盘。</string>
+    <string name="hold_to_reset">长按重置设置项</string>
+    <string name="hold_to_reset_summary">长按某个设置项即可恢复为默认值。“撤销”按钮会显示 4 秒。</string>
+    <string name="hold_to_reset_keywords">按住, 长按, 默认, 恢复</string>
+    <string name="lock_buttons_on_top">在设置顶部显示锁定按钮</string>
+    <string name="lock_buttons_on_top_summary">“锁定主屏幕”和“锁定抽屉”。关闭后，它们会改为显示在“语言与应用”顶部。</string>
     <string name="group_hold">长按</string>
     <string name="hold_menu">打开菜单的长按时间</string>
     <string name="hold_menu_android">与 Android 相同</string>

@@ -22,6 +22,7 @@
     <string name="settings_more">Περισσότερες επιλογές</string>
     <string name="reset_page_done">Η σελίδα επαναφέρθηκε στις προεπιλογές</string>
     <string name="reset_page_nothing">Αυτή η σελίδα έχει ήδη τις προεπιλογές της</string>
+    <string name="reset_row_nothing">Έχει ήδη την προεπιλογή της</string>
     <string name="reset_page_q">Επαναφορά αυτής της σελίδας;</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d αλλαγμένη ρύθμιση σε αυτή τη σελίδα επιστρέφει στην προεπιλογή της. Μπορείτε να το αναιρέσετε αμέσως μετά.</item>
@@ -512,6 +513,11 @@
     <string name="undo_offer_summary">Ένα κουμπί Αναίρεση εμφανίζεται για 4 δευτερόλεπτα όταν αφαιρείτε κάτι από την αρχική οθόνη, τη ροή, τα αγαπημένα ή το Dock συρταριού. Όταν είναι ανενεργό, αυτές οι αφαιρέσεις δεν μπορούν να αναιρεθούν.</string>
     <string name="results_keyboard">Διατήρηση πληκτρολογίου κατά την κύλιση αποτελεσμάτων</string>
     <string name="results_keyboard_summary">Όταν κάνετε αναζήτηση στις Ρυθμίσεις. Όταν είναι ανενεργό, η κύλιση των αποτελεσμάτων κλείνει το πληκτρολόγιο.</string>
+    <string name="hold_to_reset">Κράτημα για επαναφορά ρύθμισης</string>
+    <string name="hold_to_reset_summary">Κρατήστε πατημένη μια ρύθμιση για να επιστρέψει στην προεπιλογή της. Ένα κουμπί Αναίρεση εμφανίζεται για 4 δευτερόλεπτα.</string>
+    <string name="hold_to_reset_keywords">παρατεταμένο πάτημα, κρατήστε πατημένο, προεπιλογή</string>
+    <string name="lock_buttons_on_top">Κουμπιά κλειδώματος στην κορυφή των Ρυθμίσεων</string>
+    <string name="lock_buttons_on_top_summary">Κλείδωμα Αρχικής και Κλείδωμα συρταριού. Όταν είναι ανενεργό, βρίσκονται στην κορυφή της σελίδας Γλώσσα και εφαρμογή.</string>
     <string name="group_hold">Παρατεταμένο άγγιγμα</string>
     <string name="hold_menu">Κράτημα για μενού</string>
     <string name="hold_menu_android">Όπως το Android</string>

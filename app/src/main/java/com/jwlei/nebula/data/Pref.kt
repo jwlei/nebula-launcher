@@ -446,6 +446,8 @@ object Pref {
     val popupItemsDrawer = text("popup_items_drawer")
     val dropTargets = bool("drop_targets")
     val undoRemove = bool("undo_remove")
+    val lockButtonsOnTop = bool("lock_buttons_on_top")
+    val holdToReset = bool("hold_to_reset")
     val disableAnimations = bool("disable_animations")
     val animationSpeed = choice("animation_speed", AnimationSpeed.entries)
     val launchAnimation = choice("launch_animation", LaunchAnimation.entries)

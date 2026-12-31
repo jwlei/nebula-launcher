@@ -22,6 +22,7 @@
     <string name="settings_more">Weitere Optionen</string>
     <string name="reset_page_done">Seite auf Standard zurückgesetzt</string>
     <string name="reset_page_nothing">Auf dieser Seite ist schon alles auf Standard</string>
+    <string name="reset_row_nothing">Steht schon auf Standard</string>
     <string name="reset_page_q">Diese Seite zurücksetzen?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d geänderte Einstellung auf dieser Seite wird auf den Standard zurückgesetzt. Du kannst das direkt danach rückgängig machen.</item>
@@ -512,6 +513,11 @@
     <string name="undo_offer_summary">Wenn du etwas vom Startbildschirm, aus dem Feed, den Favoriten oder dem Drawer-Dock entfernst, erscheint 4 Sekunden lang die Schaltfläche „Rückgängig“. Wenn aus, lässt sich dieses Entfernen nicht rückgängig machen.</string>
     <string name="results_keyboard">Tastatur beim Scrollen der Ergebnisse offen lassen</string>
     <string name="results_keyboard_summary">Beim Suchen in den Einstellungen. Wenn aus, schließt sich die Tastatur, sobald du durch die Ergebnisse scrollst.</string>
+    <string name="hold_to_reset">Halten zum Zurücksetzen</string>
+    <string name="hold_to_reset_summary">Halte eine Einstellung gedrückt, um sie auf ihren Standard zurückzusetzen. 4 Sekunden lang erscheint die Schaltfläche „Rückgängig“.</string>
+    <string name="hold_to_reset_keywords">lange drücken, langes Drücken, gedrückt halten, Standard, wiederherstellen</string>
+    <string name="lock_buttons_on_top">Sperrtasten oben in den Einstellungen</string>
+    <string name="lock_buttons_on_top_summary">„Home sperren“ und „Drawer sperren“. Wenn aus, stehen sie stattdessen oben in „Sprache und App“.</string>
     <string name="group_hold">Gedrückt halten</string>
     <string name="hold_menu">Halten für Menüs</string>
     <string name="hold_menu_android">Wie Android</string>

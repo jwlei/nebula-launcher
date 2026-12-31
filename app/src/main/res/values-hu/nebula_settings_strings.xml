@@ -22,6 +22,7 @@
     <string name="settings_more">További lehetőségek</string>
     <string name="reset_page_done">Az oldal visszaállítva az alapértékekre</string>
     <string name="reset_page_nothing">Ezen az oldalon már minden az alapértéken van</string>
+    <string name="reset_row_nothing">Már az alapértéken van</string>
     <string name="reset_page_q">Visszaállítja ezt az oldalt?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">Az oldal %1$d módosított beállítása visszaáll az alapértékre. Közvetlenül utána visszavonhatja.</item>
@@ -511,6 +512,11 @@
     <string name="undo_offer_summary">4 másodpercre megjelenik a Visszavonás gomb, amikor eltávolít valamit a kezdőképernyőről, a hírfolyamból, a kedvencek közül vagy a fiók dokkolójából. Kikapcsolva ezek az eltávolítások nem vonhatók vissza.</string>
     <string name="results_keyboard">Billentyűzet megtartása a találatok görgetésekor</string>
     <string name="results_keyboard_summary">A Beállításokban való kereséskor. Kikapcsolva a találatok görgetése bezárja a billentyűzetet.</string>
+    <string name="hold_to_reset">Nyomva tartás visszaállításhoz</string>
+    <string name="hold_to_reset_summary">Nyomjon meg hosszan egy beállítást, hogy visszaálljon az alapértékére. 4 másodpercre megjelenik a Visszavonás gomb.</string>
+    <string name="hold_to_reset_keywords">hosszan nyomás, nyomva tartás, alapértelmezett, reset</string>
+    <string name="lock_buttons_on_top">Zárolási gombok a Beállítások tetején</string>
+    <string name="lock_buttons_on_top_summary">Kezdőlap zárolása és Fiók zárolása. Kikapcsolva a Nyelv és alkalmazás oldal tetején vannak.</string>
     <string name="group_hold">Nyomva tartás</string>
     <string name="hold_menu">Nyomva tartás menühöz</string>
     <string name="hold_menu_android">Mint az Androidon</string>

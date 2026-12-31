@@ -49,10 +49,21 @@ class SettingsResets(
     // One row of Changed settings, from a hold on it. No question first: it
     // is one row, named in the bar that offers Undo.
     fun offerRow(row: SettingItem, name: CharSequence, anchor: View) =
-        offerOne(anchor, activity.getString(R.string.reset)) {
-            val parts = listOf(name, activity.getString(R.string.option_default))
-            reset(listOf(row), parts.joinToString(activity.getString(R.string.separator)))
+        offerOne(anchor, activity.getString(R.string.reset)) { resetOne(row, name) }
+
+    // A row held to reset it (HoldToReset): at once, as the bar offers Undo.
+    fun resetHeld(row: SettingItem, name: CharSequence) {
+        if (RowReset.changed(listOf(row), prefs(), defaults).isEmpty()) {
+            PillToast.makeText(activity, R.string.reset_row_nothing, Toast.LENGTH_SHORT).show()
+        } else {
+            resetOne(row, name)
         }
+    }
+
+    private fun resetOne(row: SettingItem, name: CharSequence) {
+        val parts = listOf(name, activity.getString(R.string.option_default))
+        reset(listOf(row), parts.joinToString(activity.getString(R.string.separator)))
+    }
 
     private fun confirm(count: Int, onYes: () -> Unit) {
         outlinedDialog(activity)
@@ -68,14 +79,14 @@ class SettingsResets(
         val before = prefs()
         hold(true)
         activity.lifecycleScope.launch {
-            if (RowReset.toDefaults(rows, defaults, ::prefs, updates()) == 0) {
+            if (RowReset.toDefaults(rows, defaults, ::prefs, updates) == 0) {
                 hold(false)
                 return@launch
             }
             PillBar.make(host(), done, UndoBar.DURATION_MS)
                 .setAction(R.string.undo) {
                     activity.lifecycleScope.launch {
-                        RowReset.run(rows, before, ::prefs, updates())
+                        RowReset.run(rows, before, ::prefs, updates)
                         hold(false)
                     }
                 }
@@ -105,5 +116,5 @@ class SettingsResets(
 
     private fun prefs(): LauncherPrefs = viewModel.state.value.prefs
 
-    private fun updates() = viewModel.state.map { it.prefs }
+    private val updates = viewModel.state.map { it.prefs }
 }

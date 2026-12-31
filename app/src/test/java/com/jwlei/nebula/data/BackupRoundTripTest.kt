@@ -243,6 +243,10 @@ class BackupRoundTripTest {
             labsShowComponent = true,
             labsExportPng = true,
             labsBigGrid = true
+        ),
+        app = AppPrefs(
+            lockButtonsOnTop = false,
+            holdToReset = true
         )
     )
 

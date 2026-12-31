@@ -42,6 +42,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // Nebula: the same for a row on a page of its own (SettingItem.blockedWhen).
     var onShowNeeded: ((NeededRow) -> Unit)? = null
 
+    // Nebula: what a hold on a row does now, null for nothing (HoldToReset).
+    var holdOf: (SettingItem, LauncherPrefs) -> SettingItem.Hold? = { item, _ -> item.hold }
+
     // Nebula: debuggable builds log rows nested under nothing (E6).
     var checksNests = false
 
@@ -420,7 +423,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         return when (viewType) {
             TYPE_TOGGLE -> ToggleHolder(
                 ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleFold, ::showNeeded
-            ) { onRowTapped?.invoke(it) }
+            )
             TYPE_SLIDER -> SliderHolder(
                 ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showNeeded
             )
@@ -469,6 +472,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is LockButtons -> (holder as LockButtons.Holder).bind(item, prefs)
             is OwnRow -> item.bind(holder, prefs)
         }
+        HoldRow.bind(rowOf(holder), holdOf(visible[position], prefs)) { onRowTapped?.invoke(it) }
         indent(holder.itemView, position)
         closeUp(holder.itemView, position)
         clipToCard(holder.itemView, position)
@@ -522,8 +526,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private fun flashIfLanding(holder: RecyclerView.ViewHolder, item: SettingItem) {
         if (highlight?.let(::rowAt) !== item) return
         highlight = null
-        flashHighlight((holder as? LabelGroupHolder)?.header ?: holder.itemView)
+        flashHighlight(rowOf(holder))
     }
+
+    // The row itself: the Label group's view holds its open controls too.
+    private fun rowOf(holder: RecyclerView.ViewHolder): View =
+        (holder as? LabelGroupHolder)?.header ?: holder.itemView
 
     // A card's first and last rows are clipped to its rounded corners, so a
     // press ripple or the search-landing wash doesn't square them off. The
@@ -645,8 +653,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (SettingItem) -> Unit,
-        private val onShowNeeded: (SettingItem, NeededRow) -> Unit,
-        private val onHeld: (View) -> Unit
+        private val onShowNeeded: (SettingItem, NeededRow) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
@@ -683,7 +690,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     else -> binding.settingSwitch.toggle()
                 }
             }
-            HoldRow.bind(binding.root, item.hold, onHeld)
             bindNest(item, nest)
             // A row that opens something leaves the switch its own taps; on
             // the rest the whole row is the switch. Set both ways: rows are
@@ -958,7 +964,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.root.setOnClickListener(null)
                 binding.root.isClickable = false
             }
-            HoldRow.bind(binding.root, item.hold, onTap)
             FoldEnd(binding.groupRowChevron, binding.groupRowFold, binding.groupRowFoldDivider, binding.groupRowNest)
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             bindSpoken(item, nest, needed, blocked != null)

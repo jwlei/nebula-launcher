@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.jwlei.nebula.data.LauncherPrefs
@@ -180,7 +181,7 @@ sealed class SettingItem {
     // its rows. Toggles and sliders have it from their get and set; a choice or
     // colour row is given it where it is built; null with nothing to reset.
     var reset: RowReset? = null
-        private set
+        internal set
 
     fun resettable(reset: RowReset): SettingItem = apply { this.reset = reset }
 
@@ -194,6 +195,10 @@ sealed class SettingItem {
     // Nebula: what a hold on the row does (a row of Changed settings offers its
     // reset), and what a screen reader calls that; null for none.
     var hold: Hold? = null
+
+    // Nebula: for a row of the search's results or of Changed settings, the
+    // page's own row, which is the one with the reset; null on a page.
+    var standsFor: SettingItem? = null
 
     class Hold(@StringRes val label: Int, val action: () -> Unit)
 
@@ -434,10 +439,22 @@ private fun SettingItem.offeredIn(prefs: LauncherPrefs): Boolean = visibleIf(pre
 
 internal fun SettingItem.keptAt(open: () -> Unit): SettingItem = apply { ownPlace = open }
 
+// Nebula: for a switch whose value isn't its own in the prefs (kept with
+// Settings' own state, or part of another row's): no reset could tell
+// whether it is at its default.
+internal fun SettingItem.withoutReset(): SettingItem = apply { reset = null }
+
 // Nebula: whether what the row is set to does anything now: no setting hides
 // it, greys it or holds it back.
 internal fun SettingItem.worksIn(prefs: LauncherPrefs): Boolean =
     offeredIn(prefs) && blockedBy(prefs) == null && waitingOn(prefs) == null
+
+// Nebula: what the row is called away from its page: its title, or that of the
+// user's own thing it is for.
+internal fun SettingItem.nameIn(context: Context): CharSequence {
+    val own = (this as? SettingItem.Toggle)?.titleText ?: (this as? SettingItem.Row)?.titleText
+    return own ?: context.getString(fullName)
+}
 
 class SettingsSection(
     @StringRes val title: Int,

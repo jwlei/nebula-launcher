@@ -22,6 +22,7 @@
     <string name="settings_more">Więcej opcji</string>
     <string name="reset_page_done">Przywrócono domyślne ustawienia strony</string>
     <string name="reset_page_nothing">Ta strona ma już ustawienia domyślne</string>
+    <string name="reset_row_nothing">Ma już wartość domyślną</string>
     <string name="reset_page_q">Zresetować tę stronę?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d zmienione ustawienie na tej stronie wróci do wartości domyślnej. Zaraz potem możesz to cofnąć.</item>
@@ -520,6 +521,11 @@
     <string name="undo_offer_summary">Gdy usuniesz coś z ekranu głównego, kanału informacji, ulubionych lub docku w menu, przez 4 sekundy widać przycisk „Cofnij”. Po wyłączeniu takich usunięć nie można cofnąć.</string>
     <string name="results_keyboard">Nie chowaj klawiatury podczas przewijania wyników</string>
     <string name="results_keyboard_summary">Podczas wyszukiwania w ustawieniach. Po wyłączeniu przewijanie wyników zamyka klawiaturę.</string>
+    <string name="hold_to_reset">Przytrzymanie: reset ustawienia</string>
+    <string name="hold_to_reset_summary">Przytrzymaj ustawienie, aby przywrócić jego wartość domyślną. Przez 4 sekundy widać przycisk „Cofnij”.</string>
+    <string name="hold_to_reset_keywords">długie naciśnięcie, przytrzymanie, domyślne, przywróć</string>
+    <string name="lock_buttons_on_top">Przyciski blokady na górze ustawień</string>
+    <string name="lock_buttons_on_top_summary">„Zablokuj pulpit” i „Zablokuj menu aplikacji”. Po wyłączeniu są na górze strony „Język i aplikacja”.</string>
     <string name="group_hold">Przytrzymanie</string>
     <string name="hold_menu">Przytrzymanie: menu</string>
     <string name="hold_menu_android">Jak w Androidzie</string>

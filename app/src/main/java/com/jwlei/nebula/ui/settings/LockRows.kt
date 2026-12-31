@@ -9,8 +9,8 @@ import com.jwlei.nebula.ui.editDrawerExtras
 
 // Nebula (K1): the locks as rows, so search finds them: the home screen's
 // layout (desktopLocked) and the drawer (DrawerExtras.locked, DrawerLock),
-// each with a relock of its own (Lock). The main list's two buttons of the
-// same names (LockButtons) stay as shortcuts to the same locks.
+// each with a relock of its own (Lock). The two buttons of the same names
+// (LockButtons) stay as shortcuts to the same locks.
 internal object LockRows {
 
     fun home(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(

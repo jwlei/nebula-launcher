@@ -37,6 +37,8 @@
     <string name="settings_more">More options</string>
     <string name="reset_page_done">Page reset to defaults</string>
     <string name="reset_page_nothing">This page is already at its defaults</string>
+    <!-- After a hold on a setting that is not changed (hold_to_reset). -->
+    <string name="reset_row_nothing">Already at its default</string>
     <string name="reset_page_q">Reset this page?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d changed setting on this page goes back to its default. You can undo it right after.</item>
@@ -664,6 +666,13 @@
     <!-- In the same group, about the search in Settings. -->
     <string name="results_keyboard">Keep keyboard while scrolling results</string>
     <string name="results_keyboard_summary">When you search in Settings. When off, scrolling the results closes the keyboard.</string>
+    <!-- In the same group, about a hold on any row of Settings. The seconds are UndoBar.DURATION_MS. -->
+    <string name="hold_to_reset">Hold to reset a setting</string>
+    <string name="hold_to_reset_summary">Hold a setting to put it back to its default. An Undo button shows for 4 seconds.</string>
+    <string name="hold_to_reset_keywords">long press, long-press, press and hold, default, restore</string>
+    <!-- In the same group: where the two lock buttons are, first on the main list or first on this page. The names are lock_home, lock_drawer and launcher_settings. -->
+    <string name="lock_buttons_on_top">Lock buttons at the top of Settings</string>
+    <string name="lock_buttons_on_top_summary">Lock home and Lock drawer. When off, they are at the top of Language and app instead.</string>
     <!-- Language and app: how long holds take. Under it Hold to open menus and Hold to drag, two bars, and Waits while dragging. -->
     <string name="group_hold">Touch and hold</string>
     <string name="hold_menu">Hold to open menus</string>

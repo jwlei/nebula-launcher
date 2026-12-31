@@ -27,6 +27,7 @@
     <string name="settings_more">Flere valg</string>
     <string name="reset_page_done">Siden er tilbakestilt til standard</string>
     <string name="reset_page_nothing">Denne siden står allerede på standard</string>
+    <string name="reset_row_nothing">Står allerede på standard</string>
     <string name="reset_page_q">Tilbakestille denne siden?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d endret innstilling på denne siden settes tilbake til standard. Du kan angre rett etterpå.</item>
@@ -1045,6 +1046,11 @@
     <string name="undo_offer_summary">En Angre-knapp vises i 4 sekunder når du fjerner noe fra startskjermen, feeden, favorittene eller skuffedokken. Når valget er av, kan du ikke angre dette.</string>
     <string name="results_keyboard">Behold tastaturet når du ruller i treffene</string>
     <string name="results_keyboard_summary">Når du søker i Innstillinger. Når valget er av, lukkes tastaturet når du ruller i treffene.</string>
+    <string name="hold_to_reset">Hold for å tilbakestille</string>
+    <string name="hold_to_reset_summary">Hold på en innstilling for å sette den tilbake til standard. En Angre-knapp vises i 4 sekunder.</string>
+    <string name="hold_to_reset_keywords">langt trykk, trykk og hold, standard, gjenopprett, nullstill</string>
+    <string name="lock_buttons_on_top">Låseknapper øverst i Innstillinger</string>
+    <string name="lock_buttons_on_top_summary">Lås Hjem og Lås skuffen. Når valget er av, står de øverst i Språk og app i stedet.</string>
     <string name="group_hold">Trykk og hold</string>
     <string name="hold_menu">Hold for å åpne menyer</string>
     <string name="hold_menu_android">Som i Android</string>

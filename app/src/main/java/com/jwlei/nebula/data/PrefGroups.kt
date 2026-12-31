@@ -690,6 +690,17 @@ data class LabsPrefs(
     val labsBigGrid: Boolean = false
 )
 
+// Language and app: how Settings itself works.
+@Serializable
+data class AppPrefs(
+    // Lock home and Lock drawer (ui/settings/LockButtons) first on Settings'
+    // main list; off, first on the Language and app page instead.
+    val lockButtonsOnTop: Boolean = true,
+    // A hold on a row of Settings puts it back to its default
+    // (ui/settings/HoldToReset).
+    val holdToReset: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -732,3 +743,5 @@ inline fun LauncherPrefs.withPrivacy(change: PrivacyPrefs.() -> PrivacyPrefs): L
     copy(privacy = privacy.change())
 
 inline fun LauncherPrefs.withLabs(change: LabsPrefs.() -> LabsPrefs): LauncherPrefs = copy(labs = labs.change())
+
+inline fun LauncherPrefs.withApp(change: AppPrefs.() -> AppPrefs): LauncherPrefs = copy(app = app.change())

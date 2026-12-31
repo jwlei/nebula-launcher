@@ -237,7 +237,8 @@ data class LauncherPrefs(
     val screen: ScreenPrefs = ScreenPrefs(),
     val feed: FeedPrefs = FeedPrefs(),
     val privacy: PrivacyPrefs = PrivacyPrefs(),
-    val labs: LabsPrefs = LabsPrefs()
+    val labs: LabsPrefs = LabsPrefs(),
+    val app: AppPrefs = AppPrefs()
 )
 
 object BadgeLimits {

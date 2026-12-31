@@ -22,6 +22,7 @@
     <string name="settings_more">Meer opties</string>
     <string name="reset_page_done">Standaardinstellingen van pagina hersteld</string>
     <string name="reset_page_nothing">Alles op deze pagina staat al op standaard</string>
+    <string name="reset_row_nothing">Staat al op standaard</string>
     <string name="reset_page_q">Deze pagina resetten?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d gewijzigde instelling op deze pagina wordt weer standaard. Je kunt dit direct daarna ongedaan maken.</item>
@@ -511,6 +512,11 @@
     <string name="undo_offer_summary">Als je iets weghaalt van het startscherm of uit de feed, favorieten of het dock in de app-lade, verschijnt 4 seconden lang een knop Ongedaan maken. Als dit uitstaat, kun je dit weghalen niet ongedaan maken.</string>
     <string name="results_keyboard">Toetsenbord behouden bij scrollen door resultaten</string>
     <string name="results_keyboard_summary">Als je zoekt in Instellingen. Als dit uitstaat, sluit het toetsenbord zodra je door de resultaten scrolt.</string>
+    <string name="hold_to_reset">Vasthouden om te resetten</string>
+    <string name="hold_to_reset_summary">Houd een instelling ingedrukt om deze terug te zetten op de standaard. 4 seconden lang verschijnt een knop Ongedaan maken.</string>
+    <string name="hold_to_reset_keywords">lang drukken, lang indrukken, standaard, herstellen</string>
+    <string name="lock_buttons_on_top">Vergrendelknoppen bovenaan Instellingen</string>
+    <string name="lock_buttons_on_top_summary">Startscherm vergrendelen en Lade vergrendelen. Als dit uitstaat, staan ze bovenaan Taal en app.</string>
     <string name="group_hold">Ingedrukt houden</string>
     <string name="hold_menu">Vasthouden voor menu\'s</string>
     <string name="hold_menu_android">Zoals Android</string>

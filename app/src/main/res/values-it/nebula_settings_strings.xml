@@ -22,6 +22,7 @@
     <string name="settings_more">Altre opzioni</string>
     <string name="reset_page_done">Pagina reimpostata ai valori predefiniti</string>
     <string name="reset_page_nothing">Questa pagina ha già i valori predefiniti</string>
+    <string name="reset_row_nothing">Ha già il valore predefinito</string>
     <string name="reset_page_q">Reimpostare questa pagina?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d impostazione modificata in questa pagina torna al valore predefinito. Subito dopo potrai annullare.</item>
@@ -516,6 +517,11 @@
     <string name="undo_offer_summary">Quando rimuovi qualcosa dalla schermata Home, dal feed, dai preferiti o dal dock del cassetto, per 4 secondi appare un pulsante “Annulla”. Se è disattivata, queste rimozioni non si possono annullare.</string>
     <string name="results_keyboard">Mantieni la tastiera mentre scorri i risultati</string>
     <string name="results_keyboard_summary">Quando cerchi nelle Impostazioni. Se è disattivata, scorrendo i risultati la tastiera si chiude.</string>
+    <string name="hold_to_reset">Tieni premuto per reimpostare</string>
+    <string name="hold_to_reset_summary">Tieni premuta un\'impostazione per riportarla al valore predefinito. Per 4 secondi appare un pulsante “Annulla”.</string>
+    <string name="hold_to_reset_keywords">pressione prolungata, tenere premuto, predefinito, ripristina</string>
+    <string name="lock_buttons_on_top">Pulsanti di blocco in cima alle Impostazioni</string>
+    <string name="lock_buttons_on_top_summary">Blocca Home e Blocca cassetto. Se è disattivata, sono in cima a Lingua e app.</string>
     <string name="group_hold">Tocco prolungato</string>
     <string name="hold_menu">Tocco per i menu</string>
     <string name="hold_menu_android">Come Android</string>

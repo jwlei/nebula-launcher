@@ -22,6 +22,7 @@
     <string name="settings_more">Plus d’options</string>
     <string name="reset_page_done">Page réinitialisée par défaut</string>
     <string name="reset_page_nothing">Cette page est déjà à ses valeurs par défaut</string>
+    <string name="reset_row_nothing">Déjà à sa valeur par défaut</string>
     <string name="reset_page_q">Réinitialiser cette page ?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d paramètre modifié sur cette page revient à sa valeur par défaut. Vous pouvez annuler juste après.</item>
@@ -516,6 +517,11 @@
     <string name="undo_offer_summary">Un bouton Annuler s’affiche pendant 4 secondes quand vous retirez quelque chose de l’écran d’accueil, du flux, des favoris ou du dock du tiroir. Si désactivé, ces suppressions ne peuvent pas être annulées.</string>
     <string name="results_keyboard">Garder le clavier pendant le défilement des résultats</string>
     <string name="results_keyboard_summary">Quand vous cherchez dans les paramètres. Si désactivé, faire défiler les résultats ferme le clavier.</string>
+    <string name="hold_to_reset">Appui long pour réinitialiser</string>
+    <string name="hold_to_reset_summary">Appuyez longuement sur un paramètre pour le remettre à sa valeur par défaut. Un bouton Annuler s’affiche pendant 4 secondes.</string>
+    <string name="hold_to_reset_keywords">maintenir, appuyer longuement, par défaut, rétablir</string>
+    <string name="lock_buttons_on_top">Boutons de verrouillage en haut des paramètres</string>
+    <string name="lock_buttons_on_top_summary">Verrouiller l’accueil et Verrouiller le tiroir. Si désactivé, ils sont en haut de Langue et appli.</string>
     <string name="group_hold">Appui prolongé</string>
     <string name="hold_menu">Appui pour les menus</string>
     <string name="hold_menu_android">Comme Android</string>

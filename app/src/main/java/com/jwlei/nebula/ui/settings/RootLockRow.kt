@@ -25,7 +25,7 @@ internal object RootLockRow {
         ).searchableBy(R.string.lock_with_root_keywords)
             // One value with How Nebula locks the screen, whose row resets it: in
             // Changed settings once, and never asked for by a reset.
-            .resettable(RowReset({ _, _ -> false }) {})
+            .withoutReset()
     )
 
     // The way to lock once root is turned off: device admin where it is

@@ -22,6 +22,7 @@
     <string name="settings_more">更多選項</string>
     <string name="reset_page_done">頁面已重設為預設值</string>
     <string name="reset_page_nothing">這個頁面已是預設值</string>
+    <string name="reset_row_nothing">已是預設值</string>
     <string name="reset_page_q">要重設這個頁面嗎？</string>
     <plurals name="reset_page_confirm">
         <item quantity="other">這個頁面上有 %1$d 項變更過的設定會恢復預設值。重設後可立即復原。</item>
@@ -507,6 +508,11 @@
     <string name="undo_offer_summary">從主畫面、資訊頁、我的最愛或抽屜 Dock 移除項目時，「復原」按鈕會顯示 4 秒。關閉時，這些移除動作無法復原。</string>
     <string name="results_keyboard">捲動結果時保留鍵盤</string>
     <string name="results_keyboard_summary">適用於在「設定」中搜尋時。關閉時，捲動結果會收起鍵盤。</string>
+    <string name="hold_to_reset">長按重設設定項目</string>
+    <string name="hold_to_reset_summary">長按某個設定項目即可恢復為預設值。「復原」按鈕會顯示 4 秒。</string>
+    <string name="hold_to_reset_keywords">按住, 長按, 預設, 還原</string>
+    <string name="lock_buttons_on_top">在「設定」頂端顯示鎖定按鈕</string>
+    <string name="lock_buttons_on_top_summary">「鎖定主畫面」和「鎖定抽屜」。關閉時，它們會改為顯示在「語言與應用程式」頂端。</string>
     <string name="group_hold">長按</string>
     <string name="hold_menu">開啟選單的長按時間</string>
     <string name="hold_menu_android">與 Android 相同</string>

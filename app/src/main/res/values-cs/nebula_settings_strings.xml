@@ -22,6 +22,7 @@
     <string name="settings_more">Další možnosti</string>
     <string name="reset_page_done">Výchozí nastavení stránky obnoveno</string>
     <string name="reset_page_nothing">Tato stránka už má výchozí nastavení</string>
+    <string name="reset_row_nothing">Už má výchozí hodnotu</string>
     <string name="reset_page_q">Obnovit tuto stránku?</string>
     <plurals name="reset_page_confirm">
         <item quantity="one">%1$d změněné nastavení na této stránce se vrátí na výchozí hodnotu. Hned poté to můžete vzít zpět.</item>
@@ -519,6 +520,11 @@
     <string name="undo_offer_summary">Když něco odeberete z plochy, informační stránky, oblíbených nebo doku nabídky, zobrazí se na 4 sekundy tlačítko Zpět. Po vypnutí nelze tato odebrání vzít zpět.</string>
     <string name="results_keyboard">Ponechat klávesnici při posouvání výsledků</string>
     <string name="results_keyboard_summary">Při hledání v Nastavení. Po vypnutí se klávesnice posouváním výsledků zavře.</string>
+    <string name="hold_to_reset">Podržením obnovit nastavení</string>
+    <string name="hold_to_reset_summary">Podržením vrátíte nastavení na výchozí hodnotu. Na 4 sekundy se zobrazí tlačítko Zpět.</string>
+    <string name="hold_to_reset_keywords">dlouhý stisk, dlouhé stisknutí, podržet, výchozí, resetovat</string>
+    <string name="lock_buttons_on_top">Tlačítka zámku nahoře v Nastavení</string>
+    <string name="lock_buttons_on_top_summary">Uzamknout plochu a Uzamknout nabídku. Po vypnutí jsou místo toho nahoře na stránce Jazyk a aplikace.</string>
     <string name="group_hold">Podržení prstu</string>
     <string name="hold_menu">Podržení pro nabídky</string>
     <string name="hold_menu_android">Jako v Androidu</string>
