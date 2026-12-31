@@ -125,8 +125,11 @@ class PinRequestActivity : AppCompatActivity() {
     }
 
     // Accepting pins the shortcut to this launcher, which can then start it.
+    // Nebula: Android throws at one it finds fault with, such as an icon out of
+    // another app, and this screen crashed for it.
     private fun accept(request: PinItemRequest, add: suspend () -> Unit) {
-        if (request.accept()) lifecycleScope.launch { add() } else giveUp(R.string.shortcut_unusable)
+        val accepted = runLogged("accept pinned shortcut") { request.accept() }.getOrDefault(false)
+        if (accepted) lifecycleScope.launch { add() } else giveUp(R.string.shortcut_unusable)
     }
 
     private suspend fun addToDrawer(shortcut: ShortcutInfo, label: String) {
