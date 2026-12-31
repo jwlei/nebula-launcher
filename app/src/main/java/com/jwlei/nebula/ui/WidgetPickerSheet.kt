@@ -53,8 +53,7 @@ object WidgetPickerSheet {
         val look = PickerLook.of(activity, prefs)
         val surface = look.page
         val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
-        val dialog = BottomSheetDialog(activity)
-        Sheets.watch(dialog)
+        val dialog = openSheet(activity)
         // Nebula: the list's height fitted to the window (SheetFit).
         binding.widgetPickerRecycler.layoutParams.height =
             SheetFit.listHeightPx(activity, binding.widgetPickerRecycler.layoutParams.height)
@@ -119,6 +118,13 @@ object WidgetPickerSheet {
         }
 
         dialog.show()
+    }
+
+    // Nebula: open all the way, as every sheet (Sheets.open): part way up,
+    // scrolling its list back up closed it (AddSheetBehavior).
+    private fun openSheet(activity: AppCompatActivity) = BottomSheetDialog(activity).apply {
+        behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        Sheets.watch(this)
     }
 
     // Nebula: the settings pages' colours.

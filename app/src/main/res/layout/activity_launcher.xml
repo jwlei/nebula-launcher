@@ -595,7 +595,7 @@
         android:orientation="vertical"
         app:behavior_hideable="true"
         app:behavior_peekHeight="0dp"
-        app:layout_behavior="@string/bottom_sheet_behavior">
+        app:layout_behavior="com.jwlei.nebula.ui.AddSheetBehavior">
 
         <!-- Nebula: the same handle, title and search field as the Widgets
              sheet opened from the menu (sheet_widget_picker). -->

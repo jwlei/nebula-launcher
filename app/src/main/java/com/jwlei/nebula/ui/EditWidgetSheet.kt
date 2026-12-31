@@ -49,7 +49,8 @@ class EditWidgetSheet(
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
-            // Nebula: a swipe down closes the sheet from any height.
+            // Nebula: a swipe down closes the sheet from any height
+            // (on its list as AddSheetBehavior has it).
             skipCollapsed = true
             peekHeight = 0
             // Else the behavior puts its own insets listener on the sheet at
