@@ -447,6 +447,7 @@
     <string name="add_to_existing_folder">Legg til i eksisterende mappe</string>
     <string name="added_to_folder">Lagt til i %1$s</string>
     <string name="pin_shortcut_where">Legg «%1$s» til i</string>
+    <string name="add_to_drawer">Legg til i skuffen</string>
     <string name="added_to_drawer">Lagt til i appskuffen</string>
     <string name="tray_empty">Trykk på apper nedenfor for å velge dem</string>
     <string name="tray_take_out">Ta ut %1$s</string>

@@ -407,9 +407,14 @@ class LauncherPreferences(private val context: Context) {
         NewApps.since(until, apps)
     }
 
-    // A shortcut added to the drawer goes where a new app does. Not by its
-    // time, as a scan's: an app installed just before it would count as seen.
-    suspend fun placeNewShortcut(entry: LaunchableApp) = placeNew { listOf(entry) }
+    // Nebula: a shortcut into the drawer's list. It goes where a new app does,
+    // but not by its time, as a scan's: an app installed just before it would
+    // count as seen. Added again, it stays where it was put.
+    suspend fun addDrawerShortcut(added: DrawerShortcut, entry: LaunchableApp) {
+        val known = DrawerExtras.of(snapshot()).shortcuts.any(added::isSameAs)
+        updateDrawerExtras { it.withShortcut(added) }
+        if (!known) placeNew { listOf(entry) }
+    }
 
     private suspend fun placeNew(found: (MutablePreferences) -> List<LaunchableApp>) {
         val prefs = snapshot()

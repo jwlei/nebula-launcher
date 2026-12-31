@@ -434,6 +434,7 @@
     <string name="add_to_existing_folder">Přidat do existující složky</string>
     <string name="added_to_folder">Přidáno do složky %1$s</string>
     <string name="pin_shortcut_where">Kam přidat „%1$s“</string>
+    <string name="add_to_drawer">Přidat do nabídky aplikací</string>
     <string name="added_to_drawer">Přidáno do nabídky aplikací</string>
     <string name="tray_empty">Vyberte aplikace klepnutím níže</string>
     <string name="tray_take_out">Vyjmout %1$s</string>

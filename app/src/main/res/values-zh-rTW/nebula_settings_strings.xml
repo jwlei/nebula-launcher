@@ -425,6 +425,7 @@
     <string name="add_to_existing_folder">加到現有資料夾</string>
     <string name="added_to_folder">已加到「%1$s」</string>
     <string name="pin_shortcut_where">將「%1$s」加到</string>
+    <string name="add_to_drawer">加到抽屜</string>
     <string name="added_to_drawer">已加到應用程式抽屜</string>
     <string name="tray_empty">輕觸下方的應用程式即可選取</string>
     <string name="tray_take_out">移出「%1$s」</string>

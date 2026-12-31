@@ -432,6 +432,7 @@
     <string name="add_to_existing_folder">Aggiungi a una cartella esistente</string>
     <string name="added_to_folder">Elemento aggiunto a %1$s</string>
     <string name="pin_shortcut_where">Aggiungi “%1$s” a</string>
+    <string name="add_to_drawer">Aggiungi al cassetto</string>
     <string name="added_to_drawer">Aggiunto al cassetto delle app</string>
     <string name="tray_empty">Tocca le app qui sotto per sceglierle</string>
     <string name="tray_take_out">Togli %1$s</string>

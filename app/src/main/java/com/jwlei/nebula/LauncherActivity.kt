@@ -5473,40 +5473,59 @@ class LauncherActivity :
     private fun addDrawerGroupsRow(
         menu: NebulaPopupMenu.Fold,
         extras: Set<PopupExtraRow>,
-        app: LaunchableApp
+        app: LaunchableApp,
+        source: android.widget.PopupWindow?
     ) {
         if (PopupExtraRow.DRAWER_GROUPS !in extras || app.privateSpace || viewModel.drawerGroups().isEmpty()) return
-        menu.add(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
+        menu.addDrawerPlace(source, getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             com.jwlei.nebula.ui.DrawerGroupsPick.pickNow(this, viewModel, app)
         }
     }
 
-    // Nebula: the places in the drawer an app can go to, none while it is locked.
+    // Nebula: the places in the drawer an app or a shortcut can go to. source:
+    // the drawer folder's window it was held in, if any.
     private fun addDrawerPlaces(
-        menu: NebulaPopupMenu.Fold, extras: Set<PopupExtraRow>, app: LaunchableApp, inFolder: Boolean
+        menu: NebulaPopupMenu.Fold,
+        extras: Set<PopupExtraRow>,
+        app: LaunchableApp,
+        source: android.widget.PopupWindow?
     ) {
-        if (drawerLocked) return
-        addDrawerFolderRow(menu, app, inFolder)
-        addDrawerGroupsRow(menu, extras, app)
+        addDrawerFolderRow(menu, app, source)
+        addDrawerGroupsRow(menu, extras, app, source)
+    }
+
+    // One of them. A locked drawer still lists it, and says why it can't (#55).
+    private fun NebulaPopupMenu.Fold.addDrawerPlace(
+        source: android.widget.PopupWindow?,
+        label: CharSequence,
+        icon: Int,
+        full: CharSequence = label,
+        go: () -> Unit
+    ) = add(label, icon, full) {
+        if (!com.jwlei.nebula.ui.DrawerLock.refused(this@LauncherActivity, viewModel, source?.contentView)) go()
     }
 
     // Nebula: a new folder with the app, in the tab it was held in. Not from
     // search or an open folder, nor for the apps no personal tab shows.
     // Existing folder: one of the drawer folders the app is not in yet,
     // wherever the menu was opened.
-    private fun addDrawerFolderRow(menu: NebulaPopupMenu.Fold, app: LaunchableApp, inFolder: Boolean) {
-        val inList = drawerExpanded && !inFolder && !(::search.isInitialized && search.isOpen)
+    private fun addDrawerFolderRow(
+        menu: NebulaPopupMenu.Fold, app: LaunchableApp, source: android.widget.PopupWindow?
+    ) {
+        val inList = drawerExpanded && source == null && !(::search.isInitialized && search.isOpen)
         val elsewhere = app.privateSpace || (app.work && viewModel.workTabActive())
         if (elsewhere) return
         val existing = com.jwlei.nebula.ui.ExistingFolder(this, viewModel)
         if (existing.open(app).isNotEmpty()) {
             val full = getString(R.string.add_to_existing_folder)
-            menu.add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) { existing.pick(app) }
+            menu.addDrawerPlace(source, getString(R.string.existing_folder), R.drawable.ic_menu_add, full) {
+                existing.pick(app)
+            }
         }
-        addTabRow(menu, app, inList)
+        addTabRow(menu, app, inList, source)
         // Nebula: nor from New while All is hidden: no tab would show the folder.
         if (!inList || (drawer.newTabShown && viewModel.allTabHidden())) return
-        menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+        menu.addDrawerPlace(source, getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
             newFolder.inDrawer(drawer.groupShown, app)
         }
     }
@@ -5514,11 +5533,14 @@ class LauncherActivity :
     // Add to > Tab: the drawer's tabs, to move the app to one (TabMove), from
     // the tab it was held in; from anywhere else, as if from All. Only while
     // the drawer has group tabs.
-    private fun addTabRow(menu: NebulaPopupMenu.Fold, app: LaunchableApp, inList: Boolean) {
+    private fun addTabRow(
+        menu: NebulaPopupMenu.Fold, app: LaunchableApp, inList: Boolean, source: android.widget.PopupWindow?
+    ) {
         if (viewModel.drawerTabGroups().isEmpty()) return
         val shown = if (inList) drawer.groupShown else null
         val fromNew = inList && drawer.newTabShown
-        menu.add(getString(R.string.tab_short), R.drawable.ic_menu_add, getString(R.string.move_to_tab)) {
+        val full = getString(R.string.move_to_tab)
+        menu.addDrawerPlace(source, getString(R.string.tab_short), R.drawable.ic_menu_add, full) {
             if (fromNew) drawer.tabMove.pickFromNew(app) else drawer.tabMove.pick(app, shown)
         }
     }
@@ -5772,7 +5794,7 @@ class LauncherActivity :
                     addDrawerAppToHome(app, source)
                 }
             }
-            addDrawerPlaces(this, extras, app, inFolder = source != null)
+            addDrawerPlaces(this, extras, app, source)
         }
         topRowMenu.rows(menu, app, anchor)
         menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
@@ -6023,7 +6045,7 @@ class LauncherActivity :
                     addDrawerAppToHome(app, source)
                 }
             }
-            addDrawerPlaces(this, extras, app, inFolder = source != null)
+            addDrawerPlaces(this, extras, app, source)
         }
         if (source == null) addRemoveFromNewRow(menu, app)
         topRowMenu.rows(menu, app, anchor)
@@ -6062,7 +6084,8 @@ class LauncherActivity :
     }
 
     // An app shortcut long-pressed in search:
-    // Add to Home and its app's App info. A drag pins it where it lands.
+    // Add to Home, Add to drawer and its app's App info. A drag pins it where
+    // it lands.
     private fun showShortcutItemMenu(anchor: View, shortcut: DragPayload.DrawerShortcut): NebulaPopupMenu {
         val menu = newItemPopup()
         if (!desktopLocked && !viewModel.isPrivateSerial(shortcut.userSerial)) {
@@ -6078,12 +6101,31 @@ class LauncherActivity :
             }
         }
         installedApp(shortcut.packageName, shortcut.userSerial)?.let { app ->
+            addToDrawerRow(menu, shortcut, app)
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                 openAppInfo(app.packageName, app.className, app.userSerial)
             }
         }
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    // Nebula: straight into the drawer's list (#55), for one not in it yet.
+    // Pinned as one on the home screen is, or it stops when its app drops it.
+    private fun addToDrawerRow(menu: NebulaPopupMenu, shortcut: DragPayload.DrawerShortcut, owner: LaunchableApp) {
+        val added = com.jwlei.nebula.data.DrawerShortcut(
+            shortcut.userSerial, shortcut.packageName, shortcut.shortcutId, shortcut.label, System.currentTimeMillis()
+        )
+        val listed = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).shortcuts
+        if (owner.privateSpace || listed.any(added::isSameAs)) return
+        menu.addRow(getString(R.string.add_to_drawer), R.drawable.ic_menu_export) {
+            if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)) return@addRow
+            pinShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
+            lifecycleScope.launch {
+                appGraph.preferences.addDrawerShortcut(added, DrawerShortcuts.entry(added, owner))
+                PillToast.makeText(this@LauncherActivity, R.string.added_to_drawer, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     // A drawer folder long-pressed: Add to Home puts a copy of it on the

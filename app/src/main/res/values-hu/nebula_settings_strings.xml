@@ -428,6 +428,7 @@
     <string name="add_to_existing_folder">Hozzáadás meglévő mappához</string>
     <string name="added_to_folder">Hozzáadva ehhez: %1$s</string>
     <string name="pin_shortcut_where">Hová kerüljön: „%1$s”?</string>
+    <string name="add_to_drawer">Hozzáadás a fiókhoz</string>
     <string name="added_to_drawer">Hozzáadva az alkalmazásfiókhoz</string>
     <string name="tray_empty">Koppintson az alábbi alkalmazásokra a kiválasztásukhoz</string>
     <string name="tray_take_out">%1$s kivétele</string>

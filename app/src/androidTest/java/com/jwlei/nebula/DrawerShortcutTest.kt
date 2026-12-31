@@ -87,6 +87,7 @@ class DrawerShortcutTest {
 
     @After
     fun putTheSettingsBack() {
+        context.getSystemService(ShortcutManager::class.java).removeDynamicShortcuts(listOf("found"))
         device.pressHome()
         runBlocking {
             context.nebulaStore.edit { store ->
@@ -133,8 +134,10 @@ class DrawerShortcutTest {
         find(By.desc("Sites"))
     }
 
-    private fun members() =
-        runBlocking { preferences.snapshot() }.drawer.drawerGroups.mapNotNull(DrawerGroup::decode).single().members
+    private fun members() = groups().single().members
+
+    private fun groups() =
+        runBlocking { preferences.snapshot() }.drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
 
     @Test
     fun itsMenuTakesItOutAgain() {
@@ -145,6 +148,51 @@ class DrawerShortcutTest {
         waitFor { shortcuts().isEmpty() }
         device.wait(Until.gone(By.text(NAME)), WAIT_MS)
         assertNull("still listed", device.findObject(By.text(NAME)))
+    }
+
+    // Left out of a locked drawer's menu, they looked as if a shortcut could
+    // go in no folder (#55).
+    @Test
+    fun aLockedDrawerStillListsTheFoldersAndTabsItCanGoTo() {
+        runBlocking { preferences.updateDrawerExtras { it.copy(locked = true) } }
+        hold(find(By.text(NAME)))
+        click(By.text(context.getString(R.string.add_to)))
+        click(By.text(context.getString(R.string.new_folder_group)))
+        find(By.text(context.getString(R.string.drawer_locked_toast)))
+        click(By.text(context.getString(R.string.desktop_unlock)))
+
+        hold(find(By.text(NAME)))
+        click(By.text(context.getString(R.string.add_to)))
+        click(By.text(context.getString(R.string.new_folder_group)))
+        // Its checklist, with the shortcut ticked already.
+        click(By.res(context.packageName, "appTraySave"))
+        waitFor { groups().any { group -> group.members.any(DrawerShortcuts::isKey) } }
+    }
+
+    @Test
+    fun oneFoundInSearchGoesStraightToTheDrawerUnlessItIsLocked() {
+        val own = ShortcutInfo.Builder(context, "found").setShortLabel(FOUND)
+            .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
+            .setIntent(Intent(context, SettingsActivity::class.java).setAction(Intent.ACTION_VIEW)).build()
+        context.getSystemService(ShortcutManager::class.java).addDynamicShortcuts(listOf(own))
+        runBlocking {
+            preferences.set(Pref.searchShortcuts, true)
+            preferences.updateDrawerExtras { it.copy(locked = true) }
+        }
+        home()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_SEARCH)))
+        find(By.clazz("android.widget.EditText")).text = FOUND
+        val found = By.text(FOUND).clazz("android.widget.TextView")
+
+        hold(find(found))
+        click(By.text(context.getString(R.string.add_to_drawer)))
+        find(By.text(context.getString(R.string.drawer_locked_toast)))
+        assertEquals("added to a locked drawer", 1, shortcuts().size)
+
+        click(By.text(context.getString(R.string.desktop_unlock)))
+        hold(find(found))
+        click(By.text(context.getString(R.string.add_to_drawer)))
+        waitFor { shortcuts().any { it.id == "found" } }
     }
 
     // Left out of the menu, it looked as if the shortcut could never go (#54).
@@ -218,6 +266,7 @@ class DrawerShortcutTest {
     private companion object {
         // First in the list, so it is in view.
         const val NAME = "Aaa site"
+        const val FOUND = "Zqxw chat"
         const val ID = "https://example.org/a b?x=1,2"
         const val WAIT_MS = 5_000L
         const val START_MS = 15_000L

@@ -432,6 +432,7 @@
     <string name="add_to_existing_folder">Añadir a una carpeta existente</string>
     <string name="added_to_folder">Se añadió a %1$s</string>
     <string name="pin_shortcut_where">Añadir «%1$s» a</string>
+    <string name="add_to_drawer">Añadir al cajón</string>
     <string name="added_to_drawer">Se añadió al cajón de apps</string>
     <string name="tray_empty">Toca apps de abajo para elegirlas</string>
     <string name="tray_take_out">Quitar %1$s</string>

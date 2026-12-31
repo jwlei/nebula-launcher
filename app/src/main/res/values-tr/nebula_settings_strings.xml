@@ -429,6 +429,7 @@
     <string name="add_to_existing_folder">Mevcut klasöre ekle</string>
     <string name="added_to_folder">%1$s klasörüne eklendi</string>
     <string name="pin_shortcut_where">“%1$s” nereye eklensin?</string>
+    <string name="add_to_drawer">Çekmeceye ekle</string>
     <string name="added_to_drawer">Uygulama çekmecesine eklendi</string>
     <string name="tray_empty">Seçmek için aşağıdaki uygulamalara dokunun</string>
     <string name="tray_take_out">Çıkar: %1$s</string>

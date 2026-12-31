@@ -18,12 +18,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.widget.NebulaWidgetHost
-import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerShortcut
 import com.jwlei.nebula.data.DrawerShortcuts
 import com.jwlei.nebula.data.PinPlacement
 import com.jwlei.nebula.data.WidgetIdSources
-import com.jwlei.nebula.data.withShortcut
 import com.jwlei.nebula.ui.OutsideIntent
 import com.jwlei.nebula.ui.PendingStarts
 import com.jwlei.nebula.ui.PinAnswer
@@ -140,10 +138,7 @@ class PinRequestActivity : AppCompatActivity() {
         val entry = DrawerShortcuts.entry(added)
             .copy(privateSpace = private, work = !private && shortcut.userHandle != Process.myUserHandle())
         withContext(NonCancellable) {
-            // Added again, it stays where it was put.
-            val known = DrawerExtras.of(preferences.snapshot()).shortcuts.any(added::isSameAs)
-            preferences.updateDrawerExtras { it.withShortcut(added) }
-            if (!known) preferences.placeNewShortcut(entry)
+            preferences.addDrawerShortcut(added, entry)
         }
         say(getString(R.string.added_to_drawer))
         finish()

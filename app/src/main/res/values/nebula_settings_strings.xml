@@ -557,6 +557,7 @@
     <string name="added_to_folder">Added to %1$s</string>
     <!-- Title over two buttons, Home and App drawer: where a shortcut an app adds goes. %1$s: its name. -->
     <string name="pin_shortcut_where">Add “%1$s” to</string>
+    <string name="add_to_drawer">Add to drawer</string>
     <string name="added_to_drawer">Added to app drawer</string>
     <string name="tray_empty">Tap apps below to pick them</string>
     <string name="tray_take_out">Take out %1$s</string>

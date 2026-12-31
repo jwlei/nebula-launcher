@@ -435,6 +435,7 @@
     <string name="add_to_existing_folder">Добавить в существующую папку</string>
     <string name="added_to_folder">Добавлено в «%1$s»</string>
     <string name="pin_shortcut_where">Куда добавить «%1$s»</string>
+    <string name="add_to_drawer">Добавить в меню приложений</string>
     <string name="added_to_drawer">Добавлено в меню приложений</string>
     <string name="tray_empty">Нажимайте на приложения ниже, чтобы выбрать их</string>
     <string name="tray_take_out">Убрать «%1$s»</string>
