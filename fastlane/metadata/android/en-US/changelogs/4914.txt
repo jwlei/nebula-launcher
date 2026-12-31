@@ -1,2 +1,32 @@
+To do after updating:
+- Make Nebula your home app again
+  This update makes Android forget that Nebula is your home app, and turns off its access to notifications and accessibility. A page named Finish updating opens and shows you how to turn them on again. Your layout and settings are safe.
+- Add Nebula's widgets again in other launchers
+  You only need this if you use another launcher as well, with Nebula's widgets or shortcuts on it.
+
+New and improved:
+- Expandable dock: more apps, one swipe away
+  Swipe up on the dock to see up to five rows of apps, and swipe down to fold it again. Turn on Expandable dock in the Dock settings.
+- Smart folders can now be tabs too
+  Smart folders sort your apps by kind, such as Games or Shopping. Now you can also have them as tabs in the app drawer: either all as folders or all as tabs. You choose which kinds you want. In the App drawer settings, open Smart folders and tabs.
+- Favorites row: your most used apps on top
+  Pin apps to a row in the app drawer, and your recent apps follow after them. Hold an app and pin it from the menu.
+- Widgets in the dock
+  The dock on the home screen can now hold widgets, next to your apps and folders. Hold a widget on your home screen and drag it to the dock.
+- A better long-press menu
+  This is the menu that opens when you hold an app. It can now show all of the app's own shortcuts, such as New tab in a browser. Hold a folder to see notifications from the apps in it. Hide rows you never use under Long-press menu in Settings.
+- Arrangement: put your screen in order
+  Drag the search bar, the dock and the app drawer's tabs up or down in a list, and they change places on the screen. The home screen and the app drawer each have a list of their own, on their pages in Settings.
+- Search any website
+  In the Search settings, add the address of a site under Search with. Then type in Nebula's search and tap the site. There is also a Google Lens button, to search with the camera. Turn it on in the settings of the home screen's or app drawer's search bar.
+- Shortcuts and websites in the app drawer
+  When you add a website to your home screen from your browser, Nebula now asks if you want it there or among the apps in the app drawer. The same goes for shortcuts from other apps.
+- Your own order on the app drawer's pages
+  You can now drag apps to any place on a page, or onto each other to make a folder. This is for an app drawer with pages. To get pages, set Drawer style to Horizontal pages in the App drawer settings.
+- Blur with one permission less
+  Nebula no longer needs its accessibility service, a far-reaching Android permission, to blur your wallpaper. It can take a picture of the screen instead, once for each new wallpaper, if you allow it. In Settings, open Home screen, Wallpaper, Capture method.
+- Four new languages
+  You can now use Nebula in Czech, Hungarian, Dutch and Traditional Chinese. In Settings, open Language and app, then Language.
+
 Fixed:
-When you held an app, the menu that opened could stretch across almost the whole screen. Now the menu is only as wide as its longest row.
+When you held an app, the menu that opened could stretch across almost the whole screen. Now the menu is only as wide as its longest row. The page turned even if you changed your mind and swiped back before letting go. Widgets behind the status bar were cut off when the app drawer opened. Widgets that you add from inside another app never arrived on the home screen. Longer texts were cut off in some languages. A setting changed just before you closed Settings could be lost.
