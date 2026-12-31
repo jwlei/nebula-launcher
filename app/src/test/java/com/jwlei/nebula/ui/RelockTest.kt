@@ -8,33 +8,34 @@ class RelockTest {
     private val relock = Relock()
 
     @Test
-    fun `nothing unlocked, nothing locks`() = assertFalse(relock.due())
+    fun `nothing unlocked, nothing locks`() = assertFalse(relock.due(relocks = true))
 
     @Test
     fun `an unlock locks again once`() {
-        relock.unlocked(relocks = true)
-        assertTrue(relock.due())
-        assertFalse(relock.due())
+        relock.unlocked()
+        assertTrue(relock.due(relocks = true))
+        assertFalse(relock.due(relocks = true))
     }
 
     @Test
-    fun `with Relock automatically off it stays unlocked`() {
-        relock.unlocked(relocks = false)
-        assertFalse(relock.due())
+    fun `Relock automatically counts as it is on leaving, off for good`() {
+        relock.unlocked()
+        assertFalse(relock.due(relocks = false))
+        assertFalse(relock.due(relocks = true))
     }
 
     @Test
     fun `a lock set by hand is left as set`() {
-        relock.unlocked(relocks = true)
+        relock.unlocked()
         relock.setByHand()
-        assertFalse(relock.due())
+        assertFalse(relock.due(relocks = true))
     }
 
     @Test
     fun `each lock has its own`() {
         val other = Relock()
-        relock.unlocked(relocks = true)
-        assertFalse(other.due())
-        assertTrue(relock.due())
+        relock.unlocked()
+        assertFalse(other.due(relocks = true))
+        assertTrue(relock.due(relocks = true))
     }
 }

@@ -692,10 +692,10 @@
     <string name="desktop_locked_toast">Startskjermen er låst</string>
     <string name="desktop_unlock">Lås opp</string>
     <string name="desktop_unlocked_toast">Startskjermen er låst opp</string>
-    <string name="desktop_unlocked_until_launch">Startskjermen er låst opp til du åpner en app eller slår av skjermen</string>
+    <string name="desktop_unlocked_until_launch">Startskjermen er låst opp til du går ut av Nebula eller slår av skjermen</string>
     <string name="desktop_unlock_hint">Trykk lenge på hengelåsen for å tillate endringer på startskjermen</string>
     <string name="desktop_auto_relock">Lås igjen automatisk</string>
-    <string name="desktop_auto_relock_on">Startskjermen låses igjen når du åpner en app eller skjermen slås av</string>
+    <string name="desktop_auto_relock_on">Startskjermen låses igjen når du går ut av Nebula eller skjermen slås av</string>
     <string name="page_indicator">Sideindikator</string>
     <string name="page_indicator_auto_hide">Skjul sideindikatoren automatisk</string>
     <string name="page_indicator_auto_hide_summary">Vis den bare mens du bytter side</string>
@@ -1220,8 +1220,8 @@
     <string name="add_to_dock_short">Skuffedokk</string>
     <string name="sort_custom">Egendefinert (slik du ordner dem)</string>
     <string name="reset_order">Tilbakestill egen apprekkefølge</string>
-    <string name="lock_home">Lås startskjermen</string>
-    <string name="unlock_home">Lås opp startskjermen</string>
+    <string name="lock_home">Lås Hjem</string>
+    <string name="unlock_home">Lås opp Hjem</string>
     <string name="lock_drawer">Lås skuffen</string>
     <string name="unlock_drawer">Lås opp skuffen</string>
     <string name="reset_order_title">Vil du tilbakestille den egne apprekkefølgen?</string>

@@ -662,7 +662,7 @@
     <string name="menu_context_at">情境項目的位置</string>
     <string name="menu_context_at_value">%1$s · 應用程式捷徑和「移到主畫面」等項目</string>
     <string name="menu_context_divider">分隔線</string>
-    <string name="menu_context_divider_summary">在情境項目與選單其餘部分之間顯示一條線</string>
+    <string name="menu_context_divider_summary">將情境項目與選單其餘部分分開</string>
     <string name="menu_hint">捲動提示</string>
     <string name="menu_hint_summary">選單項目超出可顯示的空間時顯示</string>
     <string name="menu_hint_look">提示樣式</string>
@@ -981,8 +981,8 @@
     <string name="old_style_icons_all_themed">所有圖示都使用主題圖示時不會套用</string>
     <string name="lock_home_layout">鎖定主畫面</string>
     <string name="lock_home_layout_summary">圖示和小工具會固定不動。如要解鎖，請長按主畫面的空白處，然後長按鎖頭</string>
-    <string name="relock_home_summary">在主畫面上解鎖主畫面後，只要開啟應用程式或螢幕關閉，就會再次鎖定</string>
-    <string name="relock_drawer_summary">在抽屜中解鎖抽屜後，只要開啟應用程式或螢幕關閉，就會再次鎖定</string>
+    <string name="relock_home_summary">在主畫面上解鎖主畫面後，只要離開 Nebula 或螢幕關閉，就會再次鎖定</string>
+    <string name="relock_drawer_summary">在抽屜中解鎖抽屜後，只要離開 Nebula 或螢幕關閉，就會再次鎖定</string>
     <string name="lock_drawer_order">鎖定抽屜</string>
     <string name="lock_drawer_order_summary">應用程式、資料夾、分頁和抽屜 Dock 會固定不動</string>
     <string name="lock_home_done">圖示和小工具已固定不動</string>
@@ -990,7 +990,7 @@
     <string name="unlock_home_done">圖示和小工具可以移動</string>
     <string name="unlock_drawer_done">抽屜中的應用程式、資料夾和分頁可以移動</string>
     <string name="drawer_locked_toast">抽屜已鎖定</string>
-    <string name="drawer_unlocked_until_launch">抽屜已解鎖，直到你開啟應用程式或關閉螢幕</string>
+    <string name="drawer_unlocked_until_launch">抽屜已解鎖，直到你離開 Nebula 或關閉螢幕</string>
     <string name="desktop_auto_relock_stays">主畫面會保持解鎖</string>
     <string name="index_columns">按鈕欄數</string>
     <string name="color_name_red">紅色</string>

@@ -667,7 +667,7 @@
     <string name="menu_context_at">Positie van contextuele items</string>
     <string name="menu_context_at_value">%1$s · app-snelkoppelingen en rijen zoals Naar startscherm</string>
     <string name="menu_context_divider">Scheidingslijn</string>
-    <string name="menu_context_divider_summary">Een lijn tussen de contextuele items en de rest van het menu</string>
+    <string name="menu_context_divider_summary">Scheidt de contextuele items van de rest van het menu</string>
     <string name="menu_hint">Scrollhint</string>
     <string name="menu_hint_summary">Verschijnt als het menu meer rijen heeft dan er passen</string>
     <string name="menu_hint_look">Stijl van hint</string>
@@ -990,8 +990,8 @@
     <string name="old_style_icons_all_themed">Niet gebruikt zolang elk icoon een thema heeft</string>
     <string name="lock_home_layout">Startscherm vergrendelen</string>
     <string name="lock_home_layout_summary">Iconen en widgets blijven op hun plek. Houd een lege plek op het startscherm ingedrukt en daarna het hangslot om te ontgrendelen</string>
-    <string name="relock_home_summary">Nadat je het startscherm vanaf het startscherm zelf hebt ontgrendeld, wordt het weer vergrendeld als je een app opent of het scherm uitgaat</string>
-    <string name="relock_drawer_summary">Nadat je de lade vanuit de lade zelf hebt ontgrendeld, wordt deze weer vergrendeld als je een app opent of het scherm uitgaat</string>
+    <string name="relock_home_summary">Nadat je het startscherm vanaf het startscherm zelf hebt ontgrendeld, wordt het weer vergrendeld als je Nebula verlaat of het scherm uitgaat</string>
+    <string name="relock_drawer_summary">Nadat je de lade vanuit de lade zelf hebt ontgrendeld, wordt deze weer vergrendeld als je Nebula verlaat of het scherm uitgaat</string>
     <string name="lock_drawer_order">Lade vergrendelen</string>
     <string name="lock_drawer_order_summary">Apps, mappen, tabbladen en het dock in de app-lade blijven op hun plek</string>
     <string name="lock_home_done">Iconen en widgets blijven op hun plek</string>
@@ -999,7 +999,7 @@
     <string name="unlock_home_done">Iconen en widgets kunnen worden verplaatst</string>
     <string name="unlock_drawer_done">Apps, mappen en tabbladen kunnen in de lade worden verplaatst</string>
     <string name="drawer_locked_toast">Lade is vergrendeld</string>
-    <string name="drawer_unlocked_until_launch">Lade ontgrendeld tot je een app opent of het scherm uitzet</string>
+    <string name="drawer_unlocked_until_launch">Lade ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
     <string name="desktop_auto_relock_stays">Het startscherm blijft ontgrendeld</string>
     <string name="index_columns">Kolommen met knoppen</string>
     <string name="color_name_red">Rood</string>

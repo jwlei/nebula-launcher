@@ -14,8 +14,8 @@ import java.lang.ref.WeakReference
 // first, so a refusal always says why rather than doing nothing.
 object DesktopLock {
 
-    // Unlocked from edit mode's padlock or the "locked" message, with
-    // Relock automatically on, and not yet locked again (#539).
+    // Unlocked from edit mode's padlock or the "locked" message, and Nebula
+    // not left since (#539).
     private val relock = Relock()
 
     // The "locked" message up now. Asked again while it is up, it stays and
@@ -60,17 +60,14 @@ object DesktopLock {
     // Unlocks for a change made now; true when Relock automatically will
     // lock it again.
     fun unlock(viewModel: LauncherViewModel): Boolean {
-        val relocks = viewModel.state.value.prefs.home.desktopAutoRelock
         viewModel.set(Pref.desktopLocked, false)
-        relock.unlocked(relocks)
-        return relocks
+        relock.unlocked()
+        return viewModel.state.value.prefs.home.desktopAutoRelock
     }
 
-    // An app was opened or the screen went off: a layout unlocked with
-    // Relock automatically on locks again.
+    // Written whatever the state says: right after an unlock it says locked still.
     fun relockIfPending(viewModel: LauncherViewModel) {
-        if (!relock.due()) return
-        if (!viewModel.state.value.prefs.home.desktopLocked) viewModel.set(Pref.desktopLocked, true)
+        if (relock.due(viewModel.state.value.prefs.home.desktopAutoRelock)) viewModel.set(Pref.desktopLocked, true)
     }
 
     // Lock home set by hand, in Settings or in edit mode: that is the

@@ -154,7 +154,7 @@
     <string name="sort_custom">Özel (sizin dizdiğiniz gibi)</string>
     <string name="reset_order">Özel uygulama sırasını sıfırla</string>
     <string name="lock_home">Ana ekranı kilitle</string>
-    <string name="unlock_home">Ana ekranın kilidini aç</string>
+    <string name="unlock_home">Ana ekran kilidini aç</string>
     <string name="lock_drawer">Çekmeceyi kilitle</string>
     <string name="unlock_drawer">Çekmecenin kilidini aç</string>
     <string name="reset_order_title">Özel uygulama sırası sıfırlansın mı?</string>

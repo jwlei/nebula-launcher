@@ -673,7 +673,7 @@
     <string name="menu_context_at">Posición de las entradas contextuales</string>
     <string name="menu_context_at_value">%1$s · accesos directos de la app y filas como Mover a inicio</string>
     <string name="menu_context_divider">Separador</string>
-    <string name="menu_context_divider_summary">Una línea entre las entradas contextuales y el resto del menú</string>
+    <string name="menu_context_divider_summary">Separa las entradas contextuales del resto del menú</string>
     <string name="menu_hint">Indicador de desplazamiento</string>
     <string name="menu_hint_summary">Aparece cuando el menú tiene más filas de las que caben</string>
     <string name="menu_hint_look">Estilo del indicador</string>
@@ -1000,8 +1000,8 @@
     <string name="old_style_icons_all_themed">No se usa mientras todos los iconos sean temáticos</string>
     <string name="lock_home_layout">Bloquear inicio</string>
     <string name="lock_home_layout_summary">Los iconos y widgets no se mueven. Para desbloquear, mantén pulsado un espacio vacío de la pantalla de inicio y luego el candado</string>
-    <string name="relock_home_summary">Tras desbloquear inicio desde la pantalla de inicio, se bloquea de nuevo cuando abres una app o se apaga la pantalla</string>
-    <string name="relock_drawer_summary">Tras desbloquear el cajón desde el propio cajón, se bloquea de nuevo cuando abres una app o se apaga la pantalla</string>
+    <string name="relock_home_summary">Tras desbloquear inicio desde la pantalla de inicio, se bloquea de nuevo cuando sales de Nebula o se apaga la pantalla</string>
+    <string name="relock_drawer_summary">Tras desbloquear el cajón desde el propio cajón, se bloquea de nuevo cuando sales de Nebula o se apaga la pantalla</string>
     <string name="lock_drawer_order">Bloquear cajón</string>
     <string name="lock_drawer_order_summary">Las apps, las carpetas, las pestañas y el dock del cajón no se mueven de su sitio</string>
     <string name="lock_home_done">Los iconos y widgets no se mueven</string>
@@ -1009,7 +1009,7 @@
     <string name="unlock_home_done">Los iconos y widgets se pueden mover</string>
     <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón</string>
     <string name="drawer_locked_toast">El cajón está bloqueado</string>
-    <string name="drawer_unlocked_until_launch">Cajón desbloqueado hasta que abras una app o apagues la pantalla</string>
+    <string name="drawer_unlocked_until_launch">Cajón desbloqueado hasta que salgas de Nebula o apagues la pantalla</string>
     <string name="desktop_auto_relock_stays">Inicio sigue desbloqueado</string>
     <string name="index_columns">Columnas de botones</string>
     <string name="color_name_red">Rojo</string>

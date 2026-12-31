@@ -678,7 +678,7 @@
     <string name="menu_context_at">Pozycja elementów kontekstowych</string>
     <string name="menu_context_at_value">%1$s · skróty aplikacji i wiersze takie jak Przenieś na ekran główny</string>
     <string name="menu_context_divider">Linia podziału</string>
-    <string name="menu_context_divider_summary">Linia między elementami kontekstowymi a resztą menu</string>
+    <string name="menu_context_divider_summary">Oddziela elementy kontekstowe od reszty menu</string>
     <string name="menu_hint">Wskazówka przewijania</string>
     <string name="menu_hint_summary">Pojawia się, gdy menu ma więcej wierszy, niż się mieści</string>
     <string name="menu_hint_look">Styl wskazówki</string>
@@ -1009,8 +1009,8 @@
     <string name="old_style_icons_all_themed">Nieużywane, gdy wszystkie ikony są tematyczne</string>
     <string name="lock_home_layout">Zablokuj ekran główny</string>
     <string name="lock_home_layout_summary">Ikony i widżety pozostają na miejscu. Aby odblokować, przytrzymaj puste miejsce na ekranie głównym, a potem kłódkę</string>
-    <string name="relock_home_summary">Po odblokowaniu ekranu głównego z niego samego blokada wróci, gdy otworzysz aplikację lub ekran się wyłączy</string>
-    <string name="relock_drawer_summary">Po odblokowaniu menu aplikacji z samego menu blokada wróci, gdy otworzysz aplikację lub ekran się wyłączy</string>
+    <string name="relock_home_summary">Po odblokowaniu ekranu głównego z niego samego blokada wróci, gdy wyjdziesz z Nebuli lub ekran się wyłączy</string>
+    <string name="relock_drawer_summary">Po odblokowaniu menu aplikacji z samego menu blokada wróci, gdy wyjdziesz z Nebuli lub ekran się wyłączy</string>
     <string name="lock_drawer_order">Zablokuj menu aplikacji</string>
     <string name="lock_drawer_order_summary">Aplikacje, foldery, zakładki i dock w menu pozostają na miejscu</string>
     <string name="lock_home_done">Ikony i widżety pozostają na miejscu</string>
@@ -1018,7 +1018,7 @@
     <string name="unlock_home_done">Ikony i widżety można przenosić</string>
     <string name="unlock_drawer_done">Aplikacje, foldery i zakładki można przenosić w menu aplikacji</string>
     <string name="drawer_locked_toast">Menu aplikacji jest zablokowane</string>
-    <string name="drawer_unlocked_until_launch">Menu aplikacji odblokowane do otwarcia aplikacji lub wyłączenia ekranu</string>
+    <string name="drawer_unlocked_until_launch">Menu aplikacji odblokowane do wyjścia z Nebuli lub wyłączenia ekranu</string>
     <string name="desktop_auto_relock_stays">Ekran główny pozostaje odblokowany</string>
     <string name="index_columns">Kolumny przycisków</string>
     <string name="color_name_red">Czerwony</string>

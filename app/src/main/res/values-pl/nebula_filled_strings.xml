@@ -105,10 +105,10 @@
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Odblokuj</string>
     <string name="desktop_unlocked_toast">Odblokowano ekran główny</string>
-    <string name="desktop_unlocked_until_launch">Ekran główny odblokowany do otwarcia aplikacji lub wyłączenia ekranu</string>
+    <string name="desktop_unlocked_until_launch">Ekran główny odblokowany do wyjścia z Nebuli lub wyłączenia ekranu</string>
     <string name="desktop_unlock_hint">Przytrzymaj kłódkę, aby zezwolić na zmiany na ekranie głównym</string>
     <string name="desktop_auto_relock">Blokuj ponownie automatycznie</string>
-    <string name="desktop_auto_relock_on">Ekran główny zablokuje się ponownie po otwarciu aplikacji lub wyłączeniu ekranu</string>
+    <string name="desktop_auto_relock_on">Ekran główny zablokuje się ponownie po wyjściu z Nebuli lub wyłączeniu ekranu</string>
     <string name="search_recent_searches">Ostatnie wyszukiwania</string>
     <string name="search_suggested_apps">Sugerowane aplikacje</string>
     <string name="search_suggested_apps_summary">Ostatnie aplikacje, a w stylu „Okno” zakładki „Częste”, „Ostatnie” i „Nowe/zaktualizowane”</string>
@@ -194,8 +194,8 @@
     <string name="add_to_dock_short">Dock w menu</string>
     <string name="sort_custom">Własna (według Twojego układu)</string>
     <string name="reset_order">Resetuj własną kolejność aplikacji</string>
-    <string name="lock_home">Zablokuj ekran główny</string>
-    <string name="unlock_home">Odblokuj ekran główny</string>
+    <string name="lock_home">Zablokuj pulpit</string>
+    <string name="unlock_home">Odblokuj pulpit</string>
     <string name="lock_drawer">Zablokuj menu aplikacji</string>
     <string name="unlock_drawer">Odblokuj menu aplikacji</string>
     <string name="reset_order_title">Zresetować własną kolejność aplikacji?</string>

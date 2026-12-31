@@ -668,7 +668,7 @@
     <string name="menu_context_at">Bağlamsal öğelerin konumu</string>
     <string name="menu_context_at_value">%1$s · uygulama kısayolları ve Ana ekrana taşı gibi satırlar</string>
     <string name="menu_context_divider">Ayırıcı</string>
-    <string name="menu_context_divider_summary">Bağlamsal öğeler ile menünün geri kalanı arasında bir çizgi</string>
+    <string name="menu_context_divider_summary">Bağlamsal öğeleri menünün geri kalanından ayırır</string>
     <string name="menu_hint">Kaydırma ipucu</string>
     <string name="menu_hint_summary">Menüde sığandan fazla satır olduğunda görünür</string>
     <string name="menu_hint_look">İpucu stili</string>
@@ -991,8 +991,8 @@
     <string name="old_style_icons_all_themed">Tüm simgeler temalıyken kullanılmaz</string>
     <string name="lock_home_layout">Ana ekranı kilitle</string>
     <string name="lock_home_layout_summary">Simgeler ve widget\'lar yerinde kalır. Kilidi açmak için ana ekranda boş bir yeri, ardından asma kilidi basılı tutun</string>
-    <string name="relock_home_summary">Kilidini ana ekrandan açtıktan sonra, bir uygulama açtığınızda veya ekran kapandığında ana ekran yeniden kilitlenir</string>
-    <string name="relock_drawer_summary">Kilidini çekmecenin içinden açtıktan sonra, bir uygulama açtığınızda veya ekran kapandığında çekmece yeniden kilitlenir</string>
+    <string name="relock_home_summary">Kilidini ana ekrandan açtıktan sonra, Nebula\'dan çıktığınızda veya ekran kapandığında ana ekran yeniden kilitlenir</string>
+    <string name="relock_drawer_summary">Kilidini çekmecenin içinden açtıktan sonra, Nebula\'dan çıktığınızda veya ekran kapandığında çekmece yeniden kilitlenir</string>
     <string name="lock_drawer_order">Çekmeceyi kilitle</string>
     <string name="lock_drawer_order_summary">Uygulamalar, klasörler, sekmeler ve çekmece dock\'u yerinde kalır</string>
     <string name="lock_home_done">Simgeler ve widget\'lar yerinde kalır</string>
@@ -1000,7 +1000,7 @@
     <string name="unlock_home_done">Simgeler ve widget\'lar taşınabilir</string>
     <string name="unlock_drawer_done">Uygulamalar, klasörler ve sekmeler çekmecede taşınabilir</string>
     <string name="drawer_locked_toast">Çekmece kilitli</string>
-    <string name="drawer_unlocked_until_launch">Bir uygulama açana veya ekranı kapatana kadar çekmecenin kilidi açık</string>
+    <string name="drawer_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar çekmecenin kilidi açık</string>
     <string name="desktop_auto_relock_stays">Ana ekranın kilidi açık kalır</string>
     <string name="index_columns">Düğme sütunları</string>
     <string name="color_name_red">Kırmızı</string>

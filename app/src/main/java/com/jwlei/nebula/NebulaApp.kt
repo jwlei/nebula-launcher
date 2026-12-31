@@ -31,6 +31,7 @@ class NebulaApp : Application() {
         applyStoredTheme()
         AppLanguage.install(this)
         com.jwlei.nebula.ui.PillToast.watch(this)
+        com.jwlei.nebula.ui.NebulaLeft.watch(this)
         // Nebula: what its own widgets hear only while the app runs.
         com.jwlei.nebula.widget.own.OwnWidgets.start(this)
     }

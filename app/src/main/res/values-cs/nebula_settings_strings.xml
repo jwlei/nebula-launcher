@@ -677,7 +677,7 @@
     <string name="menu_context_at">Pozice kontextových položek</string>
     <string name="menu_context_at_value">%1$s · zástupci aplikace a řádky jako Přesunout na plochu</string>
     <string name="menu_context_divider">Oddělovač</string>
-    <string name="menu_context_divider_summary">Čára mezi kontextovými položkami a zbytkem nabídky</string>
+    <string name="menu_context_divider_summary">Oddělí kontextové položky od zbytku nabídky</string>
     <string name="menu_hint">Náznak posouvání</string>
     <string name="menu_hint_summary">Zobrazí se, když má nabídka víc řádků, než se vejde</string>
     <string name="menu_hint_look">Styl náznaku</string>
@@ -1008,8 +1008,8 @@
     <string name="old_style_icons_all_themed">Nepoužívá se, když jsou všechny ikony tematické</string>
     <string name="lock_home_layout">Uzamknout plochu</string>
     <string name="lock_home_layout_summary">Ikony a widgety zůstanou na místě. Odemknete ji podržením prázdného místa na ploše a pak podržením zámku</string>
-    <string name="relock_home_summary">Když plochu odemknete přímo na ní, znovu se uzamkne po otevření aplikace nebo vypnutí obrazovky</string>
-    <string name="relock_drawer_summary">Když nabídku odemknete přímo v ní, znovu se uzamkne po otevření aplikace nebo vypnutí obrazovky</string>
+    <string name="relock_home_summary">Když plochu odemknete přímo na ní, znovu se uzamkne po opuštění Nebuly nebo vypnutí obrazovky</string>
+    <string name="relock_drawer_summary">Když nabídku odemknete přímo v ní, znovu se uzamkne po opuštění Nebuly nebo vypnutí obrazovky</string>
     <string name="lock_drawer_order">Uzamknout nabídku</string>
     <string name="lock_drawer_order_summary">Aplikace, složky, karty a dok nabídky zůstanou na místě</string>
     <string name="lock_home_done">Ikony a widgety zůstanou na místě</string>
@@ -1017,7 +1017,7 @@
     <string name="unlock_home_done">Ikony a widgety lze přesouvat</string>
     <string name="unlock_drawer_done">Aplikace, složky a karty lze v nabídce přesouvat</string>
     <string name="drawer_locked_toast">Nabídka je uzamčena</string>
-    <string name="drawer_unlocked_until_launch">Nabídka zůstane odemčená, dokud neotevřete aplikaci nebo nevypnete obrazovku</string>
+    <string name="drawer_unlocked_until_launch">Nabídka zůstane odemčená, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
     <string name="desktop_auto_relock_stays">Plocha zůstane odemčená</string>
     <string name="index_columns">Sloupce tlačítek</string>
     <string name="color_name_red">Červená</string>

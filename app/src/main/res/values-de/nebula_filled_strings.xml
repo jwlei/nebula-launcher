@@ -101,10 +101,10 @@
     <string name="blur_dp">%1$s\u00A0%%</string>
     <string name="desktop_unlock">Entsperren</string>
     <string name="desktop_unlocked_toast">Home entsperrt</string>
-    <string name="desktop_unlocked_until_launch">Home entsperrt, bis du eine App öffnest oder den Bildschirm ausschaltest</string>
+    <string name="desktop_unlocked_until_launch">Home entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
     <string name="desktop_unlock_hint">Schloss gedrückt halten, um Änderungen am Startbildschirm zuzulassen</string>
     <string name="desktop_auto_relock">Automatisch wieder sperren</string>
-    <string name="desktop_auto_relock_on">Home wird wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
+    <string name="desktop_auto_relock_on">Home wird wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
     <string name="search_recent_searches">Letzte Suchanfragen</string>
     <string name="search_suggested_apps">App-Vorschläge</string>
     <string name="search_suggested_apps_summary">Zuletzt verwendete Apps oder, beim Stil „Fenster“, die Tabs „Häufig“, „Zuletzt“ und „Neu/Aktualisiert“</string>

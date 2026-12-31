@@ -16,8 +16,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 // arrange the drawer.
 internal object DrawerLock {
 
-    // Unlocked from the drawer with its Relock automatically on, and not yet
-    // locked again (#42).
+    // Unlocked from the drawer, and Nebula not left since (#42).
     private val relock = Relock()
 
     fun on(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).locked
@@ -62,14 +61,14 @@ internal object DrawerLock {
     private fun unlock(context: Context, viewModel: LauncherViewModel) {
         val relocks = DrawerExtras.of(viewModel.state.value.prefs).relock
         viewModel.editDrawerExtras { copy(locked = false) }
-        relock.unlocked(relocks)
+        relock.unlocked()
         val said = if (relocks) R.string.drawer_unlocked_until_launch else R.string.unlock_drawer_done
         PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
     }
 
-    // An app was opened or the screen went off (DesktopLock.relockIfPending).
     fun relockIfPending(viewModel: LauncherViewModel) {
-        if (relock.due()) viewModel.editDrawerExtras { copy(locked = true) }
+        val relocks = DrawerExtras.of(viewModel.state.value.prefs).relock
+        if (relock.due(relocks)) viewModel.editDrawerExtras { copy(locked = true) }
     }
 
     // Set in Settings, or locked from the drawer: nothing pending undoes it.

@@ -667,7 +667,7 @@
     <string name="menu_context_at">Környezetfüggő elemek helye</string>
     <string name="menu_context_at_value">%1$s · alkalmazás-parancsikonok és olyan sorok, mint az Áthelyezés a kezdőképernyőre</string>
     <string name="menu_context_divider">Elválasztó</string>
-    <string name="menu_context_divider_summary">Vonal a környezetfüggő elemek és a menü többi része között</string>
+    <string name="menu_context_divider_summary">Elválasztja a környezetfüggő elemeket a menü többi részétől</string>
     <string name="menu_hint">Görgetésjelző</string>
     <string name="menu_hint_summary">Akkor látható, ha a menünek több sora van, mint amennyi elfér</string>
     <string name="menu_hint_look">Jelző stílusa</string>
@@ -990,8 +990,8 @@
     <string name="old_style_icons_all_themed">Nem használatos, amíg minden ikon tematikus</string>
     <string name="lock_home_layout">Kezdőképernyő zárolása</string>
     <string name="lock_home_layout_summary">Az ikonok és a modulok a helyükön maradnak. A feloldáshoz nyomjon meg hosszan egy üres helyet a kezdőképernyőn, majd a lakatot</string>
-    <string name="relock_home_summary">Ha a kezdőképernyőt magáról a kezdőképernyőről oldja fel, az újra zárolódik egy alkalmazás megnyitásakor vagy a képernyő kikapcsolásakor</string>
-    <string name="relock_drawer_summary">Ha a fiókot magából a fiókból oldja fel, az újra zárolódik egy alkalmazás megnyitásakor vagy a képernyő kikapcsolásakor</string>
+    <string name="relock_home_summary">Ha a kezdőképernyőt magáról a kezdőképernyőről oldja fel, az újra zárolódik a Nebula elhagyásakor vagy a képernyő kikapcsolásakor</string>
+    <string name="relock_drawer_summary">Ha a fiókot magából a fiókból oldja fel, az újra zárolódik a Nebula elhagyásakor vagy a képernyő kikapcsolásakor</string>
     <string name="lock_drawer_order">Fiók zárolása</string>
     <string name="lock_drawer_order_summary">Az alkalmazások, a mappák, a lapok és a fiók dokkolója a helyükön maradnak</string>
     <string name="lock_home_done">Az ikonok és a modulok a helyükön maradnak</string>
@@ -999,7 +999,7 @@
     <string name="unlock_home_done">Az ikonok és a modulok áthelyezhetők</string>
     <string name="unlock_drawer_done">Az alkalmazások, a mappák és a lapok áthelyezhetők a fiókban</string>
     <string name="drawer_locked_toast">A fiók zárolva van</string>
-    <string name="drawer_unlocked_until_launch">A fiók egy alkalmazás megnyitásáig vagy a képernyő kikapcsolásáig feloldva marad</string>
+    <string name="drawer_unlocked_until_launch">A fiók a Nebula elhagyásáig vagy a képernyő kikapcsolásáig feloldva marad</string>
     <string name="desktop_auto_relock_stays">A kezdőképernyő feloldva marad</string>
     <string name="index_columns">Gomboszlopok</string>
     <string name="color_name_red">Piros</string>

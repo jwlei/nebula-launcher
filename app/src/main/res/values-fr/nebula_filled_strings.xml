@@ -103,10 +103,10 @@
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Déverrouiller</string>
     <string name="desktop_unlocked_toast">Accueil déverrouillé</string>
-    <string name="desktop_unlocked_until_launch">Accueil déverrouillé jusqu’à l’ouverture d’une appli ou l’extinction de l’écran</string>
+    <string name="desktop_unlocked_until_launch">Accueil déverrouillé jusqu’à la sortie de Nebula ou l’extinction de l’écran</string>
     <string name="desktop_unlock_hint">Appuyez longuement sur le cadenas pour autoriser les modifications de l’accueil</string>
     <string name="desktop_auto_relock">Reverrouiller automatiquement</string>
-    <string name="desktop_auto_relock_on">L’accueil se reverrouille quand vous ouvrez une appli ou que l’écran s’éteint</string>
+    <string name="desktop_auto_relock_on">L’accueil se reverrouille quand vous quittez Nebula ou que l’écran s’éteint</string>
     <string name="search_recent_searches">Recherches récentes</string>
     <string name="search_suggested_apps">Applis suggérées</string>
     <string name="search_suggested_apps_summary">Applis récentes, ou les onglets Fréquentes, Récentes et Nouvelles/MàJ du style Fenêtre</string>

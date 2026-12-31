@@ -663,7 +663,7 @@
     <string name="menu_context_at">上下文菜单项的位置</string>
     <string name="menu_context_at_value">%1$s · 应用快捷方式和“移到主屏幕”等菜单项</string>
     <string name="menu_context_divider">分隔线</string>
-    <string name="menu_context_divider_summary">在上下文菜单项与菜单其余部分之间显示一条线</string>
+    <string name="menu_context_divider_summary">将上下文菜单项与菜单其余部分分开</string>
     <string name="menu_hint">滚动提示</string>
     <string name="menu_hint_summary">菜单项过多、无法全部显示时出现</string>
     <string name="menu_hint_look">提示样式</string>
@@ -982,8 +982,8 @@
     <string name="old_style_icons_all_themed">所有图标均为主题图标时不起作用</string>
     <string name="lock_home_layout">锁定主屏幕</string>
     <string name="lock_home_layout_summary">图标和微件保持原位。如需解锁，请按住主屏幕的空白处，然后按住挂锁</string>
-    <string name="relock_home_summary">在主屏幕上解锁主屏幕后，打开应用或屏幕关闭时会重新锁定</string>
-    <string name="relock_drawer_summary">在抽屉中解锁抽屉后，打开应用或屏幕关闭时会重新锁定</string>
+    <string name="relock_home_summary">在主屏幕上解锁主屏幕后，离开 Nebula 或屏幕关闭时会重新锁定</string>
+    <string name="relock_drawer_summary">在抽屉中解锁抽屉后，离开 Nebula 或屏幕关闭时会重新锁定</string>
     <string name="lock_drawer_order">锁定抽屉</string>
     <string name="lock_drawer_order_summary">应用、文件夹、标签页和抽屉 Dock 栏的位置保持不变</string>
     <string name="lock_home_done">图标和微件将保持原位</string>
@@ -991,7 +991,7 @@
     <string name="unlock_home_done">图标和微件可以移动</string>
     <string name="unlock_drawer_done">可以在抽屉中移动应用、文件夹和标签页</string>
     <string name="drawer_locked_toast">抽屉已锁定</string>
-    <string name="drawer_unlocked_until_launch">抽屉已解锁，打开应用或关闭屏幕后重新锁定</string>
+    <string name="drawer_unlocked_until_launch">抽屉已解锁，离开 Nebula 或关闭屏幕后重新锁定</string>
     <string name="desktop_auto_relock_stays">主屏幕保持解锁状态</string>
     <string name="index_columns">按钮列数</string>
     <string name="color_name_red">红色</string>

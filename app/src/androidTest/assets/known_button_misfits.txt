@@ -9,7 +9,6 @@ de | App picker, 25 apps | cancel + save | 320@1.3
 de | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3 360@1.3
 de | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 de | New folder or tab | cancel + edit_group_apps | 320@1.3
-de | Settings, drawer lock | lock_drawer | 320@1.3
 de | Settings, drawer lock | unlock_drawer | 320@1.3
 el | App picker, 25 apps | cancel + save | 320@1.3
 el | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3 360@1.3 411@1.3
@@ -18,34 +17,26 @@ el | New folder or tab | cancel + edit_group_apps | 320@1.3 360@1.3
 el | Settings, drawer lock | unlock_drawer | 320@1.3
 el | Settings, home lock | unlock_home | 320@1.3
 en-US | Card editor | card_menu_remove + cancel + save | 320@1.3
-en-US | Settings, drawer lock | unlock_drawer | 320@1.3
 es | Card editor | card_menu_remove + cancel + save | 320@1.3
 es | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 es | New folder or tab | cancel + edit_group_apps | 320@1.3
-es | Settings, drawer lock | lock_drawer | 320@1.3 360@1.3
 es | Settings, drawer lock | unlock_drawer | 320@1.3 360@1.3
 es | Settings, home lock | unlock_home | 320@1.3
 fr | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3 360@1.3
 fr | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 fr | New folder or tab | cancel + edit_group_apps | 320@1.3
 fr | Settings, drawer lock | unlock_drawer | 320@1.3
-fr | Settings, home lock | lock_home | 320@1.3
 fr | Settings, home lock | unlock_home | 320@1.3
 hu | Card editor | card_menu_remove + cancel + save | 320@1.3
 hu | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 hu | New folder or tab | cancel + edit_group_apps | 320@1.3
 it | Card editor | card_menu_remove + cancel + save | 320@1.3
 it | Edit sheet | reset + cancel + save | 320@1.0 320@1.3
-it | Settings, drawer lock | lock_drawer | 320@1.3
-it | Settings, drawer lock | unlock_drawer | 320@1.3
 ja | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3
 ja | Edit sheet | reset + cancel + save | 320@1.0 320@1.3
 ja | Settings, drawer lock | unlock_drawer | 320@1.3
-ja | Settings, home lock | lock_home | 320@1.3
 ja | Settings, home lock | unlock_home | 320@1.3 360@1.3
 nb | Edit sheet | reset + cancel + save | 320@1.0 320@1.3
-nb | Settings, drawer lock | lock_drawer | 320@1.3
-nb | Settings, drawer lock | unlock_drawer | 320@1.3
 nl | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3 360@1.3
 nl | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 nl | New folder or tab | cancel + edit_group_apps | 320@1.3

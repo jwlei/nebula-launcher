@@ -668,7 +668,7 @@
     <string name="menu_context_at">Position der Kontexteinträge</string>
     <string name="menu_context_at_value">%1$s · App-Verknüpfungen und Einträge wie „Auf den Startbildschirm“</string>
     <string name="menu_context_divider">Trennlinie</string>
-    <string name="menu_context_divider_summary">Eine Linie zwischen den Kontexteinträgen und dem Rest des Menüs</string>
+    <string name="menu_context_divider_summary">Trennt die Kontexteinträge vom Rest des Menüs</string>
     <string name="menu_hint">Scrollhinweis</string>
     <string name="menu_hint_summary">Erscheint, wenn das Menü mehr Einträge hat, als Platz ist</string>
     <string name="menu_hint_look">Stil des Hinweises</string>
@@ -991,8 +991,8 @@
     <string name="old_style_icons_all_themed">Ohne Wirkung, solange alle Icons Themen-Icons sind</string>
     <string name="lock_home_layout">Home sperren</string>
     <string name="lock_home_layout_summary">Icons und Widgets bleiben an ihrem Platz. Halte zum Entsperren eine leere Stelle auf dem Startbildschirm gedrückt und dann das Schloss</string>
-    <string name="relock_home_summary">Nach dem Entsperren auf dem Startbildschirm wird Home wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
-    <string name="relock_drawer_summary">Nach dem Entsperren im Drawer selbst wird er wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
+    <string name="relock_home_summary">Nach dem Entsperren auf dem Startbildschirm wird Home wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
+    <string name="relock_drawer_summary">Nach dem Entsperren im Drawer selbst wird er wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
     <string name="lock_drawer_order">Drawer sperren</string>
     <string name="lock_drawer_order_summary">Apps, Ordner, Tabs und das Drawer-Dock bleiben an ihrem Platz</string>
     <string name="lock_home_done">Icons und Widgets bleiben an ihrem Platz</string>
@@ -1000,7 +1000,7 @@
     <string name="unlock_home_done">Icons und Widgets lassen sich verschieben</string>
     <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im Drawer verschieben</string>
     <string name="drawer_locked_toast">Der Drawer ist gesperrt</string>
-    <string name="drawer_unlocked_until_launch">Drawer entsperrt, bis du eine App öffnest oder den Bildschirm ausschaltest</string>
+    <string name="drawer_unlocked_until_launch">Drawer entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
     <string name="desktop_auto_relock_stays">Home bleibt entsperrt</string>
     <string name="index_columns">Tastenspalten</string>
     <string name="color_name_red">Rot</string>

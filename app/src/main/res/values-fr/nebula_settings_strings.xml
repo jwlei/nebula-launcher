@@ -673,7 +673,7 @@
     <string name="menu_context_at">Position des entrées contextuelles</string>
     <string name="menu_context_at_value">%1$s · raccourcis de l’appli et lignes comme Déplacer vers l’accueil</string>
     <string name="menu_context_divider">Séparateur</string>
-    <string name="menu_context_divider_summary">Une ligne entre les entrées contextuelles et le reste du menu</string>
+    <string name="menu_context_divider_summary">Sépare les entrées contextuelles du reste du menu</string>
     <string name="menu_hint">Indice de défilement</string>
     <string name="menu_hint_summary">S’affiche quand le menu a plus de lignes qu’il n’y a de place</string>
     <string name="menu_hint_look">Style de l’indice</string>
@@ -1000,8 +1000,8 @@
     <string name="old_style_icons_all_themed">Non utilisé tant que toutes les icônes sont thématiques</string>
     <string name="lock_home_layout">Verrouiller l’accueil</string>
     <string name="lock_home_layout_summary">Les icônes et widgets restent en place. Pour déverrouiller, maintenez un endroit vide de l’écran d’accueil, puis maintenez le cadenas</string>
-    <string name="relock_home_summary">Après son déverrouillage depuis l’écran d’accueil, l’accueil se reverrouille quand vous ouvrez une appli ou que l’écran s’éteint</string>
-    <string name="relock_drawer_summary">Après son déverrouillage depuis le tiroir lui-même, le tiroir se reverrouille quand vous ouvrez une appli ou que l’écran s’éteint</string>
+    <string name="relock_home_summary">Après son déverrouillage depuis l’écran d’accueil, l’accueil se reverrouille quand vous quittez Nebula ou que l’écran s’éteint</string>
+    <string name="relock_drawer_summary">Après son déverrouillage depuis le tiroir lui-même, le tiroir se reverrouille quand vous quittez Nebula ou que l’écran s’éteint</string>
     <string name="lock_drawer_order">Verrouiller le tiroir</string>
     <string name="lock_drawer_order_summary">Les applis, les dossiers, les onglets et le dock du tiroir restent en place</string>
     <string name="lock_home_done">Les icônes et widgets restent en place</string>
@@ -1009,7 +1009,7 @@
     <string name="unlock_home_done">Les icônes et widgets peuvent être déplacés</string>
     <string name="unlock_drawer_done">Les applis, dossiers et onglets peuvent être déplacés dans le tiroir</string>
     <string name="drawer_locked_toast">Le tiroir est verrouillé</string>
-    <string name="drawer_unlocked_until_launch">Tiroir déverrouillé jusqu’à l’ouverture d’une appli ou l’extinction de l’écran</string>
+    <string name="drawer_unlocked_until_launch">Tiroir déverrouillé jusqu’à la sortie de Nebula ou l’extinction de l’écran</string>
     <string name="desktop_auto_relock_stays">L’accueil reste déverrouillé</string>
     <string name="index_columns">Colonnes de boutons</string>
     <string name="color_name_red">Rouge</string>

@@ -1378,6 +1378,7 @@ class LauncherActivity :
             android.content.IntentFilter(Intent.ACTION_SCREEN_OFF),
             androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        com.jwlei.nebula.ui.NebulaLeft.tell(relockAsLeft)
 
         takeLaunchAction(savedInstanceState)
     }
@@ -1827,6 +1828,7 @@ class LauncherActivity :
         if (::feed.isInitialized) feed.release()
         WallpaperManager.getInstance(this).removeOnColorsChangedListener(wallpaperColorsListener)
         runCatching { unregisterReceiver(screenOffReceiver) }
+        com.jwlei.nebula.ui.NebulaLeft.forget(relockAsLeft)
         // It takes itself off once the dock has settled; a destroy can come
         // first, and the window it is on may be handed to the next instance.
         if (::binding.isInitialized) binding.root.viewTreeObserver.removeOnPreDrawListener(dockChromeWatch)
@@ -1859,6 +1861,9 @@ class LauncherActivity :
         itemIcons.forgetDrawerFolderIcons()
         drawer.notifyContentChanged()
     }
+
+    // A lock taken off with Relock automatically on goes on again (#539).
+    private val relockAsLeft = { com.jwlei.nebula.ui.relockIfPending(viewModel) }
 
     // Screen off: close everything over the home screen, so unlocking lands on
     // the home screen rather than on whatever was open when the screen went
@@ -5000,9 +5005,6 @@ class LauncherActivity :
         // A tap while another launch's prelude plays.
         if (launchPrelude.isBusy || homeMotion.isOpening) return
         appReturn = null
-        // A lock taken off with Relock automatically on goes on again as an
-        // app opens (#539).
-        com.jwlei.nebula.ui.relockIfPending(viewModel)
         val prefs = viewModel.state.value.prefs
         // With animations off: no transition at all. Recent Android needs the
         // intent's own flag for that too (StillLaunch, launchIntentUri).

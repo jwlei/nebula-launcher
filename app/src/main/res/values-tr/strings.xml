@@ -695,11 +695,11 @@
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Kilidi aç</string>
     <string name="desktop_unlocked_toast">Ana ekranın kilidi açıldı</string>
-    <string name="desktop_unlocked_until_launch">Bir uygulama açana veya ekranı kapatana kadar ana ekranın kilidi açık</string>
+    <string name="desktop_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar ana ekranın kilidi açık</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
     <string name="desktop_unlock_hint">Ana ekranda değişiklik yapmak için asma kilide uzun basın</string>
     <string name="desktop_auto_relock">Otomatik olarak yeniden kilitle</string>
-    <string name="desktop_auto_relock_on">Bir uygulama açtığınızda veya ekran kapandığında ana ekran yeniden kilitlenir</string>
+    <string name="desktop_auto_relock_on">Nebula\'dan çıktığınızda veya ekran kapandığında ana ekran yeniden kilitlenir</string>
     <string name="page_indicator">Sayfa göstergesi</string>
     <string name="page_indicator_auto_hide">Sayfa göstergesini otomatik gizle</string>
     <string name="page_indicator_auto_hide_summary">Yalnızca sayfa değiştirirken göster</string>

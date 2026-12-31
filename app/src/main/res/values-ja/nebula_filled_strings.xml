@@ -153,7 +153,8 @@
     <string name="add_to_dock_short">ドロワーのドック</string>
     <string name="sort_custom">カスタム（自分で並べた順）</string>
     <string name="reset_order">アプリのカスタム順をリセット</string>
-    <string name="lock_home">ホームをロック</string>
+    <!-- Kept whole: a narrow phone would break it before its last letter. -->
+    <string name="lock_home">ホームをロ\u2060ッ\u2060ク</string>
     <string name="unlock_home">ホームのロックを解除</string>
     <string name="lock_drawer">ドロワーをロック</string>
     <string name="unlock_drawer">ドロワーのロックを解除</string>

@@ -859,7 +859,7 @@
     <string name="menu_context_at">Contextual entries position</string>
     <string name="menu_context_at_value">%1$s · app shortcuts, and rows such as Move to Home</string>
     <string name="menu_context_divider">Divider</string>
-    <string name="menu_context_divider_summary">A line between the contextual entries and the rest of the menu</string>
+    <string name="menu_context_divider_summary">Sets the contextual entries apart from the rest of the menu</string>
     <!-- What shows that the long-press menu has more rows than fit, and its looks. -->
     <string name="menu_hint">Scroll hint</string>
     <string name="menu_hint_summary">Shows when the menu has more rows than there is room for</string>
@@ -1315,8 +1315,8 @@
     <!-- K1: the locks as rows. -->
     <string name="lock_home_layout">Lock home</string>
     <string name="lock_home_layout_summary">Icons and widgets stay put. To unlock, hold an empty spot on the home screen, then hold the padlock</string>
-    <string name="relock_home_summary">After you unlock home from the home screen, it locks again when you open an app or the screen turns off</string>
-    <string name="relock_drawer_summary">After you unlock the drawer from the drawer itself, it locks again when you open an app or the screen turns off</string>
+    <string name="relock_home_summary">After you unlock home from the home screen, it locks again when you leave Nebula or the screen turns off</string>
+    <string name="relock_drawer_summary">After you unlock the drawer from the drawer itself, it locks again when you leave Nebula or the screen turns off</string>
     <string name="lock_drawer_order">Lock drawer</string>
     <string name="lock_drawer_order_summary">Apps, folders, tabs and the drawer dock stay put</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
@@ -1326,7 +1326,7 @@
     <string name="unlock_home_done">Icons and widgets can be moved</string>
     <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the drawer</string>
     <string name="drawer_locked_toast">Drawer is locked</string>
-    <string name="drawer_unlocked_until_launch">Drawer unlocked until you open an app or turn off the screen</string>
+    <string name="drawer_unlocked_until_launch">Drawer unlocked until you leave Nebula or turn off the screen</string>
     <string name="desktop_auto_relock_stays">Home stays unlocked</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
