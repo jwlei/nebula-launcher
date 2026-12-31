@@ -709,6 +709,7 @@
     <string name="popup_shape_panel">Eine Fläche</string>
     <string name="popup_shape_pills">Einzelne Pillen</string>
     <string name="popup_shape_roomy">Rund und luftig</string>
+    <string name="popup_shape_card">Breite Karte</string>
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
     <string name="popup_items_note">Dieselbe Reihenfolge wie im Menü, von oben nach unten. Widgets haben immer „App-Info“, „Entfernen“ und „Größe ändern“.</string>
     <string name="popup_locked_rows">Gesperrte Aktionen zeigen</string>

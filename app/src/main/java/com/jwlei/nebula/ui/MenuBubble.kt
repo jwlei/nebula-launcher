@@ -80,7 +80,7 @@ class MenuBubble(
         private const val ROOMY_CORNER_DP = 28
 
         fun cornerPx(style: PopupMenuStyle, density: Float): Float =
-            ((if (style == PopupMenuStyle.ANDROID12) ROOMY_CORNER_DP else CORNER_DP) * density).toInt().toFloat()
+            ((if (style.roomy) ROOMY_CORNER_DP else CORNER_DP) * density).toInt().toFloat()
 
         // How far in from its edge a faded border (EdgeFade) has rubbed out
         // more of the slab than it left, 0 for any other.

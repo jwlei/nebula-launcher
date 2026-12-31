@@ -718,6 +718,7 @@
     <string name="popup_shape_panel">Jeden panel</string>
     <string name="popup_shape_pills">Samostatné pilulky</string>
     <string name="popup_shape_roomy">Zaoblený a prostorný</string>
+    <string name="popup_shape_card">Široká karta</string>
     <string name="popup_items_summary">Volitelné: %1$d na ploše · %2$d v nabídce aplikací</string>
     <string name="popup_items_note">Stejné pořadí jako v nabídce, shora dolů. Widgety mají vždy Informace o aplikaci, Odebrat a Změnit velikost.</string>
     <string name="popup_locked_rows">Zobrazit zamčené akce</string>

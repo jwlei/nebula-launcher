@@ -163,16 +163,21 @@ object PopupRows {
 // dismiss listener fires exactly once on any dismissal path.
 // Long-press menu layout (popupStyle pref, C4). BLOCK is the classic single
 // slab; PILLS floats every row as its own pill; ANDROID12 is the large-radius
-// spaced look of the platform's 12-era menus.
+// spaced look of the platform's 12-era menus. Nebula: CARD is as roomy, and
+// as wide as the screen has room for (MenuCard).
 @kotlinx.serialization.Serializable(with = PopupMenuStyle.Names::class)
 enum class PopupMenuStyle {
     BLOCK,
     PILLS,
-    ANDROID12;
+    ANDROID12,
+    CARD;
 
     // "Visually group shortcuts" splits a group into tiles; pills are
     // one row each already, so there it has nothing to do.
     val canGroup: Boolean get() = this != PILLS
+
+    // More room round the rows, and rounder corners.
+    val roomy: Boolean get() = this == ANDROID12 || this == CARD
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<PopupMenuStyle>("PopupMenuStyle", entries, BLOCK)
@@ -198,6 +203,19 @@ private const val DIMMED_ALPHA = 0.38f
 // The action icons: a 48dp touch target round a 20dp glyph, five a row.
 private const val ACTION_ICON_DP = 48
 private const val ACTION_ICON_PAD_DP = 14
+// How far the shortcut card and tile groups sit in from the edge.
+private const val GROUP_INSET_DP = 8
+// The room over a card or tile group, and under one that ends the menu.
+private const val SLAB_GAP_DP = 6
+private const val SLAB_END_DP = 2
+// The widest a row's label gets before it takes a second line.
+private const val LABEL_DP = 220
+private const val CARD_LABEL_DP = 320
+private const val LABEL_SP = 14f
+private const val SUB_LABEL_SP = 13f
+// The room round a row of action icons.
+private const val STRIP_SIDE_DP = 8
+private const val STRIP_EDGE_DP = 2
 
 class NebulaPopupMenu(
     private val context: Context,
@@ -499,9 +517,6 @@ class NebulaPopupMenu(
         if (!hasRows) dismiss() else refit()
     }
 
-    // Where show() put the card, so a row taken out can shrink it in place.
-    private data class Placement(val left: Int, val top: Int, val height: Int, val above: Boolean, val maxHeight: Int)
-
     private var placed: Placement? = null
 
     // The rows that open others under them (Add to, More shortcuts).
@@ -723,18 +738,11 @@ class NebulaPopupMenu(
     // An action as an icon alone: its name is its tooltip (held) and what a
     // screen reader says.
     private fun addActionIcon(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit): View {
-        val strip = actionStrip?.takeIf { it.childCount < ACTION_ICONS_PER_ROW } ?: LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(context.dp(8), context.dp(2), context.dp(8), context.dp(2))
-            if (style == PopupMenuStyle.PILLS) pill(this)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            content.addView(this)
-            actionStrip = this
-            actionStrips += this
+        val strip = actionStrip?.takeIf { it.childCount < ACTION_ICONS_PER_ROW } ?: iconStrip(context).also {
+            if (style == PopupMenuStyle.PILLS) pill(it)
+            content.addView(it)
+            actionStrip = it
+            actionStrips += it
         }
         val button = actionIcon(context, label, icon, textColor)
         button.setOnClickListener(rowClick(onClick))
@@ -816,22 +824,9 @@ class NebulaPopupMenu(
     // the group's rounded outline clipping the outer corners of the first
     // and last. Inset like the shortcut card, and rounded to sit concentric
     // with the menu's corners.
-    private fun newTileGroup(): LinearLayout = MenuRows(context).apply {
-        background = GradientDrawable().apply {
-            setColor(0)
-            cornerRadius = context.dp(if (style == PopupMenuStyle.ANDROID12) 20 else 12).toFloat()
-        }
-        clipToOutline = true
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            leftMargin = context.dp(GROUP_INSET_DP)
-            rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = if (content.childCount > 0) context.dp(SLAB_GAP_DP) else 0
-            bottomMargin = context.dp(SLAB_END_DP)
-        }
-        content.addView(this)
+    private fun newTileGroup(): LinearLayout {
+        val over = if (content.childCount > 0) SLAB_GAP_DP else 0
+        return insetSlab(context, color = 0, cornerDp = if (style.roomy) 20 else 12, over).also(content::addView)
     }
 
     // A row inside the shortcut card or a tile group gives back the group's
@@ -858,24 +853,11 @@ class NebulaPopupMenu(
     // shortcut row: a slightly text-tinted rounded slab inset from the edges.
     private var shortcutCard: LinearLayout? = null
 
-    private fun ensureShortcutCard(): LinearLayout = shortcutCard ?: MenuRows(context).apply {
-        background = GradientDrawable().apply {
-            setColor((0x14 shl 24) or (textColor and 0xFFFFFF))
-            cornerRadius = context.dp(12).toFloat()
+    private fun ensureShortcutCard(): LinearLayout = shortcutCard
+        ?: insetSlab(context, (0x14 shl 24) or (textColor and 0xFFFFFF), cornerDp = 12, SLAB_GAP_DP).also {
+            content.addView(it)
+            shortcutCard = it
         }
-        clipToOutline = true
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            leftMargin = context.dp(GROUP_INSET_DP)
-            rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = context.dp(SLAB_GAP_DP)
-            bottomMargin = context.dp(SLAB_END_DP)
-        }
-        content.addView(this)
-        shortcutCard = this
-    }
 
     // touchX is where the finger went down, in window coordinates. An icon is
     // small enough that its own edge is the same answer, but a drawer row in
@@ -890,6 +872,7 @@ class NebulaPopupMenu(
     fun previewView(hintShown: Boolean = false): View {
         balanceActionStrips()
         arrange()
+        if (style == PopupMenuStyle.CARD) widen(context.resources.displayMetrics.widthPixels)
         scroller.still = true
         scroller.short = hintShown
         bubble?.takeIf { arrow }?.let { it.point(up = true, tipX = it.inset) }
@@ -897,7 +880,8 @@ class NebulaPopupMenu(
     }
 
     // Nebula: host: a view of the window the menu is placed in, where the
-    // anchor is in a smaller one: a row of another menu.
+    // anchor is in a smaller one: a row of another menu. That one is
+    // no wide card, which would hide the first.
     fun show(anchor: View, touchX: Float? = null, host: View? = null): NebulaPopupMenu {
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
@@ -920,10 +904,12 @@ class NebulaPopupMenu(
         val bars = barsRound(host ?: anchor)
         val bounds = PopupMenuBounds(window.height, bars.top, bars.bottom, edge, pad)
         val root = popup.contentView
+        val wide = style == PopupMenuStyle.CARD && host == null
+        val widest = if (wide) widen(window.width - bars.left - bars.right) + pad * 2 else window.width
         val pointer = bubble?.takeIf { this.arrow }
         val arrow = pointer?.makeRoom() ?: 0
         root.measure(
-            View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(widest, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(bounds.maxWindowHeight, View.MeasureSpec.AT_MOST)
         )
         // The measurement includes the shadow gutter; the menu people see is
@@ -943,7 +929,11 @@ class NebulaPopupMenu(
         // Nebula: moved over as far as the arrow needs to reach its target.
         val target = MenuArrow.target(location[0], anchor.width, cardWidth, touchX)
         val inset = pointer?.inset
-        val cardLeft = MenuArrow.left(touchX?.toInt() ?: location[0], target, inset, room)
+        val cardLeft = if (wide) {
+            MenuCard.left(cardWidth, target, inset, room)
+        } else {
+            MenuArrow.left(touchX?.toInt() ?: location[0], target, inset, room)
+        }
         val gap = context.dp(2)
         val usable = (bars.top + edge)..bounds.bottom
         val span = location[1]..(location[1] + anchor.height)
@@ -957,9 +947,26 @@ class NebulaPopupMenu(
         val fullHeight = minOf(if (tip != null) measuredHeight else measuredHeight - arrow, slot.room)
         val cardHeight = hinted(fullHeight + pad * 2) - pad * 2
         scroller.pointer = tip?.let { !above to it }
-        popup.width = cardWidth + pad * 2
-        popup.height = cardHeight + pad * 2
         val cardTop = bounds.cardTop(MenuSide.top(slot, span, usable, cardHeight, gap), cardHeight)
+        // Out of the arrow, or else the touch or the anchor's middle, along
+        // the edge it faces.
+        val from = PointF(
+            tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat()), if (above) cardHeight.toFloat() else 0f
+        )
+        // Nebula: a fold opened later grows it only as far as its side's
+        // room, then it scrolls, instead of pushing it off the screen.
+        val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
+        return open(anchor, cardWidth, from, Placement(cardLeft, cardTop, cardHeight, above, grow))
+    }
+
+    // The Wide card shape: as wide as this much room between the bars allows.
+    private fun widen(between: Int): Int = MenuCard.width(between, density).also { content.minimumWidth = it }
+
+    // from: the point of the menu it grows out of.
+    private fun open(anchor: View, width: Int, from: PointF, at: Placement): NebulaPopupMenu {
+        val pad = gutterPx
+        popup.width = width + pad * 2
+        popup.height = at.height + pad * 2
         // The application window's token, never the anchor's own: a folder
         // card is itself a panel window, and the window manager refuses a
         // panel whose parent is another panel (BadTokenException on a member
@@ -977,19 +984,11 @@ class NebulaPopupMenu(
         rowChosen = false
         if (reader) popup.isFocusable = true
         ViewCompat.setAccessibilityPaneTitle(shadowRoom, MenuSpeech.title(anchor))
-        // Out of the arrow, or else the touch or the anchor's middle, along
-        // the edge it faces.
-        val from = PointF(
-            pad + (tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())),
-            pad + if (above) cardHeight.toFloat() else 0f
-        )
-        MenuMotion.show(popup, entrance.opening(from, above, speed)) {
-            popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
+        from.offset(pad.toFloat(), pad.toFloat())
+        MenuMotion.show(popup, entrance.opening(from, at.above, speed)) {
+            popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, at.left - pad, at.top - pad)
         }
-        // Nebula: a fold opened later grows it only as far as its side's
-        // room, then it scrolls, instead of pushing it off the screen.
-        val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
-        placed = Placement(cardLeft, cardTop, cardHeight, above, grow)
+        placed = at
         folds.point()
         if (reader) readFirstRow()
         return this
@@ -1061,7 +1060,7 @@ class NebulaPopupMenu(
     // rule on and gets a gap; Android 12's divider is a gap. Shorter than the one under the notifications, in
     // the middle: these are still the item's own actions.
     private fun zoneRule(): View? = when {
-        style == PopupMenuStyle.PILLS || zoneDivider && style == PopupMenuStyle.ANDROID12 -> gap()
+        style == PopupMenuStyle.PILLS || zoneDivider && style.roomy -> gap()
         zoneDivider -> divider(context, dividerColor, CONTEXT_RULE)
         else -> null
     }?.apply { tag = SEPARATOR }
@@ -1076,7 +1075,7 @@ class NebulaPopupMenu(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val vPad = if (style == PopupMenuStyle.ANDROID12) 13 else 11
+            val vPad = if (style.roomy) 13 else 11
             setPaddingRelative(
                 MenuIcon.rowStart(iconView), context.dp(vPad),
                 context.dp(MenuIcon.ROW_END_DP), context.dp(vPad)
@@ -1106,14 +1105,7 @@ class NebulaPopupMenu(
         }
         row.addView(iconView)
         row.addView(
-            FadingTextView(context).apply {
-                text = label
-                // Nebula: a translation too long for one line takes two (#38).
-                maxLines = if (sub) 1 else 2
-                maxWidth = context.dp(220)
-                setTextColor(if (sub) subTextColor else textColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (sub) 13f else 14f)
-            },
+            rowLabel(context, label, sub, if (sub) subTextColor else textColor, style),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -1141,11 +1133,6 @@ class NebulaPopupMenu(
         // Nebula: the least room beside its anchor a menu opens in, scrolling;
         // with less on both sides it lies over the anchor (MenuSide).
         private const val MIN_SIDE_DP = 96
-        // How far the shortcut card and tile groups sit in from the edge.
-        private const val GROUP_INSET_DP = 8
-        // The room over a card or tile group, and under one that ends the menu.
-        private const val SLAB_GAP_DP = 6
-        private const val SLAB_END_DP = 2
         // Marks the rule or gap between groups, for removeNotificationRow.
         private const val SEPARATOR = "popup-separator"
     }
@@ -1176,6 +1163,55 @@ private fun actionIcon(context: Context, label: CharSequence, @DrawableRes icon:
         androidx.appcompat.widget.TooltipCompat.setTooltipText(this, label)
         layoutParams = LinearLayout.LayoutParams(context.dp(ACTION_ICON_DP), context.dp(ACTION_ICON_DP))
     }
+
+// Where show() put the menu, so a row taken out can shrink it in place.
+private data class Placement(
+    val left: Int, val top: Int, val height: Int, val above: Boolean, val maxHeight: Int
+)
+
+private fun rowLabel(context: Context, label: CharSequence, sub: Boolean, color: Int, style: PopupMenuStyle) =
+    FadingTextView(context).apply {
+        text = label
+        // Nebula: a translation too long for one line takes two (#38).
+        maxLines = if (sub) 1 else 2
+        maxWidth = context.dp(if (style == PopupMenuStyle.CARD) CARD_LABEL_DP else LABEL_DP)
+        setTextColor(color)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (sub) SUB_LABEL_SP else LABEL_SP)
+    }
+
+// A row of action icons.
+private fun iconStrip(context: Context) = LinearLayout(context).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER
+    val side = context.dp(STRIP_SIDE_DP)
+    val edge = context.dp(STRIP_EDGE_DP)
+    setPadding(side, edge, side, edge)
+    layoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+}
+
+// What the shortcut card and a tile group are: rows on a rounded slab, in from
+// the menu's edges. overDp: the room over it.
+private fun insetSlab(
+    context: Context, color: Int, cornerDp: Int, overDp: Int
+): LinearLayout = MenuRows(context).apply {
+    background = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = context.dp(cornerDp).toFloat()
+    }
+    clipToOutline = true
+    layoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    ).apply {
+        leftMargin = context.dp(GROUP_INSET_DP)
+        rightMargin = context.dp(GROUP_INSET_DP)
+        topMargin = context.dp(overDp)
+        bottomMargin = context.dp(SLAB_END_DP)
+    }
+}
 
 private fun ripple(context: Context): Drawable? {
     val value = TypedValue()

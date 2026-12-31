@@ -704,6 +704,7 @@
     <string name="popup_shape_panel">单个面板</string>
     <string name="popup_shape_pills">独立胶囊</string>
     <string name="popup_shape_roomy">圆润宽松</string>
+    <string name="popup_shape_card">宽卡片</string>
     <string name="popup_items_summary">可选：主屏幕 %1$d 项 · 抽屉 %2$d 项</string>
     <string name="popup_items_note">从上到下与菜单顺序相同。微件始终有“应用信息”“移除”和“调整大小”。</string>
     <string name="popup_locked_rows">显示已锁定的操作</string>

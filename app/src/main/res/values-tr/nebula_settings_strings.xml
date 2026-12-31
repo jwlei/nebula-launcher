@@ -709,6 +709,7 @@
     <string name="popup_shape_panel">Tek panel</string>
     <string name="popup_shape_pills">Ayrı kapsüller</string>
     <string name="popup_shape_roomy">Yuvarlak ve ferah</string>
+    <string name="popup_shape_card">Geniş kart</string>
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
     <string name="popup_items_note">Menüyle aynı sıra, yukarıdan aşağıya. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
     <string name="popup_locked_rows">Kilitli işlemleri göster</string>

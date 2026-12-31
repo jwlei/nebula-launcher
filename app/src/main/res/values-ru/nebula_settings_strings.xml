@@ -719,6 +719,7 @@
     <string name="popup_shape_panel">Одна панель</string>
     <string name="popup_shape_pills">Отдельные капсулы</string>
     <string name="popup_shape_roomy">Скруглённое и просторное</string>
+    <string name="popup_shape_card">Широкая карточка</string>
     <string name="popup_items_summary">Необязательные: %1$d на главном экране · %2$d в меню приложений</string>
     <string name="popup_items_note">Тот же порядок, что и в меню, сверху вниз. У виджетов всегда есть «О приложении», «Убрать» и «Изменить размер».</string>
     <string name="popup_locked_rows">Показывать недоступные действия</string>

@@ -709,6 +709,7 @@
     <string name="popup_shape_panel">Ένα πλαίσιο</string>
     <string name="popup_shape_pills">Ξεχωριστές κάψουλες</string>
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
+    <string name="popup_shape_card">Φαρδιά κάρτα</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
     <string name="popup_items_note">Ίδια σειρά με το μενού, από πάνω προς τα κάτω. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
     <string name="popup_locked_rows">Εμφάνιση κλειδωμένων ενεργειών</string>

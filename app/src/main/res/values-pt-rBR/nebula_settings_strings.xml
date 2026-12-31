@@ -714,6 +714,7 @@
     <string name="popup_shape_panel">Um painel</string>
     <string name="popup_shape_pills">Pílulas separadas</string>
     <string name="popup_shape_roomy">Arredondado e espaçoso</string>
+    <string name="popup_shape_card">Cartão largo</string>
     <string name="popup_items_summary">Opcionais: %1$d na tela inicial · %2$d na gaveta</string>
     <string name="popup_items_note">Mesma ordem do menu, de cima para baixo. Os widgets sempre têm Informações do app, Remover e Redimensionar.</string>
     <string name="popup_locked_rows">Mostrar ações bloqueadas</string>

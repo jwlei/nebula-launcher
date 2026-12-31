@@ -714,6 +714,7 @@
     <string name="popup_shape_panel">Un solo panel</string>
     <string name="popup_shape_pills">Píldoras separadas</string>
     <string name="popup_shape_roomy">Redondeado y amplio</string>
+    <string name="popup_shape_card">Tarjeta ancha</string>
     <string name="popup_items_summary">Opcionales: %1$d en inicio · %2$d en el cajón</string>
     <string name="popup_items_note">El mismo orden que en el menú, de arriba abajo. Los widgets siempre tienen Información de la app, Quitar y Cambiar tamaño.</string>
     <string name="popup_locked_rows">Mostrar acciones bloqueadas</string>

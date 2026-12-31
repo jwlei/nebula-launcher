@@ -708,6 +708,7 @@
     <string name="popup_shape_panel">Eén paneel</string>
     <string name="popup_shape_pills">Losse pillen</string>
     <string name="popup_shape_roomy">Rond en ruim</string>
+    <string name="popup_shape_card">Brede kaart</string>
     <string name="popup_items_summary">Optioneel: %1$d op startscherm · %2$d in app-lade</string>
     <string name="popup_items_note">Dezelfde volgorde als in het menu, van boven naar beneden. Widgets hebben altijd App-info, Weghalen en Formaat wijzigen.</string>
     <string name="popup_locked_rows">Vergrendelde acties tonen</string>

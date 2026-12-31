@@ -714,6 +714,7 @@
     <string name="popup_shape_panel">Un seul panneau</string>
     <string name="popup_shape_pills">Pilules séparées</string>
     <string name="popup_shape_roomy">Arrondi et spacieux</string>
+    <string name="popup_shape_card">Carte large</string>
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
     <string name="popup_items_note">Même ordre que dans le menu, de haut en bas. Les widgets ont toujours Infos sur l’appli, Retirer et Redimensionner.</string>
     <string name="popup_locked_rows">Afficher les actions verrouillées</string>

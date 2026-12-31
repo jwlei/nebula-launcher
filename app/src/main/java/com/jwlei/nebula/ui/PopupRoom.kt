@@ -29,7 +29,7 @@ object PopupRoom {
     fun edgeDp(style: PopupMenuStyle): Int = when (style) {
         PopupMenuStyle.PILLS -> PILLS_DP
         PopupMenuStyle.BLOCK -> BLOCK_DP
-        PopupMenuStyle.ANDROID12 -> ANDROID12_DP
+        PopupMenuStyle.ANDROID12, PopupMenuStyle.CARD -> ANDROID12_DP
     }
 
     private const val PILLS_DP = 2

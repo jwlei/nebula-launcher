@@ -714,6 +714,7 @@
     <string name="popup_shape_panel">Un solo pannello</string>
     <string name="popup_shape_pills">Pillole separate</string>
     <string name="popup_shape_roomy">Arrotondato e spazioso</string>
+    <string name="popup_shape_card">Scheda larga</string>
     <string name="popup_items_summary">Facoltative: %1$d nella Home · %2$d nel cassetto</string>
     <string name="popup_items_note">Stesso ordine del menu, dall’alto in basso. I widget hanno sempre “Informazioni app”, “Rimuovi” e “Ridimensiona”.</string>
     <string name="popup_locked_rows">Mostra azioni bloccate</string>

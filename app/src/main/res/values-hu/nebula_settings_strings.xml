@@ -708,6 +708,7 @@
     <string name="popup_shape_panel">Egy panel</string>
     <string name="popup_shape_pills">Különálló kapszulák</string>
     <string name="popup_shape_roomy">Lekerekített és tágas</string>
+    <string name="popup_shape_card">Széles kártya</string>
     <string name="popup_items_summary">Választható – kezdőképernyő: %1$d · fiók: %2$d</string>
     <string name="popup_items_note">Ugyanaz a sorrend, mint a menüben, felülről lefelé. A moduloknál mindig ott van az Alkalmazásinformáció, a Törlés és az Átméretezés.</string>
     <string name="popup_locked_rows">Zárolt műveletek megjelenítése</string>

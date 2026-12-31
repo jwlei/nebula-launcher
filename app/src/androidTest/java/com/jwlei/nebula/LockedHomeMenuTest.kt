@@ -71,6 +71,7 @@ class LockedHomeMenuTest {
             val raw = Json.encodeToString(BackupPayload(1, 0L, model.copy(items = model.items + folder + members), prefs))
             graph.repository.importBackup(raw, { _, _ -> true }, { _, _ -> true })
             graph.preferences.set(Pref.folderLabels, true)
+            graph.preferences.set(Pref.popupActionIcons, false)
             graph.preferences.set(Pref.desktopLocked, true)
         }
         context.startActivity(

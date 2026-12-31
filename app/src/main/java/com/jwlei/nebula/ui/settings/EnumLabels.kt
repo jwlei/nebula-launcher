@@ -551,6 +551,7 @@ object EnumLabels {
         com.jwlei.nebula.ui.PopupMenuStyle.BLOCK -> R.string.popup_shape_panel
         com.jwlei.nebula.ui.PopupMenuStyle.PILLS -> R.string.popup_shape_pills
         com.jwlei.nebula.ui.PopupMenuStyle.ANDROID12 -> R.string.popup_shape_roomy
+        com.jwlei.nebula.ui.PopupMenuStyle.CARD -> R.string.popup_shape_card
     }
 
     @StringRes

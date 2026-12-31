@@ -234,7 +234,7 @@ class FinePositionPanel(
         fun cornerDp(style: PopupMenuStyle): Int = when (style) {
             PopupMenuStyle.BLOCK -> BLOCK_CORNER_DP
             PopupMenuStyle.PILLS -> PILL_CORNER_DP
-            PopupMenuStyle.ANDROID12 -> ANDROID12_CORNER_DP
+            PopupMenuStyle.ANDROID12, PopupMenuStyle.CARD -> ANDROID12_CORNER_DP
         }
     }
 }

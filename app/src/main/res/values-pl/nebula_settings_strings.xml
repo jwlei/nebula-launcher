@@ -719,6 +719,7 @@
     <string name="popup_shape_panel">Jeden panel</string>
     <string name="popup_shape_pills">Osobne pigułki</string>
     <string name="popup_shape_roomy">Zaokrąglone i przestronne</string>
+    <string name="popup_shape_card">Szeroka karta</string>
     <string name="popup_items_summary">Opcjonalne: %1$d na ekranie głównym · %2$d w menu aplikacji</string>
     <string name="popup_items_note">Ta sama kolejność co w menu, od góry do dołu. Widżety zawsze mają „O aplikacji”, „Usuń” i „Zmień rozmiar”.</string>
     <string name="popup_locked_rows">Pokaż zablokowane akcje</string>

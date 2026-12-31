@@ -703,6 +703,7 @@
     <string name="popup_shape_panel">單一面板</string>
     <string name="popup_shape_pills">獨立膠囊</string>
     <string name="popup_shape_roomy">圓潤寬鬆</string>
+    <string name="popup_shape_card">寬卡片</string>
     <string name="popup_items_summary">選用項目：主畫面 %1$d 項 · 抽屜 %2$d 項</string>
     <string name="popup_items_note">由上到下與選單順序相同。小工具一律有「應用程式資訊」、「移除」和「調整大小」。</string>
     <string name="popup_locked_rows">顯示已鎖定的動作</string>

@@ -689,6 +689,7 @@
     <string name="popup_shape_panel">Ett panel</string>
     <string name="popup_shape_pills">Egne piller</string>
     <string name="popup_shape_roomy">Avrundet og luftig</string>
+    <string name="popup_shape_card">Bredt kort</string>
     <string name="popup_items_summary">Valgfrie: %1$d på startskjermen · %2$d i skuffen</string>
     <string name="popup_items_note">Samme rekkefølge som i menyen, ovenfra og ned. Moduler har alltid Appinfo, Fjern og Endre størrelse.</string>
     <string name="popup_locked_rows">Vis låste handlinger</string>
