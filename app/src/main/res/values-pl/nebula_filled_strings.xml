@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Akcja Nebula</string>
+    <string name="no_room_in_dock">Brak miejsca w docku</string>
     <string name="drawer_grid_value_land">%1$s, poziomo %2$s</string>
     <string name="drawer_grid_land_note">Przy ustawieniu „Automatycznie” w poziomie używana jest siatka pionowa, poszerzona do ekranu</string>
     <string name="grid_portrait">Pionowo</string>
@@ -23,7 +24,7 @@
     <string name="border_sides_bottom">Tylko dolna</string>
     <string name="border_sides_top_bottom">Górna i dolna</string>
     <string name="border_sides_left_right">Lewa i prawa</string>
-    <string name="blur_panel_title">Panel rozmycia</string>
+    <string name="blur_panel_title">Panel tła</string>
     <string name="blur_panel_description">Pusty panel z rozmytą tapetą, który można umieścić za innymi widżetami</string>
     <string name="blur_panel_corners">Rogi</string>
     <string name="blur_panel_margin_x">Marginesy po bokach</string>
@@ -103,11 +104,11 @@
     <string name="color_theme_palette">Paleta motywu</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Odblokuj</string>
-    <string name="desktop_unlocked_toast">Odblokowano układ</string>
-    <string name="desktop_unlocked_until_launch">Układ odblokowany do otwarcia aplikacji lub wyłączenia ekranu</string>
+    <string name="desktop_unlocked_toast">Odblokowano ekran główny</string>
+    <string name="desktop_unlocked_until_launch">Ekran główny odblokowany do wyjścia z Nebuli lub wyłączenia ekranu</string>
     <string name="desktop_unlock_hint">Przytrzymaj kłódkę, aby zezwolić na zmiany na ekranie głównym</string>
     <string name="desktop_auto_relock">Blokuj ponownie automatycznie</string>
-    <string name="desktop_auto_relock_on">Układ zablokuje się ponownie po otwarciu aplikacji lub wyłączeniu ekranu</string>
+    <string name="desktop_auto_relock_on">Ekran główny zablokuje się ponownie po wyjściu z Nebuli lub wyłączeniu ekranu</string>
     <string name="search_recent_searches">Ostatnie wyszukiwania</string>
     <string name="search_suggested_apps">Sugerowane aplikacje</string>
     <string name="search_suggested_apps_summary">Ostatnie aplikacje, a w stylu „Okno” zakładki „Częste”, „Ostatnie” i „Nowe/zaktualizowane”</string>
@@ -193,8 +194,8 @@
     <string name="add_to_dock_short">Dock w menu</string>
     <string name="sort_custom">Własna (według Twojego układu)</string>
     <string name="reset_order">Resetuj własną kolejność aplikacji</string>
-    <string name="lock_home">Zablokuj układ</string>
-    <string name="unlock_home">Odblokuj układ</string>
+    <string name="lock_home">Zablokuj pulpit</string>
+    <string name="unlock_home">Odblokuj pulpit</string>
     <string name="lock_drawer">Zablokuj menu aplikacji</string>
     <string name="unlock_drawer">Odblokuj menu aplikacji</string>
     <string name="reset_order_title">Zresetować własną kolejność aplikacji?</string>
@@ -207,4 +208,7 @@
     <string name="drawer_dock_empty_cell">Puste miejsce</string>
     <string name="drawer_dock_drag">Przeciągnij, aby przenieść</string>
     <string name="drawer_dock_shared_hint">Ten sam dock w każdej zakładce. Aby ta zakładka miała własny, włącz „Osobny dock w każdej zakładce” na stronie „Dock w menu aplikacji”.</string>
+    <string name="search_chip_add">Dodaj dostawcę</string>
+    <string name="search_chip_edit">Edytuj: %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Wpisz adres URL HTTPS z %s w miejscu wyszukiwanego tekstu</string>
 </resources>

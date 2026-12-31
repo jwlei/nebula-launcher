@@ -47,7 +47,7 @@
     </plurals>
     <string name="no_room_on_page">Kein Platz auf dieser Seite</string>
     <string name="no_room_anywhere">Auf keiner Seite ist Platz</string>
-    <string name="widget_not_in_dock">Widgets können nicht ins Dock</string>
+    <string name="widget_not_in_dock">Dieses Widget kann nicht ins Dock</string>
     <string name="shortcut_not_in_dock">Erst zum Startbildschirm hinzufügen, dann ins Dock verschieben</string>
     <string name="added_to_page">Zu Seite %1$d hinzugefügt</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -229,7 +229,7 @@
     <string name="reshape">Form anpassen</string>
     <string name="reshape_summary">Passt das Icon an die Icon-Form an</string>
     <string name="folder_menu">Ordneroptionen</string>
-    <string name="reset">Zurücksetzen</string>
+    <string name="reset">Reset</string>
     <string name="pick_icon">Icon auswählen</string>
     <string name="no_icons_in_pack">Keine Icons in diesem Paket gefunden</string>
     <string name="search_icons_hint">Icons suchen</string>
@@ -603,10 +603,10 @@
     <string name="desktop_padding_h">Horizontaler Abstand der Seiten</string>
     <string name="desktop_padding_v">Vertikaler Abstand der Seiten</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Layout sperren</string>
+    <string name="desktop_locked">Home sperren</string>
     <string name="widget_overlap">Elemente über Widgets platzieren</string>
     <string name="widget_padding">Widget-Abstand</string>
-    <string name="desktop_locked_toast">Das Layout ist gesperrt</string>
+    <string name="desktop_locked_toast">Home ist gesperrt</string>
     <string name="page_indicator">Seitenanzeige</string>
     <string name="page_indicator_auto_hide">Seitenanzeige automatisch ausblenden</string>
     <string name="page_indicator_auto_hide_summary">Wird nur beim Seitenwechsel angezeigt</string>

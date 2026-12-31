@@ -1,0 +1,124 @@
+package com.jwlei.nebula.ui.settings
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.theme.SurfaceBorder
+import com.jwlei.nebula.ui.theme.SurfaceGroup
+import com.jwlei.nebula.ui.theme.SurfaceId
+
+// Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup). Each
+// starts, with no label over it, with the kind's general style (its colours,
+// opacity and blur in the colour sheet), which opens onto the surfaces it
+// covers (SettingsBlocks): whether each follows that style or has its own,
+// with a tap to its page. The kind's border, in view while the surfaces are
+// folded, is part of the general style: drawn on every surface that follows it
+// (and on those following one of them) until that surface's page sets a border
+// of its own, with or without its own style (BorderLayer). Only the kind's row
+// shows the colour icon: the surfaces under it take its colours unless they
+// have their own. They follow the launcher's colours; the home screen's tint
+// belongs to no kind, and closes the page on a card of its own (others).
+// Settings' own look is in Language and app.
+class ThemeCards(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val actions: SettingsCatalogue.Actions,
+    private val colorRow: BorderSettings.ColorRow
+) {
+
+    fun general(): List<SettingItem> =
+        card(
+            SurfaceGroup.PANELS,
+            link(R.string.settings_section_dock, SurfaceId.DOCK),
+            link(R.string.settings_section_drawer, SurfaceId.DRAWER),
+            listLink(
+                R.string.list_panel_named, SurfaceId.LIST_PANEL,
+                HomeListPage.BACKGROUNDS, R.string.list_panel_colors
+            )
+        ) + card(
+            SurfaceGroup.WINDOWS,
+            link(R.string.settings_section_folders, SurfaceId.FOLDER),
+            link(R.string.style_popup, SurfaceId.POPUP, page = R.string.group_popup),
+            link(
+                R.string.surface_feed_cards, SurfaceId.CARDS,
+                page = R.string.settings_section_feed, row = R.string.feed_card_colors
+            ),
+            link(
+                R.string.index_tiles, SurfaceId.INDEX_TILE,
+                page = R.string.action_index_search, row = R.string.index_tile_colors
+            ),
+            listLink(
+                R.string.list_container_named, SurfaceId.LIST_APPS,
+                HomeListPage.BACKGROUNDS, R.string.list_container_colors
+            )
+        ) + card(
+            SurfaceGroup.BARS,
+            link(R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
+            link(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR),
+            listLink(R.string.list_letters, SurfaceId.LETTERS, HomeListPage.LETTERS, R.string.list_letters_colors)
+        )
+
+    fun others(): List<SettingItem> =
+        listOf(link(R.string.settings_section_home, SurfaceId.HOME, row = R.string.home_tint)
+            .describedBy(R.string.theme_home_summary).leadingCard())
+
+    private fun card(group: SurfaceGroup, vararg members: SettingItem): List<SettingItem> {
+        val sample = group.sample
+        val kind = listOf(
+            SettingItem.StyleTarget(
+                EnumLabels.of(group), sample, { actions.openGeneralPicker(group) },
+                group = group,
+                subtitle = { prefs -> KindReach.of(viewModel, prefs, group).summary(context) }
+            ).describedBy(EnumLabels.membersOf(group)).findsInSheet(null)
+                .resettable(ColorResets.kind(viewModel, group))
+        )
+        val border = listOfNotNull(
+            BorderSettings.toggle(context, viewModel, sample, group).withIcon(R.drawable.ic_style_border),
+            if (sample in SurfaceBorder.FADING) {
+                BorderTypeRow.row(context, viewModel, sample, actions.pickChoice, group).nested()
+            } else {
+                null
+            },
+            BorderSettings.thickness(context, viewModel, sample, actions.pickChoice, group).nested(),
+            // Only a kind whose sample can draw some sides has them: checked
+            // before building the row, which refuses any other surface.
+            if (sample in SurfaceBorder.SIDED) {
+                BorderSettings.sides(context, viewModel, sample, actions.pickChoice, group).nested()
+            } else {
+                null
+            },
+            BorderSettings.generalColor(context, viewModel, group, colorRow).nested()
+        )
+        return kind + members.map { it.nested() } + border
+    }
+
+    // One of the A-Z list's, listed while that is on the home screen.
+    private fun listLink(
+        @StringRes title: Int,
+        surface: SurfaceId,
+        @StringRes page: Int,
+        @StringRes row: Int
+    ): SettingItem = link(title, surface, page = page, row = row).shownWithList(viewModel)
+
+    // The surface's colours at a glance, whose they are, and a tap that
+    // opens its page on the row that decides it (SurfaceStanding). The page
+    // is the one named title unless given.
+    private fun link(
+        @StringRes title: Int,
+        surface: SurfaceId,
+        @StringRes page: Int = title,
+        @StringRes row: Int = R.string.surface_colors
+    ): SettingItem = SettingItem.StyleTarget(
+        title, surface,
+        {
+            val standing = SurfaceStanding.of(viewModel.state.value.prefs, surface)
+            actions.showSurface(page, standing.landing(surface, row))
+        },
+        subtitle = { prefs ->
+            // The home screen's is no kind's: what its row opens.
+            SurfaceGroup.of(surface)?.let { SurfaceStanding.text(context, prefs, surface, EnumLabels.of(it)) }
+                ?: context.getString(R.string.theme_home_summary)
+        }
+    ).let { row -> if (SurfaceGroup.of(surface) != null) row.withoutStrip() else row }
+}

@@ -1,36 +1,81 @@
-<p>Nebula to ekran główny, który możesz dopasować do tego, jak używasz telefonu. Działa całkowicie offline: bez konta, bez śledzenia, bez reklam i bez uprawnień dostępu do internetu.</p>
+<p><b>Urządź go po swojemu. Zachowaj go dla siebie. Niech pozostanie szybki.</b></p>
 
-<p><b>Ekran główny i dock</b></p>
+<p>Nebula Launcher na Androida to ekran główny, na którym porządkujesz i znajdujesz aplikacje po swojemu, masz wszystko w zasięgu jednej ręki i dopracowujesz wygląd aż po ostatnie obramowanie i rozmycie. Nie ma uprawnienia dostępu do internetu, więc nic, co na nim robisz, nie opuszcza telefonu. Jest też lekki, więc szybko się uruchamia i pozostaje szybki.</p>
+
+<p><b>Porządkuj i znajduj aplikacje</b></p>
 <ul>
-<li>Regulowana siatka, rozmiar ikon, etykiety i marginesy oraz dock z wieloma stronami</li>
-<li>Widżety ze zmianą rozmiaru, marginesami i nakładaniem (przesuwanie na wierzch lub na spód)</li>
-<li>Wiele stron z efektami przewijania i wskaźnikiem stron</li>
-<li>Foldery z różnymi podglądami i tłami, otwierane także przesunięciem</li>
+<li>Menu aplikacji posortowane według nazwy lub użycia, pogrupowane literami albo w kolejności ułożonej przeciąganiem</li>
+<li>Zakładki i foldery w menu aplikacji, a w nim dock wspólny dla wszystkich zakładek lub osobny dla każdej</li>
+<li>Wyszukiwanie w indeksie: dotknij litery, aby zobaczyć tylko aplikacje, które się od niej zaczynają</li>
+<li>Pasek alfabetu w menu aplikacji, aby przejść do wybranej litery</li>
+<li>Wyszukiwanie, które otwiera też strony ustawień i adresy internetowe, ustawia minutniki i alarmy, tworzy wydarzenia oraz znajduje chińskie i japońskie nazwy aplikacji według wymowy</li>
 </ul>
 
-<p><b>Menu aplikacji</b></p>
+<p><b>Używaj go jedną ręką</b></p>
 <ul>
-<li>Siatka pionowa, lista lub strony poziome z szybkim przewijaczem</li>
-<li>Zakładki i foldery do grupowania aplikacji, osobna zakładka Praca i ukryte aplikacje</li>
-<li>Rząd ostatnio otwieranych aplikacji oraz błyskawiczne wyszukiwanie aplikacji, kontaktów i wyników obliczeń</li>
+<li>Pasek wyszukiwania i zakładki u góry lub u dołu menu aplikacji</li>
+<li>Litery, przycisk Sortuj i przycisk wyszukiwania w indeksie po lewej lub po prawej</li>
+<li>Aplikacje i wyniki wyszukiwania układane od dołu, blisko kciuka</li>
+<li>Okno wyszukiwania tuż nad klawiaturą i foldery, które zawsze otwierają się na dole</li>
 </ul>
 
-<p><b>Wygląd</b></p>
+<p><b>Urządź go po swojemu</b></p>
 <ul>
-<li>Paczki ikon, niestandardowe ikony i kształty ikon, w tym ikony tematyczne</li>
-<li>Plakietki powiadomień w kilku stylach (wymagają dostępu do powiadomień)</li>
-<li>Tryb jasny, ciemny i automatyczny tryb nocny</li>
-<li>Animacje uruchamiania aplikacji, menu aplikacji i przejść między stronami</li>
+<li>Podgląd na żywo: każda strona ustawień od razu pokazuje zmiany na Twojej tapecie, z możliwością cofnięcia i zresetowania</li>
+<li>Dock, menu aplikacji, foldery, menu, paski wyszukiwania i widżety: osobny kolor, krycie, rozmycie i rogi dla każdego</li>
+<li>Szklane ikony, foldery i paski wyszukiwania, przezroczyste lub matowe; także czysta czerń</li>
+<li>Obramowania dookoła lub tylko z niektórych stron, w dowolnym kolorze; gradienty z Twojej tapety</li>
+<li>Cienie docków, pasków wyszukiwania, menu i widżetów: kolor, siła i kierunek</li>
+<li>Material You: kolory tapety w całym launcherze albo dowolny wybrany kolor</li>
+<li>Paczki ikon, kształty ikon, barwione ikony i własna czcionka nazw aplikacji</li>
+<li>Animacje do wyboru dla menu aplikacji, aplikacji, folderów, stron ekranu głównego, menu i wyszukiwania</li>
+<li>Ikony folderów w wielu układach, z tłem lub bez, dla wszystkich folderów albo dla każdego z osobna</li>
+<li>Siedem szablonów: gotowe style, od których możesz zacząć i które możesz zmieniać</li>
+<li>Moje motywy: zapisz cały wygląd pod nazwą i przełączaj się między motywami</li>
+<li>Konfiguracja w sześciu krokach, każdy z podglądem na Twojej tapecie</li>
 </ul>
 
-<p><b>Gesty</b></p>
-<p>Przesunięcia, dwukrotne dotknięcie, uszczypnięcia i gesty dwoma palcami mogą otwierać aplikacje, skróty, menu aplikacji, powiadomienia i wyszukiwanie albo blokować ekran.</p>
+<p><b>Zachowaj go dla siebie</b></p>
+<ul>
+<li>Bez uprawnienia dostępu do internetu: Nebula nie może niczego nigdzie wysłać</li>
+<li>Bez konta, bez reklam, bez analityki i bez potrzeby korzystania z Usług Google Play</li>
+<li>Aplikacje prywatne chronione odciskiem palca, twarzą lub kodem PIN</li>
+<li>Każde inne uprawnienie jest opcjonalne i używa go tylko funkcja, która o nie prosi</li>
+<li>Otwarte oprogramowanie na licencji AGPL-3.0</li>
+</ul>
 
-<p><b>Kanał informacji i karty</b></p>
-<p>Opcjonalna strona obok ekranu głównego z kalendarzem, sterowaniem multimediami, ulubionymi kontaktami i Twoimi własnymi kartami. Karty zawierają aplikacje i skróty albo widżet; możesz zmieniać ich kolejność, rozmiar i kolory.</p>
+<p><b>Niech pozostanie szybki</b></p>
+<ul>
+<li>Mała aplikacja, zmniejszona i zoptymalizowana podczas kompilacji</li>
+<li>Kod startowy skompilowany z wyprzedzeniem, więc świeża instalacja uruchamia się szybko</li>
+<li>Ikony trzymane w pamięci podręcznej i wczytywane poza wątkiem głównym</li>
+<li>Nic nie działa w tle, dopóki nie włączysz funkcji, która tego potrzebuje</li>
+</ul>
 
-<p><b>Kopia zapasowa</b></p>
-<p>Wyeksportuj całą konfigurację, w tym układ i ustawienia, do pliku i przywróć ją w dowolnej chwili albo przenieś ekran główny z kopii zapasowej innego launchera.</p>
+<p><b>Ekran główny i menu aplikacji</b></p>
+<ul>
+<li>Regulowana siatka, rozmiar ikon, etykiety i marginesy</li>
+<li>Ikony i foldery o rozmiarze zmienianym tak jak w widżetach, od jednej komórki do całej strony</li>
+<li>Dock z maksymalnie trzema rzędami, w kształcie pigułki, zaokrąglony lub kwadratowy</li>
+<li>Stosy widżetów oraz widżety Zegar, Kalendarz, Odtwarzacz multimediów, Bateria, W skrócie, Ramka na zdjęcia, Czas przed ekranem i Otwarty folder</li>
+<li>Dokładne pozycjonowanie widżetów i pasek wyszukiwania, który możesz umieścić w dowolnym miejscu strony</li>
+<li>Foldery otwierane w oknie, na pełnym ekranie lub od krawędzi do krawędzi, o wyglądzie wspólnym dla wszystkich lub ustawianym osobno</li>
+<li>Zakładka Praca i ukryte aplikacje</li>
+<li>Gesty na ekranie głównym i na pojedynczych ikonach</li>
+<li>Działa z czytnikami ekranu: każde przeciągnięcie i każdy gest są też dostępne w menu czytnika</li>
+</ul>
+
+<p><b>Na zawsze Twój</b></p>
+<ul>
+<li>Kopia zapasowa całej konfiguracji w pliku i jej przywracanie</li>
+<li>Automatyczne kopie zapasowe przed użyciem szablonu, resetem lub importem, aby każdą z tych zmian można było cofnąć</li>
+<li>Import kopii zapasowych z Supernova by tanujnotes albo wybranych części z Nova Launchera, Lawnchaira lub Smart Launchera</li>
+<li>W siedemnastu językach</li>
+</ul>
+
+<p>Nebula to niezależny fork Supernova by tanujnotes, launchera o otwartym kodzie źródłowym inspirowanego popularnym Nova Launcherem. Nova Launcher jest znakiem towarowym swojego właściciela; Nebula nie jest z nim powiązana.</p>
 
 <p><b>Uprawnienia</b></p>
-<p>Każde uprawnienie jest opcjonalne i służy tylko funkcji, która o nie prosi: kontakty – wyszukiwaniu i kanałowi informacji, kalendarz – karcie kalendarza, telefon – skrótom do bezpośredniego wybierania numeru, dostęp do powiadomień – plakietkom i karcie multimediów, a usługa ułatwień dostępu lub administrator urządzenia – gestom, które blokują ekran albo otwierają ostatnie aplikacje i szybkie ustawienia.</p>
+<p>Kontakty do wyszukiwania i kanału informacji, kalendarz do karty wydarzeń i widżetu Kalendarz, telefon do skrótów bezpośredniego wybierania numeru, dostęp do powiadomień do plakietek i informacji o tym, co jest odtwarzane, dostęp do danych o użyciu do widżetu Czas przed ekranem. Usługa ułatwień dostępu lub administrator urządzenia służy do gestów, które blokują ekran, otwierają ostatnie aplikacje, szybkie ustawienia lub menu zasilania albo robią zrzut ekranu, a usługa ułatwień dostępu pobiera obraz tapety na potrzeby rozmycia. Nie odczytuje zawartości ekranu ani niczego, co wpisujesz. Wszystko to jest wyłączone, dopóki nie włączysz danej funkcji.</p>
+
+<p>Kod źródłowy, zgłoszenia i polityka prywatności: https://github.com/jwlei/nebula-launcher</p>

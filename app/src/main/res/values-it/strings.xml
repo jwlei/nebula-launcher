@@ -48,7 +48,7 @@
     </plurals>
     <string name="no_room_on_page">Non c’è spazio in questa pagina</string>
     <string name="no_room_anywhere">Non c’è spazio in nessuna pagina</string>
-    <string name="widget_not_in_dock">I widget non possono stare nel dock</string>
+    <string name="widget_not_in_dock">Questo widget non può stare nel dock</string>
     <string name="shortcut_not_in_dock">Aggiungi prima l’elemento alla schermata Home, poi spostalo nel dock</string>
     <string name="added_to_page">Elemento aggiunto alla pagina %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -620,10 +620,10 @@
     <string name="desktop_padding_h">Spaziatura orizzontale della pagina</string>
     <string name="desktop_padding_v">Spaziatura verticale della pagina</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Blocca layout</string>
+    <string name="desktop_locked">Blocca Home</string>
     <string name="widget_overlap">Consenti elementi sopra i widget</string>
     <string name="widget_padding">Spaziatura dei widget</string>
-    <string name="desktop_locked_toast">Il layout è bloccato</string>
+    <string name="desktop_locked_toast">La Home è bloccata</string>
     <string name="page_indicator">Indicatore di pagina</string>
     <string name="page_indicator_auto_hide">Nascondi indicatore automaticamente</string>
     <string name="page_indicator_auto_hide_summary">Viene mostrato solo mentre cambi pagina</string>

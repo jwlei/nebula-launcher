@@ -12,7 +12,7 @@
     android:paddingVertical="@dimen/space_ms">
 
     <!-- Nebula: the value under the title where both don't fit. -->
-    <com.supernova.launcher.ui.settings.BarHeader
+    <com.jwlei.nebula.ui.settings.BarHeader
         android:id="@+id/settingBarHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -34,7 +34,7 @@
             android:layout_marginEnd="44dp"
             android:textColor="@color/settingsTextSecondary"
             android:textSize="@dimen/text_secondary" />
-    </com.supernova.launcher.ui.settings.BarHeader>
+    </com.jwlei.nebula.ui.settings.BarHeader>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -74,7 +74,7 @@
     </LinearLayout>
 
     <!-- A note on the setting (SettingItem.Slider.note), under the bar. -->
-    <com.supernova.launcher.ui.settings.BarNote
+    <com.jwlei.nebula.ui.settings.BarNote
         android:id="@+id/settingNote"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

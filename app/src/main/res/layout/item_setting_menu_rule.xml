@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the long-press menu's own line, among its rows in Long-press menu
+     items (MenuRuleRow): thicker than the card's hairlines. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="16dp"
+    android:importantForAccessibility="no">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:alpha="0.4"
+        android:background="@color/settingsTextSecondary" />
+</FrameLayout>

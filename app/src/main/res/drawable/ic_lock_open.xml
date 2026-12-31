@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: an open padlock, for Settings' Lock layout and Lock app drawer
+<!-- Nebula: an open padlock, for Settings' Lock home and Lock drawer
      while that part is unlocked (LockButtons). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"

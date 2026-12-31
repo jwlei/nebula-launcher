@@ -3,7 +3,7 @@
      its tap brings ("4 options") and the chevron. NestPill paints it: a tint
      of the accent closed, the accent whole with the chevron alone, turned,
      open. Said by its row, never by itself. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.jwlei.nebula.ui.settings.NestPillView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="28dp"
     android:background="@drawable/bg_setting_nest_pill"
@@ -28,4 +28,4 @@
         android:layout_height="18dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_chevron_down" />
-</LinearLayout>
+</com.jwlei.nebula.ui.settings.NestPillView>

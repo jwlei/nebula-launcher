@@ -1,0 +1,59 @@
+package com.jwlei.nebula.widget.own
+
+import android.appwidget.AppWidgetHost
+import android.content.Context
+import android.content.res.ColorStateList
+import android.os.Build
+import android.widget.RemoteViews
+import androidx.annotation.RequiresApi
+import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.theme.PaletteSourceMode
+import com.jwlei.nebula.widget.NebulaWidgetHost
+import com.jwlei.nebula.widget.WidgetTheme
+import com.jwlei.nebula.widget.widgetColorsOf
+
+// Nebula: Nebula's own widgets in another launcher, coloured from the
+// phone's Material You palette. The rule:
+//  - Nebula's widget colours (Material You on in its Theme) win everywhere:
+//    the user picked them, and one look follows their widgets around.
+//  - Without them, a widget on Nebula's own home screen keeps Nebula's plain
+//    look (Material You was left off there on purpose), and one in another
+//    launcher takes the system's palette on Android 12 and up, as that
+//    launcher's own widgets do.
+//  - Before Android 12 there is no system palette: the plain look.
+// The colours are read at each drawing, so a new wallpaper's palette shows
+// from the widget's next redraw.
+internal object SystemLook {
+
+    // Whether the system palette colours a widget. inNebula is asked last:
+    // it is a call to Android's widget service.
+    fun applies(sdk: Int, styled: Boolean, inNebula: () -> Boolean): Boolean =
+        sdk >= Build.VERSION_CODES.S && !styled && !inNebula()
+
+    // The background and text colours, or null where the rule says no.
+    fun ground(context: Context, views: RemoteViews, rootId: Int, panel: Boolean, widgetId: Int): WidgetTheme.Text? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        val system = applies(Build.VERSION.SDK_INT, WidgetTheme.styled(context)) { inNebula(context, widgetId) }
+        return if (system) paint(context, views, rootId, panel) else null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun paint(context: Context, views: RemoteViews, rootId: Int, panel: Boolean): WidgetTheme.Text {
+        val colors = widgetColorsOf(context, PaletteSourceMode.SYSTEM)
+        views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel_solid else 0)
+        views.setColorStateList(
+            rootId, "setBackgroundTintList", if (panel) ColorStateList.valueOf(colors.panel) else null
+        )
+        return if (panel) {
+            WidgetTheme.Text(colors.ink, colors.muted)
+        } else {
+            WidgetTheme.Text(colors.onWallpaper, colors.onWallpaperMuted)
+        }
+    }
+
+    // Nebula's home screen holds the widget: its id is one of Nebula's host's.
+    // Unsure, it is taken as Nebula's, which keeps the look it had.
+    fun inNebula(context: Context, widgetId: Int): Boolean = runCatching {
+        widgetId in AppWidgetHost(context, NebulaWidgetHost.HOST_ID).appWidgetIds
+    }.getOrDefault(true)
+}

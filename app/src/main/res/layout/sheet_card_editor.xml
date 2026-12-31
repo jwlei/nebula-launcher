@@ -81,7 +81,7 @@
 
                 <Button
                     android:id="@+id/cardWidgetChange"
-                    style="@style/Widget.Supernova.Button.Text"
+                    style="@style/Widget.Nebula.Button.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/card_widget_change" />
@@ -140,7 +140,7 @@
                     android:textSize="@dimen/text_secondary" />
             </LinearLayout>
 
-            <com.supernova.launcher.ui.FlowLayout
+            <com.jwlei.nebula.ui.FlowLayout
                 android:id="@+id/cardItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -221,30 +221,24 @@
 
     <!-- Remove stands apart on the left; Cancel still comes before Save,
          which is what ButtonOrder asks for. -->
-    <LinearLayout
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
+        app:firstApart="true"
         tools:ignore="ButtonOrder">
 
         <Button
             android:id="@+id/cardRemove"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text.Apart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/card_menu_remove" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
         <Button
             android:id="@+id/cardCancel"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel" />
@@ -253,7 +247,6 @@
             android:id="@+id/cardSave"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:text="@string/save" />
-    </LinearLayout>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

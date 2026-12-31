@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The App drawer preview's tab bar: drawerTabs in activity_launcher.xml,
      whose text appearance and padding have no setters to copy them by. -->
-<com.supernova.launcher.ui.DrawerTabs xmlns:android="http://schemas.android.com/apk/res/android"
+<com.jwlei.nebula.ui.DrawerTabs xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -16,4 +16,4 @@
     app:tabPaddingEnd="12dp"
     app:tabPaddingStart="12dp"
     app:tabRippleColor="@android:color/transparent"
-    app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab" />
+    app:tabTextAppearance="@style/TextAppearance.Nebula.DrawerTab" />

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: a line of Long-press menu items (MenuItemRow): the item, and a tick
+     for the home screen's menus and for the app drawer's, each taking the taps
+     of its whole column (item_setting_menu_places names them). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="0dp">
+
+    <!-- Each box says the item's name with its place. -->
+    <com.jwlei.nebula.onboarding.WordFitText
+        android:id="@+id/menuItemTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_weight="1"
+        android:fontFamily="sans-serif-medium"
+        android:importantForAccessibility="no"
+        android:paddingVertical="@dimen/space_sm"
+        android:textColor="@color/settingsText"
+        android:textSize="@dimen/text_body" />
+
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent">
+
+        <FrameLayout
+            android:id="@+id/menuItemHomeCell"
+            android:layout_width="@dimen/menu_item_column"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:importantForAccessibility="no">
+
+            <CheckBox
+                android:id="@+id/menuItemHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/settings_section_home"
+                android:minWidth="0dp" />
+        </FrameLayout>
+
+        <View
+            android:id="@+id/menuItemNotHome"
+            android:layout_width="10dp"
+            android:layout_height="2dp"
+            android:layout_gravity="center"
+            android:alpha="0.5"
+            android:background="@color/settingsTextSecondary" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent">
+
+        <FrameLayout
+            android:id="@+id/menuItemDrawerCell"
+            android:layout_width="@dimen/menu_item_column"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:importantForAccessibility="no">
+
+            <CheckBox
+                android:id="@+id/menuItemDrawer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/settings_section_drawer"
+                android:minWidth="0dp" />
+        </FrameLayout>
+
+        <View
+            android:id="@+id/menuItemNotDrawer"
+            android:layout_width="10dp"
+            android:layout_height="2dp"
+            android:layout_gravity="center"
+            android:alpha="0.5"
+            android:background="@color/settingsTextSecondary" />
+    </FrameLayout>
+</LinearLayout>

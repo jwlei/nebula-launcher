@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Nebula 操作</string>
+    <string name="no_room_in_dock">Dock 栏没有空位</string>
     <string name="drawer_grid_value_land">%1$s，横屏 %2$s</string>
     <string name="drawer_grid_land_note">横屏设为“自动”时使用竖屏网格，并加宽以适应屏幕</string>
     <string name="grid_portrait">竖屏</string>
@@ -23,7 +24,7 @@
     <string name="border_sides_bottom">仅底部</string>
     <string name="border_sides_top_bottom">顶部和底部</string>
     <string name="border_sides_left_right">左侧和右侧</string>
-    <string name="blur_panel_title">模糊面板</string>
+    <string name="blur_panel_title">背景面板</string>
     <string name="blur_panel_description">显示模糊壁纸的空白面板，可放在其他微件后面</string>
     <string name="blur_panel_corners">圆角</string>
     <string name="blur_panel_margin_x">左右边距</string>
@@ -97,11 +98,11 @@
     <string name="color_theme_palette">主题调色板</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">解锁</string>
-    <string name="desktop_unlocked_toast">布局已解锁</string>
-    <string name="desktop_unlocked_until_launch">布局已解锁，打开应用或关闭屏幕后重新锁定</string>
+    <string name="desktop_unlocked_toast">主屏幕已解锁</string>
+    <string name="desktop_unlocked_until_launch">主屏幕已解锁，离开 Nebula 或关闭屏幕后重新锁定</string>
     <string name="desktop_unlock_hint">长按挂锁即可更改主屏幕</string>
     <string name="desktop_auto_relock">自动重新锁定</string>
-    <string name="desktop_auto_relock_on">打开应用或屏幕关闭后，布局会重新锁定</string>
+    <string name="desktop_auto_relock_on">离开 Nebula 或屏幕关闭后，主屏幕会重新锁定</string>
     <string name="search_recent_searches">最近的搜索</string>
     <string name="search_suggested_apps">建议的应用</string>
     <string name="search_suggested_apps_summary">最近使用的应用，或“窗口”样式中的“常用”“最近”和“新安装/更新”标签页</string>
@@ -187,10 +188,10 @@
     <string name="add_to_dock_short">抽屉 Dock 栏</string>
     <string name="sort_custom">自定义（按你的排列）</string>
     <string name="reset_order">重置自定义应用顺序</string>
-    <string name="lock_home">锁定布局</string>
-    <string name="unlock_home">解锁布局</string>
-    <string name="lock_drawer">锁定应用抽屉</string>
-    <string name="unlock_drawer">解锁应用抽屉</string>
+    <string name="lock_home">锁定主屏幕</string>
+    <string name="unlock_home">解锁主屏幕</string>
+    <string name="lock_drawer">锁定抽屉</string>
+    <string name="unlock_drawer">解锁抽屉</string>
     <string name="reset_order_title">要重置自定义应用顺序吗？</string>
     <string name="reset_order_message">应用将恢复为按排序方式排列。你通过拖动排好的顺序会丢失。</string>
     <string name="reset_order_confirm">重置</string>
@@ -201,4 +202,7 @@
     <string name="drawer_dock_empty_cell">空位</string>
     <string name="drawer_dock_drag">拖动即可移动</string>
     <string name="drawer_dock_shared_hint">所有标签页共用同一个 Dock 栏。如需让此标签页拥有自己的 Dock 栏，请在“抽屉 Dock 栏”页面中开启“每个标签页单独的 Dock 栏”。</string>
+    <string name="search_chip_add">添加搜索服务</string>
+    <string name="search_chip_edit">编辑“%1$s”</string>
+    <string name="search_chip_invalid" formatted="false">请输入 HTTPS 网址，并在搜索词的位置填写 %s</string>
 </resources>

@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Acción de Nebula</string>
+    <string name="no_room_in_dock">No hay sitio en el dock</string>
     <string name="drawer_grid_value_land">%1$s, horizontal %2$s</string>
     <string name="drawer_grid_land_note">En horizontal, con Auto se usa la cuadrícula vertical, ensanchada para encajar</string>
     <string name="grid_portrait">Vertical</string>
@@ -23,7 +24,7 @@
     <string name="border_sides_bottom">Solo abajo</string>
     <string name="border_sides_top_bottom">Arriba y abajo</string>
     <string name="border_sides_left_right">Izquierda y derecha</string>
-    <string name="blur_panel_title">Panel de desenfoque</string>
+    <string name="blur_panel_title">Panel de fondo</string>
     <string name="blur_panel_description">Un panel vacío con el fondo de pantalla desenfocado para poner detrás de otros widgets</string>
     <string name="blur_panel_corners">Esquinas</string>
     <string name="blur_panel_margin_x">Márgenes laterales</string>
@@ -101,11 +102,11 @@
     <string name="color_theme_palette">Paleta del tema</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Desbloquear</string>
-    <string name="desktop_unlocked_toast">Diseño desbloqueado</string>
-    <string name="desktop_unlocked_until_launch">Diseño desbloqueado hasta que abras una app o apagues la pantalla</string>
+    <string name="desktop_unlocked_toast">Inicio desbloqueado</string>
+    <string name="desktop_unlocked_until_launch">Inicio desbloqueado hasta que salgas de Nebula o apagues la pantalla</string>
     <string name="desktop_unlock_hint">Mantén pulsado el candado para permitir cambios en la pantalla de inicio</string>
     <string name="desktop_auto_relock">Volver a bloquear automáticamente</string>
-    <string name="desktop_auto_relock_on">El diseño se bloquea de nuevo cuando abres una app o se apaga la pantalla</string>
+    <string name="desktop_auto_relock_on">Inicio se bloquea de nuevo cuando sales de Nebula o se apaga la pantalla</string>
     <string name="search_recent_searches">Búsquedas recientes</string>
     <string name="search_suggested_apps">Apps sugeridas</string>
     <string name="search_suggested_apps_summary">Apps recientes o, con el estilo Ventana, las pestañas Frecuentes, Recientes y Nuevas/Actualizadas</string>
@@ -191,10 +192,10 @@
     <string name="add_to_dock_short">Dock del cajón</string>
     <string name="sort_custom">Personalizado (como las coloques)</string>
     <string name="reset_order">Restablecer el orden personalizado de las apps</string>
-    <string name="lock_home">Bloquear el diseño</string>
-    <string name="unlock_home">Desbloquear el diseño</string>
-    <string name="lock_drawer">Bloquear el cajón de aplicaciones</string>
-    <string name="unlock_drawer">Desbloquear el cajón de aplicaciones</string>
+    <string name="lock_home">Bloquear inicio</string>
+    <string name="unlock_home">Desbloquear inicio</string>
+    <string name="lock_drawer">Bloquear cajón</string>
+    <string name="unlock_drawer">Desbloquear cajón</string>
     <string name="reset_order_title">¿Restablecer el orden personalizado de las apps?</string>
     <string name="reset_order_message">Las apps vuelven al orden elegido en los ajustes. Se pierde el orden que creaste al arrastrarlas.</string>
     <string name="reset_order_confirm">Restablecer</string>
@@ -205,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Espacio vacío</string>
     <string name="drawer_dock_drag">Arrastrar para mover</string>
     <string name="drawer_dock_shared_hint">El mismo dock en todas las pestañas. Activa Un dock por pestaña en la página Dock del cajón para que esta pestaña tenga el suyo.</string>
+    <string name="search_chip_add">Añadir proveedor</string>
+    <string name="search_chip_edit">Editar %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Escribe una URL HTTPS con %s donde va la búsqueda</string>
 </resources>

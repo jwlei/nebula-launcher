@@ -1,36 +1,81 @@
-<p>Nebula est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
+<p><b>À votre image. Rien qu’à vous. Toujours rapide.</b></p>
 
-<p><b>Écran d’accueil et dock</b></p>
+<p>Nebula Launcher pour Android est un écran d’accueil où vous organisez et trouvez vos applis à votre façon, avec tout à portée d’une seule main, et que vous façonnez jusqu’à la dernière bordure et au dernier flou. Il n’a pas l’autorisation d’accéder à Internet : rien de ce que vous y faites ne quitte votre téléphone. Et il est conçu pour être léger : il démarre vite et reste rapide.</p>
+
+<p><b>Organisez et trouvez vos applis</b></p>
 <ul>
-<li>Grille, taille des icônes, libellés et marges réglables, et un dock sur plusieurs pages</li>
-<li>Widgets redimensionnables, avec marges internes et chevauchement (au premier plan ou à l’arrière-plan)</li>
-<li>Plusieurs pages avec effets de défilement et un indicateur de page</li>
-<li>Dossiers avec aperçu et fond personnalisables, ouverture par balayage</li>
+<li>Le tiroir trié par nom ou par utilisation, groupé par lettre ou dans un ordre que vous définissez en faisant glisser les applis</li>
+<li>Des onglets et des dossiers dans le tiroir, avec un dock commun à tous les onglets ou un par onglet</li>
+<li>Rechercher par index : appuyez sur une lettre pour ne voir que les applis qui commencent par elle</li>
+<li>Une barre alphabétique dans le tiroir, pour aller directement à une lettre</li>
+<li>Une recherche qui ouvre aussi des pages de réglages et des adresses web, lance des minuteurs et des alarmes, crée des événements et trouve les noms d’applis chinois et japonais d’après leur prononciation</li>
 </ul>
 
-<p><b>Tiroir d’applications</b></p>
+<p><b>Utilisez-le d’une seule main</b></p>
 <ul>
-<li>Grille verticale, liste ou pages horizontales, avec un défilement rapide</li>
-<li>Onglets et dossiers pour regrouper les applis, un onglet Travail distinct et des applis masquées</li>
-<li>Ligne des applis récemment ouvertes et recherche instantanée parmi les applis, les contacts et les calculs</li>
+<li>Barre de recherche et onglets en haut ou en bas du tiroir</li>
+<li>Lettres, bouton Trier et bouton Rechercher par index à gauche ou à droite</li>
+<li>Des applis et des résultats de recherche qui s’empilent depuis le bas, près de votre pouce</li>
+<li>Une fenêtre de recherche juste au-dessus du clavier, et des dossiers qui s’ouvrent toujours en bas</li>
 </ul>
 
-<p><b>Apparence</b></p>
+<p><b>À votre image</b></p>
 <ul>
-<li>Packs d’icônes, icônes personnalisées et formes d’icônes, y compris les icônes thématiques</li>
-<li>Pastilles de notification dans plusieurs styles (nécessite l’accès aux notifications)</li>
-<li>Mode clair, sombre et nuit automatique</li>
-<li>Animations de lancement, de tiroir et de changement de page</li>
+<li>Aperçus en direct : chaque page de réglages montre ce qu’elle change, sur votre propre fond d’écran et pendant que vous le changez, avec annulation et réinitialisation</li>
+<li>Dock, tiroir, dossiers, menus, barres de recherche et widgets : couleur, opacité, flou et coins pour chacun</li>
+<li>Icônes, dossiers et barres de recherche en verre, clair ou dépoli ; noir pur aussi</li>
+<li>Bordures sur tout le tour ou sur certains côtés, de n’importe quelle couleur ; dégradés tirés de votre fond d’écran</li>
+<li>Ombres pour les docks, les barres de recherche, les menus et les widgets : couleur, intensité et direction</li>
+<li>Material You : les couleurs de votre fond d’écran dans tout le lanceur, ou la couleur de votre choix</li>
+<li>Packs d’icônes, formes d’icônes, icônes teintées et votre propre police pour les noms des applis</li>
+<li>Animations au choix pour le tiroir d’applications, les applis, les dossiers, les pages d’accueil, les menus et la recherche</li>
+<li>Icônes de dossier dans de nombreuses dispositions, avec ou sans fond, pour tous les dossiers ou un par un</li>
+<li>Sept préréglages : des styles prêts à l’emploi à utiliser comme base et à modifier</li>
+<li>Mes thèmes : enregistrez toute une apparence sous un nom et passez de l’une à l’autre</li>
+<li>Configuration en six étapes, chacune avec un aperçu sur votre fond d’écran</li>
 </ul>
 
-<p><b>Gestes</b></p>
-<p>Le balayage, le double appui, le pincement et les gestes à deux doigts peuvent ouvrir des applis, des raccourcis, le tiroir, les notifications ou la recherche, ou verrouiller l’écran.</p>
+<p><b>Rien qu’à vous</b></p>
+<ul>
+<li>Aucune autorisation d’accès à Internet : Nebula ne peut rien envoyer nulle part</li>
+<li>Aucun compte, aucune publicité, aucune mesure d’audience, et pas besoin des services Google Play</li>
+<li>Applis privées protégées par votre empreinte, votre visage ou votre code</li>
+<li>Toutes les autres autorisations sont facultatives et ne servent qu’à la fonction qui les demande</li>
+<li>Open source sous licence AGPL-3.0</li>
+</ul>
 
-<p><b>Flux et cartes</b></p>
-<p>Une page facultative à côté de l’écran d’accueil, avec votre calendrier, les commandes multimédia, vos contacts favoris et vos propres cartes. Les cartes contiennent des applis et des raccourcis ou un widget ; vous pouvez les réordonner, les redimensionner et changer leur couleur.</p>
+<p><b>Toujours rapide</b></p>
+<ul>
+<li>Une petite appli, réduite et optimisée lors de sa compilation</li>
+<li>Un code de démarrage compilé à l’avance, pour qu’une nouvelle installation démarre vite</li>
+<li>Des icônes mises en cache et chargées hors du thread principal</li>
+<li>Rien ne tourne en arrière-plan, sauf si vous activez une fonction qui en a besoin</li>
+</ul>
 
-<p><b>Sauvegarde</b></p>
-<p>Exportez et restaurez toute votre configuration, y compris la disposition et les réglages, dans un fichier, ou importez votre écran d’accueil depuis la sauvegarde d’un autre lanceur.</p>
+<p><b>Écran d’accueil et tiroir</b></p>
+<ul>
+<li>Grille, taille des icônes, libellés et marges réglables</li>
+<li>Icônes et dossiers redimensionnables comme des widgets, d’une seule cellule à la page entière</li>
+<li>Un dock de trois rangées au maximum, en forme de pilule, arrondi ou carré</li>
+<li>Piles de widgets, et widgets Horloge, Calendrier, Lecteur multimédia, Batterie, En un coup d’œil, Cadre photo, Temps d’écran et Dossier ouvert</li>
+<li>Positionnement précis des widgets, et une barre de recherche à placer n’importe où sur une page</li>
+<li>Des dossiers qui s’ouvrent dans une fenêtre, en plein écran ou bord à bord, avec une apparence pour tous ou un par un</li>
+<li>Un onglet Travail et des applis masquées</li>
+<li>Des gestes sur l’écran d’accueil et sur chaque icône</li>
+<li>Compatible avec les lecteurs d’écran : chaque glissement et chaque geste se trouve aussi dans le menu du lecteur</li>
+</ul>
+
+<p><b>À vous pour de bon</b></p>
+<ul>
+<li>Sauvegardez toute votre configuration dans un fichier et restaurez-la</li>
+<li>Sauvegardes automatiques avant un préréglage, une réinitialisation ou une importation, pour pouvoir revenir en arrière</li>
+<li>Importez les sauvegardes de Supernova by tanujnotes, ou les éléments de votre choix depuis Nova Launcher, Lawnchair ou Smart Launcher</li>
+<li>En dix-sept langues</li>
+</ul>
+
+<p>Nebula est un fork indépendant de Supernova by tanujnotes, le lanceur open source inspiré du populaire Nova Launcher. Nova Launcher est une marque de son propriétaire ; Nebula n’y est pas affilié.</p>
 
 <p><b>Autorisations</b></p>
-<p>Chaque autorisation est facultative et ne sert qu’à la fonction qui la demande : les contacts pour la recherche et le flux, le calendrier pour la carte calendrier, le téléphone pour les raccourcis d’appel direct, l’accès aux notifications pour les pastilles et la carte multimédia, et le service d’accessibilité ou l’administrateur de l’appareil pour les gestes qui verrouillent l’écran ou ouvrent les applis récentes et les réglages rapides.</p>
+<p>Les contacts pour la recherche et le flux, l’agenda pour la carte des événements et le widget Calendrier, le téléphone pour les raccourcis d’appel direct, l’accès aux notifications pour les pastilles et la lecture en cours, l’accès aux données d’utilisation pour le widget Temps d’écran. Le service d’accessibilité ou l’administrateur de l’appareil sert aux gestes qui verrouillent l’écran, ouvrent les applis récentes, les réglages rapides ou le menu Marche/Arrêt, ou font une capture d’écran, et le service d’accessibilité prend une image de votre fond d’écran pour le flou. Il ne lit ni le contenu de l’écran ni ce que vous tapez. Tout cela est désactivé tant que vous n’activez pas la fonction.</p>
+
+<p>Code source, tickets et politique de confidentialité : https://github.com/jwlei/nebula-launcher</p>

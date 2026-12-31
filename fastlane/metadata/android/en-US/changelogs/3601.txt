@@ -1,34 +1,18 @@
-Highlights:
-- App drawer: move and rename the All tab, and keep the apps within reach of your thumb
-- Opening an app from the app drawer no longer shows the home screen in between
-- Import from another launcher brings more of your setup along
-- Eleven languages are now fully translated, with the help of AI
-- Fixes for borders, blur, live wallpapers and phones with many apps
-
-Added:
-- App drawer
-  - The All tab can be moved, renamed and given a different icon
-  - Position of the apps while they don't fill the drawer: Top or Bottom
-  - Undo after dropping an app on a folder or on another app
-- Open folders: position of the folder name (top or bottom, on the left, middle or right)
-- Open folders: page dots when there are more apps than fit
-- Dock: Round bottom corners can be turned on or off, at any corner radius
-- Widgets and shortcuts list in edit mode: swipe sideways to switch between its tabs
+New and improved:
+- Apps within reach of your thumb
+  When a drawer tab has only a few apps, they can now stand at the bottom of the screen instead of the top.
+- Make the All tab yours
+  The app drawer's All tab can be moved, renamed and given another icon.
+- Smoother app opening
+  Opening an app from the app drawer no longer shows the home screen in between.
+- Undo in the app drawer
+  Dropped an app on a folder or another app by mistake? Tap Undo.
+- More comes along when you switch launcher
+  Importing a backup now also brings hidden apps, folders inside folders, widgets in the dock and the order of your pages.
+- Eleven languages are now complete
+  All of Nebula is translated, with the help of AI.
 
 Fixed:
-- Borders had a gap, a sliver of background or blur outside them at rounded corners
-- The full-screen search window froze while opening on phones with many apps
-- Live wallpapers kept causing New wallpaper notifications or made the screen blink
-- Blur showed the wallpaper out of place after turning or unfolding the phone
-- List widgets ignored taps on their rows after you left the page and came back
-- Nebula could crash at every start while the phone's storage was full
-- Many smaller faults with screen readers, settings, widgets and the feed
-
-Adjusted:
-- The app drawer stays behind an app while it opens, and closes once the app is open
-- Home screen gestures now vibrate when they do something, which can be turned off
-- Improved import from other launchers, with hidden apps and folders inside folders
-- App drawer: Swipe between tabs can also be used in the drawer style Horizontal pages
-- Improved Undo bar after removing something: smaller and centered
+Borders had gaps at rounded corners. The full screen search froze as it opened on phones with many apps. Live wallpapers kept sending notifications or made the screen blink. Lists in widgets stopped reacting to taps. Nebula could crash every time it started if the phone's storage was full.
 
 Happy holidays, and thank you for using Nebula!

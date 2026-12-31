@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Ενέργεια Nebula</string>
+    <string name="no_room_in_dock">Δεν υπάρχει χώρος στη γραμμή Dock</string>
     <string name="popup_menu_title">Επιλογές για %1$s</string>
     <string name="accent_system">Σύστημα</string>
     <string name="accent_custom">Προσαρμοσμένο</string>
@@ -19,7 +20,7 @@
     <string name="border_sides_bottom">Μόνο κάτω</string>
     <string name="border_sides_top_bottom">Επάνω και κάτω</string>
     <string name="border_sides_left_right">Αριστερά και δεξιά</string>
-    <string name="blur_panel_title">Πλαίσιο θολώματος</string>
+    <string name="blur_panel_title">Πλαίσιο φόντου</string>
     <string name="blur_panel_description">Ένα κενό πλαίσιο με θολωμένη ταπετσαρία, για να μπει πίσω από άλλα γραφικά στοιχεία</string>
     <string name="blur_panel_corners">Γωνίες</string>
     <string name="blur_panel_margin_x">Πλευρικά περιθώρια</string>
@@ -191,13 +192,13 @@
     <string name="add_to_dock_short">Dock συρταριού</string>
     <string name="sort_custom">Προσαρμοσμένη (όπως τις τακτοποιείτε)</string>
     <string name="reset_order">Επαναφορά προσαρμοσμένης σειράς εφαρμογών</string>
-    <string name="lock_home">Κλείδωμα διάταξης</string>
-    <string name="unlock_home">Ξεκλείδωμα διάταξης</string>
-    <string name="lock_drawer">Κλείδωμα συρταριού εφαρμογών</string>
-    <string name="unlock_drawer">Ξεκλείδωμα συρταριού εφαρμογών</string>
+    <string name="lock_home">Κλείδωμα Αρχικής</string>
+    <string name="unlock_home">Ξεκλείδωμα Αρχικής</string>
+    <string name="lock_drawer">Κλείδωμα συρταριού</string>
+    <string name="unlock_drawer">Ξεκλείδωμα συρταριού</string>
     <string name="reset_order_title">Επαναφορά προσαρμοσμένης σειράς εφαρμογών;</string>
     <string name="reset_order_message">Οι εφαρμογές επιστρέφουν στη σειρά ταξινόμησης. Η σειρά που φτιάξατε με μεταφορά χάνεται.</string>
-    <string name="reset_order_confirm">Επαναφορά</string>
+    <string name="reset_order_confirm">Reset</string>
     <string name="custom_order_set">Η ταξινόμηση είναι πλέον Προσαρμοσμένη, με τη σειρά που φτιάξατε</string>
     <string name="drawer_dock_add_app">Προσθήκη εφαρμογής ή συντόμευσης</string>
     <string name="drawer_dock_add_widget">Προσθήκη γραφικού στοιχείου</string>
@@ -205,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Κενός χώρος</string>
     <string name="drawer_dock_drag">Σύρετε για μετακίνηση</string>
     <string name="drawer_dock_shared_hint">Το ίδιο Dock σε κάθε καρτέλα. Ενεργοποιήστε το «Ένα Dock ανά καρτέλα» στη σελίδα Dock συρταριού για να αποκτήσει αυτή η καρτέλα το δικό της.</string>
+    <string name="search_chip_add">Προσθήκη παρόχου</string>
+    <string name="search_chip_edit">Επεξεργασία: %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Εισαγάγετε μια διεύθυνση URL HTTPS με %s στη θέση της αναζήτησης</string>
 </resources>

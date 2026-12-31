@@ -1,0 +1,45 @@
+package com.jwlei.nebula.ui.settings
+
+import android.content.Context
+import com.jwlei.nebula.R
+import com.jwlei.nebula.NebulaAccessibilityService
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.gesture.Gesture
+import com.jwlei.nebula.gesture.GestureDefaults
+import com.jwlei.nebula.gesture.HomeButtonAction
+import com.jwlei.nebula.modes.HomeScreens
+import com.jwlei.nebula.ui.ActionNeeds
+
+// Nebula: the Gestures page's warning while a gesture is set to something
+// only the accessibility service can do and the service is off. It names the
+// gestures, which may be far down the page.
+internal object GestureServiceRow {
+
+    // pages: how many home pages there are now (FeedSwipe).
+    fun of(context: Context, pages: () -> Int, explain: () -> Unit): SettingItem.Row {
+        val sideways = setOf(Gesture.SWIPE_LEFT, Gesture.SWIPE_RIGHT)
+        fun names(prefs: LauncherPrefs): List<Int> =
+            waiting(HomeScreens.onHome(prefs)) { it in sideways && FeedSwipe.looping(prefs, pages()) != null }
+        return SettingItem.Row(
+            R.string.gestures_need_accessibility,
+            subtitle = { prefs ->
+                val names = names(prefs).joinToString { context.getString(it) }
+                context.getString(R.string.gestures_waiting_on_service, names)
+            },
+            onClick = explain,
+            look = SettingItem.RowLook(icon = R.drawable.ic_settings_warn, warn = true),
+            visibleIf = { names(it).isNotEmpty() && !NebulaAccessibilityService.isEnabled(context) }
+        ).apply { describedBy(R.string.gestures_need_accessibility_summary) }
+    }
+
+    // The gestures set to such an action, named as their rows are, and the
+    // Home button last. prefs: as the home screen has them. taken: a swipe
+    // that never runs its action, its row greyed (FeedSwipe).
+    fun waiting(prefs: LauncherPrefs, taken: (Gesture) -> Boolean = { false }): List<Int> {
+        val gestures = GestureDefaults.decode(prefs.gestures.gestureBindings)
+            .filterValues { ActionNeeds.service(it.action, prefs) }.keys
+            .filterNot(taken).map { GestureTitles.of(it) }
+        val home = HomeButtonAction.effective(prefs.gestures.homeButtonAction).action
+        return gestures + listOfNotNull(R.string.group_home_button.takeIf { ActionNeeds.service(home, prefs) })
+    }
+}

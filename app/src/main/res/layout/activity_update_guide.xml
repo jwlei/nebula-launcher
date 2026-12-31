@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: "Finish updating" (UpdateGuideActivity), in the first run's look.
+     The page scrolls in what the button and Later leave, so both stay on
+     screen where the height is short. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/updateGuideRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/onboardingBackground"
+    android:orientation="vertical"
+    tools:ignore="Overdraw">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="16dp">
+
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_nebula_onboarding_logo" />
+
+            <TextView
+                android:id="@+id/updateGuideTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/update_guide_title"
+                android:textColor="@android:color/white"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/updateGuideSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/update_guide_summary"
+                android:textColor="@color/onboardingSummary"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/updateGuideSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/updateGuideWidgets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/update_guide_widgets_restored"
+                android:textColor="@color/onboardingSummary"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/update_guide_elsewhere"
+                android:textColor="@color/onboardingSummary"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/updateGuideNext"
+        style="@style/OnboardingPrimaryButton"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_height="wrap_content"
+        android:minHeight="52dp"
+        android:paddingHorizontal="@dimen/space_sm"
+        android:paddingVertical="4dp"
+        android:text="@string/onboarding_done_rerun" />
+
+    <TextView
+        android:id="@+id/updateGuideLater"
+        style="@style/OnboardingTextButton"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="4dp"
+        android:text="@string/update_guide_later"
+        android:textColor="@color/onboardingTextQuiet"
+        android:textSize="14sp" />
+</LinearLayout>

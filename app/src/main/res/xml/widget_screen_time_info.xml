@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the Screen time widget (ScreenTimeWidgetProvider). The half-hourly update keeps the count going while Nebula is away from the screen. -->
+<!-- Nebula: the Screen time widget (ScreenTimeWidgetProvider). Its own alarm, which never wakes the phone, keeps the count going while Nebula is away from the screen, so the system's own update is off. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_screen_time_description"
@@ -13,6 +13,6 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
     tools:targetApi="s" />

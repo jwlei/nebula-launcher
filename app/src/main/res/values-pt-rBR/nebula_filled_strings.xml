@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Ação do Nebula</string>
+    <string name="no_room_in_dock">Sem espaço no dock</string>
     <string name="drawer_grid_value_land">%1$s, paisagem %2$s</string>
     <string name="drawer_grid_land_note">No modo paisagem, Auto usa a grade do modo retrato, alargada para caber</string>
     <string name="grid_portrait">Retrato</string>
@@ -23,7 +24,7 @@
     <string name="border_sides_bottom">Só embaixo</string>
     <string name="border_sides_top_bottom">Em cima e embaixo</string>
     <string name="border_sides_left_right">Esquerda e direita</string>
-    <string name="blur_panel_title">Painel de desfoque</string>
+    <string name="blur_panel_title">Painel de fundo</string>
     <string name="blur_panel_description">Um painel vazio com o papel de parede desfocado, para colocar atrás de outros widgets</string>
     <string name="blur_panel_corners">Cantos</string>
     <string name="blur_panel_margin_x">Margens laterais</string>
@@ -101,11 +102,11 @@
     <string name="color_theme_palette">Paleta do tema</string>
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Desbloquear</string>
-    <string name="desktop_unlocked_toast">Layout desbloqueado</string>
-    <string name="desktop_unlocked_until_launch">Layout desbloqueado até você abrir um app ou desligar a tela</string>
+    <string name="desktop_unlocked_toast">Tela inicial desbloqueada</string>
+    <string name="desktop_unlocked_until_launch">Tela inicial desbloqueada até você sair do Nebula ou desligar a tela</string>
     <string name="desktop_unlock_hint">Toque no cadeado e mantenha pressionado para permitir mudanças na tela inicial</string>
     <string name="desktop_auto_relock">Bloquear de novo automaticamente</string>
-    <string name="desktop_auto_relock_on">O layout é bloqueado de novo quando você abre um app ou a tela se apaga</string>
+    <string name="desktop_auto_relock_on">A tela inicial é bloqueada de novo quando você sai do Nebula ou a tela se apaga</string>
     <string name="search_recent_searches">Pesquisas recentes</string>
     <string name="search_suggested_apps">Apps sugeridos</string>
     <string name="search_suggested_apps_summary">Apps recentes ou, no estilo Janela, as abas Frequentes, Recentes e Novos/Atualizados</string>
@@ -191,10 +192,10 @@
     <string name="add_to_dock_short">Dock da gaveta</string>
     <string name="sort_custom">Personalizada (como você organizar)</string>
     <string name="reset_order">Redefinir ordem personalizada dos apps</string>
-    <string name="lock_home">Bloquear layout</string>
-    <string name="unlock_home">Desbloquear layout</string>
-    <string name="lock_drawer">Bloquear gaveta de apps</string>
-    <string name="unlock_drawer">Desbloquear gaveta de apps</string>
+    <string name="lock_home">Bloquear tela inicial</string>
+    <string name="unlock_home">Desbloquear tela inicial</string>
+    <string name="lock_drawer">Bloquear gaveta</string>
+    <string name="unlock_drawer">Desbloquear gaveta</string>
     <string name="reset_order_title">Redefinir a ordem personalizada dos apps?</string>
     <string name="reset_order_message">Os apps voltam à ordem de classificação. A ordem que você criou arrastando será perdida.</string>
     <string name="reset_order_confirm">Redefinir</string>
@@ -205,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Espaço vazio</string>
     <string name="drawer_dock_drag">Arraste para mover</string>
     <string name="drawer_dock_shared_hint">O mesmo dock em todas as abas. Ative Um dock por aba na página Dock da gaveta para dar a esta aba um dock próprio.</string>
+    <string name="search_chip_add">Adicionar serviço de pesquisa</string>
+    <string name="search_chip_edit">Editar %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Digite um URL HTTPS com %s no lugar da pesquisa</string>
 </resources>

@@ -40,6 +40,17 @@
     <item name="desktop_previews_done" type="id" />
     <!-- View tag: the dock rank a dock slot stands for. -->
     <item name="tag_dock_rank" type="id" />
+    <!-- View tag: a DockGridLayout.Span, the cells a dock widget's layer is
+         laid out over. -->
+    <item name="tag_dock_span" type="id" />
+    <!-- View tag: a dock slot's or layer's place among those drawn over each
+         other, the lowest first. -->
+    <item name="tag_dock_layer" type="id" />
+    <item name="tag_pill_bar" type="id" />
+    <!-- Nebula: the id of the bar's Expand dock or Fold dock action (DockFoldSpeech). -->
+    <item name="tag_dock_fold_action" type="id" />
+    <!-- View tag: the key of the drawer dock entry a cell shows. -->
+    <item name="tag_dock_entry" type="id" />
     <!-- View tag: a desktop icon's WorkspaceCanvas.IconFit, how it shrinks
          into a cell too small for it. -->
     <item name="tag_icon_fit" type="id" />
@@ -104,9 +115,15 @@
     <item name="a11y_remove" type="id" />
     <item name="a11y_uninstall" type="id" />
     <item name="a11y_add_to_home" type="id" />
+    <!-- Nebula: the drawer's top row (TopRowMenu). -->
+    <item name="a11y_top_row_pin" type="id" />
+    <item name="a11y_top_row_unpin" type="id" />
+    <item name="a11y_top_row_dont_suggest" type="id" />
     <!-- Move item (#607): the action on an icon, and the placement layer's
          cancel (PlacementOverlay). -->
     <item name="a11y_edit_home" type="id" />
     <item name="a11y_move_item" type="id" />
     <item name="a11y_cancel_move" type="id" />
+    <!-- Nebula: an open folder's scroll arrows, over its apps (FolderScrollHint). -->
+    <item name="folder_scroll_hint" type="id" />
 </resources>

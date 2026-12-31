@@ -1,0 +1,442 @@
+package com.jwlei.nebula.data
+
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KeepGeneratedSerializer
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class ItemType {
+    APP,
+    FOLDER,
+    WIDGET,
+    SHORTCUT
+}
+
+@Serializable
+enum class ContainerType {
+    WORKSPACE,
+    DOCK,
+    FOLDER
+}
+
+@Serializable
+data class LauncherItem(
+    val id: String,
+    val itemType: ItemType,
+    val container: ContainerType = ContainerType.WORKSPACE,
+    val page: Int = 0,
+    val cellX: Int = 0,
+    val cellY: Int = 0,
+    val workspaceX: Float? = null,
+    val workspaceY: Float? = null,
+    val spanX: Int = 1,
+    val spanY: Int = 1,
+    val rank: Int = 0,
+    val label: String = "",
+    val packageName: String? = null,
+    val className: String? = null,
+    val folderId: String? = null,
+    val appWidgetId: Int? = null,
+    val widgetProvider: String? = null,
+    val shortcutId: String? = null,
+    // UserManager serial; 0 = primary user, so legacy persisted items resolve correctly
+    val userSerial: Long = 0L,
+    // Swipe-up action bound to this icon, as "pkg/cls" of the app to launch
+    val swipeAction: String? = null,
+    val swipeLabel: String? = null,
+    // Swipe-down twin of swipeAction/swipeLabel; same encoding.
+    val swipeActionDown: String? = null,
+    val swipeLabelDown: String? = null,
+    // Nebula: swipe left, swipe right and double tap, the same way (IconGesture).
+    val swipeActionLeft: String? = null,
+    val swipeLabelLeft: String? = null,
+    val swipeActionRight: String? = null,
+    val swipeLabelRight: String? = null,
+    val doubleTapAction: String? = null,
+    val doubleTapLabel: String? = null,
+    // Folders only, "Swipe to open folder": a tap launches the first
+    // app in the folder and a swipe up opens it. A swipe-up action the folder
+    // holds is kept, unused, until this goes off again.
+    val swipeToOpen: Boolean = false,
+    // Widgets only, per-widget padding: this widget's inset in dp
+    // inside its cells. Null follows the Widget padding setting.
+    // Nebula: from before its sides came apart (widgetMargins), read as all
+    // three while those are unset (ownMargins); a new margin clears it.
+    val widgetPadding: Int? = null,
+    // Nebula, widgets only: its own margin above, below and at its sides
+    // (OwnRoom); null, or a side unset, follows the Widgets surface.
+    val widgetMargins: OwnRoom? = null,
+    // Nebula: the widgets stacked behind this one. Read through WidgetStacks.
+    val stacked: List<StackedWidget> = emptyList(),
+    // Nebula: a Widget stack placed as one (from the picker), or one whose
+    // look was set: a stack even with a single widget. Null: one made with
+    // Stack another widget, drawn with StackStyle's defaults.
+    val stackStyle: StackStyle? = null,
+    // Nebula, widgets only: the content's zoom in percent (WidgetScale). The
+    // widget lays itself out in its box divided by this, then is drawn
+    // enlarged to fill it. Null: 100.
+    val widgetScale: Int? = null,
+    // Widgets and large icons: what cellX/cellY/spanX/spanY count, in steps per cell
+    // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
+    // 8, and 600 for one placed with Fine positioning (WidgetUnits.FINE;
+    // 24 from an earlier build, still read as it is).
+    // WorkspaceGeometry.itemRect reads them; nothing else should use
+    // those four fields raw. halfCells is what builds before them read: it
+    // is written for halves both ways (WidgetUnits.withSteps).
+    val unitsX: Int = 1,
+    val unitsY: Int = 1,
+    val halfCells: Boolean = false,
+    // Nebula, widgets only: placed with Fine positioning partly past the
+    // grid's edge (FinePlacement). Fitting keeps it there instead of pulling
+    // it back onto the grid, which it does for one a smaller grid cut off.
+    val overhangs: Boolean = false,
+    // Nebula, widgets only: its own Grid precision, steps per cell across;
+    // null follows the setting.
+    val widgetPrecision: Int? = null,
+    // Custom icon override for folders: a drawable inside an icon pack.
+    val customIconPack: String? = null,
+    val customIconName: String? = null,
+    // Set on SHORTCUT items that are not app shortcuts: a launcher action
+    // ("nebula://action/..." - see gesture/ActionShortcut) or an explicit
+    // intent to fire (Intent.toUri(URI_INTENT_SCHEME), e.g. an activity or a
+    // legacy created shortcut). Default-supplied so older items and backups
+    // decode unchanged; launchItem routes on it before the app-shortcut path.
+    val intentUri: String? = null,
+    // Inline base64 PNG icon (GalleryIconCodec) for items with no app to draw
+    // an icon from - activities and legacy shortcuts snapshot theirs here so
+    // backups stay self-contained. Launcher actions use a built-in vector.
+    val iconBase64: String? = null,
+    // Folders only, Edit's Reshape switched off: the custom icon (a pack
+    // drawable or a photo) is drawn as it is, not fitted to the icon shape.
+    val iconRaw: Boolean = false,
+    // Shortcuts that aren't launcher actions: what the item's own Edit
+    // changed - hidden label, a custom icon (pack drawable, app icon or
+    // photo), shape and style. Its label stays in `label`; the shortcut's
+    // own picture stays in iconBase64 and comes back when the custom icon
+    // is reset.
+    val shortcutEdit: AppOverride? = null,
+    // APP items only: this copy's own edit from its Edit on the home screen,
+    // the dock or a folder. Its name and hidden label are the copy's own; an
+    // icon, shape or style set here is too, and with none set the copy draws
+    // the drawer's (appOverrides) - see AppItemEdits.
+    val appEdit: AppOverride? = null,
+    // Folders only, Edit's Hide label: the icon shows no label. The name
+    // stays, for the open folder, search and screen readers. Apps and
+    // shortcuts keep theirs in appEdit and shortcutEdit.
+    val hideLabel: Boolean = false,
+    // Nebula, folders only: how this folder opens, over the Folder
+    // settings (FolderLook). Null follows them.
+    val folderLook: FolderLook? = null,
+    // Nebula, icons and folders larger than one cell (isLargeIcon): a plate
+    // in the Widgets look under the tile (TileBackground), from its Edit.
+    val tileBackground: Boolean = false,
+    // Nebula: the plate's own colours, opacity and blur, picked on the Style
+    // sheet from its Edit; null wears the Widgets look.
+    val tileStyle: com.jwlei.nebula.ui.theme.SurfaceStyle? = null
+) {
+    // The label as drawn under the icon. A folder's hidden one is blank, not
+    // gone, so it keeps its line and the icon stays level with its row.
+    val shownLabel: String get() = if (hideLabel) "" else label
+
+    // Nebula: the item's own Edit, a shortcut's or an app copy's.
+    val ownEdit: AppOverride? get() = if (itemType == ItemType.SHORTCUT) shortcutEdit else appEdit
+
+    // Nebula: the name it goes by, hidden or not: the one its own Edit gave
+    // it, else its label. A folder shows and sorts what it holds by this.
+    val givenName: String get() = ownEdit?.customLabel ?: label
+}
+
+// Per-app customization, keyed "userSerial/pkg/cls" in LauncherModel: the
+// drawer entry's. A placed copy of the app draws its icon too unless it has
+// an icon of its own (LauncherItem.appEdit); names and hidden labels are each
+// copy's own.
+@Serializable
+data class AppOverride(
+    val customLabel: String? = null,
+    val hideLabel: Boolean = false,
+    // IconShape name; null = follow the global shape.
+    val iconShape: String? = null,
+    // A drawable inside an installed icon pack; both or neither.
+    val iconPackPackage: String? = null,
+    val iconDrawableName: String? = null,
+    // A user-picked gallery image, center-cropped and stored as base64 PNG so
+    // backups carry it. Mutually exclusive with the pack icon fields.
+    val iconBase64: String? = null,
+    // Per-app icon variant when no explicit icon is set: THEMED (system
+    // monochrome) or ORIGINAL (the app's own icon, unshaped); null = default.
+    val iconVariant: String? = null
+) {
+    fun isEmpty(): Boolean =
+        customLabel == null && !hideLabel && iconShape == null &&
+            iconPackPackage == null && iconDrawableName == null && iconBase64 == null &&
+            iconVariant == null
+}
+
+const val CURRENT_MODEL_VERSION = 7
+
+@Serializable
+data class LauncherModel(
+    // Default stays 1: legacy persisted JSON omits the field entirely, so an
+    // absent version must decode as v1 for migrations to run.
+    val version: Int = 1,
+    val items: List<LauncherItem> = emptyList(),
+    val pageCount: Int = 1,
+    val defaultPage: Int = 0,
+    val appOverrides: Map<String, AppOverride> = emptyMap(),
+    // v5: custom feed-page cards (see feed/FeedCards.kt).
+    val feedCards: List<com.jwlei.nebula.feed.FeedCard> = emptyList(),
+    // The feed's card order, built-in cards included (feed/FeedOrder.kt);
+    // empty = the order it always had. Default-supplied, so no migration.
+    val feedOrder: List<String> = emptyList(),
+    // Nebula: the launcher mode the items and pages above are for (modes/
+    // LauncherModes), "" for the grid, and the other modes' by name.
+    val mode: String = "",
+    val layouts: Map<String, HomeLayout> = emptyMap(),
+    // Nebula: the screen all of that is for (modes/ScreenLayouts), "" for
+    // the main one, and the other screens' home screens by key.
+    val screen: String = "",
+    val screens: Map<String, ScreenLayout> = emptyMap()
+)
+
+// Nebula: one screen's home screens while another screen shows: the mode it
+// was left in, that mode's layout and its other modes'.
+@Serializable
+data class ScreenLayout(
+    val mode: String = "",
+    val home: HomeLayout = HomeLayout(),
+    val layouts: Map<String, HomeLayout> = emptyMap()
+)
+
+// Nebula: one mode's home screen while another shows.
+@Serializable
+data class HomeLayout(
+    val items: List<LauncherItem> = emptyList(),
+    val pageCount: Int = 1,
+    val defaultPage: Int = 0
+)
+
+// Nebula: the settings, in groups by their page: one class can have no more
+// than 245 of them (PrefGroups.kt). A backup keeps them side by side (FlatPrefs).
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = FlatPrefs::class)
+data class LauncherPrefs(
+    val home: HomePrefs = HomePrefs(),
+    val dock: DockPrefs = DockPrefs(),
+    val drawer: DrawerPrefs = DrawerPrefs(),
+    val index: IndexPrefs = IndexPrefs(),
+    val folders: FolderPrefs = FolderPrefs(),
+    val icons: IconPrefs = IconPrefs(),
+    val labels: LabelPrefs = LabelPrefs(),
+    val badge: BadgePrefs = BadgePrefs(),
+    val widgets: WidgetPrefs = WidgetPrefs(),
+    val search: SearchPrefs = SearchPrefs(),
+    val gestures: GesturePrefs = GesturePrefs(),
+    val menu: MenuPrefs = MenuPrefs(),
+    val colors: ColorPrefs = ColorPrefs(),
+    val screen: ScreenPrefs = ScreenPrefs(),
+    val feed: FeedPrefs = FeedPrefs(),
+    val privacy: PrivacyPrefs = PrivacyPrefs(),
+    val labs: LabsPrefs = LabsPrefs()
+)
+
+object BadgeLimits {
+    // badgeCornerRadius at its roundest: a circle, the look before the
+    // setting existed.
+    const val CORNER_ROUND = 100
+}
+
+// How a drawer group renders: a filter tab (the original behavior) or a
+// folder icon inside the drawer grid.
+enum class DrawerGroupType {
+    TAB,
+    FOLDER;
+
+    companion object {
+        fun fromName(name: String?): DrawerGroupType =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: TAB
+    }
+}
+
+data class DrawerGroup(
+    val name: String,
+    val members: Set<String>,
+    val order: Int = Int.MAX_VALUE,
+    val type: DrawerGroupType = DrawerGroupType.TAB,
+    // Set on groups generated by Smart Folders so disabling the feature can
+    // remove exactly those and leave user-created groups alone.
+    val smart: Boolean = false,
+    // "Keep apps in main app tab": true leaves the group's apps in the
+    // All list as well, false takes them out of it. Null is a group from
+    // before the choice existed: a folder's apps leave the list, a tab's
+    // stay (see LauncherViewModel.leavesMainList).
+    val keepInMain: Boolean? = null,
+    // A folder's own icon, as a placed folder has: a pack drawable (both or
+    // neither) or a picked photo, and Reshape off in iconRaw.
+    val iconPack: String? = null,
+    val iconName: String? = null,
+    val iconBase64: String? = null,
+    val iconRaw: Boolean = false,
+    // The group's identity: what tabs (folder keys), the default tab and
+    // every edit look it up by. The name is only a label, so two groups may
+    // share one. A group stored before ids existed has its name as its id,
+    // which is what tabs and the default tab already hold for it; a new
+    // group gets a fresh one (newId).
+    val id: String = name,
+    // A folder's Hide label, as a placed folder has (LauncherItem.hideLabel).
+    // Never set on a tab.
+    val hideLabel: Boolean = false,
+    // Keys in manual order after a drag. Unranked members follow in drawer order.
+    val memberOrder: List<String> = emptyList()
+) {
+    // As LauncherItem.shownLabel.
+    val shownLabel: String get() = if (hideLabel) "" else name
+
+    val hasCustomIcon: Boolean get() = iconName != null || !iconBase64.isNullOrEmpty()
+
+    // A home or dock folder made from this drawer folder (Add to Home, or
+    // a drag) wears the same icon: the pack drawable, else the photo, and
+    // Reshape as it was set.
+    fun withIconOn(folder: LauncherItem): LauncherItem {
+        if (!hasCustomIcon) return folder
+        val packIcon = iconName != null
+        return folder.copy(
+            customIconPack = iconPack.takeIf { packIcon },
+            customIconName = iconName,
+            iconBase64 = iconBase64.takeIf { !packIcon },
+            iconRaw = iconRaw
+        )
+    }
+
+
+    // "Name|key1,key2|order|type|smart|keep" - the order segment is absent in
+    // pre-v2 entries and decodes as MAX_VALUE, which sorts after explicitly
+    // ordered groups. The type (v5) and smart (v5) segments are absent in
+    // older entries and decode as TAB/user-created; old builds split('|') and
+    // read parts 0..2, so a FOLDER group degrades to a TAB there. The keep
+    // segment is "keep", "move" or absent (null). A custom icon adds pack,
+    // name, "raw" and photo after it; none of them can hold a "|". An id
+    // other than the name comes next; an entry without one has its name as
+    // its id, so groups stored before ids keep the identity tabs hold them by.
+    // "hide" follows the id. An optional manual order uses the same keys
+    // as membership, dropping removed members on any group edit.
+    fun encode(): String {
+        val base = "$name|${members.joinToString(",")}|$order|${type.name}|${if (smart) SMART_MARKER else ""}"
+        val keep = when (keepInMain) {
+            null -> ""
+            true -> KEEP_MARKER
+            false -> MOVE_MARKER
+        }
+        val raw = if (iconRaw) RAW_MARKER else ""
+        val icon = "${iconPack.orEmpty()}|${iconName.orEmpty()}|$raw|${iconBase64.orEmpty()}"
+        val manual = memberOrder.filter { it in members }.joinToString(",")
+        return when {
+            manual.isNotEmpty() -> "$base|$keep|$icon|$id|${if (hideLabel) HIDE_MARKER else ""}|$manual"
+            hideLabel -> "$base|$keep|$icon|$id|$HIDE_MARKER"
+            // An id other than the name follows the segments before it.
+            id != name -> "$base|$keep|$icon|$id"
+            hasCustomIcon -> "$base|$keep|$icon"
+            keepInMain == null -> base
+            else -> "$base|$keep"
+        }
+    }
+
+    companion object {
+        const val SMART_MARKER = "smart"
+        private const val KEEP_FIELD = 5
+        private const val KEEP_MARKER = "keep"
+        private const val MOVE_MARKER = "move"
+        private const val ICON_PACK_FIELD = 6
+        private const val ICON_NAME_FIELD = 7
+        private const val ICON_RAW_FIELD = 8
+        private const val ICON_PHOTO_FIELD = 9
+        private const val ID_FIELD = 10
+        private const val HIDE_LABEL_FIELD = 11
+        private const val MEMBER_ORDER_FIELD = 12
+        private const val RAW_MARKER = "raw"
+        private const val HIDE_MARKER = "hide"
+        private const val ID_PREFIX = "#"
+
+        // A fresh id: "#" and 12 random hex digits, never a ',' or
+        // '|'. A group named exactly that from before ids is not a concern.
+        fun newId(): String =
+            ID_PREFIX + java.util.UUID.randomUUID().toString().replace("-", "").take(ID_LENGTH)
+
+        private const val ID_LENGTH = 12
+
+        fun decode(raw: String): DrawerGroup? {
+            val parts = raw.split('|')
+            val name = parts.getOrNull(0)?.takeIf { it.isNotBlank() } ?: return null
+            val members = parts.getOrNull(1).orEmpty()
+                .split(',')
+                .filter { it.isNotBlank() }
+                .toSet()
+            val order = parts.getOrNull(2)?.toIntOrNull() ?: Int.MAX_VALUE
+            val type = DrawerGroupType.fromName(parts.getOrNull(3))
+            val smart = parts.getOrNull(4) == SMART_MARKER
+            val keepInMain = when (parts.getOrNull(KEEP_FIELD)) {
+                KEEP_MARKER -> true
+                MOVE_MARKER -> false
+                else -> null
+            }
+            return DrawerGroup(
+                name, members, order, type, smart, keepInMain,
+                iconPack = parts.getOrNull(ICON_PACK_FIELD)?.ifEmpty { null },
+                iconName = parts.getOrNull(ICON_NAME_FIELD)?.ifEmpty { null },
+                iconBase64 = parts.getOrNull(ICON_PHOTO_FIELD)?.ifEmpty { null },
+                iconRaw = parts.getOrNull(ICON_RAW_FIELD) == RAW_MARKER,
+                id = parts.getOrNull(ID_FIELD)?.takeIf { it.isNotBlank() } ?: name,
+                hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER,
+                memberOrder = parts.getOrNull(MEMBER_ORDER_FIELD)?.split(',')
+                    ?.filter { it in members }?.distinct().orEmpty()
+            )
+        }
+    }
+}
+
+@Serializable
+data class BackupPayload(
+    val version: Int = 1,
+    val exportedAtEpochMs: Long,
+    val model: LauncherModel,
+    val prefs: LauncherPrefs,
+    // Nebula: each widget's own look and Clock style, by its place in the
+    // layout: they are kept by widget id, which no other phone shares
+    // (widget/KeptLooks).
+    val widgetLooks: Map<String, com.jwlei.nebula.widget.KeptLook> = emptyMap(),
+    // Nebula: the user's saved themes (ui/theme/SavedThemes), which are a
+    // file of their own and no setting. Read one by one, so a theme this
+    // build can't read is left out and the rest of the backup still restores.
+    @Serializable(with = com.jwlei.nebula.ui.theme.ReadableThemes::class)
+    val themes: List<com.jwlei.nebula.ui.theme.ThemeFile> = emptyList(),
+    // Nebula: the numbers of the phone's work profiles, which are others on
+    // another phone (PhoneProfiles). Null in a backup from before it.
+    val workProfiles: Set<Long>? = null
+)
+
+// Serializable for AppListCache, the drawer's list kept between runs.
+@Serializable
+data class LaunchableApp(
+    val packageName: String,
+    val className: String,
+    val label: String,
+    val userSerial: Long = 0L,
+    val installTime: Long = 0L,
+    // When the package was last installed or updated (equal to installTime
+    // for one never updated): search's New/Updated tab.
+    val updateTime: Long = 0L,
+    // Resolved from the app's override so list surfaces can honor it.
+    val hideLabel: Boolean = false,
+    // In the private space: drawer and search only, never the home screen.
+    val privateSpace: Boolean = false,
+    // In a work profile: the drawer's Work tab. A clone profile's apps
+    // (dual apps) are not work apps and stay on the personal list.
+    val work: Boolean = false
+)
+
+data class PrivateSpace(
+    val userSerial: Long,
+    val locked: Boolean,
+    // The system setting that hides the space's entry point while locked.
+    val hiddenWhenLocked: Boolean
+)

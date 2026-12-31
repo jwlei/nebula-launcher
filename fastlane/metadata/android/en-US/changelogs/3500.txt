@@ -1,21 +1,13 @@
-Highlights:
-- Find apps by their first letter, in the app drawer or right on the home screen
-- Colors from your wallpaper, blur and glass across the whole launcher
-- Private apps stay behind your fingerprint, face or PIN
-- Settings show a live preview of what you change, with Undo
-
-Added:
-- Search by index, in the app drawer: tap a letter to see the apps that start with it
-- Launcher styles (beta, in Labs): an A-Z list or Search by index as your home screen
-- Material You: your phone's colors across the whole launcher
-- Color presets: ready-made looks to start from
-- Blur behind the dock, folders, app drawer, menus and search bar
-- Glass background for icons, search bars and folders
-- Dock rows: up to three
-- Private apps: lock apps with your fingerprint, face or PIN
-- New widgets: Clock and Calendar
-- Widget stacks: several widgets in one spot, which you swipe between
-- Alphabet list: slide along the letters to scroll the app drawer
-- Search finds your phone's settings, and sets timers and alarms
-- Settings have a new look, with live previews, reset and Undo
-- Import a backup from another launcher
+New and improved:
+- Search by index: find an app by its first letter
+  Tap a letter in the app drawer to see only the apps that start with it. You can also slide your finger along the alphabet to scroll there.
+- Material You: colors from your wallpaper
+  The whole launcher can take your phone's own colors, or you can start from a ready-made look called a preset. Blur and glass can go behind the dock, folders, menus and search bar.
+- Private apps: lock the apps you want to keep to yourself
+  They only open with your fingerprint, face or PIN.
+- Widget stacks: several widgets in one spot
+  Put widgets on top of each other and swipe to see the next one. Nebula also has new Clock and Calendar widgets.
+- Settings that show what they do
+  A small picture of your home screen changes as you move a slider, and you can undo or reset what you did.
+- Import: bring your setup with you
+  Nebula can read a backup from another launcher, so you don't have to start over.

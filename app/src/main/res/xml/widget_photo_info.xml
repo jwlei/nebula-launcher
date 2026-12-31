@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the Photo frame widget (PhotoWidgetProvider). The half-hourly update is the pictures' turn. -->
+<!-- Nebula: the Photo frame widget (PhotoWidgetProvider). Its own alarm, which never wakes the phone, is the pictures' turn, so the system's own update is off. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_photo_description"
@@ -13,6 +13,6 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
     tools:targetApi="s" />

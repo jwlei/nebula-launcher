@@ -1,31 +1,18 @@
-Highlights:
-- Seven ready-made looks, and your own can be saved, switched between and shared
-- Five new widgets, and shadows and theme colors for every widget
-- Open folders can darken or blur what is behind them and point at their icon
-- Foldables and landscape can have a separate home screen (beta)
-- Private apps now ask for your phone's lock however they are opened
-
-Added:
-- My themes: save your look, switch between looks, and share or import one as a file
-- New widgets: Media player, Battery, At a glance, Photo frame and Screen time
-- Folder opening position: on the folder's row or one row away
-- "Same look as": the dock, folders or another part can follow the look of a different one
-- List launcher widget: the A-Z app list on any home screen, movable and resizable
-- Screen layouts (beta, in Labs): separate home screens for unfolded and landscape
-- Changed settings: a list of every setting that differs from its default
-- Search: apps are found without accents, and web addresses can open in their app
-- Norwegian (Bokmål) translation
+New and improved:
+- My themes: save your look and switch back to it
+  Save all your colors and styles under a name, try something else, and return with a tap. You can also share a theme as a file.
+- Five new widgets
+  Media player, Battery, At a glance (the date and what is next), Photo frame and Screen time.
+- Folders that are easier to see
+  The home screen behind an open folder can be darkened or blurred, and an arrow can point at the folder's icon.
+- Screen layouts (beta): more than one home screen
+  Foldables can have a separate home screen when unfolded, and any phone can have one for when you hold it sideways. Turn it on in Settings, under Labs, where features are still being tried out.
+- Changed settings: see everything you have changed
+  One list shows every setting that is different from a new install.
+- Better search
+  It finds apps when you leave out accents, and opens web addresses you type.
+- Safer backups
+  Nebula now saves a backup by itself before every big change, and notes why.
 
 Fixed:
-- Nebula crashed on Android 9
-- Private apps opened without the lock from search, widgets or links
-- Panels, glass icons, switches and dialogs were hard to read in some looks
-- Search results jumped or were out of date while typing
-- Dragged icons did not always land where they were dropped
-- Backups from a newer version of Nebula could not be restored
-
-Adjusted:
-- Improved presets (ready-made looks): now seven, each shown as a small home screen
-- Improved automatic backups: one before every big change, saying why it was taken
-- Improved Settings search: finds single words, synonyms and parts that are turned off
-- "Reset to default" now brings back a new install's home screen, not an empty one
+Nebula crashed on Android 9. Private apps could be opened without unlocking, from search, widgets or links. Some looks made text and switches hard to read. Icons did not always land where you dropped them.

@@ -58,7 +58,8 @@
     </plurals>
     <string name="no_room_on_page">No room on this page</string>
     <string name="no_room_anywhere">No room on any page</string>
-    <string name="widget_not_in_dock">Widgets can\'t go in the dock</string>
+    <string name="widget_not_in_dock">This widget can\'t go in the dock</string>
+    <string name="no_room_in_dock">No room in the dock</string>
     <string name="shortcut_not_in_dock">Add it to Home first, then move it to the dock</string>
     <string name="added_to_page">Added to page %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -425,7 +426,7 @@
     <string name="border_sides_bottom">Bottom only</string>
     <string name="border_sides_top_bottom">Top and bottom</string>
     <string name="border_sides_left_right">Left and right</string>
-    <string name="blur_panel_title">Blur panel</string>
+    <string name="blur_panel_title">Background panel</string>
     <string name="blur_panel_description">A blank panel of blurred wallpaper to set behind other widgets</string>
     <string name="blur_panel_corners">Corners</string>
     <string name="blur_panel_margin_x">Side margins</string>
@@ -782,18 +783,18 @@
     <!-- A blur strength with a decimal, as 12.5%. -->
     <!-- Nebula: a blur's strength, as a share of the widest: "45%". -->
     <string name="blur_dp">%1$s%%</string>
-    <string name="desktop_locked">Lock layout</string>
+    <string name="desktop_locked">Lock home</string>
     <string name="widget_overlap">Allow placing items over widgets</string>
     <string name="widget_padding">Widget padding</string>
-    <string name="desktop_locked_toast">Layout is locked</string>
-    <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
+    <string name="desktop_locked_toast">Home is locked</string>
+    <!-- The button on the "Home is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Unlock</string>
-    <string name="desktop_unlocked_toast">Layout unlocked</string>
-    <string name="desktop_unlocked_until_launch">Layout unlocked until you open an app or turn off the screen</string>
-    <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
+    <string name="desktop_unlocked_toast">Home unlocked</string>
+    <string name="desktop_unlocked_until_launch">Home unlocked until you leave Nebula or turn off the screen</string>
+    <!-- Edit mode's panel while home is locked: the padlock's hint, the setting for locking again by itself, and the line that says what it is set to, with a link to it. -->
     <string name="desktop_unlock_hint">Long-press the padlock to allow changes to Home</string>
     <string name="desktop_auto_relock">Relock automatically</string>
-    <string name="desktop_auto_relock_on">The layout locks again after you open an app or the screen turns off</string>
+    <string name="desktop_auto_relock_on">Home locks again when you leave Nebula or the screen turns off</string>
     <string name="page_indicator">Page indicator</string>
     <string name="page_indicator_auto_hide">Auto-hide page indicator</string>
     <string name="page_indicator_auto_hide_summary">Show it only while changing pages</string>
@@ -1088,7 +1089,7 @@
     <!-- The day, then the time: "Today, 14:00 – 15:00". -->
     <string name="widget_event_when">%1$s, %2$s</string>
     <string name="widget_event_untitled">(No title)</string>
-    <!-- Nebula: rows of icons on each dock page (DockRows). -->
+    <!-- Nebula: rows of icons on each dock page that always show, 1 to 5 (DockRows). Expandable dock and its rows, under it, are in nebula_settings_strings.xml. -->
     <string name="dock_rows">Dock rows</string>
     <!-- Nebula: the phone's own controls (DeviceActions). -->
     <string name="action_flashlight">Flashlight</string>
@@ -1435,10 +1436,10 @@
     <string name="add_to_dock_short">Drawer dock</string>
     <string name="sort_custom">Custom (as you arrange them)</string>
     <string name="reset_order">Reset custom app order</string>
-    <string name="lock_home">Lock layout</string>
-    <string name="unlock_home">Unlock layout</string>
-    <string name="lock_drawer">Lock app drawer</string>
-    <string name="unlock_drawer">Unlock app drawer</string>
+    <string name="lock_home">Lock home</string>
+    <string name="unlock_home">Unlock home</string>
+    <string name="lock_drawer">Lock drawer</string>
+    <string name="unlock_drawer">Unlock drawer</string>
     <string name="reset_order_title">Reset custom app order?</string>
     <string name="reset_order_message">The apps go back to the sort order. The order you made by dragging is lost.</string>
     <string name="reset_order_confirm">Reset</string>
@@ -1449,4 +1450,7 @@
     <string name="drawer_dock_empty_cell">Empty space</string>
     <string name="drawer_dock_drag">Drag to move</string>
     <string name="drawer_dock_shared_hint">The same dock in every tab. Turn on One dock per tab on the Drawer dock page to give this tab its own.</string>
+    <string name="search_chip_add">Add provider</string>
+    <string name="search_chip_edit">Edit %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Enter an HTTPS URL with %s where the search goes</string>
 </resources>

@@ -45,7 +45,7 @@
         android:textColor="@color/textSecondary"
         android:textSize="@dimen/text_secondary" />
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <com.jwlei.nebula.ui.SegmentGroup
         android:id="@+id/newGroupType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -56,7 +56,7 @@
 
         <Button
             android:id="@+id/newGroupTab"
-            style="@style/Widget.Supernova.Button.Segment"
+            style="@style/Widget.Nebula.Button.Segment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -64,12 +64,12 @@
 
         <Button
             android:id="@+id/newGroupFolder"
-            style="@style/Widget.Supernova.Button.Segment"
+            style="@style/Widget.Nebula.Button.Segment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/folder" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+    </com.jwlei.nebula.ui.SegmentGroup>
 
     <TextView
         android:id="@+id/newGroupHint"
@@ -102,17 +102,15 @@
         android:textColor="@color/textSecondary"
         android:textSize="@dimen/text_secondary" />
 
-    <LinearLayout
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:gravity="end"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml">
 
         <Button
             android:id="@+id/newGroupCancel"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel" />
@@ -122,8 +120,7 @@
             android:id="@+id/newGroupCreate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:text="@string/edit_group_apps"
             tools:ignore="ButtonStyle" />
-    </LinearLayout>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

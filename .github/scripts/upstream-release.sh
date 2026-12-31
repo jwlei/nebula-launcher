@@ -15,7 +15,8 @@ say() { echo "$*"; }
 act() { if [ -n "${DRY_RUN:-}" ]; then say "would run: gh $*"; else gh "$@"; fi; }
 
 # Supernova's release tags are v0.3.6; app/build.gradle.kts keeps its line,
-# versionName = "v0.3.6", which is the version Nebula is built on.
+# versionName = "v0.3.6", as the record of the Supernova version last merged.
+# Nebula's own version is in nebula/release.properties and has no part in this.
 latest=$(gh api "repos/$upstream/releases/latest" --jq .tag_name)
 latest=${latest#v}
 ours=$(grep -m1 -oE '^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"v?[0-9][0-9.]*"' app/build.gradle.kts \

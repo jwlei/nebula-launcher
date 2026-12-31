@@ -44,7 +44,7 @@
          (EditPreviewLook), on the drawer's colour for the drawer's dock.
          Nothing here clips, at its children or at its padding: a dock's
          shadow reaches past its panel, as far as the well's own edge. -->
-    <com.supernova.launcher.ui.WallpaperWell
+    <com.jwlei.nebula.ui.WallpaperWell
         android:id="@+id/previewCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -81,7 +81,7 @@
                     android:contentDescription="@string/edit_preview"
                     android:scaleType="fitCenter" />
 
-                <com.supernova.launcher.ui.FadingTextView
+                <com.jwlei.nebula.ui.FadingTextView
                     android:id="@+id/previewLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -95,7 +95,7 @@
                     android:textSize="@dimen/text_caption" />
             </LinearLayout>
         </LinearLayout>
-    </com.supernova.launcher.ui.WallpaperWell>
+    </com.jwlei.nebula.ui.WallpaperWell>
 
     <!-- What the changes reach: this icon alone, or the app in the drawer
          (EditNotes). -->
@@ -204,7 +204,7 @@
 
             <!-- Nebula: the plate's colours, while it is on: the Widgets look,
                  or its own from the Style sheet, with Reset back to the look. -->
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/tileColorsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -218,6 +218,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
                     android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="@dimen/space_ms"
@@ -229,9 +230,9 @@
                 <TextView
                     android:id="@+id/tileColorsValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/iconRow"
                 style="@style/SheetRow"
                 android:clipChildren="false"
@@ -255,7 +256,7 @@
                 <TextView
                     android:id="@+id/iconValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
             <!-- Icon style: Default follows the launcher, Themed and Original
                  are this app's own; the line under it says what the pick does. -->
@@ -276,7 +277,7 @@
                         android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
+                <com.jwlei.nebula.ui.SegmentGroup
                     android:id="@+id/variantGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -286,7 +287,7 @@
 
                     <Button
                         android:id="@+id/variantDefault"
-                        style="@style/Widget.Supernova.Button.Segment"
+                        style="@style/Widget.Nebula.Button.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -294,7 +295,7 @@
 
                     <Button
                         android:id="@+id/variantThemed"
-                        style="@style/Widget.Supernova.Button.Segment"
+                        style="@style/Widget.Nebula.Button.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -302,12 +303,12 @@
 
                     <Button
                         android:id="@+id/variantOriginal"
-                        style="@style/Widget.Supernova.Button.Segment"
+                        style="@style/Widget.Nebula.Button.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/variant_original" />
-                </com.google.android.material.button.MaterialButtonToggleGroup>
+                </com.jwlei.nebula.ui.SegmentGroup>
 
                 <TextView
                     android:id="@+id/variantHint"
@@ -328,16 +329,15 @@
                 android:paddingTop="@dimen/space_ms"
                 android:paddingBottom="@dimen/space_sm">
 
-                <LinearLayout
+                <com.jwlei.nebula.ui.TitleValueRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_ml">
+                    android:paddingHorizontal="@dimen/space_ml"
+                    app:onBaseline="true">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/icon_shape"
                         android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
@@ -350,22 +350,27 @@
                         android:layout_marginStart="@dimen/space_ms"
                         android:textColor="@color/textSecondary"
                         android:textSize="@dimen/text_secondary" />
-                </LinearLayout>
+                </com.jwlei.nebula.ui.TitleValueRow>
 
-                <HorizontalScrollView
+                <!-- Nebula: more shapes than fit: the last in view is cut in
+                     half and fades out at the edge (SwatchStrip). The fade is
+                     shorter than an icon row's, to leave the half seen. -->
+                <com.jwlei.nebula.ui.SwatchStrip
+                    android:id="@+id/shapeStrip"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:clipToPadding="false"
-                    android:paddingHorizontal="@dimen/space_ms"
+                    android:fadingEdgeLength="16dp"
+                    android:requiresFadingEdge="horizontal"
                     android:scrollbars="none">
 
                     <LinearLayout
                         android:id="@+id/shapeSwatches"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/space_ms" />
+                </com.jwlei.nebula.ui.SwatchStrip>
             </LinearLayout>
 
             <!-- Folders only, while a custom icon is chosen: off draws it
@@ -415,7 +420,7 @@
 
             <!-- Nebula, folders: how its apps are arranged in its icon, the
                  Folder settings' way or its own (FolderIconAppsChoice). -->
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/folderIconAppsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -427,11 +432,11 @@
                 <TextView
                     android:id="@+id/folderIconAppsValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
             <!-- Nebula, folders: its style, the Folder settings' or its own,
                  set on a Folders page for this folder (FolderStylePage). -->
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/folderStyleRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -443,7 +448,7 @@
                 <TextView
                     android:id="@+id/folderStyleValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
             <!-- Nebula: the rows above are what it is; the gestures below
                  are what it does. -->
@@ -520,7 +525,7 @@
                     android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
+                <com.jwlei.nebula.ui.SegmentGroup
                     android:id="@+id/swipeIconGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -530,7 +535,7 @@
 
                     <Button
                         android:id="@+id/swipeIconFirst"
-                        style="@style/Widget.Supernova.Button.Segment"
+                        style="@style/Widget.Nebula.Button.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -538,12 +543,12 @@
 
                     <Button
                         android:id="@+id/swipeIconPreview"
-                        style="@style/Widget.Supernova.Button.Segment"
+                        style="@style/Widget.Nebula.Button.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/swipe_icon_preview" />
-                </com.google.android.material.button.MaterialButtonToggleGroup>
+                </com.jwlei.nebula.ui.SegmentGroup>
 
                 <TextView
                     android:id="@+id/swipeIconHint"
@@ -557,7 +562,7 @@
             <!-- Per-item swipe gestures. Shown only when editing a placed
                  workspace item (drawer edits are app-level and have no swipe
                  target). -->
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/swipeUpRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -570,9 +575,9 @@
                 <TextView
                     android:id="@+id/swipeUpValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/swipeDownRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -585,9 +590,9 @@
                 <TextView
                     android:id="@+id/swipeDownValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/swipeLeftRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -600,9 +605,9 @@
                 <TextView
                     android:id="@+id/swipeLeftValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/swipeRightRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -615,9 +620,9 @@
                 <TextView
                     android:id="@+id/swipeRightValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/doubleTapRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -630,11 +635,11 @@
                 <TextView
                     android:id="@+id/doubleTapValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
 
             <!-- The drawer tabs and folders the app is in; only for an app
                  edited from the drawer, with groups to pick from. -->
-            <LinearLayout
+            <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/drawerGroupsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
@@ -646,36 +651,30 @@
                 <TextView
                     android:id="@+id/drawerGroupsValue"
                     style="@style/SheetRowValue" />
-            </LinearLayout>
+            </com.jwlei.nebula.ui.TitleValueRow>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <!-- Reset stands apart on the left, as it undoes every edit; Cancel
          still comes before Save, which is what ButtonOrder asks for. -->
-    <LinearLayout
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
+        app:firstApart="true"
         tools:ignore="ButtonOrder">
 
         <Button
             android:id="@+id/resetButton"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text.Apart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/reset" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
         <Button
             android:id="@+id/cancelButton"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel" />
@@ -684,7 +683,6 @@
             android:id="@+id/saveButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:text="@string/save" />
-    </LinearLayout>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

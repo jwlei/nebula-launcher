@@ -8,7 +8,7 @@
 # are back. NebulaBrandingTest fails until it has been run.
 #
 # Not the settings tile (ic_action_settings.xml) and the placeholder app icon
-# (ic_supernova.xml): upstream drew those anew in 0.3.6, and Nebula keeps the
+# (ic_nebula_app.xml): upstream drew those anew in 0.3.6, and Nebula keeps the
 # drawings it had, in its colours. When one of them conflicts, take Nebula's
 # side.
 #

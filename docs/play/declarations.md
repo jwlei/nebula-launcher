@@ -71,5 +71,10 @@ what is not read, with Agree and Decline (`PermissionPrompts.explainAccessibilit
 
 ## Signing
 
-Upload the existing release key to Play App Signing when creating the app,
-so Play and GitHub builds share a signature and each can update the other.
+Play Console has `com.jwlei.nebula` registered to the release key, whose
+fingerprint is in `nebula/release-key.sha256`. Before the first open testing or
+production release, on the Play app signing page, choose Change key and provide
+a copy of that same key. With the key Google makes by default, a phone could
+not update between the Play and GitHub builds.
+
+The build signs an APK or a bundle with no other key: it stops instead.

@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Действие Nebula</string>
+    <string name="no_room_in_dock">В док-панели нет места</string>
     <string name="drawer_grid_value_land">%1$s, альбомная %2$s</string>
     <string name="drawer_grid_land_note">«Авто» в альбомной ориентации — это книжная сетка, расширенная под экран</string>
     <string name="grid_portrait">Книжная</string>
@@ -23,7 +24,7 @@
     <string name="border_sides_bottom">Только снизу</string>
     <string name="border_sides_top_bottom">Сверху и снизу</string>
     <string name="border_sides_left_right">Слева и справа</string>
-    <string name="blur_panel_title">Панель размытия</string>
+    <string name="blur_panel_title">Фоновая панель</string>
     <string name="blur_panel_description">Пустая панель с размытыми обоями, которую можно положить под другие виджеты</string>
     <string name="blur_panel_corners">Углы</string>
     <string name="blur_panel_margin_x">Отступы по бокам</string>
@@ -102,12 +103,12 @@
     <string name="color_gradient_direction_a11y">Направление %1$d°</string>
     <string name="color_theme_palette">Палитра темы</string>
     <string name="blur_dp">%1$s%%</string>
-    <string name="desktop_unlock">Разблокировать</string>
-    <string name="desktop_unlocked_toast">Макет разблокирован</string>
-    <string name="desktop_unlocked_until_launch">Макет разблокирован, пока вы не откроете приложение или не выключите экран</string>
+    <string name="desktop_unlock">Открепить</string>
+    <string name="desktop_unlocked_toast">Главный экран откреплён</string>
+    <string name="desktop_unlocked_until_launch">Главный экран откреплён, пока вы не выйдете из Nebula или не выключите экран</string>
     <string name="desktop_unlock_hint">Удерживайте замок, чтобы разрешить изменения на главном экране</string>
-    <string name="desktop_auto_relock">Блокировать снова автоматически</string>
-    <string name="desktop_auto_relock_on">Макет снова блокируется, когда вы открываете приложение или экран выключается</string>
+    <string name="desktop_auto_relock">Закреплять снова автоматически</string>
+    <string name="desktop_auto_relock_on">Главный экран снова закрепляется, когда вы выходите из Nebula или экран выключается</string>
     <string name="search_recent_searches">Недавние запросы</string>
     <string name="search_suggested_apps">Рекомендуемые приложения</string>
     <string name="search_suggested_apps_summary">Недавние приложения или, для вида «Окно», вкладки «Частые», «Недавние» и «Новые/обновлённые»</string>
@@ -193,10 +194,10 @@
     <string name="add_to_dock_short">Док-панель меню</string>
     <string name="sort_custom">Свой порядок (как вы расставите)</string>
     <string name="reset_order">Сбросить свой порядок приложений</string>
-    <string name="lock_home">Заблокировать макет</string>
-    <string name="unlock_home">Разблокировать макет</string>
-    <string name="lock_drawer">Заблокировать меню приложений</string>
-    <string name="unlock_drawer">Разблокировать меню приложений</string>
+    <string name="lock_home">Закрепить макет</string>
+    <string name="unlock_home">Открепить макет</string>
+    <string name="lock_drawer">Закрепить меню</string>
+    <string name="unlock_drawer">Открепить меню</string>
     <string name="reset_order_title">Сбросить свой порядок приложений?</string>
     <string name="reset_order_message">Приложения вернутся к порядку сортировки. Порядок, заданный перетаскиванием, будет потерян.</string>
     <string name="reset_order_confirm">Сбросить</string>
@@ -207,4 +208,7 @@
     <string name="drawer_dock_empty_cell">Свободное место</string>
     <string name="drawer_dock_drag">Перетащите, чтобы переместить</string>
     <string name="drawer_dock_shared_hint">Одна док-панель на всех вкладках. Чтобы у этой вкладки была своя, включите «Своя док-панель у каждой вкладки» на странице «Док-панель меню».</string>
+    <string name="search_chip_add">Добавить сервис поиска</string>
+    <string name="search_chip_edit">Изменить: %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Введите URL с HTTPS, где %s стоит на месте запроса</string>
 </resources>

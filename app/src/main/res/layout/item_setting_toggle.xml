@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A switch row in its card: the text 16dp in, the switch ending 16dp
      in from the card. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.jwlei.nebula.ui.settings.SwitchRow xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -77,4 +77,4 @@
         android:layout_marginEnd="@dimen/space_ms"
         android:clickable="false"
         android:focusable="false" />
-</LinearLayout>
+</com.jwlei.nebula.ui.settings.SwitchRow>

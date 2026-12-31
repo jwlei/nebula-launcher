@@ -1,0 +1,53 @@
+package com.jwlei.nebula.ui
+
+import androidx.annotation.DrawableRes
+import com.jwlei.nebula.R
+import com.jwlei.nebula.gesture.GestureAction
+
+// Drawable tile for each launcher action placed on the home screen. The whens
+// are exhaustive so a new GestureAction fails compilation here until it gets a
+// tile, mirroring EnumLabels.
+object ActionIcons {
+
+    @DrawableRes
+    fun of(action: GestureAction): Int = when (action) {
+        GestureAction.OPEN_DRAWER -> R.drawable.ic_action_drawer
+        GestureAction.OPEN_SEARCH -> R.drawable.ic_action_search
+        GestureAction.INDEX_SEARCH -> R.drawable.ic_action_index_search
+        GestureAction.EXPAND_NOTIFICATIONS -> R.drawable.ic_action_notifications
+        GestureAction.QUICK_SETTINGS -> R.drawable.ic_action_quick_settings
+        GestureAction.RECENTS -> R.drawable.ic_action_recents
+        GestureAction.LOCK_SCREEN -> R.drawable.ic_action_lock
+        GestureAction.OPEN_SETTINGS -> R.drawable.ic_action_settings
+        GestureAction.DEFAULT_PAGE -> R.drawable.ic_action_home
+        GestureAction.TOGGLE_DOCK -> R.drawable.ic_action_dock
+        GestureAction.EXPAND_DOCK -> R.drawable.ic_action_dock_expand
+        GestureAction.TOGGLE_STATUS_BAR -> R.drawable.ic_action_status_bar
+        GestureAction.DESKTOP_PREVIEWS -> R.drawable.ic_action_previews
+        GestureAction.OPEN_FEED -> R.drawable.ic_action_feed
+        GestureAction.ASSISTANT -> R.drawable.ic_action_assistant
+        GestureAction.VOICE_SEARCH -> R.drawable.ic_action_voice
+        GestureAction.PRIVATE_SPACE -> R.drawable.ic_action_private_space
+        GestureAction.SEARCH_QUERY -> R.drawable.ic_action_search
+        // Not offered as standalone home icons (they need a specific gesture
+        // context or a payload target), but map to something sensible.
+        GestureAction.LAUNCH_APP,
+        GestureAction.LAUNCH_SHORTCUT,
+        GestureAction.LAUNCH_INTENT -> R.drawable.ic_action_drawer
+        GestureAction.LAUNCH_FOLDER_ITEM -> R.drawable.ic_action_folder_item
+        GestureAction.OPEN_FOLDER -> R.drawable.ic_action_open_folder
+        GestureAction.JUMP_TO_PAGE -> R.drawable.ic_action_jump_page
+        GestureAction.NONE -> R.drawable.ic_action_drawer
+        // Nebula: the phone's own controls (DeviceActions).
+        GestureAction.FLASHLIGHT -> R.drawable.ic_action_flashlight
+        GestureAction.SCREENSHOT -> R.drawable.ic_action_screenshot
+        GestureAction.POWER_MENU -> R.drawable.ic_action_power
+        GestureAction.OPEN_CAMERA -> R.drawable.ic_action_camera
+        GestureAction.SHOW_ALARMS -> R.drawable.ic_action_alarm
+        GestureAction.MEDIA_PLAY_PAUSE -> R.drawable.ic_action_play_pause
+        GestureAction.MEDIA_NEXT -> R.drawable.ic_action_media_next
+        GestureAction.MEDIA_PREVIOUS -> R.drawable.ic_action_media_previous
+        GestureAction.VOLUME_PANEL -> R.drawable.ic_action_volume
+        GestureAction.LOCKED_APPS -> R.drawable.ic_action_lock
+    }
+}

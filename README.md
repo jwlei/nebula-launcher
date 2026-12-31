@@ -62,50 +62,55 @@ every preset, layout and icon pack.
 ## Features
 
 **Organize your apps**
-- **App drawer:** a grid, a list or pages, sorted by name, by use, by letter or
-  in your own order
-- **Tabs:** the full list from A to Z in one, only the apps you picked in the
-  others, each with a dock of its own if you want
-- **Folders:** in the drawer, in its dock and on the home screen
-- **New apps:** wait in a tab of their own, or go straight to the one you pick
+- **App drawer:** show your apps in a grid, a list or on pages, sorted by name,
+  by use, by letter or in your own order
+- **Tabs:** keep the full list from A to Z in one tab, and only the apps you
+  picked in the others
+- **Folders:** make them in the app drawer, in the docks and on the home screen
+- **New apps:** let them wait in a tab named New, or go straight to the tab you
+  pick
 
 **Find your apps**
 - **Search by index:** tap a letter to see only the apps that start with it
-- **Alphabet bar:** slide along the letters, and the other apps fade
-- **Search:** apps, contacts, phone settings, timers, alarms, events and web
-  addresses
+- **Alphabet bar:** slide your finger along the letters to jump through your apps
+- **Search:** find apps, contacts and phone settings, or set a timer, an alarm
+  or an event
 
 **Use it with one hand**
-- **Search bar and tabs:** at the top or the bottom
-- **Apps and results:** can start from the bottom and grow up
-- **Letters and buttons:** on the left or the right
-- **Search window:** right above the keyboard
-- **Folders:** can all open at the bottom of the screen
+- **Search bar and tabs:** put them at the top or the bottom
+- **Apps and search results:** let them start at the bottom, by your thumb
+- **Letters and buttons:** have them on the left or the right
+- **Folders:** let them all open at the bottom of the screen
 
 **Make it yours**
-- **Presets and themes:** seven ready-made looks, and your own saved under a name
-- **Every part on its own:** color, opacity, blur, borders, corners and shadows
-- **Icons:** icon packs, shapes, themed icons for every app and transparent icons
-- **Animations:** pick how apps, the drawer, folders, menus and pages move
-- **Labels:** your own font, size, color and shadow
+- **Presets:** start from one of seven finished looks, and save your own
+- **Every part by itself:** choose the color, blur, border and shadow of the
+  dock, app drawer, folders, menus, search bars and widgets
+- **Icons:** use icon packs, give all icons one shape, or let them take your
+  wallpaper's colors
+- **Animations:** choose how apps, folders, menus and pages open and move
+- **App names:** pick their size, color, shadow and font, also a font of yours
 
 **Home screen**
-- **Resizable icons:** apps and folders in any size, like widgets
-- **Grid precision:** snap to steps down to an eighth of a cell, with dots and
-  lines that show where things land
-- **Fine positioning:** nudge a widget the last bit with arrows
-- **Widgets:** ten of Nebula's own, and stacks of up to four in one spot
-- **Dock:** up to three rows
-- **Folder icons:** more than twenty layouts
-- **Gestures:** on the home screen and on every single icon
-- **Launcher styles (beta):** an A to Z list or the letters as your home screen
+- **Icons in any size:** make an app or a folder larger, like a widget
+- **Widgets:** use ten made for Nebula and those of your apps, and put up to
+  four in the same spot
+- **Exact placement:** move a widget in tiny steps, with lines that show where
+  it lands
+- **Dock:** have up to five rows, with some hidden until you swipe up
+- **Folder icons:** choose between more than twenty ways to arrange the small
+  apps in them
+- **Gestures:** choose what a swipe or a double tap does, on the home screen and
+  on each icon
+- **Launcher styles (beta):** use a list from A to Z, or a grid of letters, as
+  your home screen
 
 **Private and safe**
-- **Private apps:** behind your fingerprint, face or PIN
-- **Backups:** to a file, and automatic ones that show a picture of the setup and
-  what a restore would change
-- **Screen readers:** every drag and gesture is also an action in the reader's
-  menu
+- **Private apps:** lock them behind your fingerprint, face or PIN
+- **Backups:** save your setup to a file. Nebula also saves one by itself before
+  big changes, with a picture of it
+- **Screen readers:** everything you can drag or swipe also works when your
+  phone reads the screen aloud
 
 **[See all features](https://www.jleiros.com/nebula/features/)** on the Nebula
 page. The [guide](https://www.jleiros.com/nebula/guide/) explains how
@@ -178,4 +183,7 @@ To translate, see [TRANSLATING.md](TRANSLATING.md).
 ## License
 
 [AGPL-3.0](LICENSE). Nebula is a modified version of Super Launcher, changed
-since December 2026.
+since December 2026. The app lists Smart folders and tabs sort by
+(`app/src/main/assets/app_categories.txt`) come from
+[Lawnchair](https://github.com/LawnchairLauncher/lawnchair), under the
+[Apache License 2.0](app/src/main/assets/app_categories_license.txt).

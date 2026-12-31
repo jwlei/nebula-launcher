@@ -92,3 +92,4 @@ exit /b %EXIT_CODE%
 if "%OS%"=="Windows_NT" endlocal
 
 :omega
+@rem Nebula Launcher builds with this Gradle wrapper.

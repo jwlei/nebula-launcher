@@ -145,10 +145,14 @@ DrawerExtras.dock DrawerDock = {}
 DrawerExtras.folderLooks Map<String,FolderLook> = {}
 DrawerExtras.orders Map<String,List<String>> = {}
 DrawerExtras.locked Boolean = false
+DrawerExtras.relock Boolean = true
 DrawerExtras.folderCentred Boolean = false
 DrawerExtras.folderArrow Boolean = false
 DrawerExtras.folderLargeTitle Boolean = false
 DrawerExtras.folderNameAt FolderWidgetSettings.HeaderAt = "BOTTOM_START"
+DrawerExtras.folderScrollHint Boolean = true
+DrawerExtras.folderHintScroll String = "SOFT_EDGE"
+DrawerExtras.folderHintPages String = "DOTS"
 DrawerExtras.folderAppSize Int = 100
 DrawerExtras.folderIconPlate Boolean = true
 DrawerExtras.folderDimBeside FolderBehindBeside = {}
@@ -162,6 +166,8 @@ DrawerExtras.drawerTopRows Int = 1
 DrawerExtras.drawerScreenCorners Boolean = false
 DrawerExtras.drawerClosing String = "SAME"
 DrawerExtras.menuArrow Boolean = true
+DrawerExtras.menuContextAt String = "TOP"
+DrawerExtras.menuContextDivider Boolean = true
 DrawerExtras.menuScrollHint Boolean = true
 DrawerExtras.menuHintLook String = "SOFT_EDGE"
 DrawerExtras.menuAnimation String = "GROW"
@@ -181,6 +187,8 @@ DrawerExtras.tabOrder DrawerTabOrder? = null
 DrawerExtras.searchHistoryApart Boolean = false
 DrawerExtras.tabFit String = "SWIPE"
 DrawerExtras.sortSide String = "END"
+DrawerExtras.topRow TopRowPins = {}
+DrawerExtras.smartKind SmartKind = "FOLDERS"
 
 DrawerDock.enabled Boolean = false
 DrawerDock.perTab Boolean = false
@@ -199,6 +207,7 @@ DrawerDock.spans Map<String,Int> = {}
 DrawerDock.gestures Map<String,Map<String,DockGesture>> = {}
 DrawerDock.swipeOpen List<String> = []
 DrawerDock.providers Map<String,String> = {}
+DrawerDock.places Map<String,Map<String,Int>> = {}
 
 DockGesture.target String required
 DockGesture.label String? = null
@@ -344,6 +353,11 @@ SearchBarConfig.desktop DesktopSearchBarConfig = {}
 SearchBarConfig.drawer DrawerSearchBarConfig = {}
 SearchBarConfig.finds SearchFinds = {}
 SearchBarConfig.windowAnimation String = "FADE"
+SearchBarConfig.providers List<CustomSearchChip> = []
+
+CustomSearchChip.name String required
+CustomSearchChip.template String required
+CustomSearchChip.enabled Boolean = true
 
 DesktopSearchBarConfig.placement String = "NONE"
 DesktopSearchBarConfig.lastPlacement String = ""
@@ -359,6 +373,11 @@ DesktopSearchBarConfig.hint Boolean = true
 DesktopSearchBarConfig.glass String = "OFF"
 DesktopSearchBarConfig.glassFrost Int = 0
 DesktopSearchBarConfig.glassTint String = ""
+DesktopSearchBarConfig.dockGap Int? = null
+DesktopSearchBarConfig.topGap Int? = null
+DesktopSearchBarConfig.height Int? = null
+DesktopSearchBarConfig.bottomGap Int? = null
+DesktopSearchBarConfig.dockGapUnder Int? = null
 
 DrawerSearchBarConfig.enabled Boolean = true
 DrawerSearchBarConfig.placement String = ""
@@ -374,6 +393,10 @@ DrawerSearchBarConfig.glassTint String = ""
 DrawerSearchBarConfig.indexButton String = "OFF"
 DrawerSearchBarConfig.indexPlace String? = null
 DrawerSearchBarConfig.resultsUp Boolean = false
+DrawerSearchBarConfig.height Int? = null
+DrawerSearchBarConfig.topGap Int? = null
+DrawerSearchBarConfig.bottomGap Int? = null
+DrawerSearchBarConfig.sideMargin Int? = null
 
 SearchFinds.actions Boolean = true
 SearchFinds.phoneSettings Boolean = true
@@ -461,6 +484,7 @@ Spacing.pillRadius Int? = null
 Spacing.bgMarginSide Int? = null
 Spacing.bgPaddingTop Int? = null
 Spacing.bgPaddingBottom Int? = null
+Spacing.bgFloats Boolean? = null
 Spacing.marginTop Int? = null
 Spacing.paddingTop Int? = null
 Spacing.paddingSide Int? = null
@@ -486,7 +510,6 @@ BlurPanelConfig.marginXDp Int = 0
 BlurPanelConfig.marginYDp Int = 0
 BlurPanelConfig.paddingDp Int = 0
 BlurPanelConfig.contentColor String? = null
-BlurPanelConfig.contentBlur Int = 0
 BlurPanelConfig.gradient Boolean = false
 BlurPanelConfig.gradientIndex Int = 0
 BlurPanelConfig.gradientLight Int = 50
@@ -526,6 +549,9 @@ FolderWidgetSettings.header Boolean = true
 FolderWidgetSettings.headerAt FolderWidgetSettings.HeaderAt = "TOP_START"
 FolderWidgetSettings.labels Boolean? = null
 FolderWidgetSettings.scrollHint Boolean = true
+FolderWidgetSettings.hintLook String = "SOFT_ARROW"
+FolderWidgetSettings.scroll String? = null
+FolderWidgetSettings.look FolderLook? = null
 
 FolderWidgetSettings.Source.kind FolderWidgetSettings.Kind required
 FolderWidgetSettings.Source.id String = ""
@@ -609,3 +635,20 @@ ListColors.searchIcon String = ""
 
 IconColors.source String = "THEME"
 IconColors.seed String = ""
+TopRowPins.pins List<String> = []
+TopRowPins.excluded List<String> = []
+TopRowPins.fill Boolean = true
+TopRowPins.perTab Boolean = false
+TopRowPins.tabs Map<String,List<String>> = {}
+TopRowPins.place String = "TOP"
+TopRowPins.keepInList Boolean = true
+DrawerExtras.smartConfirmed List<String> = []
+DrawerExtras.edgeShade String = "BOTH"
+DrawerExtras.captureMethod String = "UNPICKED"
+DrawerExtras.shortcuts List<DrawerShortcut> = []
+DrawerShortcut.userSerial Long = 0
+DrawerShortcut.packageName String = ""
+DrawerShortcut.id String = ""
+DrawerShortcut.label String = ""
+DrawerShortcut.added Long = 0
+DrawerExtras.bars List<DrawerPiece> = []

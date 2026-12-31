@@ -4,6 +4,7 @@
      Supernova brings one of them into strings.xml, delete it here: the build stops on
      a text defined twice. -->
 <resources>
+    <string name="no_room_in_dock">ドックに空きがありません</string>
     <string name="accent_system">システム</string>
     <string name="accent_custom">カスタム</string>
     <string name="accent_presets">アクセント</string>
@@ -17,7 +18,7 @@
     <string name="border_sides_bottom">下のみ</string>
     <string name="border_sides_top_bottom">上下</string>
     <string name="border_sides_left_right">左右</string>
-    <string name="blur_panel_title">ぼかしパネル</string>
+    <string name="blur_panel_title">背景パネル</string>
     <string name="blur_panel_description">他のウィジェットの後ろに置く、壁紙をぼかした無地のパネル</string>
     <string name="blur_panel_corners">角</string>
     <string name="blur_panel_margin_x">左右の余白</string>
@@ -152,10 +153,11 @@
     <string name="add_to_dock_short">ドロワーのドック</string>
     <string name="sort_custom">カスタム（自分で並べた順）</string>
     <string name="reset_order">アプリのカスタム順をリセット</string>
-    <string name="lock_home">レイアウトをロック</string>
-    <string name="unlock_home">レイアウトのロックを解除</string>
-    <string name="lock_drawer">アプリドロワーをロック</string>
-    <string name="unlock_drawer">アプリドロワーのロックを解除</string>
+    <!-- Kept whole: a narrow phone would break it before its last letter. -->
+    <string name="lock_home">ホームをロ\u2060ッ\u2060ク</string>
+    <string name="unlock_home">ホームのロックを解除</string>
+    <string name="lock_drawer">ドロワーをロック</string>
+    <string name="unlock_drawer">ドロワーのロックを解除</string>
     <string name="reset_order_title">アプリのカスタム順をリセットしますか？</string>
     <string name="reset_order_message">アプリは元の並び順に戻ります。ドラッグして決めた順序は失われます。</string>
     <string name="reset_order_confirm">リセット</string>
@@ -166,4 +168,7 @@
     <string name="drawer_dock_empty_cell">空きスペース</string>
     <string name="drawer_dock_drag">ドラッグして移動</string>
     <string name="drawer_dock_shared_hint">すべてのタブで同じドックです。このタブ専用のドックにするには、「ドロワーのドック」ページで「タブごとに別のドック」をオンにしてください。</string>
+    <string name="search_chip_add">検索サービスを追加</string>
+    <string name="search_chip_edit">%1$sを編集</string>
+    <string name="search_chip_invalid" formatted="false">検索語が入る位置に%sを入れたHTTPSのURLを入力してください</string>
 </resources>

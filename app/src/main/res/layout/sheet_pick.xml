@@ -29,19 +29,17 @@
     </androidx.core.widget.NestedScrollView>
 
     <!-- The Edit sheets' button bar: Cancel, then the one filled button. -->
-    <LinearLayout
+    <com.jwlei.nebula.ui.SheetButtonRow
         android:id="@+id/pickButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
         android:visibility="gone">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pickCancel"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel" />
@@ -50,7 +48,6 @@
             android:id="@+id/pickSave"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:text="@string/save" />
-    </LinearLayout>
+    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

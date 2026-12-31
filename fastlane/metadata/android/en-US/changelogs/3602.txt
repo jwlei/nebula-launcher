@@ -1,30 +1,20 @@
-Highlights:
-- New animations for apps, the app drawer, folders, menus and search
-- Folder icons: many more layouts, also for individual folders
-- Home screen icons and folders can be resized like widgets
-- Change icon shows an app's icon in all your icon packs at once
-- Settings are easier to find, with a search that understands "make icons bigger"
-
-Added:
-- New animations to pick from on the Animations settings page
-- Folder icons: added more layouts, an adjustable app size and no background
-- Individual folders can have a different icon layout, app size and background
-- Home screen icons and folders: Resize in their long-press menu, like widgets
-- Change icon page: every icon pack's icon for the app, and a Transparent icon
-- Icon pack settings: a separate icon pack for the home screen, dock or folder apps
-- App drawer tab bar setting "Tabs that don't fit": Swipe sideways or Several rows
-- Contacts in search: buttons that open a chat in WhatsApp, Signal and similar apps
-- Home screen double tap also works on empty areas of widgets, including KWGT
-- Edit mode: buttons can be reordered, and labels, title and Done button hidden
+New and improved:
+- New animations
+  Choose how apps, the app drawer, folders, menus and search open and close. They are in Settings, Animations.
+- Resize icons and folders
+  Make an app or a folder on the home screen larger, just like a widget. Hold it and tap Resize.
+- Change icon: compare all your icon packs
+  See an app's icon in every icon pack you have, on one page. There is also an invisible icon that you can still tap.
+- More looks for folder icons
+  There are many more ways to arrange the small apps inside a folder's icon, for all folders or just one.
+- Drawer tabs in several rows
+  If you have many tabs in the app drawer, they can now stand in rows, so you see them all without scrolling.
+- Message people from search
+  Find a contact and open a chat with them in WhatsApp, Signal and similar apps.
+- Settings search that understands you
+  Search for what you want to do, such as "make icons bigger" or "hide the dock".
 
 Fixed:
-- App icons sometimes became tiny until Nebula was restarted
-- Dock and search bar shadows became dark boxes while the app drawer or feed opened
-- Home screen pages still slid into place with animations turned off
-- Home screen search: the cursor was lost when you kept pressing Delete
+App icons sometimes became tiny until Nebula was restarted. The shadows of the dock and search bar turned into dark boxes when the app drawer opened. Pages still slid into place with animations turned off.
 
-Adjusted:
-- Improved the grid shown while you drag or resize on the home screen
-- Improved settings search: finds whole phrases and says why a row is greyed
-- Settings pages in a new order, so that settings are easier to find
-- Improved automatic backups: each has a picture and a list of what a restore changes
+Plus many smaller improvements and fixes, listed in the full changelog.

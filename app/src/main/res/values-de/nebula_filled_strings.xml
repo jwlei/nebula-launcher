@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Nebula-Aktion</string>
+    <string name="no_room_in_dock">Kein Platz im Dock</string>
     <string name="drawer_grid_value_land">%1$s, Querformat %2$s</string>
     <string name="drawer_grid_land_note">Querformat auf „Auto“ übernimmt das Raster des Hochformats und verbreitert es passend</string>
     <string name="grid_portrait">Hochformat</string>
@@ -23,7 +24,7 @@
     <string name="border_sides_bottom">Nur unten</string>
     <string name="border_sides_top_bottom">Oben und unten</string>
     <string name="border_sides_left_right">Links und rechts</string>
-    <string name="blur_panel_title">Unschärfefläche</string>
+    <string name="blur_panel_title">Hintergrundfläche</string>
     <string name="blur_panel_description">Eine leere Fläche aus unscharfem Hintergrundbild, die du hinter andere Widgets legen kannst</string>
     <string name="blur_panel_corners">Ecken</string>
     <string name="blur_panel_margin_x">Seitenränder</string>
@@ -99,11 +100,11 @@
     <string name="color_theme_palette">Palette des Designs</string>
     <string name="blur_dp">%1$s\u00A0%%</string>
     <string name="desktop_unlock">Entsperren</string>
-    <string name="desktop_unlocked_toast">Layout entsperrt</string>
-    <string name="desktop_unlocked_until_launch">Layout entsperrt, bis du eine App öffnest oder den Bildschirm ausschaltest</string>
+    <string name="desktop_unlocked_toast">Home entsperrt</string>
+    <string name="desktop_unlocked_until_launch">Home entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
     <string name="desktop_unlock_hint">Schloss gedrückt halten, um Änderungen am Startbildschirm zuzulassen</string>
     <string name="desktop_auto_relock">Automatisch wieder sperren</string>
-    <string name="desktop_auto_relock_on">Das Layout wird wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
+    <string name="desktop_auto_relock_on">Home wird wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
     <string name="search_recent_searches">Letzte Suchanfragen</string>
     <string name="search_suggested_apps">App-Vorschläge</string>
     <string name="search_suggested_apps_summary">Zuletzt verwendete Apps oder, beim Stil „Fenster“, die Tabs „Häufig“, „Zuletzt“ und „Neu/Aktualisiert“</string>
@@ -189,13 +190,13 @@
     <string name="add_to_dock_short">Drawer-Dock</string>
     <string name="sort_custom">Eigene (wie von dir angeordnet)</string>
     <string name="reset_order">Eigene App-Reihenfolge zurücksetzen</string>
-    <string name="lock_home">Layout sperren</string>
-    <string name="unlock_home">Layout entsperren</string>
-    <string name="lock_drawer">App-Drawer sperren</string>
-    <string name="unlock_drawer">App-Drawer entsperren</string>
+    <string name="lock_home">Home sperren</string>
+    <string name="unlock_home">Home entsperren</string>
+    <string name="lock_drawer">Drawer sperren</string>
+    <string name="unlock_drawer">Drawer entsperren</string>
     <string name="reset_order_title">Eigene App-Reihenfolge zurücksetzen?</string>
     <string name="reset_order_message">Die Apps folgen wieder der Sortierung. Die Reihenfolge, die du durch Ziehen festgelegt hast, geht verloren.</string>
-    <string name="reset_order_confirm">Zurücksetzen</string>
+    <string name="reset_order_confirm">Reset</string>
     <string name="custom_order_set">Die Sortierung ist jetzt „Eigene“, in deiner Reihenfolge</string>
     <string name="drawer_dock_add_app">App oder Verknüpfung hinzufügen</string>
     <string name="drawer_dock_add_widget">Widget hinzufügen</string>
@@ -203,4 +204,7 @@
     <string name="drawer_dock_empty_cell">Leerer Platz</string>
     <string name="drawer_dock_drag">Zum Verschieben ziehen</string>
     <string name="drawer_dock_shared_hint">Dasselbe Dock in jedem Tab. Aktiviere auf der Seite „Drawer-Dock“ die Option „Ein Dock pro Tab“, um diesem Tab ein eigenes zu geben.</string>
+    <string name="search_chip_add">Anbieter hinzufügen</string>
+    <string name="search_chip_edit">%1$s bearbeiten</string>
+    <string name="search_chip_invalid" formatted="false">Gib eine HTTPS-URL ein, mit %s an der Stelle des Suchbegriffs</string>
 </resources>

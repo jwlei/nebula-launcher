@@ -55,7 +55,7 @@
     </plurals>
     <string name="no_room_on_page">Bu sayfada yer yok</string>
     <string name="no_room_anywhere">Hiçbir sayfada yer yok</string>
-    <string name="widget_not_in_dock">Widget\'lar dock\'a eklenemez</string>
+    <string name="widget_not_in_dock">Bu widget dock\'a eklenemez</string>
     <string name="shortcut_not_in_dock">Önce ana ekrana ekleyin, sonra dock\'a taşıyın</string>
     <string name="added_to_page">%1$d. sayfaya eklendi</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -688,18 +688,18 @@
     <string name="desktop_padding_h">Yatay sayfa dolgusu</string>
     <string name="desktop_padding_v">Dikey sayfa dolgusu</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Düzeni kilitle</string>
+    <string name="desktop_locked">Ana ekranı kilitle</string>
     <string name="widget_overlap">Öğeleri widget\'ların üzerine yerleştirmeye izin ver</string>
     <string name="widget_padding">Widget dolgusu</string>
-    <string name="desktop_locked_toast">Düzen kilitli</string>
+    <string name="desktop_locked_toast">Ana ekran kilitli</string>
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Kilidi aç</string>
-    <string name="desktop_unlocked_toast">Düzenin kilidi açıldı</string>
-    <string name="desktop_unlocked_until_launch">Bir uygulama açana veya ekranı kapatana kadar düzenin kilidi açık</string>
+    <string name="desktop_unlocked_toast">Ana ekranın kilidi açıldı</string>
+    <string name="desktop_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar ana ekranın kilidi açık</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
     <string name="desktop_unlock_hint">Ana ekranda değişiklik yapmak için asma kilide uzun basın</string>
     <string name="desktop_auto_relock">Otomatik olarak yeniden kilitle</string>
-    <string name="desktop_auto_relock_on">Bir uygulama açtığınızda veya ekran kapandığında düzen yeniden kilitlenir</string>
+    <string name="desktop_auto_relock_on">Nebula\'dan çıktığınızda veya ekran kapandığında ana ekran yeniden kilitlenir</string>
     <string name="page_indicator">Sayfa göstergesi</string>
     <string name="page_indicator_auto_hide">Sayfa göstergesini otomatik gizle</string>
     <string name="page_indicator_auto_hide_summary">Yalnızca sayfa değiştirirken göster</string>

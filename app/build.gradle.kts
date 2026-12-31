@@ -1,3 +1,5 @@
+import java.security.KeyStore
+import java.security.MessageDigest
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -20,66 +22,83 @@ val keystoreProperties = Properties().apply {
         ?.inputStream()?.use(::load)
 }
 
+// Nebula: the SHA-256 of the release key's certificate. Google Play has the app's
+// name registered to this key, and an APK with another can't update Nebula.
+val releaseKeySha256 = rootProject.file("nebula/release-key.sha256").readText().trim()
+
+/** The SHA-256 of the certificate that the key in keystore.properties signs with. */
+fun signingKeySha256(): String {
+    val file = rootProject.file(keystoreProperties.getProperty("storeFile"))
+    val store = KeyStore.getInstance(file, keystoreProperties.getProperty("storePassword").toCharArray())
+    val alias = keystoreProperties.getProperty("keyAlias")
+    val certificate = store.getCertificate(alias) ?: throw GradleException("$file has no key named $alias")
+    return MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
+}
+
 // Nebula's own version, written out whole for F-Droid: nebula/release.properties.
 val nebulaRelease = Properties().apply {
     rootProject.file("nebula/release.properties").inputStream().use(::load)
 }
 
-// Nebula: -PnebulaDev=2 makes the second test build on this version
-// (0.3.5.6-dev.2). It has the same version code as the release, so test builds
-// use up no public numbers and each installs over the other.
-// Without it, as F-Droid builds, the build is a public release.
-val nebulaDev = providers.gradleProperty("nebulaDev").orNull?.also {
-    require((it.toIntOrNull() ?: 0) > 0) { "-PnebulaDev takes the test build's number, 1 or up, not '$it'" }
+// Nebula: -PnebulaDev=2 makes the second test build towards the release that
+// nebula/release.properties names (0.5.0-dev.2). Without it, as F-Droid builds,
+// the build is that public release. The versionCode is the file's either way.
+// -PnebulaCanary=1 makes a canary the same way (0.5.0-canary.1): a test build
+// for the few who ask for it, published apart from the others.
+fun testBuildNumber(property: String): Int? = providers.gradleProperty(property).orNull?.let {
+    requireNotNull(it.toIntOrNull()?.takeIf { build -> build > 0 }) {
+        "-P$property takes the test build's number, 1 or up, not '$it'"
+    }
 }
+val nebulaDev = testBuildNumber("nebulaDev")
+val nebulaCanary = testBuildNumber("nebulaCanary")
+require(nebulaDev == null || nebulaCanary == null) { "a build is -PnebulaDev or -PnebulaCanary, not both" }
+
+// What a test build adds to the release's name; null for a public release.
+val nebulaTestBuild: String? = nebulaDev?.let { "dev.$it" } ?: nebulaCanary?.let { "canary.$it" }
 
 // Nebula: -PnebulaNotes=<folder>, for a test build: what it changed since the
 // last public release, as since-<that version>.txt, shown as its What's new in
 // place of the release's own (ReleaseNotes).
 val nebulaNotes = providers.gradleProperty("nebulaNotes").orNull?.also {
-    require(nebulaDev != null) { "-PnebulaNotes is for a test build: it takes -PnebulaDev too" }
+    require(nebulaTestBuild != null) { "-PnebulaNotes is for a test build: it takes -PnebulaDev or -PnebulaCanary too" }
     require(rootProject.file(it).isDirectory) { "-PnebulaNotes takes the folder with the notes, not '$it'" }
 }
 
 android {
-    namespace = "com.supernova.launcher"
+    namespace = "com.jwlei.nebula"
     compileSdk = 37
 
     defaultConfig {
-        // Nebula: its own app beside the official Supernova. Only the
-        // installed identity changes; the code namespace stays
-        // com.supernova.launcher so upstream merges apply cleanly (docs/MAINTAINING.md).
+        // Nebula: its own app beside the official Supernova. The code has the
+        // same name (docs/MAINTAINING.md, "The code's name").
         applicationId = "com.jwlei.nebula"
         minSdk = 28
         targetSdk = 36
-        versionCode = 36
-        versionName = "v0.3.6"
-        // Nebula: upstream's version, with its code x 100. That leaves room for
-        // a fix of Nebula's own between two upstream versions (docs/MAINTAINING.md).
-        val nebulaCode = nebulaRelease.getProperty("versionCode").toInt()
-        val nebulaName: String = nebulaRelease.getProperty("versionName")
-        val revision = nebulaCode - versionCode!! * 100
-        val upstreamName = versionName!!.removePrefix("v")
-        val expectedName = upstreamName + if (revision > 0) ".$revision" else ""
-        require(revision in 0..99 && nebulaName == expectedName) {
-            "nebula/release.properties ($nebulaCode, $nebulaName) doesn't follow upstream's $versionCode, $versionName"
-        }
-        // Never under a release already out. Each public release leaves its
-        // notes as <versionCode>.txt, so a sync that puts upstream's own code
-        // back (3500 after 3502) fails here, not on the phone as a downgrade.
-        val shippedCode = rootProject.file("fastlane/metadata/android/en-US/changelogs").list().orEmpty()
-            .mapNotNull { it.removeSuffix(".txt").toIntOrNull() }.filter { it >= 100 }.maxOrNull() ?: 0
-        require(nebulaCode >= shippedCode) {
-            "nebula/release.properties has versionCode $nebulaCode, under $shippedCode, which is already released"
-        }
-        versionCode = nebulaCode
-        // A test build is named after the release it follows, a fix release's
-        // too (0.3.5.6-dev.50); its number counts on across them.
-        versionName = nebulaName
-        versionNameSuffix = nebulaDev?.let { "-dev.$it" }
+        versionCode = 38
+        versionName = "v0.4.0"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
-        testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
+        testInstrumentationRunner = "com.jwlei.nebula.LauncherTestRunner"
+
+        // Nebula: its own version, over upstream's two lines above. Those stay
+        // as upstream writes them: they record the Supernova version last merged,
+        // which .github/scripts/upstream-release.sh reads, and a merge moves them
+        // by itself as long as nothing of Nebula's stands next to them.
+        val releaseName: String = nebulaRelease.getProperty("versionName")
+        // A plain counter: each published build has the next number, test builds
+        // and public releases alike, whatever its name (docs/MAINTAINING.md).
+        val code = nebulaRelease.getProperty("versionCode").toInt()
+        // Never under a release already out, nor a test build level with one.
+        // Each public release leaves its notes as <versionCode>.txt.
+        val shippedCode = rootProject.file("fastlane/metadata/android/en-US/changelogs").list().orEmpty()
+            .mapNotNull { it.removeSuffix(".txt").toIntOrNull() }.filter { it >= 100 }.maxOrNull() ?: 0
+        require(if (nebulaTestBuild == null) code >= shippedCode else code > shippedCode) {
+            "nebula/release.properties: versionCode $code is not above $shippedCode, which a public release has " +
+                "already. Every published build takes the next number (\"Releasing\" in docs/MAINTAINING.md)"
+        }
+        versionCode = code
+        versionName = if (nebulaTestBuild == null) releaseName else "$releaseName-$nebulaTestBuild"
     }
 
     signingConfigs {
@@ -96,7 +115,7 @@ android {
     buildTypes {
         // A separate app beside the release one, so the dev build and the
         // APK testers get can sit on one phone. The namespace (and so every
-        // class name and the settings alias) stays com.supernova.launcher.
+        // class name and the settings alias) is com.jwlei.nebula in both.
         debug {
             applicationIdSuffix = ".debug"
             // English (XA) and Arabic (XB): made-up languages that show text
@@ -227,9 +246,9 @@ baselineProfile {
 
 // Gradle uninstalls the app after connected tests, which wipes a launcher's
 // home screen. They run only on CI's throwaway emulator, which passes
-// supernovaDisposable; on a phone, install both APKs and use `am instrument`.
+// nebulaDisposable; on a phone, install both APKs and use `am instrument`.
 val disposableDevice = providers
-    .gradleProperty("android.testInstrumentationRunnerArguments.supernovaDisposable")
+    .gradleProperty("android.testInstrumentationRunnerArguments.nebulaDisposable")
     .orNull == "true"
 tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }.configureEach {
     doFirst {
@@ -237,7 +256,7 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
             throw GradleException(
                 "Connected tests uninstall the app afterwards. On a phone, install the APKs and run " +
                     "am instrument; on a throwaway emulator pass " +
-                    "-Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true"
+                    "-Pandroid.testInstrumentationRunnerArguments.nebulaDisposable=true"
             )
         }
     }
@@ -246,6 +265,18 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
 // Unit tests bring detekt along, so a change that passes its tests can't
 // skip the static checks CI runs.
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach { finalizedBy("detekt") }
+
+// Nebula: nothing is signed for release with any key but Nebula's, an APK or a
+// bundle for Google Play. Without a keystore (GitHub, F-Droid) both come out unsigned.
+tasks.matching { it.name == "packageRelease" || it.name == "signReleaseBundle" }.configureEach {
+    doFirst {
+        if (keystoreProperties.isEmpty) return@doFirst
+        val found = signingKeySha256()
+        if (found != releaseKeySha256) {
+            throw GradleException("keystore.properties has the key $found, not Nebula's release key $releaseKeySha256")
+        }
+    }
+}
 
 // Release APKs carry the git revision, which AGP can't read in a git worktree
 // (.git is a file there): the APK then differs from F-Droid's build of the tag.

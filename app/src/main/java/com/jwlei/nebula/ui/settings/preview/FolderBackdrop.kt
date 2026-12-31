@@ -1,0 +1,75 @@
+package com.jwlei.nebula.ui.settings.preview
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Space
+import com.jwlei.nebula.R
+import com.jwlei.nebula.data.FolderGrow
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.ui.FolderBehind
+import com.jwlei.nebula.ui.FolderMode
+import com.jwlei.nebula.ui.FolderOver
+import com.jwlei.nebula.ui.FolderPopup
+import com.jwlei.nebula.ui.WindowBlur
+import com.jwlei.nebula.ui.dp
+import com.jwlei.nebula.ui.theme.ResolvedSurface
+
+// Nebula: the Folders preview's parts that follow the open folder as
+// FolderPopup and FolderBehind draw it: the card's corner, the shade and blur
+// behind it, the edge it is anchored to, and its name row's menu button. How
+// many rows it shows is FolderSample's.
+internal object FolderBackdrop {
+
+    // The screen left over and under a folder that is anchored to an edge.
+    const val EDGE_ROOM_DP = 48
+
+    // The card's corner in dp, as the window reads it: the style's corners,
+    // else the stock card's (bg_folder), which a folder drawn as another
+    // surface (Same look as) keeps.
+    fun cornerDp(folder: ResolvedSurface): Float =
+        folder.cornerRadiiDp?.firstOrNull() ?: FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
+
+    fun shade(prefs: LauncherPrefs, mode: FolderMode, over: FolderOver): Int =
+        FolderBehind.shade(FolderBehind.dimOf(prefs, mode, over))
+
+    // The blur behind it, as a backdrop strength: the window blur's radius
+    // (WindowBlur.MAX_RADIUS_DP at 100%) on the picture's scale, where the
+    // phone blurs windows at all.
+    fun blur(context: Context, prefs: LauncherPrefs, over: FolderOver): Int =
+        if (WindowBlur.isSupported(context)) strength(FolderBehind.blurOf(prefs, over)) else 0
+
+    internal fun strength(percent: Int): Int =
+        percent.coerceIn(0, FolderBehind.BLUR_MAX) * Pref.BG_BLUR_MAX / FolderBehind.BLUR_MAX
+
+    // How wide the strip of home screen behind a card is: the card's own
+    // room, and as much of the screen beside it as there is, up to spare.
+    fun stripWidth(card: Int, screen: Int, spare: Int): Int = card + (screen - card).coerceIn(0, spare)
+
+    // The room over and under what is anchored to an edge, of total in all.
+    fun roomAround(edge: FolderGrow, total: Int): Pair<Int, Int> = when (edge) {
+        FolderGrow.TOP -> 0 to total
+        FolderGrow.CENTER -> total / 2 to total - total / 2
+        FolderGrow.BOTTOM -> total to 0
+    }
+
+    // A card that fills the screen, its contents at the edge they are
+    // anchored to. Views, as its padding is the settings' (tickFolder).
+    fun anchorContents(card: LinearLayout, edge: FolderGrow) {
+        val (over, under) = roomAround(edge, card.context.dp(EDGE_ROOM_DP))
+        card.addView(Space(card.context), 0, LinearLayout.LayoutParams(0, over))
+        card.addView(Space(card.context), LinearLayout.LayoutParams(0, under))
+    }
+
+    // The name row's menu button (folderEditButton), inert here.
+    fun menuButton(context: Context, tint: Int): View = ImageView(context).apply {
+        val pad = context.resources.getDimensionPixelSize(R.dimen.space_sm)
+        setPadding(pad, pad, pad, pad)
+        setImageResource(R.drawable.ic_more_vert)
+        imageTintList = ColorStateList.valueOf(tint)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+}

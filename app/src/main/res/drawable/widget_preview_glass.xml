@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the Blur panel in its preview (widget_blur_panel_preview):
+<!-- Nebula: the Background panel in its preview (widget_blur_panel_preview):
      blurred wallpaper can't be drawn ahead of time, so a soft gradient
      under frosted white with a light rim stands in for it. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">

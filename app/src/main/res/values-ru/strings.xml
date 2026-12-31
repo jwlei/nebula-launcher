@@ -49,7 +49,7 @@
     </plurals>
     <string name="no_room_on_page">На этой странице нет места</string>
     <string name="no_room_anywhere">Ни на одной странице нет места</string>
-    <string name="widget_not_in_dock">Виджеты нельзя поместить в док-панель</string>
+    <string name="widget_not_in_dock">Этот виджет нельзя поместить в док-панель</string>
     <string name="shortcut_not_in_dock">Сначала добавьте ярлык на главный экран, а затем переместите в док-панель</string>
     <string name="added_to_page">Добавлено на страницу %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -277,7 +277,7 @@
     <string name="private_space_open_settings">Настройки частного пространства</string>
     <string name="private_space_missing">На этом телефоне нет частного пространства</string>
     <string name="group_name">Название группы</string>
-    <string name="edit_group_apps">Выбрать приложения</string>
+    <string name="edit_group_apps">Выбор приложений</string>
     <string name="hide_app">Скрыть из меню приложений</string>
     <string name="unhide_app">Больше не скрывать</string>
     <string name="set_swipe_up_action">Назначить действие свайпу вверх</string>
@@ -637,10 +637,10 @@
     <string name="desktop_padding_h">Отступы страниц по горизонтали</string>
     <string name="desktop_padding_v">Отступы страниц по вертикали</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Заблокировать макет</string>
+    <string name="desktop_locked">Закрепить главный экран</string>
     <string name="widget_overlap">Разрешить размещать элементы поверх виджетов</string>
     <string name="widget_padding">Отступы виджетов</string>
-    <string name="desktop_locked_toast">Макет заблокирован</string>
+    <string name="desktop_locked_toast">Главный экран закреплён</string>
     <string name="page_indicator">Индикатор страниц</string>
     <string name="page_indicator_auto_hide">Автоскрытие индикатора страниц</string>
     <string name="page_indicator_auto_hide_summary">Показывать только при перелистывании страниц</string>

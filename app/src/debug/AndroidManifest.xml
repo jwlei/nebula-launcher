@@ -9,6 +9,13 @@
             android:authorities="${applicationId}.leak-watch-setup"
             android:exported="false" />
 
+        <!-- Opens the "Finish updating" guide in a chosen state, from adb. -->
+        <activity
+            android:name=".UpdateGuideDebugActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.Nebula" />
+
         <!-- Live wallpapers to try the home screen over (TestLiveWallpaper).
              Debug builds only. Exported to Android alone, which is all that
              holds BIND_WALLPAPER. -->

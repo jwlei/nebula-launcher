@@ -1,26 +1,12 @@
-Highlights:
-- Screen readers: menus, gestures and moving items work without swiping or dragging
-- Apps can be put in a folder you already have, straight from their menu
-- The dock and the dock in the app drawer can be made narrower and slimmer
-
-Added:
-- Screen readers
-  - The long-press menu is read in full
-  - Items can be moved with Move earlier and Move later, without dragging
-  - Swipes and other gestures can be run as actions
-  - Search result counts, paused apps and notification counts are read aloud
-- App drawer: an app's long-press menu can add it to an existing folder
+New and improved:
+- Works with a screen reader
+  If your phone reads the screen aloud to you, with TalkBack for example, you can now move icons and run gestures from its menu, without swiping or dragging.
+- Add an app to a folder from its menu
+  Hold an app in the app drawer and pick one of your folders. You no longer have to drag it there.
+- A slimmer dock
+  The dock on the home screen can be much narrower, and both docks can fit closer around their icons.
+- Easier dragging out of the app drawer
+  To put an app on the home screen, hold it at the top of the drawer for a moment. It no longer happens by accident.
 
 Fixed:
-- App drawer: a tab without a dock briefly showed the fade of the previous tab's dock
-- Open folders: the arrow to the folder's icon appeared late and did not point at it
-
-Adjusted:
-- Dock and drawer dock (in the app drawer): padding below zero, to hug the icons
-- Dock: larger side margins, for a much narrower dock
-- Drawer dock: side padding can be adjusted
-- Choosing apps for a folder: apps in the same drawer tab are listed together
-- App drawer: dragging an app to the home screen now takes a short hold at the top
-- App drawer: the "Home screen" drop area is shorter and see-through
-- App drawer: the tab highlight now moves halfway through a swipe, not at the end
-- Accessibility permission text also names the Power menu and screenshot gestures
+If only some drawer tabs have a dock, it could linger for a moment on a tab without one. The arrow from an open folder came late and missed the folder's icon.

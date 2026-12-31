@@ -1,0 +1,70 @@
+package com.jwlei.nebula.ui.settings
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.annotation.StringRes
+import com.jwlei.nebula.R
+import com.jwlei.nebula.NebulaAccessibilityService
+import com.jwlei.nebula.NebulaDeviceAdmin
+import com.jwlei.nebula.notification.NebulaNotificationListener
+import com.jwlei.nebula.widget.own.ScreenTime
+
+// The Labs Permissions page, for Nebula's own: each permission and
+// special access it can use, what for, and whether it has it now. Every one
+// is optional and asked for where its feature is switched on; this is the
+// place to see them together and change them.
+enum class LabsPermission(
+    @StringRes val title: Int,
+    @StringRes val use: Int,
+    // Runtime permissions to ask for; empty for special access, which is
+    // granted on a system screen instead.
+    val runtime: Array<String> = emptyArray()
+) {
+    // Nebula: the two most of the launcher waits on first, then by how many
+    // things use each; the one a test badge alone needs last.
+    NOTIFICATIONS(R.string.permission_notifications, R.string.permission_notifications_use),
+    ACCESSIBILITY(R.string.permission_accessibility, R.string.permission_accessibility_used_for),
+    CONTACTS(R.string.permission_contacts, R.string.permission_contacts_use, arrayOf(Manifest.permission.READ_CONTACTS)),
+    CALENDAR(R.string.permission_calendar, R.string.permission_calendar_use, arrayOf(Manifest.permission.READ_CALENDAR)),
+    // Nebula: asked for as a Direct dial shortcut is first tapped.
+    PHONE(R.string.permission_phone, R.string.permission_phone_use, arrayOf(Manifest.permission.CALL_PHONE)),
+    // Nebula: the Screen time widget sends people to grant it.
+    USAGE_ACCESS(R.string.permission_usage_access, R.string.permission_usage_access_use),
+    DEVICE_ADMIN(R.string.permission_device_admin, R.string.permission_device_admin_use),
+    // Posting one is a permission only from Android 13.
+    POST_NOTIFICATIONS(
+        R.string.permission_post_notifications, R.string.permission_post_notifications_use,
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            emptyArray()
+        }
+    );
+
+    // Posting notifications is a permission only from Android 13; before
+    // that, nothing is asked for.
+    val applies: Boolean get() = this != POST_NOTIFICATIONS || runtime.isNotEmpty()
+
+    fun granted(context: Context): Boolean = when (this) {
+        NOTIFICATIONS -> NebulaNotificationListener.isEnabled(context)
+        USAGE_ACCESS -> ScreenTime.granted(context)
+        ACCESSIBILITY -> NebulaAccessibilityService.isEnabled(context)
+        DEVICE_ADMIN -> NebulaDeviceAdmin.isActive(context)
+        else -> runtime.all { has(context, it) }
+    }
+
+    // "Allowed · contacts in search and the feed", under the row's title.
+    fun status(context: Context): String {
+        val state = when {
+            runtime.isEmpty() -> if (granted(context)) R.string.permission_on else R.string.permission_off
+            granted(context) -> R.string.permission_allowed
+            else -> R.string.permission_not_allowed
+        }
+        return context.getString(R.string.permission_status_line, context.getString(state), context.getString(use))
+    }
+
+    private fun has(context: Context, permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+}

@@ -7,20 +7,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
+    android:theme="@style/ThemeOverlay.Nebula.SettingsPage"
     android:background="@color/background"
     android:defaultFocusHighlightEnabled="false"
     android:focusable="true"
     android:focusableInTouchMode="true"
     android:orientation="vertical">
 
-    <!-- A section's toolbar: a 56dp row right under the status bar,
+    <!-- A section's toolbar: a 48dp row right under the status bar,
          with its buttons 4dp in from the sides. Nebula: over the app
          bar, not in it, so the preview there can scroll away under it. -->
     <LinearLayout
         android:id="@+id/settingsToolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="@dimen/touch_min"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_xs">
@@ -48,7 +48,7 @@
                 android:id="@+id/settingsTitle"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:autoSizeMaxTextSize="@dimen/text_headline"
+                android:autoSizeMaxTextSize="@dimen/text_settings_titles"
                 android:autoSizeMinTextSize="@dimen/text_caption"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
@@ -58,7 +58,7 @@
                 android:maxLines="1"
                 android:text="@string/settings_title"
                 android:textColor="@color/settingsText"
-                android:textSize="@dimen/text_headline"
+                android:textSize="@dimen/text_settings_titles"
                 android:textStyle="bold" />
         </FrameLayout>
 
@@ -112,11 +112,12 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Nebula: the app bar. On the two main lists a large title scrolls
-             away with the list and the search pill stays pinned at the top;
+        <!-- Nebula: the app bar. On the two main lists their names, large
+             titles side by side (SettingsTabTitles), scroll away with the
+             list and the search pill stays pinned at the top;
              a section's preview stays, folding to a strip (PreviewFold). A
              child only scrolls if every visible child above it does, so the
-             title comes first. -->
+             titles come first. -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/settingsAppBar"
             android:layout_width="match_parent"
@@ -125,29 +126,33 @@
             app:elevation="0dp">
 
             <!-- Padding, not margins: a hidden child's margins still count
-                 toward the bar's scroll range. The two main lists share one
-                 grid (item_setting_section): a 16dp gutter holds the title,
-                 the search bar and the cards; the title sits 32dp under the
-                 status bar and 16dp over the bar (8dp here, 8dp in the bar's
-                 own padding, which it keeps once pinned). Its text is the
-                 tab's name (applyHeader). -->
-            <TextView
-                android:id="@+id/rootTitle"
+                 toward the bar's scroll range. The search bar and the
+                 lock buttons under it (item_setting_lock_buttons) keep 16dp
+                 clear at each side, 8dp more than the cards; the titles sit 8dp under the
+                 status bar and 14dp over the bar (8dp above and under them
+                 is their own padding, where their line is, and 6dp the
+                 bar's own, which it keeps once pinned). -->
+            <com.jwlei.nebula.ui.settings.SettingsTabTitles
+                android:id="@+id/settingsTabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineHeight="38sp"
                 android:paddingHorizontal="@dimen/space_md"
-                android:paddingTop="@dimen/space_xl"
-                android:paddingBottom="@dimen/space_sm"
-                android:text="@string/settings"
-                android:textColor="@color/settingsText"
-                android:textSize="@dimen/text_display"
-                android:textStyle="bold"
                 android:visibility="gone"
-                app:layout_scrollFlags="scroll" />
+                app:layout_scrollFlags="scroll">
+
+                <TextView
+                    android:id="@+id/tabSettings"
+                    style="@style/Widget.Nebula.SettingsTitle"
+                    android:text="@string/settings" />
+
+                <TextView
+                    android:id="@+id/tabStyle"
+                    style="@style/Widget.Nebula.SettingsTitle"
+                    android:text="@string/style_tab" />
+            </com.jwlei.nebula.ui.settings.SettingsTabTitles>
 
             <!-- Pinned preview: section screens park their live
-                 preview here, over the list, on a card of its own 8dp under the toolbar, in the cards'
+                 preview here, over the list, on a card of its own 4dp under the toolbar, in the cards'
                  gutter. The frame's padding, not margins, holds it there
                  (margins of a hidden child count toward the bar's scroll
                  range). It stays there while the rows scroll under it. -->
@@ -157,10 +162,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/settings_gutter"
-                android:paddingTop="@dimen/space_sm"
+                android:paddingTop="@dimen/space_xs"
                 android:visibility="gone">
 
-                <com.supernova.launcher.ui.settings.preview.PreviewPane
+                <com.jwlei.nebula.ui.settings.preview.PreviewPane
                     android:id="@+id/previewPane"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -192,26 +197,25 @@
             </FrameLayout>
 
             <!-- The search pill is the search field itself: type
-                 into it and the list below turns into results. 56dp tall
-                 like every bar in the app; its magnifier sits over the
-                 cards' icon tiles, 16dp in. -->
+                 into it and the list below turns into results. 44dp tall,
+                 in 48dp a finger can hit; its magnifier sits over the
+                 lock buttons' locks and the cards' icon tiles, 8dp in. -->
             <FrameLayout
                 android:id="@+id/rootSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/settings_gutter"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_sm"
+                android:paddingHorizontal="@dimen/space_md"
+                android:paddingVertical="@dimen/space_xs"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:id="@+id/rootSearchPill"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_settings_pill"
+                    android:layout_height="@dimen/touch_min"
+                    android:background="@drawable/bg_settings_search"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/space_md"
+                    android:paddingStart="@dimen/space_sm"
                     android:paddingEnd="@dimen/space_xs">
 
                     <ImageView
@@ -274,45 +278,4 @@
             android:visibility="gone"
             app:layout_behavior="@string/appbar_scrolling_view_behavior" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-    <!-- Nebula: the tab bar (SettingsTabBar): the two tabs with equal space
-         before, between and after them, each with its icon and label side by
-         side, the current tab on an accent pill. -->
-    <com.supernova.launcher.ui.settings.SettingsTabBar
-        android:id="@+id/settingsTabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_settings_nav"
-        android:baselineAligned="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingVertical="@dimen/space_ms">
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/tabSettings"
-            style="@style/Widget.Supernova.SettingsTab"
-            android:text="@string/settings"
-            app:drawableStartCompat="@drawable/ic_tab_settings" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/tabStyle"
-            style="@style/Widget.Supernova.SettingsTab"
-            android:text="@string/style_tab"
-            app:drawableStartCompat="@drawable/ic_tab_style" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-    </com.supernova.launcher.ui.settings.SettingsTabBar>
 </LinearLayout>

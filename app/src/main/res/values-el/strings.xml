@@ -54,7 +54,7 @@
     </plurals>
     <string name="no_room_on_page">Δεν υπάρχει χώρος σε αυτή τη σελίδα</string>
     <string name="no_room_anywhere">Δεν υπάρχει χώρος σε καμία σελίδα</string>
-    <string name="widget_not_in_dock">Τα γραφικά στοιχεία δεν μπορούν να τοποθετηθούν στη γραμμή Dock</string>
+    <string name="widget_not_in_dock">Αυτό το γραφικό στοιχείο δεν μπορεί να τοποθετηθεί στη γραμμή Dock</string>
     <string name="shortcut_not_in_dock">Προσθέστε το πρώτα στην αρχική οθόνη και έπειτα μετακινήστε το στο Dock</string>
     <string name="added_to_page">Προστέθηκε στη σελίδα %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -253,7 +253,7 @@
     <string name="reshape">Αναδιαμόρφωση</string>
     <string name="reshape_summary">Προσαρμογή του εικονιδίου στο σχήμα εικονιδίων</string>
     <string name="folder_menu">Επιλογές φακέλου</string>
-    <string name="reset">Επαναφορά</string>
+    <string name="reset">Reset</string>
     <string name="pick_icon">Επιλογή εικονιδίου</string>
     <string name="no_icons_in_pack">Δεν βρέθηκαν εικονίδια σε αυτό το πακέτο</string>
     <string name="search_icons_hint">Αναζήτηση εικονιδίων</string>
@@ -660,18 +660,18 @@
     <string name="desktop_padding_h">Οριζόντιο περιθώριο σελίδας</string>
     <string name="desktop_padding_v">Κατακόρυφο περιθώριο σελίδας</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Κλείδωμα διάταξης</string>
+    <string name="desktop_locked">Κλείδωμα Αρχικής</string>
     <string name="widget_overlap">Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία</string>
     <string name="widget_padding">Περιθώριο γραφικών στοιχείων</string>
-    <string name="desktop_locked_toast">Η διάταξη είναι κλειδωμένη</string>
+    <string name="desktop_locked_toast">Η Αρχική είναι κλειδωμένη</string>
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Ξεκλείδωμα</string>
-    <string name="desktop_unlocked_toast">Η διάταξη ξεκλειδώθηκε</string>
-    <string name="desktop_unlocked_until_launch">Η διάταξη ξεκλειδώθηκε μέχρι να ανοίξετε μια εφαρμογή ή να σβήσει η οθόνη</string>
+    <string name="desktop_unlocked_toast">Η Αρχική ξεκλειδώθηκε</string>
+    <string name="desktop_unlocked_until_launch">Η Αρχική ξεκλειδώθηκε μέχρι να φύγετε από το Nebula ή να σβήσει η οθόνη</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
     <string name="desktop_unlock_hint">Πατήστε παρατεταμένα το λουκέτο για να επιτρέψετε αλλαγές στην αρχική οθόνη</string>
     <string name="desktop_auto_relock">Αυτόματο επανακλείδωμα</string>
-    <string name="desktop_auto_relock_on">Η διάταξη κλειδώνει ξανά αφού ανοίξετε μια εφαρμογή ή σβήσει η οθόνη</string>
+    <string name="desktop_auto_relock_on">Η Αρχική κλειδώνει ξανά όταν φύγετε από το Nebula ή σβήσει η οθόνη</string>
     <string name="page_indicator">Ένδειξη σελίδας</string>
     <string name="page_indicator_auto_hide">Αυτόματη απόκρυψη ένδειξης σελίδας</string>
     <string name="page_indicator_auto_hide_summary">Εμφάνιση μόνο κατά την αλλαγή σελίδων</string>

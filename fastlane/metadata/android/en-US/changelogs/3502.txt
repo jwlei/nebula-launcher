@@ -1,32 +1,18 @@
-Highlights:
-- The app drawer can have a dock, and its apps can be put in any order you like
-- Individual folders can have a different look, and every widget can be styled
-- Gradients made from your wallpaper can color most parts of the launcher
-- Settings are better grouped and easier to search
-
-Added:
-- Drawer dock: a dock in the app drawer, for apps, folders, shortcuts and widgets
-- App drawer custom order: arrange the apps by dragging, with Undo
-- Individual folders can have different colors, columns, rows and way of opening
-- Folder opening position: on the row above or below, or centered on the screen
-- Widget scale: the content of any widget can be made larger or smaller
-- Widget precision: move and resize in steps smaller than a grid cell
-- Clock style: date position and format, font, size, gradient and shadow
-- Gestures on individual icons: Swipe left, Swipe right and Double tap
-- Wallpaper gradients for the dock, app drawer, folders, menus and search window
-- "Lock home" and "Lock drawer" buttons at the top of Settings, to keep apps in place
+New and improved:
+- Drawer dock: a dock inside the app drawer
+  Keep the apps, folders, shortcuts and widgets you use most in a row at the bottom of the app drawer.
+- Your own order in the app drawer
+  Drag apps to where you want them. If you drop one in the wrong place, tap Undo.
+- Folders that look different from each other
+  One folder can now have other colors, columns and rows than the rest, and open in another way.
+- Widget scale: larger or smaller text in any widget
+  Make what is inside a widget bigger or smaller without changing the space it takes. Widgets can also be moved and resized in finer steps.
+- Swipe or double tap an icon
+  Each icon can do something extra on Swipe left, Swipe right and Double tap, such as opening another app.
+- Wallpaper gradients
+  The dock, app drawer, folders, menus and search window can fade between two colors taken from your wallpaper.
+- Easier settings
+  Settings that belong together now stand together, and the search finds more of them.
 
 Fixed:
-- Calendar widget: events did not open on Android 14 and later
-- Private apps: shortcuts and notifications showed without unlocking
-- Backups did not include widget styles and Clock styles
-- Gradients picked for only dark or light mode did not show in that mode
-
-Adjusted:
-- Improved Settings layout: related settings are together and named alike
-- Improved Settings search: finds options inside dialogs, and settings by old names
-- Improved blur: closer to what is directly behind, icons included
-- Improved widget settings: one Style screen, with a live preview on your wallpaper
-- Widget stacks (several widgets in one spot) can be added from the widget picker
-- New default colors for dialogs, menus, the app drawer, folders and dock
-- Smoother scrolling in the app drawer
+Private apps showed their shortcuts and notifications without being unlocked. Events in the Calendar widget did not open on Android 14 and newer. Backups did not include the style of your widgets and clock.

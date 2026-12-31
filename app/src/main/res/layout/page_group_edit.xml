@@ -65,7 +65,7 @@
                 android:textColor="@color/settingsTextSecondary"
                 android:textSize="@dimen/text_secondary" />
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
+            <com.jwlei.nebula.ui.SegmentGroup
                 android:id="@+id/groupType"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -76,7 +76,7 @@
 
                 <Button
                     android:id="@+id/groupTypeTab"
-                    style="@style/Widget.Supernova.Button.Segment"
+                    style="@style/Widget.Nebula.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -84,12 +84,12 @@
 
                 <Button
                     android:id="@+id/groupTypeFolder"
-                    style="@style/Widget.Supernova.Button.Segment"
+                    style="@style/Widget.Nebula.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/folder" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+            </com.jwlei.nebula.ui.SegmentGroup>
 
             <TextView
                 android:id="@+id/groupTypeHint"

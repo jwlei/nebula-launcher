@@ -28,7 +28,7 @@
         android:textSize="@dimen/text_body"
         android:visibility="gone" />
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <com.jwlei.nebula.ui.SegmentGroup
         android:id="@+id/gridOrientation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -40,7 +40,7 @@
 
         <Button
             android:id="@+id/gridPortrait"
-            style="@style/Widget.Supernova.Button.Segment"
+            style="@style/Widget.Nebula.Button.Segment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -48,12 +48,12 @@
 
         <Button
             android:id="@+id/gridLandscape"
-            style="@style/Widget.Supernova.Button.Segment"
+            style="@style/Widget.Nebula.Button.Segment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/grid_landscape" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+    </com.jwlei.nebula.ui.SegmentGroup>
 
     <FrameLayout
         android:id="@+id/gridPreviewBox"
@@ -65,7 +65,7 @@
         android:paddingHorizontal="@dimen/space_ms"
         android:paddingVertical="@dimen/space_md">
 
-        <com.supernova.launcher.ui.settings.preview.MiniGridView
+        <com.jwlei.nebula.ui.settings.preview.MiniGridView
             android:id="@+id/gridPreview"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

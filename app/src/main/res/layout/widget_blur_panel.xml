@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the Blur panel's own content, empty and clear. Nebula's host
+<!-- Nebula: the Background panel's own content, empty and clear. Nebula's host
      view draws the panel behind it (BlurPanelDrawable). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/blurPanelRoot"

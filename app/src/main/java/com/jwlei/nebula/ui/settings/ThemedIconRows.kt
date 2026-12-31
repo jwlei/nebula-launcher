@@ -1,0 +1,119 @@
+package com.jwlei.nebula.ui.settings
+
+import android.content.Context
+import android.os.Build
+import com.jwlei.nebula.R
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.ThemedIconLook
+import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.theme.AccentTheme
+import com.jwlei.nebula.ui.theme.HexColor
+
+// Nebula: the rows under Themed icons that set how the themed icons look
+// (ThemedIconLook): where their colours come from, and whether the glyph sits
+// on a plate. Both edit the one JSON in Pref.themedIconLook, each starting
+// from the prefs as they are at the write, so neither puts back what the other
+// changed.
+internal object ThemedIconRows {
+
+    private val SOURCES = ThemedIconLook.Source.entries
+
+    // System monochrome layers exist only on Android 13+, as on the switch.
+    private val hasThemedIcons: (LauncherPrefs) -> Boolean =
+        { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
+
+    // Under the switch, and gone with it. Found by the switch's name too.
+    private fun SettingItem.underThemedIcons(): SettingItem =
+        hiddenWhen {
+            needsOn(R.string.themed_icons, !it.icons.themedIcons)
+        }.nested().searchableBy(R.string.themed_icons)
+
+    fun colors(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
+        SettingItem.Row(
+            R.string.themed_icon_colors,
+            subtitle = { context.getString(EnumLabels.of(ThemedIconLook.of(it).source)) },
+            onClick = {
+                val now = ThemedIconLook.of(viewModel.state.value.prefs).source
+                val labels = SOURCES.map { context.getString(EnumLabels.of(it)) }
+                actions.pickChoice(
+                    Choice(R.string.themed_icon_colors, labels, SOURCES.indexOf(now), { which ->
+                        pickSource(context, viewModel, actions, SOURCES[which])
+                    })
+                )
+            },
+            visibleIf = hasThemedIcons,
+            look = SettingItem.RowLook(swatch = ::ownColor)
+        ).resettable(
+            RowReset({ a, b -> colorsOf(a) != colorsOf(b) }) { target ->
+                val (source, seed) = colorsOf(target)
+                edit(viewModel) { it.copy(source = source, seed = seed ?: it.seed) }
+            }
+        ).underThemedIcons()
+
+    fun plate(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.themed_icon_plate,
+        get = { ThemedIconLook.of(it).plate },
+        set = { on -> edit(viewModel) { it.copy(plate = on) } },
+        visibleIf = hasThemedIcons,
+        subtitle = R.string.themed_icon_plate_summary
+    ).underThemedIcons()
+
+    // One color goes on with a colour at once, the one picked before, else the
+    // launcher's accent: the icons then wear what the picker shows even if it
+    // is closed without a pick (an empty seed would be the palette's fallback
+    // blue).
+    private fun pickSource(
+        context: Context,
+        viewModel: LauncherViewModel,
+        actions: SettingsCatalogue.Actions,
+        source: ThemedIconLook.Source
+    ) {
+        val prefs = viewModel.state.value.prefs
+        if (source != ThemedIconLook.Source.OWN) {
+            edit(viewModel) { it.copy(source = source) }
+            return
+        }
+        val seed = ThemedIconLook.of(prefs).seed.ifBlank { hex(AccentTheme.color(context, prefs)) }
+        edit(viewModel) { it.copy(source = source, seed = seed) }
+        pickSeed(context, viewModel, actions, seed)
+    }
+
+    // One color's colour in the colour picker, as the palette's own colour
+    // is picked (SettingsActivity.promptPaletteSeed). A pick writes One
+    // color with it, so it holds even if the choice before it has not been
+    // stored yet.
+    private fun pickSeed(
+        context: Context,
+        viewModel: LauncherViewModel,
+        actions: SettingsCatalogue.Actions,
+        openedOn: String
+    ) {
+        val current = HexColor.parse(openedOn) ?: AccentTheme.color(context, viewModel.state.value.prefs)
+        actions.pickSolidColor(
+            SolidColorPick(R.string.themed_icon_color, current, onColor = { color ->
+                edit(viewModel) { it.copy(source = ThemedIconLook.Source.OWN, seed = hex(color)) }
+            }).apply {
+                revert = { edit(viewModel) { it.copy(seed = openedOn) } }
+            }
+        )
+    }
+
+    private fun edit(viewModel: LauncherViewModel, change: (ThemedIconLook) -> ThemedIconLook) {
+        val look = change(ThemedIconLook.of(viewModel.state.value.prefs))
+        viewModel.set(Pref.themedIconLook, look.encode())
+    }
+
+    // What the Themed icon colors row shows and resets: the source, and One color's
+    // colour while it is the source. A colour kept from an earlier One color
+    // under another source is left as it is, ready for One color again.
+    private fun colorsOf(prefs: LauncherPrefs): Pair<ThemedIconLook.Source, String?> =
+        ThemedIconLook.of(prefs).let { look ->
+            look.source to look.seed.takeIf { look.source == ThemedIconLook.Source.OWN }
+        }
+
+    private fun ownColor(prefs: LauncherPrefs): Int? =
+        ThemedIconLook.of(prefs).takeIf { it.source == ThemedIconLook.Source.OWN }?.let { HexColor.parse(it.seed) }
+
+    private fun hex(color: Int): String = HexColor.format(color, withAlpha = false)
+}

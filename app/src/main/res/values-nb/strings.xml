@@ -47,7 +47,8 @@
     </plurals>
     <string name="no_room_on_page">Ikke plass på denne siden</string>
     <string name="no_room_anywhere">Ikke plass på noen side</string>
-    <string name="widget_not_in_dock">Moduler kan ikke ligge i dokken</string>
+    <string name="widget_not_in_dock">Denne modulen kan ikke ligge i dokken</string>
+    <string name="no_room_in_dock">Ikke plass i dokken</string>
     <string name="shortcut_not_in_dock">Legg den til på startskjermen først, og flytt den så til dokken</string>
     <string name="added_to_page">Lagt til på side %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>
@@ -383,7 +384,7 @@
     <string name="border_sides_bottom">Bare nederst</string>
     <string name="border_sides_top_bottom">Øverst og nederst</string>
     <string name="border_sides_left_right">Venstre og høyre</string>
-    <string name="blur_panel_title">Uskarpt panel</string>
+    <string name="blur_panel_title">Bakgrunnspanel</string>
     <string name="blur_panel_description">Et tomt panel av uskarp bakgrunn å legge bak andre moduler</string>
     <string name="blur_panel_corners">Hjørner</string>
     <string name="blur_panel_margin_x">Sidemarger</string>
@@ -685,16 +686,16 @@
     <string name="desktop_padding_v">Loddrett sideavstand</string>
     <string name="padding_dp_value">%1$d dp</string>
     <string name="blur_dp">%1$s %%</string>
-    <string name="desktop_locked">Lås oppsettet</string>
+    <string name="desktop_locked">Lås startskjermen</string>
     <string name="widget_overlap">Tillat elementer oppå moduler</string>
     <string name="widget_padding">Avstand rundt moduler</string>
-    <string name="desktop_locked_toast">Oppsettet er låst</string>
+    <string name="desktop_locked_toast">Startskjermen er låst</string>
     <string name="desktop_unlock">Lås opp</string>
-    <string name="desktop_unlocked_toast">Oppsettet er låst opp</string>
-    <string name="desktop_unlocked_until_launch">Oppsettet er låst opp til du åpner en app eller slår av skjermen</string>
+    <string name="desktop_unlocked_toast">Startskjermen er låst opp</string>
+    <string name="desktop_unlocked_until_launch">Startskjermen er låst opp til du går ut av Nebula eller slår av skjermen</string>
     <string name="desktop_unlock_hint">Trykk lenge på hengelåsen for å tillate endringer på startskjermen</string>
     <string name="desktop_auto_relock">Lås igjen automatisk</string>
-    <string name="desktop_auto_relock_on">Oppsettet låses igjen når du åpner en app eller skjermen slås av</string>
+    <string name="desktop_auto_relock_on">Startskjermen låses igjen når du går ut av Nebula eller skjermen slås av</string>
     <string name="page_indicator">Sideindikator</string>
     <string name="page_indicator_auto_hide">Skjul sideindikatoren automatisk</string>
     <string name="page_indicator_auto_hide_summary">Vis den bare mens du bytter side</string>
@@ -1219,10 +1220,10 @@
     <string name="add_to_dock_short">Skuffedokk</string>
     <string name="sort_custom">Egendefinert (slik du ordner dem)</string>
     <string name="reset_order">Tilbakestill egen apprekkefølge</string>
-    <string name="lock_home">Lås oppsettet</string>
-    <string name="unlock_home">Lås opp oppsettet</string>
-    <string name="lock_drawer">Lås appskuffen</string>
-    <string name="unlock_drawer">Lås opp appskuffen</string>
+    <string name="lock_home">Lås Hjem</string>
+    <string name="unlock_home">Lås opp Hjem</string>
+    <string name="lock_drawer">Lås skuffen</string>
+    <string name="unlock_drawer">Lås opp skuffen</string>
     <string name="reset_order_title">Vil du tilbakestille den egne apprekkefølgen?</string>
     <string name="reset_order_message">Appene går tilbake til sorteringsrekkefølgen. Rekkefølgen du laget ved å dra, går tapt.</string>
     <string name="reset_order_confirm">Tilbakestill</string>
@@ -1278,4 +1279,7 @@
         <item quantity="other">%1$s, mappe, %2$d varsler</item>
     </plurals>
     <string name="action_shortcut_label">Nebula-handling</string>
+    <string name="search_chip_add">Legg til søketjeneste</string>
+    <string name="search_chip_edit">Rediger %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Skriv inn en HTTPS-adresse med %s der søket skal stå</string>
 </resources>

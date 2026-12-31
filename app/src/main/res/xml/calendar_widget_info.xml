@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: the Calendar widget (CalendarWidgetProvider). It follows the
-     calendar through CalendarWidgetJob; the half-hourly update only drops
-     events that have ended. -->
+     calendar through CalendarWidgetJob, and an alarm that never wakes the
+     phone drops events that have ended, so the system's own update is off. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_calendar_description"
@@ -15,6 +15,6 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
     tools:targetApi="s" />

@@ -4,6 +4,7 @@
      Supernova brings one of them into strings.xml, delete it here: the build stops on
      a text defined twice. -->
 <resources>
+    <string name="no_room_in_dock">Dock\'ta yer yok</string>
     <string name="accent_system">Sistem</string>
     <string name="accent_custom">Özel</string>
     <string name="accent_presets">Vurgular</string>
@@ -17,7 +18,7 @@
     <string name="border_sides_bottom">Yalnızca alt</string>
     <string name="border_sides_top_bottom">Üst ve alt</string>
     <string name="border_sides_left_right">Sol ve sağ</string>
-    <string name="blur_panel_title">Bulanık panel</string>
+    <string name="blur_panel_title">Arka plan paneli</string>
     <string name="blur_panel_description">Diğer widget\'ların arkasına koymak için bulanık duvar kağıdından boş bir panel</string>
     <string name="blur_panel_corners">Köşeler</string>
     <string name="blur_panel_margin_x">Yan boşluklar</string>
@@ -152,10 +153,10 @@
     <string name="add_to_dock_short">Çekmece dock\'u</string>
     <string name="sort_custom">Özel (sizin dizdiğiniz gibi)</string>
     <string name="reset_order">Özel uygulama sırasını sıfırla</string>
-    <string name="lock_home">Düzeni kilitle</string>
-    <string name="unlock_home">Düzenin kilidini aç</string>
-    <string name="lock_drawer">Uygulama çekmecesini kilitle</string>
-    <string name="unlock_drawer">Uygulama çekmecesinin kilidini aç</string>
+    <string name="lock_home">Ana ekranı kilitle</string>
+    <string name="unlock_home">Ana ekran kilidini aç</string>
+    <string name="lock_drawer">Çekmeceyi kilitle</string>
+    <string name="unlock_drawer">Çekmecenin kilidini aç</string>
     <string name="reset_order_title">Özel uygulama sırası sıfırlansın mı?</string>
     <string name="reset_order_message">Uygulamalar sıralama düzenine geri döner. Sürükleyerek oluşturduğunuz sıra kaybolur.</string>
     <string name="reset_order_confirm">Sıfırla</string>
@@ -166,4 +167,7 @@
     <string name="drawer_dock_empty_cell">Boş alan</string>
     <string name="drawer_dock_drag">Taşımak için sürükleyin</string>
     <string name="drawer_dock_shared_hint">Her sekmede aynı dock. Bu sekmeye kendi dock\'unu vermek için Çekmece dock\'u sayfasında Her sekmeye ayrı dock\'u açın.</string>
+    <string name="search_chip_add">Sağlayıcı ekle</string>
+    <string name="search_chip_edit">%1$s sağlayıcısını düzenle</string>
+    <string name="search_chip_invalid" formatted="false">Aramanın geleceği yerde %s olan bir HTTPS URL\'si girin</string>
 </resources>

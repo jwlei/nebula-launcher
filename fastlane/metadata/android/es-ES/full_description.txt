@@ -1,36 +1,81 @@
-<p>Nebula es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
+<p><b>Hazlo tuyo. Que siga siendo tuyo. Que siga siendo rápido.</b></p>
 
-<p><b>Pantalla de inicio y dock</b></p>
+<p>Nebula Launcher para Android es una pantalla de inicio en la que organizas y encuentras tus apps a tu manera, con todo al alcance de una mano, y a la que das forma hasta el último borde y desenfoque. No tiene permiso de internet, así que nada de lo que haces en ella sale de tu teléfono. Y es ligera, así que arranca rápido y sigue siendo rápida.</p>
+
+<p><b>Organiza y encuentra tus apps</b></p>
 <ul>
-<li>Cuadrícula, tamaño de los iconos, etiquetas y márgenes ajustables, y un dock con varias páginas</li>
-<li>Widgets que pueden cambiar de tamaño, tener márgenes y superponerse (traer al frente o enviar al fondo)</li>
-<li>Varias páginas con efectos al pasar de una a otra e indicador de página</li>
-<li>Carpetas con vistas previas y fondos personalizados, que se abren al deslizar</li>
+<li>El cajón ordenado por nombre, por uso, agrupado por letra o en el orden que tú decidas arrastrando</li>
+<li>Pestañas y carpetas en el cajón, con un dock dentro, compartido por todas las pestañas o uno por pestaña</li>
+<li>Buscar por índice: toca una letra para ver solo las apps que empiezan por ella</li>
+<li>Barra alfabética en el cajón, para saltar a una letra</li>
+<li>Una búsqueda que también abre páginas de ajustes y direcciones web, pone temporizadores y alarmas, crea eventos y encuentra nombres de apps en chino y japonés por su sonido</li>
 </ul>
 
-<p><b>Cajón de aplicaciones</b></p>
+<p><b>Úsalo con una mano</b></p>
 <ul>
-<li>Cuadrícula vertical, lista o páginas horizontales, con desplazamiento rápido</li>
-<li>Pestañas y carpetas para agrupar apps, una pestaña de trabajo independiente y apps ocultas</li>
-<li>Fila de apps abiertas recientemente y búsqueda instantánea de apps, contactos y cálculos</li>
+<li>Barra de búsqueda y pestañas en la parte superior o inferior del cajón</li>
+<li>Letras, botón Ordenar y botón Buscar por índice a la izquierda o a la derecha</li>
+<li>Apps y resultados de búsqueda que crecen desde abajo, junto a tu pulgar</li>
+<li>Una ventana de búsqueda justo encima del teclado y carpetas que siempre se abren en la parte inferior</li>
 </ul>
 
-<p><b>Apariencia</b></p>
+<p><b>Hazlo tuyo</b></p>
 <ul>
-<li>Paquetes de iconos, iconos personalizados y formas de iconos, además de iconos temáticos</li>
-<li>Insignias de notificación con varios estilos (requieren acceso a notificaciones)</li>
-<li>Modo claro, oscuro y nocturno automático</li>
-<li>Animaciones al abrir apps, al abrir el cajón y al cambiar de página</li>
+<li>Vistas previas en directo: cada página de ajustes muestra lo que cambia, sobre tu propio fondo de pantalla y mientras lo cambias, con deshacer y restablecer</li>
+<li>Dock, cajón, carpetas, menús, barras de búsqueda y widgets: color, opacidad, desenfoque y esquinas para cada uno</li>
+<li>Iconos, carpetas y barras de búsqueda de cristal, transparente o esmerilado; también negro puro</li>
+<li>Bordes por todo el contorno o solo en algunos lados, de cualquier color; degradados a partir de tu fondo de pantalla</li>
+<li>Sombras para docks, barras de búsqueda, menús y widgets: color, intensidad y dirección</li>
+<li>Material You: los colores de tu fondo de pantalla en todo el launcher, o el color que elijas</li>
+<li>Paquetes de iconos, formas de iconos, iconos teñidos y tu propia fuente para los nombres de las apps</li>
+<li>Animaciones a elegir para el cajón de aplicaciones, las apps, las carpetas, las páginas de inicio, los menús y la búsqueda</li>
+<li>Iconos de carpeta con muchas disposiciones, con o sin fondo, para todas las carpetas o una por una</li>
+<li>Siete preajustes: estilos ya preparados de los que partir y que puedes cambiar</li>
+<li>Mis temas: guarda un aspecto completo con un nombre y cambia de uno a otro</li>
+<li>Se configura en seis pasos, cada uno con vista previa sobre tu fondo de pantalla</li>
 </ul>
 
-<p><b>Gestos</b></p>
-<p>Desliza, toca dos veces, pellizca o usa gestos con dos dedos para abrir apps, accesos directos, el cajón, las notificaciones o la búsqueda, o para bloquear la pantalla.</p>
+<p><b>Que siga siendo tuyo</b></p>
+<ul>
+<li>Sin permiso de internet: Nebula no puede enviar nada a ninguna parte</li>
+<li>Sin cuenta, sin anuncios, sin analíticas y sin necesidad de los Servicios de Google Play</li>
+<li>Apps privadas tras tu huella, tu cara o tu PIN</li>
+<li>Todos los demás permisos son opcionales y solo los usa la función que los pide</li>
+<li>Código abierto con licencia AGPL-3.0</li>
+</ul>
 
-<p><b>Feed y tarjetas</b></p>
-<p>Una página opcional junto a la pantalla de inicio con tu calendario, los controles multimedia, los contactos destacados y tus propias tarjetas. Las tarjetas contienen apps y accesos directos o un widget, y puedes reordenarlas, cambiar su tamaño y cambiarles el color.</p>
+<p><b>Que siga siendo rápido</b></p>
+<ul>
+<li>Una app pequeña, reducida y optimizada al compilarla</li>
+<li>Código de arranque compilado de antemano, para que una instalación nueva arranque rápido</li>
+<li>Iconos guardados en caché y cargados fuera del hilo principal</li>
+<li>Nada se ejecuta en segundo plano, salvo que actives una función que lo necesite</li>
+</ul>
 
-<p><b>Copia de seguridad</b></p>
-<p>Exporta toda tu configuración, incluidos el diseño y los ajustes, a un archivo y restáurala cuando quieras, o trae tu pantalla de inicio desde la copia de seguridad de otro launcher.</p>
+<p><b>Pantalla de inicio y cajón</b></p>
+<ul>
+<li>Cuadrícula, tamaño de los iconos, etiquetas y márgenes ajustables</li>
+<li>Iconos y carpetas que cambian de tamaño como los widgets, desde una celda hasta la página entera</li>
+<li>Un dock de hasta tres filas, en forma de píldora, redondeado o cuadrado</li>
+<li>Pilas de widgets, y los widgets Reloj, Calendario, Reproductor multimedia, Batería, De un vistazo, Marco de fotos, Tiempo de pantalla y Carpeta abierta</li>
+<li>Ajuste fino de la posición de los widgets y una barra de búsqueda que puedes colocar en cualquier lugar de una página</li>
+<li>Carpetas que se abren en una ventana, a pantalla completa o de borde a borde, con un aspecto para todas o una por una</li>
+<li>Una pestaña de trabajo y apps ocultas</li>
+<li>Gestos en la pantalla de inicio y en cada icono</li>
+<li>Funciona con lectores de pantalla: todo lo que se arrastra y todos los gestos están también en el menú del lector</li>
+</ul>
+
+<p><b>Siempre tuyo</b></p>
+<ul>
+<li>Guarda toda tu configuración en un archivo y restáurala</li>
+<li>Copias de seguridad automáticas antes de un preajuste, un restablecimiento o una importación, para que puedas deshacer cualquiera de ellos</li>
+<li>Importa copias de seguridad de Supernova by tanujnotes, o las partes que elijas de Nova Launcher, Lawnchair o Smart Launcher</li>
+<li>En diecisiete idiomas</li>
+</ul>
+
+<p>Nebula es un fork independiente de Supernova by tanujnotes, el launcher de código abierto inspirado en el popular Nova Launcher. Nova Launcher es una marca comercial de su propietario; Nebula no está afiliado a él.</p>
 
 <p><b>Permisos</b></p>
-<p>Todos los permisos son opcionales y solo se usan para la función que los pide: contactos para la búsqueda y el feed, calendario para la tarjeta de calendario, teléfono para los accesos directos de llamada, acceso a notificaciones para las insignias y la tarjeta multimedia, y el servicio de accesibilidad o el administrador de dispositivos para los gestos que bloquean la pantalla o abren las aplicaciones recientes y los ajustes rápidos.</p>
+<p>Contactos para la búsqueda y el feed, calendario para la tarjeta de eventos y el widget Calendario, teléfono para los accesos directos de llamada, acceso a notificaciones para las insignias y lo que se está reproduciendo, acceso al uso para el widget Tiempo de pantalla. El servicio de accesibilidad o el administrador de dispositivos se usa para los gestos que bloquean la pantalla, abren las aplicaciones recientes, los ajustes rápidos o el menú de encendido, o hacen una captura de pantalla, y el servicio de accesibilidad toma una imagen de tu fondo de pantalla para el desenfoque. No lee el contenido de la pantalla ni nada de lo que escribes. Todo esto está desactivado hasta que actives la función.</p>
+
+<p>Código fuente, incidencias y política de privacidad: https://github.com/jwlei/nebula-launcher</p>
