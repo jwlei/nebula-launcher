@@ -963,6 +963,7 @@ Words that stopped readers on 2026-12-30, and what they became:
 | Put a setting back to how it was at the start | Put a setting back to its default, the value it has when Nebula is newly installed | The start of what? Default alone was a guess for two more |
 | The menu now still shows Remove | Before, Remove was missing from the menu. Now it is there | "Still" hides what was wrong before |
 | Waits while dragging is there too | Waits while dragging, a setting in the same place, is for when you drag an app to another page: choose Quick or Slow to change how fast the page turns | A setting's name read as part of the sentence, and what it does left out |
+| To hide these choices, turn off the switch Show locked actions | Nebula now shows these choices. If you would rather not see them, turn off the switch Show locked actions | What the switch does before anyone touches it was never said. Three of four readers stopped here |
 
 What's new (`<versionCode>.txt`), in this order:
 
