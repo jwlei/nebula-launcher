@@ -1,5 +1,10 @@
 # Nebula Launcher
 
+> [!NOTE]
+> **Nebula is coming to F-Droid.** F-Droid has approved it, and it should be
+> available there by around 7 January 2027.
+> [Read the announcement](https://github.com/jwlei/nebula-launcher/discussions/58).
+
 <p align="center">
   <a href="https://github.com/jwlei/nebula-launcher/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jwlei/nebula-launcher"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
