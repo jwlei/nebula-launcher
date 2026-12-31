@@ -6,6 +6,7 @@
     <string name="group_drawer_order">Ordine</string>
     <string name="drawer_sort_button">Pulsante di ordinamento</string>
     <string name="drawer_sort_drag">Personalizzato · Trascina le app nel cassetto per disporle</string>
+    <string name="sort_updated">Aggiornate di recente</string>
     <string name="group_icons_labels">Icone ed etichette</string>
     <string name="folder_glass_blur_title">Sfocatura del vetro</string>
     <string name="section_popup_subtitle">Aspetto, voci e notifiche</string>

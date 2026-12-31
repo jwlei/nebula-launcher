@@ -6,6 +6,7 @@
     <string name="group_drawer_order">Volgorde</string>
     <string name="drawer_sort_button">Sorteerknop</string>
     <string name="drawer_sort_drag">Aangepast · Sleep apps in de app-lade om ze te ordenen</string>
+    <string name="sort_updated">Nieuwste update</string>
     <string name="group_icons_labels">Iconen en labels</string>
     <string name="folder_glass_blur_title">Glasvervaging</string>
     <string name="section_popup_subtitle">Look, items en meldingen</string>

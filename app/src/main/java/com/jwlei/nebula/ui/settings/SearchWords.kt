@@ -169,6 +169,7 @@ internal object SearchWords {
         R.string.sort_most_used to listOf(R.string.drawer_sort),
         R.string.sort_recently_used to listOf(R.string.drawer_sort),
         R.string.sort_install to listOf(R.string.drawer_sort),
+        R.string.sort_updated to listOf(R.string.drawer_sort),
         R.string.chip_play_store to listOf(R.string.search_with_sites),
         R.string.chip_maps to listOf(R.string.search_with_sites),
         R.string.chip_youtube to listOf(R.string.search_with_sites),

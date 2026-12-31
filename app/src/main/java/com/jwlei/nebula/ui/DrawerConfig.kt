@@ -23,6 +23,9 @@ enum class DrawerSort {
     ALPHA,
     ALPHA_REVERSE,
     INSTALL_DATE,
+
+    // Nebula: by the last install or update (#56).
+    LAST_UPDATED,
     MOST_USED,
     RECENTLY_USED,
 

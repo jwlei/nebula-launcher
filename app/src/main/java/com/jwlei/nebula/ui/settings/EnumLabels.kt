@@ -485,6 +485,7 @@ object EnumLabels {
         DrawerSort.ALPHA -> R.string.sort_alpha
         DrawerSort.ALPHA_REVERSE -> R.string.sort_alpha_reverse
         DrawerSort.INSTALL_DATE -> R.string.sort_install
+        DrawerSort.LAST_UPDATED -> R.string.sort_updated
         DrawerSort.MOST_USED -> R.string.sort_most_used
         DrawerSort.RECENTLY_USED -> R.string.sort_recently_used
         DrawerSort.CUSTOM -> R.string.sort_custom

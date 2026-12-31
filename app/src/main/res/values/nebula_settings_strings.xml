@@ -9,6 +9,8 @@
     <string name="drawer_sort_button">Sort button</string>
     <!-- Sort order's value while it is Custom. -->
     <string name="drawer_sort_drag">Custom · Drag apps in the drawer to arrange them</string>
+    <!-- An app order, beside Newest installed: by when each app was last updated or installed. -->
+    <string name="sort_updated">Last updated</string>
     <string name="group_icons_labels">Icons and labels</string>
 
     <!-- Folders: the glass window's blur, named apart from the colour sheet's Blur. -->

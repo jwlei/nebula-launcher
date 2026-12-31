@@ -6,6 +6,7 @@
     <string name="drawer_sort_button">Sorteringsknapp</string>
     <!-- Sort order's value while it is Custom. -->
     <string name="drawer_sort_drag">Egendefinert · Dra appene i skuffen for å ordne dem</string>
+    <string name="sort_updated">Sist oppdatert</string>
     <string name="group_icons_labels">Ikoner og etiketter</string>
 
     <string name="folder_glass_blur_title">Uskarphet i glasset</string>

@@ -6,6 +6,7 @@
     <string name="group_drawer_order">Ordem</string>
     <string name="drawer_sort_button">Botão de ordenação</string>
     <string name="drawer_sort_drag">Personalizada · Arraste os apps na gaveta para organizá-los</string>
+    <string name="sort_updated">Atualizados recentemente</string>
     <string name="group_icons_labels">Ícones e rótulos</string>
     <string name="folder_glass_blur_title">Desfoque do vidro</string>
     <string name="section_popup_subtitle">Visual, itens e notificações</string>

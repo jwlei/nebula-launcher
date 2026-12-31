@@ -23,6 +23,7 @@ object DrawerOrder {
             DrawerSort.ALPHA, DrawerSort.CUSTOM -> byName(apps)
             DrawerSort.ALPHA_REVERSE -> LabelOrder.sorted(apps, descending = true) { it.label }
             DrawerSort.INSTALL_DATE -> byName(apps).sortedByDescending { it.installTime }
+            DrawerSort.LAST_UPDATED -> byName(apps).sortedByDescending { it.changeTime }
             DrawerSort.MOST_USED -> byName(apps).sortedByDescending(usage::count)
             DrawerSort.RECENTLY_USED -> recentlyUsed(apps, usage)
         }

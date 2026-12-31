@@ -6,6 +6,7 @@
     <string name="group_drawer_order">Σειρά</string>
     <string name="drawer_sort_button">Κουμπί ταξινόμησης</string>
     <string name="drawer_sort_drag">Προσαρμοσμένη · Σύρετε τις εφαρμογές στο συρτάρι για να τις τακτοποιήσετε</string>
+    <string name="sort_updated">Πιο πρόσφατες ενημερώσεις</string>
     <string name="group_icons_labels">Εικονίδια και ετικέτες</string>
     <string name="folder_glass_blur_title">Θόλωμα γυαλιού</string>
     <string name="section_popup_subtitle">Εμφάνιση, στοιχεία και ειδοποιήσεις</string>

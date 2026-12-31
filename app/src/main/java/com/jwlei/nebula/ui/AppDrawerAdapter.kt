@@ -130,7 +130,8 @@ class AppDrawerAdapter(
                 DrawerSort.ALPHA, DrawerSort.CUSTOM -> A_Z
                 DrawerSort.ALPHA_REVERSE -> Z_A
                 // Already in order, and no letters to scroll by.
-                DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED, DrawerSort.RECENTLY_USED -> UNSORTED
+                DrawerSort.INSTALL_DATE, DrawerSort.LAST_UPDATED,
+                DrawerSort.MOST_USED, DrawerSort.RECENTLY_USED -> UNSORTED
             }
         }
     }

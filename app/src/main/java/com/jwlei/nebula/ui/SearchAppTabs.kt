@@ -66,11 +66,8 @@ object SearchAppTabs {
     // install or update.
     private fun newUpdated(apps: List<LaunchableApp>, now: Long): List<LaunchableApp> {
         val (fresh, rest) = byName(apps).partition { now - it.installTime in 0..NEW_WINDOW_MS }
-        return fresh.sortedByDescending { it.installTime } + rest.sortedByDescending(::changed)
+        return fresh.sortedByDescending { it.installTime } + rest.sortedByDescending { it.changeTime }
     }
-
-    // A list kept from before updateTime was read has none: its install.
-    private fun changed(app: LaunchableApp): Long = maxOf(app.updateTime, app.installTime)
 
     private fun byName(apps: List<LaunchableApp>): List<LaunchableApp> = LabelOrder.sorted(apps) { it.label }
 }

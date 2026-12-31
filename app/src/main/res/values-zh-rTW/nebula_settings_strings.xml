@@ -6,6 +6,7 @@
     <string name="group_drawer_order">順序</string>
     <string name="drawer_sort_button">排序按鈕</string>
     <string name="drawer_sort_drag">自訂 · 在抽屜中拖曳應用程式即可排列</string>
+    <string name="sort_updated">最近更新</string>
     <string name="group_icons_labels">圖示與名稱</string>
     <string name="folder_glass_blur_title">玻璃模糊</string>
     <string name="section_popup_subtitle">外觀、項目和通知</string>

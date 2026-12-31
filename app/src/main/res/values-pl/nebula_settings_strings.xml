@@ -6,6 +6,7 @@
     <string name="group_drawer_order">Kolejność</string>
     <string name="drawer_sort_button">Przycisk sortowania</string>
     <string name="drawer_sort_drag">Własna · Przeciągaj aplikacje w menu, aby je ułożyć</string>
+    <string name="sort_updated">Ostatnio zaktualizowane</string>
     <string name="group_icons_labels">Ikony i etykiety</string>
     <string name="folder_glass_blur_title">Rozmycie szkła</string>
     <string name="section_popup_subtitle">Wygląd, elementy i powiadomienia</string>

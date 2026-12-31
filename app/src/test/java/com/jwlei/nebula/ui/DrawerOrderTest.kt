@@ -50,6 +50,16 @@ class DrawerOrderTest {
         )
     }
 
+    // One never updated goes by its install (#56).
+    @Test
+    fun lastUpdatedGoesByUpdateOrInstallThenByName() {
+        val list = listOf(zoom, maps.copy(updateTime = 40), camera, bank.copy(updateTime = 20))
+        assertEquals(
+            listOf("maps", "Camera", "Bank", "Zoom"),
+            labels(DrawerOrder.sorted(list, DrawerSort.LAST_UPDATED, usage()))
+        )
+    }
+
     @Test
     fun mostUsedFirstThenTheRestByName() {
         val used = usage(counts = mapOf(zoom to 5, maps to 9))

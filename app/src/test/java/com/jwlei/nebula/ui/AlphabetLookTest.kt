@@ -26,7 +26,7 @@ class AlphabetLookTest {
 
     @Test
     fun `date and use orders fall back to the scrollbar, with no room`() {
-        for (sort in listOf(DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED, DrawerSort.RECENTLY_USED)) {
+        for (sort in DrawerSort.entries.filter { it.ranks }) {
             assertFalse(AlphabetLook.lettered(letters(sort)))
             assertEquals(0, AlphabetLook.roomDp(letters(sort)))
         }

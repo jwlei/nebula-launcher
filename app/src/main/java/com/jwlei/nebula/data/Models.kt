@@ -433,7 +433,11 @@ data class LaunchableApp(
     // In a work profile: the drawer's Work tab. A clone profile's apps
     // (dual apps) are not work apps and stay on the personal list.
     val work: Boolean = false
-)
+) {
+    // Nebula: when it last came or changed. One kept from before updateTime was
+    // read, or a work app, has only its install.
+    val changeTime: Long get() = maxOf(updateTime, installTime)
+}
 
 data class PrivateSpace(
     val userSerial: Long,

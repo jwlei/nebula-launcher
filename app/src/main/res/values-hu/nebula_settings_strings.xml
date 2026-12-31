@@ -6,6 +6,7 @@
     <string name="group_drawer_order">Sorrend</string>
     <string name="drawer_sort_button">Rendezőgomb</string>
     <string name="drawer_sort_drag">Egyéni · Húzással rendezheti az alkalmazásokat a fiókban</string>
+    <string name="sort_updated">Legutóbb frissített</string>
     <string name="group_icons_labels">Ikonok és feliratok</string>
     <string name="folder_glass_blur_title">Üveg elmosása</string>
     <string name="section_popup_subtitle">Megjelenés, elemek és értesítések</string>

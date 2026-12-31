@@ -6,6 +6,7 @@
     <string name="group_drawer_order">順序</string>
     <string name="drawer_sort_button">並べ替えボタン</string>
     <string name="drawer_sort_drag">カスタム · ドロワーでアプリをドラッグして並べ替えます</string>
+    <string name="sort_updated">更新が新しい順</string>
     <string name="group_icons_labels">アイコンとラベル</string>
     <string name="folder_glass_blur_title">ガラスのぼかし</string>
     <string name="section_popup_subtitle">外観、項目、通知</string>
