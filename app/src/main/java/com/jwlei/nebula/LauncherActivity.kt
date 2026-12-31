@@ -5748,7 +5748,7 @@ class LauncherActivity :
     // Nebula: a shortcut taken out of the drawer's list, with an Undo. A locked
     // drawer keeps it, and says so.
     private fun removeDrawerShortcut(app: LaunchableApp, source: android.widget.PopupWindow? = null) {
-        if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)) return
+        if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel, source?.contentView)) return
         source?.dismissForAction()
         val back = com.jwlei.nebula.ui.DrawerShortcutEdits.remove(viewModel, app) ?: return
         if (com.jwlei.nebula.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
@@ -6271,8 +6271,8 @@ class LauncherActivity :
                 addFolderNotificationRows(menu, notificationSources(item))
                 // Select apps, Sort, Edit, Remove. The icon is changed in
                 // Edit, as an app's is.
+                addRemoveRow(menu) { removeItemWithUndo(item) }
                 if (!locked) {
-                    addRemoveRow(menu) { removeItemWithUndo(item) }
                     menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
                         showFolderChecklist(item)
                     }
@@ -6341,9 +6341,9 @@ class LauncherActivity :
                             viewModel.restackItem(item.id, toFront = false)
                         }
                     }
-                    menu.addRow(widgetStacks.removeLabel(item), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
-                        removeItemWithUndo(item)
-                    }
+                }
+                menu.addRow(widgetStacks.removeLabel(item), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+                    removeItemWithUndo(item)
                 }
                 item.homePiece?.let { addPieceRows(menu, it) }
                 // The widget menu has the provider's App info, locked or not,
@@ -6371,7 +6371,7 @@ class LauncherActivity :
             ItemType.SHORTCUT -> {
                 // Add to and Edit, which holds what is configurable (swipe
                 // gestures, label, icon); the rest as Long-press menu items has them.
-                if (!locked) addRemoveRow(menu) { removeItemWithUndo(item) }
+                addRemoveRow(menu) { removeItemWithUndo(item) }
                 if (item.itemType == ItemType.APP && !locked) addHomeFolderRows(menu, item)
                 if (!locked) addWidgetsRow(menu, item)
                 if (!locked) addResizeRow(menu, item, anchor)
@@ -6518,12 +6518,14 @@ class LauncherActivity :
 
     // `window` is a view in the window the bar shows in (null: the
     // activity's), as an open folder covers the activity's; `onUndo` is
-    // handed the model from before the Undo, to redraw that folder.
+    // handed the model from before the Undo, to redraw that folder. A locked
+    // home screen keeps the item, and says so (#54).
     private fun removeItemWithUndo(
         item: LauncherItem,
         window: View?,
         onUndo: ((com.jwlei.nebula.data.LauncherModel) -> Unit)?
     ) {
+        if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel, window)) return
         val widget = item.itemType == ItemType.WIDGET
         if (widget) widgets.onWidgetItemRemoved(item)
         // Capture before removal: the exact item plus everything in it (the
@@ -6995,6 +6997,7 @@ class LauncherActivity :
         barHost: () -> View?,
         applied: (com.jwlei.nebula.data.LauncherModel) -> Unit
     ) {
+        if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel, barHost())) return
         val before = viewModel.state.value.model
         // The folder's last app takes the folder with it, and one of
         // two leaves the other in its place (#345).
@@ -7161,10 +7164,8 @@ class LauncherActivity :
         } else {
             addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId, opened = closeFolder)
         }
-        if (!locked) {
-            addRemoveRow(menu) { removeFolderMember(folder, member, barHost, applied) }
-            addWidgetsRow(menu, member, before = closeFolder)
-        }
+        addRemoveRow(menu) { removeFolderMember(folder, member, barHost, applied) }
+        if (!locked) addWidgetsRow(menu, member, before = closeFolder)
         member.packageName?.let { pkg ->
             addAppInfoRow(menu, homeExtras(), pkg, member.className, member.userSerial)
         }

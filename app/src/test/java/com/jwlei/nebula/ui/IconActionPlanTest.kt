@@ -44,12 +44,12 @@ class IconActionPlanTest {
     @Test
     fun `a widget moves like an icon and keeps Remove and App info`() {
         assertEquals(listOf(MOVE_ITEM, REMOVE, APP_INFO), placed(type = ItemType.WIDGET))
-        assertEquals(listOf(APP_INFO), placed(type = ItemType.WIDGET, locked = true))
+        assertEquals(listOf(REMOVE, APP_INFO), placed(type = ItemType.WIDGET, locked = true))
     }
 
     @Test
-    fun `a locked desktop keeps its layout but still uninstalls`() {
-        assertEquals(listOf(UNINSTALL, APP_INFO, EDIT), placed(locked = true))
+    fun `on a locked desktop nothing moves, Remove stays to say why it can't, and Uninstall works`() {
+        assertEquals(listOf(REMOVE, UNINSTALL, APP_INFO, EDIT), placed(locked = true))
     }
 
     @Test

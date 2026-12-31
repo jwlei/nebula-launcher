@@ -1,0 +1,142 @@
+package com.jwlei.nebula
+
+import android.content.Intent
+import android.os.SystemClock
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import com.jwlei.nebula.data.BackupPayload
+import com.jwlei.nebula.data.ContainerType
+import com.jwlei.nebula.data.ItemType
+import com.jwlei.nebula.data.LauncherItem
+import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.WorkspaceGeometry
+import com.jwlei.nebula.data.nebulaStore
+import com.jwlei.nebula.fixture.HomeApp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeNotNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Nebula: Remove stays in the menus of a locked home screen (#54): it says
+// that the home screen is locked and takes nothing, and Unlock beside it lets
+// it work. Changes the layout and puts it back, as LayoutEditTest does; run it
+// the way SmokeTest's header says.
+@RunWith(AndroidJUnit4::class)
+class LockedHomeRemoveTest {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val context = instrumentation.targetContext
+    private val graph = context.appGraph
+    private var storeBefore: Preferences? = null
+
+    @get:Rule
+    val homeApp = HomeApp()
+
+    @Before
+    fun aFolderOnALockedHomeScreen() {
+        runBlocking {
+            storeBefore = context.nebulaStore.data.first()
+            val prefs = graph.preferences.snapshot()
+            val model = graph.repository.modelFlow.first()
+            val free = WorkspaceGeometry.findFreeCell(
+                model, model.defaultPage, 1, 1, prefs.home.gridCols, prefs.home.gridRows
+            )
+            assumeNotNull("no free cell on the main page", free)
+            val folder = LauncherItem(
+                id = FOLDER, itemType = ItemType.FOLDER, label = "Locked folder",
+                page = model.defaultPage, cellX = free!!.first, cellY = free.second
+            )
+            // Three, so that the folder stays open when one goes.
+            val members = MEMBERS.mapIndexed { rank, name ->
+                LauncherItem(
+                    id = name, itemType = ItemType.SHORTCUT, label = name, intentUri = "https://example.com/$rank",
+                    container = ContainerType.FOLDER, folderId = FOLDER, rank = rank
+                )
+            }
+            val raw = Json.encodeToString(BackupPayload(1, 0L, model.copy(items = model.items + folder + members), prefs))
+            graph.repository.importBackup(raw, { _, _ -> true }, { _, _ -> true })
+            graph.preferences.set(Pref.folderLabels, true)
+            graph.preferences.set(Pref.desktopLocked, true)
+        }
+        context.startActivity(
+            Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    @After
+    fun putTheLayoutBack() {
+        device.pressHome()
+        val before = storeBefore ?: return
+        runBlocking {
+            context.nebulaStore.edit { store ->
+                store.clear()
+                store += before
+            }
+        }
+    }
+
+    @Test
+    fun anItemOnThePage() = staysUntilUnlocked(FOLDER) { find(By.descContains("Locked folder")) }
+
+    @Test
+    fun anAppInAnOpenFolder() {
+        find(By.descContains("Locked folder")).click()
+        staysUntilUnlocked(MEMBERS.first()) {
+            find(By.res(context.packageName, "folderGrid")).let { find(By.text(MEMBERS.first())) }
+        }
+    }
+
+    private fun staysUntilUnlocked(id: String, icon: () -> UiObject2) {
+        remove(icon())
+        find(By.text(context.getString(R.string.desktop_locked_toast)))
+        assertTrue("removed from a locked home screen", isThere(id))
+
+        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        waitFor { !runBlocking { graph.preferences.snapshot() }.home.desktopLocked }
+        remove(icon())
+        waitFor { !isThere(id) }
+    }
+
+    private fun remove(icon: UiObject2) {
+        device.waitForIdle()
+        val at = icon.visibleCenter
+        device.swipe(at.x, at.y, at.x, at.y, HOLD_STEPS)
+        find(By.text(context.getString(R.string.remove))).click()
+    }
+
+    private fun isThere(id: String) = runBlocking { graph.repository.modelFlow.first() }.items.any { it.id == id }
+
+    private fun find(what: BySelector): UiObject2 =
+        checkNotNull(device.wait(Until.findObject(what), WAIT_MS)) { "no $what" }
+
+    private fun waitFor(holds: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        while (!holds()) {
+            check(SystemClock.uptimeMillis() < deadline) { "it never came" }
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    private companion object {
+        const val FOLDER = "locked-home-folder"
+        val MEMBERS = listOf("Alpha fixture", "Beta fixture", "Gamma fixture")
+        const val WAIT_MS = 10_000L
+        const val POLL_MS = 50L
+        const val HOLD_STEPS = 200
+    }
+}

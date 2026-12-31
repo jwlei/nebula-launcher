@@ -23,17 +23,19 @@ object DesktopLock {
     // flashes with animations off (#570).
     private var lockedBar: WeakReference<Snackbar>? = null
 
-    // True, with the "locked" message, when the layout is locked.
-    fun refused(context: Context, viewModel: LauncherViewModel): Boolean {
+    // True, with the "locked" message, when the layout is locked. window: a
+    // view in the window the message shows in, an open folder's say, which
+    // covers the activity's (null).
+    fun refused(context: Context, viewModel: LauncherViewModel, window: View? = null): Boolean {
         if (!viewModel.state.value.prefs.home.desktopLocked) return false
-        tellLocked(context, viewModel)
+        tellLocked(context, viewModel, window)
         return true
     }
 
     // The message carries an Unlock button (#403), so unlocking for one
     // change doesn't mean a trip to Settings > Home screen > Advanced.
-    fun tellLocked(context: Context, viewModel: LauncherViewModel) {
-        val host = (context as? Activity)?.findViewById<View>(android.R.id.content)
+    fun tellLocked(context: Context, viewModel: LauncherViewModel, window: View? = null) {
+        val host = window ?: (context as? Activity)?.findViewById<View>(android.R.id.content)
         if (host == null) {
             PillToast.makeText(context, R.string.desktop_locked_toast, Toast.LENGTH_SHORT).show()
             return

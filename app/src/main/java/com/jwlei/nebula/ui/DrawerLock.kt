@@ -22,15 +22,15 @@ internal object DrawerLock {
 
     fun on(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).locked
 
-    // True, with the message, when the drawer is locked.
-    fun refused(context: Context, viewModel: LauncherViewModel): Boolean {
+    // True, with the message, when the drawer is locked. window: as DesktopLock's.
+    fun refused(context: Context, viewModel: LauncherViewModel, window: View? = null): Boolean {
         val locked = on(viewModel.state.value.prefs)
-        if (locked) tell(context, viewModel)
+        if (locked) tell(context, viewModel, window)
         return locked
     }
 
-    private fun tell(context: Context, viewModel: LauncherViewModel) {
-        val host = (context as? Activity)?.findViewById<View>(android.R.id.content)
+    private fun tell(context: Context, viewModel: LauncherViewModel, window: View?) {
+        val host = window ?: (context as? Activity)?.findViewById<View>(android.R.id.content)
         if (host == null) {
             PillToast.makeText(context, R.string.drawer_locked_toast, Toast.LENGTH_SHORT).show()
             return
