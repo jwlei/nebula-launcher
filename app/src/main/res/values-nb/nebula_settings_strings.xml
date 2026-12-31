@@ -793,7 +793,7 @@
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="badge_style_sender">Avsenderens bilde eller appsymbol</string>
     <string name="badge_style_number">Tall</string>
-    <string name="badges_new_apps">En nyinstallert app har også en prikk til du åpner den</string>
+    <string name="badges_new_apps">En nyinstallert app har en prikk til du åpner den, også når dette er av</string>
     <string name="badge_pops">Animer varselprikker</string>
     <string name="badge_pops_summary">Et merke som kommer mens du ser ikonet, vokser frem, og krymper bort når det forsvinner</string>
     <string name="badge_number_color">Farge på tallet i merket</string>

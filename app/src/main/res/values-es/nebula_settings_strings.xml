@@ -813,7 +813,7 @@
     <string name="badge_corner">Radio de las esquinas de las insignias</string>
     <string name="badge_style_sender">Imagen del remitente o símbolo de la app</string>
     <string name="badge_style_number">Número</string>
-    <string name="badges_new_apps">Una app recién instalada también tiene un punto hasta que la abras</string>
+    <string name="badges_new_apps">Una app recién instalada tiene un punto hasta que la abras, aunque esto esté desactivado</string>
     <string name="badge_pops">Animar las insignias de notificación</string>
     <string name="badge_pops_summary">Si una insignia llega mientras ves su icono, aparece creciendo; al irse, se encoge</string>
     <string name="badge_number_color">Color del número de las insignias</string>

@@ -824,6 +824,16 @@ class LiveDragController(
         menuAlone = false
     }
 
+    // Nebula: right after arm, for a shortcut held in an item's menu: its own
+    // menu opens once it is armed, and its drag waits as one armed with a menu
+    // does. pressed: when the press began, which that window doesn't tell here.
+    fun waitFrom(pressed: Long) {
+        if (pendingDrag == null) return
+        pressedAt = pressed
+        pendingDragAfter = HoldDelay.dragMs
+        tickWhenReady()
+    }
+
     // The window's own drag for the press just armed in it (WindowDrag),
     // offered right after arm: it has the gesture first once the finger
     // moves. Nothing for a press that is menu-only, or not in a window.

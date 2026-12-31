@@ -807,7 +807,7 @@
     <string name="badge_corner">Rozet köşe yarıçapı</string>
     <string name="badge_style_sender">Gönderenin resmi veya uygulama simgesi</string>
     <string name="badge_style_number">Sayı</string>
-    <string name="badges_new_apps">Yeni yüklenen bir uygulamada da siz açana kadar nokta bulunur</string>
+    <string name="badges_new_apps">Yeni yüklenen bir uygulamada, bu kapalıyken de siz açana kadar nokta bulunur</string>
     <string name="badge_pops">Bildirim rozetlerini canlandır</string>
     <string name="badge_pops_summary">Simgesi ekrandayken gelen rozet büyüyerek belirir, giderken küçülerek kaybolur</string>
     <string name="badge_number_color">Rozet sayısı rengi</string>

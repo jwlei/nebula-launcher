@@ -818,7 +818,7 @@
     <string name="badge_corner">Zaoblení rohů odznaku</string>
     <string name="badge_style_sender">Obrázek odesílatele nebo symbol aplikace</string>
     <string name="badge_style_number">Číslo</string>
-    <string name="badges_new_apps">Nově nainstalovaná aplikace má také tečku, dokud ji neotevřete</string>
+    <string name="badges_new_apps">Nově nainstalovaná aplikace má tečku, dokud ji neotevřete, i když je toto vypnuté</string>
     <string name="badge_pops">Animovat tečky oznámení</string>
     <string name="badge_pops_summary">Odznak, který přijde, když je ikona vidět, se zvětší do plné velikosti a při odchodu se zase zmenší</string>
     <string name="badge_number_color">Barva čísla odznaku</string>

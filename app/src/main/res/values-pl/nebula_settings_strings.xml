@@ -819,7 +819,7 @@
     <string name="badge_corner">Promień zaokrąglenia plakietki</string>
     <string name="badge_style_sender">Zdjęcie nadawcy lub symbol aplikacji</string>
     <string name="badge_style_number">Liczba</string>
-    <string name="badges_new_apps">Nowo zainstalowana aplikacja też ma kropkę, dopóki jej nie otworzysz</string>
+    <string name="badges_new_apps">Nowo zainstalowana aplikacja ma kropkę, dopóki jej nie otworzysz, nawet gdy to jest wyłączone</string>
     <string name="badge_pops">Animuj plakietki powiadomień</string>
     <string name="badge_pops_summary">Gdy widzisz ikonę, nowa plakietka na niej rośnie, a znikająca się kurczy</string>
     <string name="badge_number_color">Kolor liczby na plakietce</string>

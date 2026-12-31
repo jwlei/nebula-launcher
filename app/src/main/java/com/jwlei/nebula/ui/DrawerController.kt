@@ -4499,9 +4499,8 @@ class DrawerController(
     // Nebula: on every state, as an app joining a tab doesn't rebuild the bar.
     private fun drawTabDots(state: LauncherUiState) {
         val tabs = binding.drawerTabs
-        val unopened = if (state.prefs.badge.badges) state.unopened else emptySet()
         val inFolder by lazy(LazyThreadSafetyMode.NONE) { viewModel.offMainList() }
-        val dotted = TabDots.on((0 until tabs.tabCount).map { tabs.getTabAt(it)?.tag }, unopened) { tab ->
+        val dotted = TabDots.on((0 until tabs.tabCount).map { tabs.getTabAt(it)?.tag }, state.unopened) { tab ->
             appsForTab(tab).filterNot { tab == null && inFolder(GroupPick.App(it)) }.map(viewModel::hiddenKey)
         }
         TabDots.draw(tabs, dotted, state.prefs)

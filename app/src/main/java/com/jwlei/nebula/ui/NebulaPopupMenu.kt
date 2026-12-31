@@ -896,7 +896,9 @@ class NebulaPopupMenu(
         return popup.contentView
     }
 
-    fun show(anchor: View, touchX: Float? = null): NebulaPopupMenu {
+    // Nebula: host: a view of the window the menu is placed in, where the
+    // anchor is in a smaller one: a row of another menu.
+    fun show(anchor: View, touchX: Float? = null, host: View? = null): NebulaPopupMenu {
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
@@ -908,14 +910,14 @@ class NebulaPopupMenu(
         // screen bottom pushes rows under the nav bar - and its offsets mirror
         // themselves under a right-to-left layout, where one measured from a
         // touch must not.
-        val window = anchor.rootView
+        val window = (host ?: anchor).rootView
         val pad = gutterPx
         val edge = context.dp(8)
         // The window runs under the system bars, whose buttons draw over
         // anything there: a menu reaching into the navigation bar (one off
         // the drawer's bottom tab bar) had its last row under them. Nebula:
         // clear of a side navigation bar and cutout (landscape) too.
-        val bars = barsRound(anchor)
+        val bars = barsRound(host ?: anchor)
         val bounds = PopupMenuBounds(window.height, bars.top, bars.bottom, edge, pad)
         val root = popup.contentView
         val pointer = bubble?.takeIf { this.arrow }
@@ -929,8 +931,7 @@ class NebulaPopupMenu(
         val cardWidth = root.measuredWidth - pad * 2
         val measuredHeight = root.measuredHeight - pad * 2
 
-        val location = IntArray(2)
-        anchor.getLocationInWindow(location)
+        val location = placeIn(window, anchor, hosted = host != null)
         // Positions are the popup window's, and the window is the menu plus
         // its shadow gutter on every side - so what is clamped to the screen is
         // the menu, and the offsets handed to the window are the menu's minus
@@ -1193,6 +1194,15 @@ private fun divider(context: Context, color: Int, share: Float? = null): View = 
         marginStart = if (share == null) context.dp(DIVIDER_INSET_DP) else 0
         marginEnd = marginStart
     }
+}
+
+// Where the anchor stands in the window: its own, or the one it is hosted by.
+private fun placeIn(window: View, anchor: View, hosted: Boolean): IntArray {
+    val at = IntArray(2)
+    if (!hosted) return at.also(anchor::getLocationInWindow)
+    val origin = IntArray(2).also(window::getLocationOnScreen)
+    anchor.getLocationOnScreen(at)
+    return intArrayOf(at[0] - origin[0], at[1] - origin[1])
 }
 
 // The system bars and cutouts round the window the menu opens in.

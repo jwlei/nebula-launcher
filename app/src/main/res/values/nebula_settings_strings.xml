@@ -1047,7 +1047,7 @@
     <string name="badge_style_sender">Sender\'s picture or app symbol</string>
     <string name="badge_style_number">Number</string>
     <!-- Under Badge style, for any of the styles. -->
-    <string name="badges_new_apps">A newly installed app also has a dot until you open it</string>
+    <string name="badges_new_apps">A newly installed app has a dot until you open it, even with this off</string>
     <string name="badge_pops">Animate notification dots</string>
     <string name="badge_pops_summary">A badge that arrives while you see its icon grows in, and shrinks away when it goes</string>
     <string name="badge_number_color">Badge number color</string>

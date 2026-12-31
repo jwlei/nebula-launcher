@@ -32,6 +32,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -64,7 +65,8 @@ class DrawerShortcutTest {
             preferences.set(Pref.drawerGroups, emptySet())
             preferences.set(Pref.smartFolders, false)
             preferences.set(Pref.drawerExtras, DrawerExtras().encode())
-            preferences.set(Pref.badges, true)
+            // The dot of a new one is there without them (#57).
+            preferences.set(Pref.badges, false)
             preferences.set(Pref.desktopLocked, false)
         }
         home()
@@ -195,6 +197,64 @@ class DrawerShortcutTest {
         waitFor { shortcuts().any { it.id == "found" } }
     }
 
+    // Held in its app's menu it has one of its own over it (#57).
+    @Test
+    fun oneHeldInItsAppsMenuGoesToTheDrawer() {
+        val own = By.text(context.getString(R.string.action_open_search))
+        val add = By.text(context.getString(R.string.add_to_drawer))
+        openAppMenu()
+        hold(find(own))
+        find(add)
+        // A press on the app's menu closes the shortcut's alone.
+        click(By.text(context.getString(R.string.edit)))
+        assertTrue("still open", device.wait(Until.gone(add), WAIT_MS))
+        hold(find(own))
+        click(add)
+        waitFor { shortcuts().size == 2 }
+        assertTrue("the app's menu stayed", device.wait(Until.gone(own.pkg(context.packageName)), WAIT_MS))
+    }
+
+    @Test
+    fun aLockedHomeScreenOffersBothAndCanBeUnlockedThere() {
+        runBlocking { preferences.set(Pref.desktopLocked, true) }
+        val before = homeItems()
+        openAppMenu()
+        hold(find(By.text(context.getString(R.string.action_open_search))))
+        find(By.text(context.getString(R.string.add_to_drawer)))
+        click(By.text(context.getString(R.string.add_to_home)))
+        find(By.text(context.getString(R.string.desktop_locked_toast)))
+        assertEquals("added to a locked home screen", before, homeItems())
+
+        click(By.text(context.getString(R.string.desktop_unlock)))
+        openAppMenu()
+        hold(find(By.text(context.getString(R.string.action_open_search))))
+        click(By.text(context.getString(R.string.add_to_home)))
+        waitFor { homeItems() > before }
+    }
+
+    private fun homeItems() = runBlocking { context.appGraph.repository.modelFlow.first() }.items.size
+
+    // The menu it now has must not keep it from being dragged out.
+    @Test
+    fun oneDraggedOutOfItsAppsMenuLandsOnTheHomeScreen() {
+        openAppMenu()
+        val from = find(By.text(context.getString(R.string.action_open_search))).visibleCenter
+        val before = homeItems()
+        val middle = android.graphics.Point(device.displayWidth / 2, device.displayHeight / 2)
+        // Held in place, then moved.
+        device.swipe(Array(HOLD_STEPS) { from } + middle, DRAG_STEPS)
+        waitFor { homeItems() > before }
+        assertNull("the menu stayed", device.findObject(By.text(context.getString(R.string.add_to_drawer))))
+    }
+
+    // Just installed, so it is in view under this order.
+    private fun openAppMenu() {
+        runBlocking { preferences.set(Pref.drawerSort, DrawerSort.LAST_UPDATED) }
+        home()
+        openDrawer()
+        hold(find(By.text(context.getString(R.string.settings_launcher_label))))
+    }
+
     // Left out of the menu, it looked as if the shortcut could never go (#54).
     @Test
     fun aLockedDrawerSaysWhyItStaysAndCanBeUnlockedThere() {
@@ -272,5 +332,6 @@ class DrawerShortcutTest {
         const val START_MS = 15_000L
         const val POLL_MS = 50L
         const val HOLD_STEPS = 200
+        const val DRAG_STEPS = 5
     }
 }

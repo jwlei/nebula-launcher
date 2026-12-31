@@ -800,7 +800,7 @@
     <string name="badge_corner">標記圓角半徑</string>
     <string name="badge_style_sender">傳送者相片或應用程式符號</string>
     <string name="badge_style_number">數字</string>
-    <string name="badges_new_apps">新安裝的應用程式也會顯示圓點，直到你開啟為止</string>
+    <string name="badges_new_apps">新安裝的應用程式會顯示圓點，直到你開啟為止，即使關閉此項也一樣</string>
     <string name="badge_pops">通知圓點動畫</string>
     <string name="badge_pops_summary">圖示在畫面上時，新標記會以放大效果出現，消失時則會縮小</string>
     <string name="badge_number_color">標記數字顏色</string>

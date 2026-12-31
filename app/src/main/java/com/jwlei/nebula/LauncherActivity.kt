@@ -3524,7 +3524,7 @@ class LauncherActivity :
                     }
                     renderDock(state)
                     redrawChangedIcons(state)
-                    if (last != null && state.prefs.badge.badges) redrawNewDots(last.unopened, state.unopened)
+                    if (last != null) redrawNewDots(last.unopened, state.unopened)
                     runExternalAction()
                     finePositionAsk.run()
                 }
@@ -5955,12 +5955,9 @@ class LauncherActivity :
         fun row(shortcut: ShortcutInfo) = NebulaPopupMenu.Shortcut(
             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
             icon = { menuShortcutIcon(shortcut, appEdit) },
-            onLongPress = if (drags) {
-                val serial = users?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-                shortcutDrag(menu, shortcut.`package`, shortcut, serial)
-            } else {
-                null
-            },
+            onLongPress = shortcutHold(
+                menu, shortcut, users?.getSerialNumberForUser(shortcut.userHandle) ?: 0L, drags
+            ),
             onClick = { launch(shortcut) }
         )
         shortcuts.first.forEach { menu.addShortcut(row(it)) }
@@ -6086,13 +6083,29 @@ class LauncherActivity :
         return menu
     }
 
-    // An app shortcut long-pressed in search:
+    // An app shortcut long-pressed in search, or in its app's menu:
     // Add to Home, Add to drawer and its app's App info. A drag pins it where
     // it lands.
-    private fun showShortcutItemMenu(anchor: View, shortcut: DragPayload.DrawerShortcut): NebulaPopupMenu {
+    // from: the item's menu it was held in, which closes with this one, unless
+    // a drag out of it is still to be carried to its drop.
+    // Nebula: a locked home screen leaves Add to Home in: it says so, with
+    // Unlock, as Remove does (#57).
+    private fun showShortcutItemMenu(
+        anchor: View, shortcut: DragPayload.DrawerShortcut, from: NebulaPopupMenu? = null
+    ): NebulaPopupMenu {
         val menu = newItemPopup()
-        if (!desktopLocked && !viewModel.isPrivateSerial(shortcut.userSerial)) {
+        if (from != null) {
+            menu.setOnDismissListener {
+                if (drag.activeItemPopup === menu) {
+                    drag.activeItemPopup = null
+                    if (!drag.isActive) from.dismiss()
+                }
+            }
+        }
+        if (!viewModel.isPrivateSerial(shortcut.userSerial)) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+                val card = activeFolderPopup?.contentView
+                if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel, card)) return@addRow
                 placeTapped(viewModel.state.value.currentPage) { spot ->
                     val item = shortcutItem(shortcut)
                     viewModel.addShortcutToWorkspace(
@@ -6109,7 +6122,7 @@ class LauncherActivity :
                 openAppInfo(app.packageName, app.className, app.userSerial)
             }
         }
-        menu.show(anchor, menuTouchX)
+        if (from == null) menu.show(anchor, menuTouchX) else menu.show(anchor, host = binding.root)
         return menu
     }
 
@@ -6122,7 +6135,9 @@ class LauncherActivity :
         val listed = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).shortcuts
         if (owner.privateSpace || listed.any(added::isSameAs)) return
         menu.addRow(getString(R.string.add_to_drawer), R.drawable.ic_menu_export) {
-            if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)) return@addRow
+            // Said on the folder's card where one is open: it covers the rest.
+            val card = activeFolderPopup?.contentView
+            if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel, card)) return@addRow
             pinShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
             lifecycleScope.launch {
                 appGraph.preferences.addDrawerShortcut(added, DrawerShortcuts.entry(added, owner))
@@ -6210,34 +6225,57 @@ class LauncherActivity :
         }
     }
 
-    // A shortcut held in an item's menu drags out of it onto the home screen
-    // or the dock, as one from search does. The menu's window carries the rest
-    // of that gesture, so it hands its touches to the drag engine while the
-    // drag is the engine's; the menu stays the active one until the drag
-    // starts, and then hides and closes with the drop. Private space
-    // shortcuts stay in the menu: on the home screen they would show while
-    // the space is locked. The interceptor only hands a drag to the engine;
-    // a tap still reaches the row as a click.
+    // Nebula: when the last press on an item's menu began, for Hold to drag.
+    private var menuPressedAt = 0L
+
+    // A shortcut held in an item's menu opens a menu of its own over that one,
+    // Add to Home and Add to drawer (#57), and drags out onto the home screen
+    // or the dock once the finger moves, as one from search does. The item
+    // menu's window carries the rest of that gesture, so it hands its touches
+    // to the drag engine while the drag is the engine's, and hides and closes
+    // with the drop. Private space shortcuts have neither: on the home screen
+    // they would show while the space is locked. The interceptor only hands a
+    // drag to the engine; a tap still reaches the row as a click.
+    // drags: false where the home screen takes nothing new: the menu alone.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
-    private fun shortcutDrag(
+    private fun shortcutHold(
         menu: NebulaPopupMenu,
-        packageName: String,
         shortcut: ShortcutInfo,
-        userSerial: Long
+        userSerial: Long,
+        drags: Boolean
     ): ((View) -> Unit)? {
         if (viewModel.isPrivateSerial(userSerial)) return null
         val window = menu.window
         window.setTouchInterceptor { _, ev ->
-            drag.ownsGestureIn(window) && drag.routeGesture(ev, window)
+            if (drag.ownsGestureIn(window)) {
+                drag.routeGesture(ev, window)
+            } else {
+                val pressed = ev.actionMasked == MotionEvent.ACTION_DOWN
+                if (pressed) menuPressedAt = ev.eventTime
+                pressed && closeShortcutMenu(menu)
+            }
         }
         return { row ->
             val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString()
-            val payload = DragPayload.DrawerShortcut(
-                packageName, shortcut.id, userSerial, label
-            )
-            drag.arm(row, payload, window = window, menu = null)
-            drag.activeItemPopup = menu
+            val payload = DragPayload.DrawerShortcut(shortcut.`package`, shortcut.id, userSerial, label)
+            if (drags) {
+                drag.arm(row, payload, window = window, menu = null)
+                drag.waitFrom(menuPressedAt)
+            }
+            val own = showShortcutItemMenu(row, payload, from = menu)
+            drag.activeItemPopup = own
+            // Nothing to drag, so nothing waits for the finger to lift.
+            if (!drags) own.makeModal()
         }
+    }
+
+    // Nebula: a press on the item's menu beside the shortcut's own over it
+    // closes that one alone. False with none open.
+    private fun closeShortcutMenu(menu: NebulaPopupMenu): Boolean {
+        val own = drag.activeItemPopup?.takeIf { it !== menu } ?: return false
+        drag.activeItemPopup = menu
+        own.dismiss()
+        return true
     }
 
     // The long-presses of every new-item surface - the drawer's grid, recent

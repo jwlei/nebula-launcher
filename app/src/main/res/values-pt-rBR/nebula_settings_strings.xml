@@ -813,7 +813,7 @@
     <string name="badge_corner">Raio dos cantos dos emblemas</string>
     <string name="badge_style_sender">Foto do remetente ou símbolo do app</string>
     <string name="badge_style_number">Número</string>
-    <string name="badges_new_apps">Um app recém-instalado também tem um ponto até você abri-lo</string>
+    <string name="badges_new_apps">Um app recém-instalado tem um ponto até você abri-lo, mesmo com isto desativado</string>
     <string name="badge_pops">Animar emblemas de notificação</string>
     <string name="badge_pops_summary">Um emblema que chega enquanto você vê o ícone surge crescendo e encolhe ao sumir</string>
     <string name="badge_number_color">Cor do número dos emblemas</string>

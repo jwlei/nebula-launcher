@@ -813,7 +813,7 @@
     <string name="badge_corner">Raggio degli angoli dei badge</string>
     <string name="badge_style_sender">Foto del mittente o simbolo dell’app</string>
     <string name="badge_style_number">Numero</string>
-    <string name="badges_new_apps">Anche un’app appena installata ha un punto finché non la apri</string>
+    <string name="badges_new_apps">Un’app appena installata ha un punto finché non la apri, anche se questa opzione è disattivata</string>
     <string name="badge_pops">Anima i badge di notifica</string>
     <string name="badge_pops_summary">Un badge che arriva mentre vedi la sua icona appare ingrandendosi e sparisce rimpicciolendosi</string>
     <string name="badge_number_color">Colore del numero nei badge</string>

@@ -806,7 +806,7 @@
     <string name="badge_corner">Hoekradius van badge</string>
     <string name="badge_style_sender">Foto van afzender of app-symbool</string>
     <string name="badge_style_number">Getal</string>
-    <string name="badges_new_apps">Een pas geïnstalleerde app heeft ook een stip tot je hem opent</string>
+    <string name="badges_new_apps">Een pas geïnstalleerde app heeft een stip tot je hem opent, ook als dit uit staat</string>
     <string name="badge_pops">Meldingsstippen animeren</string>
     <string name="badge_pops_summary">Een badge die verschijnt terwijl je het icoon ziet, groeit in beeld en krimpt weg als hij verdwijnt</string>
     <string name="badge_number_color">Kleur van getal in badge</string>

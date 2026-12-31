@@ -79,11 +79,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     }
 
     // Nebula: an app not opened since it was installed has a dot where nothing
-    // counts on it. Whichever Badged apps are picked: it came after them.
-    fun isNew(packageName: String?, className: String?, userSerial: Long): Boolean {
-        val state = viewModel.state.value
-        return state.prefs.badge.badges && "$userSerial/$packageName/${className.orEmpty()}" in state.unopened
-    }
+    // counts on it. With Notification badges off too (#57), and whichever Badged
+    // apps are picked: it is no notification, and it came after them.
+    fun isNew(packageName: String?, className: String?, userSerial: Long): Boolean =
+        "$userSerial/$packageName/${className.orEmpty()}" in viewModel.state.value.unopened
 
     private fun withNewDot(icon: Drawable?, packageName: String?, className: String?, userSerial: Long): Drawable? {
         if (icon == null || !isNew(packageName, className, userSerial)) return icon
