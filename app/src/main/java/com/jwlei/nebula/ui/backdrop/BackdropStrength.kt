@@ -87,6 +87,11 @@ object BackdropStrength {
         return general ?: own(prefs, surface)
     }
 
+    // What the home screen and its dock are drawn with, for LauncherActivity
+    // to tell when Backdrop.apply must see their backgrounds again.
+    fun homeScreen(prefs: LauncherPrefs): List<Int> =
+        listOf(SurfaceId.HOME, SurfaceId.DOCK).map { of(prefs, it) }
+
     // The surface's own, as its colour sheet's Blur sets it.
     fun own(prefs: LauncherPrefs, surface: SurfaceId): Int {
         held[surface]?.let { return it.read.from(prefs) }

@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -42,6 +43,16 @@ class BackdropStrengthTest {
             assertNull(BackdropStrength.pref(id), "$id")
             assertEquals(35, BackdropStrength.own(set, id), "$id")
             assertEquals(before, set.withColors { copy(styleConfig = before.colors.styleConfig) }, "$id")
+        }
+    }
+
+    @Test
+    fun theHomeScreensChangesWithItsOwnBlurAndItsDocks() {
+        val before = LauncherPrefs()
+
+        listOf(SurfaceId.HOME, SurfaceId.DOCK).forEach { id ->
+            val set = BackdropStrength.with(before, id, 35)
+            assertNotEquals(BackdropStrength.homeScreen(before), BackdropStrength.homeScreen(set), "$id")
         }
     }
 

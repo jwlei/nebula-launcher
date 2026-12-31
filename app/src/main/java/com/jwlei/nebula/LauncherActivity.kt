@@ -4215,7 +4215,9 @@ class LauncherActivity :
             prefs.home.desktopPaddingBottom,
             systemInsets, dockHeightPx, com.jwlei.nebula.data.DockRows.expandable(prefs), isLandscape,
             // The corners a behind-nav dock takes, and the icons it keeps clear of them.
-            screenCorners, dockIconBoxPx(prefs)
+            screenCorners, dockIconBoxPx(prefs),
+            // Nebula: blur turned on makes a background one that can draw it (Backdrop.apply).
+            com.jwlei.nebula.ui.backdrop.BackdropStrength.homeScreen(prefs)
         )
         if (appliedDockChrome == key) return
         appliedDockChrome = key
