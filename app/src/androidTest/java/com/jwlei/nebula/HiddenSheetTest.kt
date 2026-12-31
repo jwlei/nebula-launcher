@@ -2,6 +2,7 @@ package com.jwlei.nebula
 
 import android.content.Context
 import android.os.SystemClock
+import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.jwlei.nebula.ui.AddSheetBehavior
 import com.jwlei.nebula.ui.WidgetStackView
 import com.jwlei.nebula.ui.keepOutWhileHidden
 import org.junit.Assert.assertEquals
@@ -22,7 +24,8 @@ import org.junit.runner.RunWith
 
 // Nebula: a swipe up over a list in a widget stack that turns sideways
 // scrolls the list, and leaves a hidden sheet of the home screen hidden
-// (keepOutWhileHidden).
+// (keepOutWhileHidden). So does one over a list beside the sheet, as the
+// drawer's is beside edit mode's (AddSheetBehavior, #62).
 @RunWith(AndroidJUnit4::class)
 class HiddenSheetTest {
 
@@ -45,7 +48,6 @@ class HiddenSheetTest {
     private fun list(context: Context) = RecyclerView(context).apply {
         layoutManager = LinearLayoutManager(context)
         adapter = Rows()
-        isNestedScrollingEnabled = false
     }
 
     private fun filling() =
@@ -65,7 +67,18 @@ class HiddenSheetTest {
     }
 
     @Test
-    fun aSwipeInAStackLeavesItHidden() {
+    fun aSwipeInAStackLeavesItHidden() = swipeLeavesItHidden(::BottomSheetBehavior) { list ->
+        val lists = listOf(list, list(list.context)).onEach { it.isNestedScrollingEnabled = false }
+        WidgetStackView(list.context) {}.apply { show(lists) { 0 } }
+    }
+
+    @Test
+    fun aSwipeInAnotherListLeavesItHidden() = swipeLeavesItHidden(::AddSheetBehavior) { it }
+
+    private fun swipeLeavesItHidden(
+        behaviorOf: (Context, AttributeSet?) -> BottomSheetBehavior<View>,
+        under: (RecyclerView) -> View
+    ) {
         // In a window: a sheet that isn't in one is asked about no touches.
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             lateinit var shown: RecyclerView
@@ -73,8 +86,8 @@ class HiddenSheetTest {
             lateinit var behavior: BottomSheetBehavior<View>
             scenario.onActivity { activity ->
                 shown = list(activity)
-                behavior = hiddenSheet(activity)
-                home = home(activity, shown, behavior)
+                behavior = behaviorOf(activity, null).apply { hide() }
+                home = home(activity, under(shown), behavior)
                 activity.addContentView(home, FrameLayout.LayoutParams(SIDE, SIDE))
             }
             val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
@@ -95,21 +108,20 @@ class HiddenSheetTest {
     }
 
     // As the drawer's and edit mode's are set up.
-    private fun hiddenSheet(context: Context) = BottomSheetBehavior<View>(context, null).apply {
+    private fun BottomSheetBehavior<View>.hide() {
         isHideable = true
         skipCollapsed = true
         state = BottomSheetBehavior.STATE_HIDDEN
         keepOutWhileHidden()
     }
 
-    // The stack with the list, under a sheet with a list of its own.
-    private fun home(context: Context, shown: RecyclerView, behavior: BottomSheetBehavior<View>): CoordinatorLayout {
-        val stack = WidgetStackView(context) {}.apply { show(listOf(shown, list(context))) { 0 } }
+    // What is swiped, under a sheet with a list of its own.
+    private fun home(context: Context, under: View, behavior: BottomSheetBehavior<View>): CoordinatorLayout {
         val sheet = FrameLayout(context).apply {
             addView(RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }, filling())
         }
         return CoordinatorLayout(context).apply {
-            addView(stack, CoordinatorLayout.LayoutParams(filling()))
+            addView(under, CoordinatorLayout.LayoutParams(filling()))
             addView(sheet, CoordinatorLayout.LayoutParams(filling()).also { it.behavior = behavior })
         }
     }

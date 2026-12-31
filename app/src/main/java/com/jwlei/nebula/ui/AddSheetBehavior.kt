@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
+import androidx.core.view.ancestors
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 
 // Nebula: where edit mode's sheet of widgets and shortcuts rests after a swipe
@@ -19,7 +20,9 @@ class AddSheetBehavior<V : View>(context: Context, attrs: AttributeSet?) : Botto
     override fun onStartNestedScroll(
         coordinatorLayout: CoordinatorLayout, child: V, directTargetChild: View, target: View, axes: Int, type: Int
     ): Boolean {
-        if (type == ViewCompat.TYPE_TOUCH) {
+        // The layout tells every sheet in it of every list's scroll: the drawer's
+        // too, which opened this one, hidden, with nothing in it (#62).
+        if (type == ViewCompat.TYPE_TOUCH && target.ancestors.any { it === child }) {
             swipe = ListSwipe(child.top, open = child.top <= expandedOffset, atTop = !target.canScrollVertically(-1))
         }
         return super.onStartNestedScroll(coordinatorLayout, child, directTargetChild, target, axes, type)
