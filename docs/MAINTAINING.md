@@ -953,6 +953,10 @@ Words that stopped readers on 2026-12-30, and what they became:
 | Blur without the accessibility service | Blur with one permission less, and what that permission is | A title made of a term |
 | Swipe up on it to call home | Swipe up on it to call a friend | Home was also a screen and a button |
 | Hold Lock home in Settings to choose if it does | To turn that on or off, press and hold the button Lock home at the top of Settings | "Hold" how long, and does what? All four readers stopped here, on 2026-12-31 |
+| Give the app the gesture action Perform long press | Hold the app on the home screen, tap Edit, pick a swipe or Double tap, and choose Perform long press | Where does one do that? All four readers stopped here |
+| Put a setting back to how it was at the start | Put a setting back to its default, the value it has when Nebula is newly installed | The start of what? Default alone was a guess for two more |
+| The menu now still shows Remove | Before, Remove was missing from the menu. Now it is there | "Still" hides what was wrong before |
+| Waits while dragging is there too | Waits while dragging, a setting in the same place, is for when you drag an app to another page: choose Quick or Slow to change how fast the page turns | A setting's name read as part of the sentence, and what it does left out |
 
 What's new (`<versionCode>.txt`), in this order:
 
