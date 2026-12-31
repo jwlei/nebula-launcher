@@ -1464,7 +1464,7 @@
     <string name="dev_builds">Get dev builds</string>
     <string name="dev_builds_summary">New features early, but may contain bugs</string>
     <string name="dev_builds_on">This is a dev build</string>
-    <string name="dev_builds_message">Dev builds get new features first. They are less tested and may contain bugs, so make a backup before you switch.\n\nObtainium is an app that installs updates from GitHub. If you don\'t have it, install it first, or download each build from GitHub yourself.\n\nTo go back, turn off prereleases for Nebula in Obtainium. The next public release then replaces your dev build.</string>
+    <string name="dev_builds_message">Dev builds contain new features that haven\'t yet undergone extensive testing. Your settings and layout should be fine but it is recommended to take a backup before you switch regardless.\n\nObtainium is an app that installs updates from GitHub. If you don\'t have it, install it first, or download each build from GitHub yourself.\n\nTo go back, turn off prereleases for Nebula in Obtainium. The next public release then replaces your dev build.</string>
     <string name="dev_builds_obtainium" translatable="false">Obtainium</string>
     <string name="dev_builds_github" translatable="false">GitHub</string>
     <string name="dev_builds_keywords">test build, beta, prerelease, early access, obtainium</string>

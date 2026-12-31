@@ -1118,7 +1118,7 @@
     <string name="dev_builds">Wersje rozwojowe</string>
     <string name="dev_builds_summary">Nowe funkcje wcześniej, ale mogą zawierać błędy</string>
     <string name="dev_builds_on">To jest wersja rozwojowa</string>
-    <string name="dev_builds_message">Wersje rozwojowe jako pierwsze dostają nowe funkcje. Są słabiej przetestowane i mogą zawierać błędy, więc przed zmianą utwórz kopię zapasową.\n\nObtainium to aplikacja, która instaluje aktualizacje z GitHuba. Jeśli jej nie masz, najpierw ją zainstaluj albo samodzielnie pobieraj każdą wersję z GitHuba.\n\nAby wrócić, wyłącz w Obtainium wersje wstępne Nebuli. Wersję rozwojową zastąpi wtedy następne wydanie publiczne.</string>
+    <string name="dev_builds_message">Wersje rozwojowe zawierają nowe funkcje, które nie przeszły jeszcze gruntownych testów. Twoje ustawienia i układ powinny pozostać nienaruszone, ale mimo to zalecamy utworzenie kopii zapasowej przed zmianą.\n\nObtainium to aplikacja, która instaluje aktualizacje z GitHuba. Jeśli jej nie masz, najpierw ją zainstaluj albo samodzielnie pobieraj każdą wersję z GitHuba.\n\nAby wrócić, wyłącz w Obtainium wersje wstępne Nebuli. Wersję rozwojową zastąpi wtedy następne wydanie publiczne.</string>
     <string name="dev_builds_keywords">wersja testowa, beta, wersja wstępna, obtainium</string>
     <string name="screen_layouts">Układy ekranów (beta)</string>
     <string name="screen_wide_use">Osobny ekran główny po rozłożeniu</string>

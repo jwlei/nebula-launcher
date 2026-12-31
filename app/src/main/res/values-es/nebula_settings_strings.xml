@@ -1109,7 +1109,7 @@
     <string name="dev_builds">Versiones de desarrollo</string>
     <string name="dev_builds_summary">Funciones nuevas antes, pero pueden contener errores</string>
     <string name="dev_builds_on">Esta es una versión de desarrollo</string>
-    <string name="dev_builds_message">Las versiones de desarrollo reciben antes las funciones nuevas. Están menos probadas y pueden contener errores, así que haz una copia de seguridad antes de cambiar.\n\nObtainium es una aplicación que instala actualizaciones desde GitHub. Si no la tienes, instálala primero o descarga tú cada versión desde GitHub.\n\nPara volver, desactiva las versiones preliminares de Nebula en Obtainium. La próxima versión pública sustituirá entonces a la de desarrollo.</string>
+    <string name="dev_builds_message">Las versiones de desarrollo contienen funciones nuevas que aún no se han probado a fondo. Tus ajustes y tu diseño no deberían verse afectados, pero aun así se recomienda hacer una copia de seguridad antes de cambiar.\n\nObtainium es una aplicación que instala actualizaciones desde GitHub. Si no la tienes, instálala primero o descarga tú cada versión desde GitHub.\n\nPara volver, desactiva las versiones preliminares de Nebula en Obtainium. La próxima versión pública sustituirá entonces a la de desarrollo.</string>
     <string name="dev_builds_keywords">versión de prueba, beta, versión preliminar, obtainium</string>
     <string name="screen_layouts">Diseños de pantalla (beta)</string>
     <string name="screen_wide_use">Pantalla de inicio propia al desplegar</string>

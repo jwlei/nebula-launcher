@@ -1090,7 +1090,7 @@
     <string name="dev_builds">取得開發版</string>
     <string name="dev_builds_summary">搶先體驗新功能，但可能包含錯誤</string>
     <string name="dev_builds_on">這是開發版</string>
-    <string name="dev_builds_message">開發版最先獲得新功能。它們經過的測試較少，可能包含錯誤，切換前請先備份。\n\nObtainium 是一款從 GitHub 安裝更新的應用程式。如果您沒有，請先安裝，或自行從 GitHub 下載每個版本。\n\n如要返回，請在 Obtainium 中關閉 Nebula 的預先發行版本。下一個公開版本會取代您的開發版。</string>
+    <string name="dev_builds_message">開發版包含尚未經過充分測試的新功能。您的設定和版面配置應該不會受到影響，但仍建議您在切換前先備份。\n\nObtainium 是一款從 GitHub 安裝更新的應用程式。如果您沒有，請先安裝，或自行從 GitHub 下載每個版本。\n\n如要返回，請在 Obtainium 中關閉 Nebula 的預先發行版本。下一個公開版本會取代您的開發版。</string>
     <string name="dev_builds_keywords">測試版, beta, 預先發行, obtainium</string>
     <string name="screen_layouts">螢幕版面配置（Beta 版）</string>
     <string name="screen_wide_use">展開時使用獨立主畫面</string>

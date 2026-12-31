@@ -1100,7 +1100,7 @@
     <string name="dev_builds">Entwicklungsversionen holen</string>
     <string name="dev_builds_summary">Neue Funktionen früher, kann Fehler enthalten</string>
     <string name="dev_builds_on">Dies ist eine Entwicklungsversion</string>
-    <string name="dev_builds_message">Entwicklungsversionen erhalten neue Funktionen zuerst. Sie sind weniger getestet und können Fehler enthalten. Erstelle deshalb vor dem Wechsel eine Sicherung.\n\nObtainium ist eine App, die Updates von GitHub installiert. Wenn du sie nicht hast, installiere sie zuerst oder lade jede Version selbst von GitHub herunter.\n\nUm zurückzukehren, schalte in Obtainium die Vorabversionen für Nebula aus. Die nächste öffentliche Version ersetzt dann deine Entwicklungsversion.</string>
+    <string name="dev_builds_message">Entwicklungsversionen enthalten neue Funktionen, die noch nicht ausgiebig getestet wurden. Deine Einstellungen und dein Layout sollten erhalten bleiben, trotzdem wird empfohlen, vor dem Wechsel eine Sicherung zu erstellen.\n\nObtainium ist eine App, die Updates von GitHub installiert. Wenn du sie nicht hast, installiere sie zuerst oder lade jede Version selbst von GitHub herunter.\n\nUm zurückzukehren, schalte in Obtainium die Vorabversionen für Nebula aus. Die nächste öffentliche Version ersetzt dann deine Entwicklungsversion.</string>
     <string name="dev_builds_keywords">testversion, beta, vorabversion, obtainium</string>
     <string name="screen_layouts">Bildschirm-Layouts (Beta)</string>
     <string name="screen_wide_use">Eigener Startbildschirm im aufgeklappten Zustand</string>

@@ -1099,7 +1099,7 @@
     <string name="dev_builds">Ontwikkelversies</string>
     <string name="dev_builds_summary">Nieuwe functies eerder, maar kan fouten bevatten</string>
     <string name="dev_builds_on">Dit is een ontwikkelversie</string>
-    <string name="dev_builds_message">Ontwikkelversies krijgen nieuwe functies als eerste. Ze zijn minder getest en kunnen fouten bevatten, dus maak een back-up voordat je overstapt.\n\nObtainium is een app die updates van GitHub installeert. Heb je die niet, installeer hem dan eerst of download elke versie zelf van GitHub.\n\nOm terug te gaan, zet je in Obtainium de voorlopige versies van Nebula uit. De volgende openbare versie vervangt dan je ontwikkelversie.</string>
+    <string name="dev_builds_message">Ontwikkelversies bevatten nieuwe functies die nog niet uitgebreid zijn getest. Je instellingen en indeling zouden in orde moeten blijven, maar het is toch aan te raden een back-up te maken voordat je overstapt.\n\nObtainium is een app die updates van GitHub installeert. Heb je die niet, installeer hem dan eerst of download elke versie zelf van GitHub.\n\nOm terug te gaan, zet je in Obtainium de voorlopige versies van Nebula uit. De volgende openbare versie vervangt dan je ontwikkelversie.</string>
     <string name="dev_builds_keywords">testversie, bèta, voorlopige versie, obtainium</string>
     <string name="screen_layouts">Schermindelingen (bèta)</string>
     <string name="screen_wide_use">Apart startscherm als uitgeklapt</string>

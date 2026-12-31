@@ -1133,7 +1133,7 @@
     <string name="dev_builds">Få utviklingsversjoner</string>
     <string name="dev_builds_summary">Nye funksjoner tidlig, men kan inneholde feil</string>
     <string name="dev_builds_on">Dette er en utviklingsversjon</string>
-    <string name="dev_builds_message">Utviklingsversjoner får nye funksjoner først. De er mindre testet og kan inneholde feil, så ta en sikkerhetskopi før du bytter.\n\nObtainium er en app som installerer oppdateringer fra GitHub. Har du den ikke, kan du installere den først eller laste ned hver versjon fra GitHub selv.\n\nFor å gå tilbake slår du av forhåndsversjoner for Nebula i Obtainium. Den neste offentlige versjonen erstatter da utviklingsversjonen.</string>
+    <string name="dev_builds_message">Utviklingsversjoner inneholder nye funksjoner som ennå ikke er grundig testet. Innstillingene og oppsettet ditt bør være trygge, men det anbefales likevel å ta en sikkerhetskopi før du bytter.\n\nObtainium er en app som installerer oppdateringer fra GitHub. Har du den ikke, kan du installere den først eller laste ned hver versjon fra GitHub selv.\n\nFor å gå tilbake slår du av forhåndsversjoner for Nebula i Obtainium. Den neste offentlige versjonen erstatter da utviklingsversjonen.</string>
     <string name="dev_builds_keywords">testversjon, beta, forhåndsversjon, obtainium</string>
     <string name="screen_layouts">Skjermoppsett (beta)</string>
     <string name="screen_wide_use">Separat startskjerm når telefonen er brettet ut</string>
