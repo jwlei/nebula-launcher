@@ -2,9 +2,11 @@ package com.jwlei.nebula.data
 
 import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.Preferences
+import com.jwlei.nebula.ui.BottomChrome
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.DockShape
+import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.theme.Spacing
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
@@ -27,25 +29,39 @@ object DockPaddingMove {
             plain
         } else {
             val topped = set.bgPaddingTop?.let { SurfaceSpacing.withDockTopPadding(plain, padding(it)) } ?: plain
-            // Behind the navigation bar the bottom one wasn't drawn.
-            set.bgPaddingBottom?.takeUnless { DockShape.edgesWhenOn(prefs).behindNav }
+            // A dock on no margin has one value for both: the icons stay put,
+            // and their padding is the background's reach.
+            set.bgPaddingBottom?.takeIf { onMargin(prefs) }
                 ?.let { withBottom(topped, prefs, it) } ?: topped
         }
     }
 
+    // Whether the dock stands on its bottom margin, and not on the navigation
+    // bar, the screen's edge or the bar under it (BottomChrome).
+    private fun onMargin(prefs: LauncherPrefs): Boolean {
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        val slot = DockShape.slot(DockShape.barPlacement(prefs, bar), dockEnabled = true)
+        return slot != BottomChrome.BarSlot.BELOW_DOCK && !DockShape.edgesWhenOn(prefs).toBottom
+    }
+
     // The icons stood on their own padding, the background reaching past it:
-    // its edge was so much off the bottom margin, which now says so.
+    // its edge was so much off the bottom margin, which now says so. Where the
+    // margin can't, the background gives way and the icons stay put.
     private fun withBottom(topped: LauncherPrefs, before: LauncherPrefs, reach: Int): LauncherPrefs {
-        val off = (SurfaceSpacing.dockBottomPadding(before) + DockFrame.ROOM).coerceAtLeast(0) - reach
-        val margin = (SurfaceSpacing.dockBottomMargin(before) + off).coerceIn(0, SurfaceSpacing.MARGIN_MAX)
+        val was = SurfaceSpacing.dockBottomMargin(before)
+        val icons = was + (SurfaceSpacing.dockBottomPadding(before) + DockFrame.ROOM).coerceAtLeast(0)
+        val margin = (icons - DockFrame.ROOM - padding(reach)).coerceIn(0, SurfaceSpacing.MARGIN_MAX)
         return SurfaceSpacing.with(topped, SurfaceId.DOCK) {
-            it.copy(paddingBottom = padding(reach), marginBottom = if (off == 0) it.marginBottom else margin)
+            it.copy(
+                paddingBottom = padding(icons - margin),
+                marginBottom = if (margin == was) it.marginBottom else margin
+            )
         }
     }
 
     // A background's reach as the icons' padding, which starts ROOM out.
     private fun padding(reach: Int): Int =
-        (reach - DockFrame.ROOM).coerceIn(SurfaceSpacing.PADDING_MIN, SurfaceSpacing.PADDING_MAX)
+        (reach - DockFrame.ROOM).coerceIn(DockFrame.PADDING_MIN, DockFrame.PADDING_MAX)
 
     fun carried(prefs: LauncherPrefs): LauncherPrefs = moved(prefs) ?: prefs
 

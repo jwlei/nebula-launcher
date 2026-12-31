@@ -20,32 +20,49 @@ internal object DrawerStack {
 
     // All four, those turned off at the place they come back to.
     fun of(prefs: LauncherPrefs): List<DrawerPiece> {
-        val stored = DrawerExtras.of(prefs).bars.takeIf { it.toSet() == ON_TOP.toSet() }
+        val stored = stored(prefs)
         val (below, above) = ON_TOP.partition { atBottom(prefs, it) }
         return above.sortedBy((stored ?: ON_TOP)::indexOf) + DrawerPiece.APPS +
             below.sortedBy((stored ?: BELOW)::indexOf)
     }
 
+    private fun stored(prefs: LauncherPrefs): List<DrawerPiece>? =
+        DrawerExtras.of(prefs).bars.takeIf { it.size == ON_TOP.size && it.toSet() == ON_TOP.toSet() }
+
     // Those the drawer has now, which are the ones to put in order.
     fun shown(prefs: LauncherPrefs): List<DrawerPiece> = of(prefs).filter { isOn(prefs, it) }
 
-    // piece dragged to a place among those shown.
+    // piece dragged to a place among those shown. What is off keeps its place
+    // among the bars, counted from the top, and a bar that is off its end too:
+    // each comes back where it last was.
     fun moved(prefs: LauncherPrefs, piece: DrawerPiece, to: Int): LauncherPrefs {
         val shown = shown(prefs)
-        return if (piece in shown) with(prefs, pieces.moved(of(prefs), shown, piece, to)) else prefs
+        if (piece !in shown) return prefs
+        val next = pieces.moved(shown, shown, piece, to)
+        val left = (next - DrawerPiece.APPS).iterator()
+        val before = stored(prefs) ?: (of(prefs) - DrawerPiece.APPS)
+        return placed(prefs, next, before.map { if (it in shown) left.next() else it })
     }
 
-    fun with(prefs: LauncherPrefs, order: List<DrawerPiece>): LauncherPrefs {
+    fun with(prefs: LauncherPrefs, order: List<DrawerPiece>): LauncherPrefs =
+        placed(prefs, order, order - DrawerPiece.APPS)
+
+    // order: which end each bar is at; one that isn't in it stays at its own.
+    private fun placed(prefs: LauncherPrefs, order: List<DrawerPiece>, stored: List<DrawerPiece>): LauncherPrefs {
         val below = order.drop(order.indexOf(DrawerPiece.APPS) + 1)
         val tabs = when {
             prefs.drawer.drawerTabBar == DrawerTabBar.NONE -> DrawerTabBar.NONE
             DrawerPiece.TABS in below -> DrawerTabBar.BOTTOM
             else -> DrawerTabBar.TOP
         }
-        val place = if (DrawerPiece.SEARCH in below) DrawerBarPlacement.BOTTOM else DrawerBarPlacement.TOP
         val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
+        val place = when (DrawerPiece.SEARCH) {
+            in below -> DrawerBarPlacement.BOTTOM
+            in order -> DrawerBarPlacement.TOP
+            else -> bars.drawer.place
+        }
         val placed = if (bars.drawer.place == place) bars else bars.copy(drawer = bars.drawer.placedAt(place))
-        return DrawerExtras.with(prefs) { copy(bars = order - DrawerPiece.APPS) }
+        return DrawerExtras.with(prefs) { copy(bars = stored) }
             .withDrawer { copy(drawerTabBar = tabs) }
             .withSearch { copy(searchBarConfig = placed.encode()) }
     }

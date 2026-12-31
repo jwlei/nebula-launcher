@@ -76,6 +76,36 @@ class DrawerStackTest {
         assertEquals(DrawerBarPlacement.HIDDEN, DrawerSearchRow.fieldPlacement(DrawerStack.moved(noBar, TABS, 2)))
     }
 
+    private fun dock(prefs: LauncherPrefs, on: Boolean) =
+        DrawerExtras.with(prefs) { copy(dock = dock.copy(enabled = on)) }
+
+    // Turned off, whatever is dragged meanwhile, and on again.
+    @Test
+    fun theDockComesBackWhereItWas() {
+        val under = dock(DrawerStack.with(prefs(), listOf(TABS, APPS, DOCK, SEARCH)), on = false)
+        val away = DrawerStack.moved(under, SEARCH, 0)
+        assertEquals(listOf(SEARCH, TABS, APPS), DrawerStack.shown(away))
+        assertEquals(listOf(SEARCH, TABS, APPS, DOCK), DrawerStack.shown(dock(away, on = true)))
+        val back = DrawerStack.moved(away, SEARCH, 2)
+        assertEquals(listOf(TABS, APPS, DOCK, SEARCH), DrawerStack.shown(dock(back, on = true)))
+        val last = DrawerStack.moved(prefs(dock = false), SEARCH, 2)
+        assertEquals(listOf(TABS, APPS, SEARCH, DOCK), DrawerStack.shown(dock(last, on = true)))
+    }
+
+    @Test
+    fun aSearchBarThatIsOffKeepsItsEnd() {
+        val top = Triple(DrawerBarPlacement.TOP, listOf(TABS, SEARCH, APPS, DOCK), 1)
+        val low = Triple(DrawerBarPlacement.BOTTOM, listOf(APPS, SEARCH, TABS, DOCK), 0)
+        listOf(top, low).forEach { (end, order, to) ->
+            val set = DrawerStack.with(prefs(), order)
+            val bars = SearchBarConfig.decode(set.search.searchBarConfig)
+            val hidden = bars.copy(drawer = bars.drawer.withShown(false)).encode()
+            val moved = DrawerStack.moved(set.withSearch { copy(searchBarConfig = hidden) }, TABS, to)
+            assertEquals(DrawerBarPlacement.HIDDEN, DrawerSearchRow.fieldPlacement(moved))
+            assertEquals(end, DrawerBarPlacement.of(moved))
+        }
+    }
+
     private fun <T> permutations(of: List<T>): List<List<T>> =
         if (of.isEmpty()) listOf(emptyList())
         else of.flatMap { first -> permutations(of - first).map { listOf(first) + it } }

@@ -125,6 +125,8 @@ object SettingsCatalogue {
         val showPlacedIcons: () -> Unit = {},
         // Nebula: what Smart folders would make, to tick (SmartGroupsSheet).
         val showSmartGroups: () -> Unit = {},
+        // Nebula: the rows drawn again after a change that isn't in the prefs.
+        val showRowsAnew: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
         val editHomeButton: () -> Unit = {},
         // Nebula: the action picker for a gesture kept elsewhere than the
@@ -846,11 +848,17 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DOCK, visibleIf = dockOn),
                 SettingItem.Toggle(
                     R.string.dock_enabled,
-                    get = dockOn,
+                    // Nebula: off while it is hidden, and on again brings it
+                    // back with nothing to store.
+                    get = { dockOn(it) && !com.jwlei.nebula.ui.DockHide.hidden },
                     set = { on ->
                         com.jwlei.nebula.ui.DockHide.setByHand()
-                        val list = HomeScreens.mode(viewModel.state.value.prefs) == LauncherMode.LIST
-                        if (list) viewModel.setListDock(on) else viewModel.set(Pref.dockEnabled, on)
+                        val prefs = viewModel.state.value.prefs
+                        when {
+                            on && dockOn(prefs) -> actions.showRowsAnew()
+                            HomeScreens.mode(prefs) == LauncherMode.LIST -> viewModel.setListDock(on)
+                            else -> viewModel.set(Pref.dockEnabled, on)
+                        }
                     },
                     // Nebula: on, but out of sight by its action (DockHide); else
                     // a bar Above dock has no place without one (DockShape.slot).

@@ -704,6 +704,7 @@ class SettingsActivity : AppCompatActivity() {
                     com.jwlei.nebula.ui.settings.groups.SmartGroupsSheet.show(this, viewModel, stored)
                 }
             },
+            showRowsAnew = { adapter.updatePrefs(viewModel.state.value.prefs) },
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,
             openStylePicker = { surfaceId ->
