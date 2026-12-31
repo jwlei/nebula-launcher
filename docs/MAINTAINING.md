@@ -721,8 +721,8 @@ Tags and APK names are made from versionName (`nebula-v0.5.0`,
 `nebula-0.5.0.apk`): F-Droid's recipe finds the APK by it.
 
 There are three kinds. A **public release** is built from `main`, once `dev` is
-merged into it: this is what GitHub shows as latest, and what F-Droid and Play
-would carry. A **dev release** is a test build from `dev`, built with
+merged into it: this is what GitHub shows as latest, and what the stores carry
+("Where a public release goes", below). A **dev release** is a test build from `dev`, built with
 `-PnebulaDev=<n>`. There is only ever one on GitHub: the pre-release
 `nebula-dev`, which each new build replaces, so the release page's link stays
 the same. The title and the APK's name have the version
@@ -758,6 +758,17 @@ file and its CHANGELOG entry, which the next release's take over. Its number is
 never used again: a phone may have that build, and only a higher versionCode
 installs over it. So what follows a withdrawn release is a fix release, named
 with `release.py next <version>` (0.5.0.1 after 0.5.0, 0.5.0.2 after 0.5.0.1).
+
+**Where a public release goes.** Every place gets the same commit and versionCode:
+
+- GitHub: the signed APK. Obtainium takes it from there.
+- F-Droid: nothing to do. Its recipe follows the `nebula-v*` tags and reads
+  `nebula/release.properties`. Only a change to the recipe itself (the tag's or
+  the APK's name, the build steps, the key) takes a merge request to
+  `fdroid/fdroiddata`.
+- Google Play: an `.aab` built from the tag (`:app:bundleRelease`), uploaded by
+  hand in Play Console. Play takes a versionCode once, so a correction is a
+  new release.
 
 F-Droid builds each public tag itself, on Linux, and publishes the APK from the
 GitHub release only if the two are the same apart from the signature. So a
