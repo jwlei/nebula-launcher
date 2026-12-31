@@ -187,3 +187,8 @@ since December 2026. The app lists Smart folders and tabs sort by
 (`app/src/main/assets/app_categories.txt`) come from
 [Lawnchair](https://github.com/LawnchairLauncher/lawnchair), under the
 [Apache License 2.0](app/src/main/assets/app_categories_license.txt).
+
+The galaxy in the settings previews
+(`app/src/main/res/drawable-nodpi/preview_wallpaper.jpg`) is an AI picture by
+jwlei, made with Krea 2 and touched up with Google Gemini. It is released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
