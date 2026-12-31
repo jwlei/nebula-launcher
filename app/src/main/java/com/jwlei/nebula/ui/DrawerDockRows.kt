@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import android.content.Context
+import android.view.View
 import android.widget.Toast
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerDock
@@ -11,12 +12,14 @@ import com.jwlei.nebula.data.adding
 
 // Nebula: the drawer dock's rows in a drawer app's or folder's menu, while the
 // drawer is open and its dock on; for the tab showing, when each tab has its
-// own. None while the drawer is locked (DrawerLock).
+// own. While the drawer is locked they say so (DrawerLock).
+// window: a view in the window that is said in, as DrawerLock's.
 // onRemoved hears the dock as it was before one came off, for an Undo.
 class DrawerDockRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val drawer: DrawerController,
+    private val window: View? = null,
     private val onRemoved: (DrawerDock) -> Unit = {}
 ) {
 
@@ -42,18 +45,21 @@ class DrawerDockRows(
         menu, DrawerDock.folderKey(group.id), R.string.drawer_dock_move, R.string.drawer_dock_move_back, fold
     )
 
+    private fun guarded(action: () -> Unit) = DrawerLock.guarded(context, viewModel, { window }, action)
+
     private fun row(menu: NebulaPopupMenu, key: String, add: Int, remove: Int, fold: NebulaPopupMenu.Fold?) {
         val extras = DrawerExtras.of(viewModel.state.value.prefs)
         val dock = extras.dock
-        if (!dock.enabled || !drawer.isVisible || extras.locked) return
+        if (!dock.enabled || !drawer.isVisible ) return
         val tab = drawer.dockTab
         if (dock.holds(tab, key)) {
-            menu.addRow(context.getString(remove), R.drawable.ic_menu_remove_item, MenuPlace.CONTEXT) {
+            val onRemove = guarded {
                 viewModel.editDrawerDock { withRemoved(tab, key) }
                 onRemoved(dock)
             }
+            menu.addRow(context.getString(remove), R.drawable.ic_menu_remove_item, onRemove, MenuPlace.CONTEXT)
         } else {
-            val onAdd = {
+            val onAdd = guarded {
                 val columns = drawer.dockColumns()
                 val rules = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
                 if (dock.adding(tab, key, columns, rules) == null) {
@@ -64,10 +70,10 @@ class DrawerDockRows(
             }
             if (fold != null) {
                 fold.add(
-                    context.getString(R.string.add_to_dock_short), R.drawable.ic_menu_add, context.getString(add), onAdd
+                    context.getString(R.string.add_to_dock_short), R.drawable.ic_menu_add, onAdd, context.getString(add)
                 )
             } else {
-                menu.addRow(context.getString(add), R.drawable.ic_menu_add, onClick = onAdd)
+                menu.addRow(context.getString(add), R.drawable.ic_menu_add, onAdd)
             }
         }
     }

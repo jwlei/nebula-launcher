@@ -31,7 +31,7 @@ object IconActionPlan {
     )
 
     // An app in the drawer or search. toHome: its menu's Add to Home is
-    // there (a desktop not locked, an app not from Private space).
+    // there (an app not from Private space); a locked desktop says so.
     fun drawer(toHome: Boolean, uninstallable: Boolean): List<Kind> = listOfNotNull(
         Kind.ADD_TO_HOME.takeIf { toHome },
         Kind.UNINSTALL.takeIf { uninstallable },

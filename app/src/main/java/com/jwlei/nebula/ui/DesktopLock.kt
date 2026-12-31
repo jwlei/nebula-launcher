@@ -32,6 +32,19 @@ object DesktopLock {
         return true
     }
 
+    // A menu row's action. Long-press menu items decides what a menu has, and
+    // a locked row says why it can't when it is tapped; with Show locked
+    // actions off it is left out while locked. window: asked for then, as the row's card may
+    // have a new view by that time.
+    fun guarded(
+        context: Context, viewModel: LauncherViewModel, window: () -> View? = { null }, action: () -> Unit
+    ): LockableAction {
+        val prefs = viewModel.state.value.prefs
+        return LockableAction(hidden = prefs.home.desktopLocked && !prefs.menu.popupLockedRows) {
+            if (!refused(context, viewModel, window())) action()
+        }
+    }
+
     // The message carries an Unlock button (#403), so unlocking for one
     // change doesn't mean a trip to Settings > Home screen > Advanced.
     fun tellLocked(context: Context, viewModel: LauncherViewModel, window: View? = null) {

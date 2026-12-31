@@ -711,6 +711,8 @@
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
     <string name="popup_items_note">Ίδια σειρά με το μενού, από πάνω προς τα κάτω. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
+    <string name="popup_locked_rows">Εμφάνιση κλειδωμένων ενεργειών</string>
+    <string name="popup_locked_rows_summary">Οι ενέργειες που εμποδίζει το Κλείδωμα Αρχικής ή το Κλείδωμα συρταριού μένουν στο μενού και επιτρέπουν ξεκλείδωμα. Όταν είναι ανενεργό, κρύβονται όσο ισχύει το κλείδωμα.</string>
     <string name="popup_items_drawer_bars">Καρτέλες και γραμμή αναζήτησης του συρταριού</string>
     <string name="popup_row_notifications">Ειδοποιήσεις</string>
     <string name="popup_row_share">Κοινοποίηση εφαρμογής</string>

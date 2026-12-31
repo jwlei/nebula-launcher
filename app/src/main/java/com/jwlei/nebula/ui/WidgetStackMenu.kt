@@ -18,17 +18,21 @@ class WidgetStackMenu(
     fun addRows(menu: NebulaPopupMenu, item: LauncherItem) {
         val size = WidgetStacks.of(item).size
         if (size in 1 until WidgetStacks.MAX && !item.isBlurPanel) {
-            menu.addRow(activity.getString(R.string.stack_add), R.drawable.ic_menu_add) { widgets.addToStack(item) }
+            menu.addRow(activity.getString(R.string.stack_add), R.drawable.ic_menu_add, action = guarded {
+                widgets.addToStack(item)
+            })
         }
         if (size > 1) {
             // The one showing as the menu opens, which its other rows are
             // about too: the stack may have turned by itself by the tap.
             val shown = widgets.shownIn(item)
-            menu.addRow(activity.getString(R.string.stack_remove_one), R.drawable.ic_menu_remove) {
+            menu.addRow(activity.getString(R.string.stack_remove_one), R.drawable.ic_menu_remove, action = guarded {
                 removeOne(item, shown)
-            }
+            })
         }
     }
+
+    private fun guarded(action: () -> Unit) = DesktopLock.guarded(activity, viewModel, action = action)
 
     // What the menu's Remove takes: the whole stack, and it says so.
     fun removeLabel(item: LauncherItem): String =

@@ -216,6 +216,7 @@ class BackupRoundTripTest {
             popupNotifications = false,
             popupCardBg = true,
             popupGroupShortcuts = true,
+            popupLockedRows = false,
             popupStyle = PopupMenuStyle.PILLS,
             popupItemsHome = "PLAY_STORE,CLOSE_APP",
             popupItemsDrawer = "NONE"

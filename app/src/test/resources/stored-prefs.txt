@@ -234,6 +234,7 @@ popup_action_icons Boolean = false
 popup_style String = "BLOCK"
 popup_items_home String = ""
 popup_items_drawer String = ""
+popup_locked_rows Boolean = true
 drop_targets Boolean = false
 undo_remove Boolean = true
 lock_buttons_on_top Boolean = true

@@ -533,9 +533,10 @@ internal object SearchModel {
     private val popup: List<SettingItem> = listOf(
         label(R.string.group_menu_items),
         row(R.string.popup_menu_rows),
-        toggle(R.string.popup_action_icons, R.string.popup_action_icons_summary),
+        toggle(R.string.popup_locked_rows, R.string.popup_locked_rows_summary),
         label(R.string.group_appearance),
         colors(SurfaceId.POPUP),
+        toggle(R.string.popup_action_icons, R.string.popup_action_icons_summary),
         label(R.string.group_layout),
         row(R.string.popup_shape),
         toggle(R.string.popup_arrow, R.string.popup_arrow_summary),

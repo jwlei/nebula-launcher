@@ -706,6 +706,8 @@
     <string name="popup_shape_roomy">丸みとゆとりのある形</string>
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
     <string name="popup_items_note">上から下まで、メニューと同じ順序です。ウィジェットには常に「アプリ情報」「削除」「サイズを変更」があります。</string>
+    <string name="popup_locked_rows">ロック中の操作を表示</string>
+    <string name="popup_locked_rows_summary">「ホームをロック」や「ドロワーをロック」で使えない操作もメニューに残し、そこからロックを解除できます。オフにすると、ロック中は表示しません。</string>
     <string name="popup_items_drawer_bars">ドロワーのタブと検索バー</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_share">アプリを共有</string>

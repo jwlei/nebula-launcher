@@ -917,6 +917,9 @@
     <!-- How many of the rows that can be left out are ticked, not all the rows of the menu. -->
     <string name="popup_items_summary">Optional: %1$d on Home · %2$d in the drawer</string>
     <string name="popup_items_note">Same order as the menu, from top to bottom. Widgets always have App info, Remove and Resize.</string>
+    <!-- Long-press menu: whether actions that Lock home (lock_home_layout) or Lock drawer (lock_drawer_order) blocks are in the menus. -->
+    <string name="popup_locked_rows">Show locked actions</string>
+    <string name="popup_locked_rows_summary">Actions that Lock home or Lock drawer blocks stay in the menu and let you unlock. When off, they are hidden while locked.</string>
     <string name="popup_items_drawer_bars">Drawer tabs and search bar</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="popup_row_share">Share app</string>

@@ -1,7 +1,6 @@
 package com.jwlei.nebula.data
 
 import com.jwlei.nebula.modes.HomePlace
-import com.jwlei.nebula.ui.DrawerLock
 
 // A home or dock folder moved into the drawer, as a drawer folder (on the
 // main list, or held by a tab) or as a tab of its own. Its apps become the
@@ -18,10 +17,8 @@ object FolderToDrawer {
 
     fun movable(items: List<LauncherItem>): List<LauncherItem> = items.filter(::isMovable)
 
-    // Whether Move to drawer is in the menu of a folder holding items. Nebula:
-    // not while the drawer is locked either, as it takes the folder in.
-    fun offered(prefs: LauncherPrefs, items: List<LauncherItem>): Boolean =
-        !prefs.home.desktopLocked && !DrawerLock.on(prefs) && movable(items).isNotEmpty()
+    // Whether Move to drawer is in the menu of a folder holding items.
+    fun offered(items: List<LauncherItem>): Boolean = movable(items).isNotEmpty()
 
     fun memberKey(item: LauncherItem): String = "${item.userSerial}/${item.packageName}/${item.className}"
 

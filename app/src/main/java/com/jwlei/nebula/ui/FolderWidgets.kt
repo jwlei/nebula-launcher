@@ -94,9 +94,8 @@ class FolderWidgets(
         menu: NebulaPopupMenu, picker: FolderWidgetPicker, item: LauncherItem, widget: LauncherItem?, from: View
     ) {
         if (picker.canRemove(item.id)) {
-            menu.addRow(context.getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
-                if (!DesktopLock.refused(context, viewModel)) host.offerUndo(picker.remove(item.id))
-            }
+            val remove = DesktopLock.guarded(context, viewModel) { host.offerUndo(picker.remove(item.id)) }
+            menu.addRow(context.getString(R.string.remove), R.drawable.ic_menu_remove_item, remove, MenuPlace.REMOVE)
         }
         if (widget == null) return
         menu.addRow(context.getString(R.string.widget_folder_menu), R.drawable.ic_menu_settings, MenuPlace.CONTEXT) {
@@ -110,13 +109,13 @@ class FolderWidgets(
     fun addRows(menu: NebulaPopupMenu, provider: String?, widgetId: Int?) {
         if (widgetId == null || !FolderWidgetProvider.isFolder(provider)) return
         val picker = picker(widgetId)
-        menu.addRow(context.getString(R.string.widget_folder_choose), R.drawable.ic_menu_folder_settings) {
-            picker.choose()
-        }
+        val choose = DesktopLock.guarded(context, viewModel) { picker.choose() }
+        menu.addRow(
+            context.getString(R.string.widget_folder_choose), R.drawable.ic_menu_folder_settings, choose
+        )
         if (picker.ownApps) {
-            menu.addRow(context.getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
-                picker.selectApps()
-            }
+            val select = DesktopLock.guarded(context, viewModel) { picker.selectApps() }
+            menu.addRow(context.getString(R.string.select_apps), R.drawable.ic_menu_select_apps, select)
         }
     }
 

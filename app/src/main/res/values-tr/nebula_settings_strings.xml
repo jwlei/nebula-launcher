@@ -711,6 +711,8 @@
     <string name="popup_shape_roomy">Yuvarlak ve ferah</string>
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
     <string name="popup_items_note">Menüyle aynı sıra, yukarıdan aşağıya. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
+    <string name="popup_locked_rows">Kilitli işlemleri göster</string>
+    <string name="popup_locked_rows_summary">Ana ekranı kilitle veya Çekmeceyi kilitle seçeneğinin engellediği işlemler menüde kalır ve kilidi açmanızı sağlar. Kapalıyken kilit süresince gizlenirler.</string>
     <string name="popup_items_drawer_bars">Çekmece sekmeleri ve arama çubuğu</string>
     <string name="popup_row_notifications">Bildirimler</string>
     <string name="popup_row_share">Uygulamayı paylaş</string>

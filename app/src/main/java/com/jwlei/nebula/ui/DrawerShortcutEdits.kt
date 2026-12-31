@@ -7,7 +7,6 @@ import com.jwlei.nebula.data.DrawerShortcuts
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherItem
-import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withShortcut
 import com.jwlei.nebula.data.withoutShortcut
 
@@ -21,10 +20,6 @@ internal object DrawerShortcutEdits {
         val pkg = item.packageName
         return if (id == null || pkg == null) null else DrawerShortcut(item.userSerial, pkg, id, item.label, now)
     }
-
-    // Whether its menu has Move to drawer: it leaves one and joins the other.
-    fun offered(prefs: LauncherPrefs, item: LauncherItem): Boolean =
-        !prefs.home.desktopLocked && !DrawerLock.on(prefs) && of(item) != null
 
     // With the icon picked for it on the home screen, if any.
     fun add(viewModel: LauncherViewModel, shortcut: DrawerShortcut, item: LauncherItem) {

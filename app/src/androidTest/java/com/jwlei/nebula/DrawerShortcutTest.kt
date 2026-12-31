@@ -211,7 +211,9 @@ class DrawerShortcutTest {
         hold(find(own))
         click(add)
         waitFor { shortcuts().size == 2 }
-        assertTrue("the app's menu stayed", device.wait(Until.gone(own.pkg(context.packageName)), WAIT_MS))
+        // By a row of its own: the shortcut's name is in the drawer's list by now.
+        val edit = By.text(context.getString(R.string.edit))
+        assertTrue("the app's menu stayed", device.wait(Until.gone(edit), WAIT_MS))
     }
 
     @Test

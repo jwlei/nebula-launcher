@@ -441,6 +441,7 @@ object Pref {
     val popupCardBg = bool("popup_card_bg")
     val popupGroupShortcuts = bool("popup_group_shortcuts")
     val popupActionIcons = bool("popup_action_icons")
+    val popupLockedRows = bool("popup_locked_rows")
     val popupStyle = choice("popup_style", PopupMenuStyle.entries)
     val popupItemsHome = text("popup_items_home")
     val popupItemsDrawer = text("popup_items_drawer")

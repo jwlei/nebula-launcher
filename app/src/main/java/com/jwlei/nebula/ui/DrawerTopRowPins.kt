@@ -47,8 +47,8 @@ internal fun LauncherViewModel.dropFromTopRow(packageName: String, userSerial: L
 // app the row shows unpinned. Outside the row, Pin goes by the menu's own list
 // (PopupExtraRow.FAVORITES_ROW); in it, Pin is always there.
 // None on a tab without the row (Show on, or the row off), nor outside the
-// drawer, while it is locked, or for a private space app, which it never
-// shows. With a row on every tab it is the row of the tab showing, and an app
+// drawer, or for a private space app, which it never shows. While the drawer
+// is locked they say so (DrawerLock). With a row on every tab it is the row of the tab showing, and an app
 // that tab doesn't list has no such rows (DrawerController.rowTakes).
 // They top the menu (MenuPlace.CONTEXT).
 // host: a view of the window the Undo bar shows in.
@@ -59,33 +59,37 @@ class TopRowMenu(
 ) {
 
     // anchor: the icon held, which says whether it is one of the row's.
-    fun rows(menu: NebulaPopupMenu, app: LaunchableApp, anchor: View) {
+    // window: a view in the window it is in, a folder's say (DrawerLock).
+    fun rows(menu: NebulaPopupMenu, app: LaunchableApp, anchor: View, window: View? = null) {
         if (!offered(app)) return
         val context = host.context
         val inRow = drawer.inTopRow(anchor)
         if (pins().holds(TopRowPins.keyOf(app))) {
-            menu.addRow(context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item, MenuPlace.CONTEXT) {
-                setPinned(app, false)
-            }
+            val unpin = guarded(window) { setPinned(app, false) }
+            menu.addRow(
+                context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item, unpin, MenuPlace.CONTEXT
+            )
             return
         }
         // As an icon it is under Add to, whose + it would look the same as (addTo).
         if (pinOffered(app, anchor) && !menu.actionIcons) {
-            menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, MenuPlace.CONTEXT) {
-                setPinned(app, true)
-            }
+            val pin = guarded(window) { setPinned(app, true) }
+            menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, pin, MenuPlace.CONTEXT)
         }
         if (inRow) {
-            menu.addRow(context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide, MenuPlace.CONTEXT) {
-                dontSuggest(host, viewModel, app)
-            }
+            val drop = guarded(window) { dontSuggest(host, viewModel, app) }
+            menu.addRow(
+                context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide, drop, MenuPlace.CONTEXT
+            )
         }
     }
 
     // Pin to favorites, for the menu's Add to with its actions as icons.
-    fun addTo(fold: NebulaPopupMenu.Fold, app: LaunchableApp, anchor: View) {
+    fun addTo(fold: NebulaPopupMenu.Fold, app: LaunchableApp, anchor: View, window: View? = null) {
         if (!pinOffered(app, anchor)) return
-        fold.add(host.context.getString(R.string.top_row_pin), R.drawable.ic_menu_add) { setPinned(app, true) }
+        fold.add(host.context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, guarded(window) {
+            setPinned(app, true)
+        })
     }
 
     private fun pinOffered(app: LaunchableApp, anchor: View): Boolean =
@@ -104,15 +108,19 @@ class TopRowMenu(
         }
     }
 
+    private fun guarded(window: View?, action: () -> Unit) =
+        DrawerLock.guarded(host.context, viewModel, { window ?: host }, action)
+
     private fun pinsAnywhere(): Boolean = PopupExtraRow.FAVORITES_ROW in
         PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
 
     private fun offered(app: LaunchableApp): Boolean =
-        !DrawerLock.on(viewModel.state.value.prefs) && !app.privateSpace && drawer.rowTakes(app)
+        !app.privateSpace && drawer.rowTakes(app)
 
     private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(drawer.rowTab)
 
     private fun setPinned(app: LaunchableApp, on: Boolean) {
+        if (DrawerLock.refused(host.context, viewModel, host)) return
         val key = TopRowPins.keyOf(app)
         viewModel.editTopRow(drawer.rowTab) { if (on) withPin(key) else withoutPin(key) }
     }
@@ -121,6 +129,7 @@ class TopRowMenu(
         // Out of the apps that fill the row, with the way back in a bar; later,
         // it is Settings' Don't suggest in the favorites row.
         private fun dontSuggest(host: View, viewModel: LauncherViewModel, app: LaunchableApp) {
+            if (DrawerLock.refused(host.context, viewModel, host)) return
             val key = TopRowPins.keyOf(app)
             viewModel.editTopRow { withExcluded(key, true) }
             val said = host.context.getString(R.string.top_row_not_suggested, app.label)
@@ -131,16 +140,18 @@ class TopRowMenu(
 
         // Pin and Don't suggest as a screen reader's actions on one of the
         // row's own apps that isn't pinned (DrawerController.rowEntries).
-        // tab: whose row it is. None while the drawer is locked.
+        // tab: whose row it is.
         internal fun suggestedActions(
             host: View,
             viewModel: LauncherViewModel,
             app: LaunchableApp,
             tab: String?
         ): List<IconAction> =
-            if (DrawerLock.on(viewModel.state.value.prefs)) emptyList() else listOf(
+            listOf(
                 IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) {
-                    viewModel.editTopRow(tab) { withPin(TopRowPins.keyOf(app)) }
+                    if (!DrawerLock.refused(host.context, viewModel, host)) {
+                        viewModel.editTopRow(tab) { withPin(TopRowPins.keyOf(app)) }
+                    }
                 },
                 IconAction(R.id.a11y_top_row_dont_suggest, R.string.top_row_dont_suggest) {
                     dontSuggest(host, viewModel, app)

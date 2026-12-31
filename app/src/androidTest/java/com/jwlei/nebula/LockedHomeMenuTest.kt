@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Before
@@ -30,12 +31,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Nebula: Remove stays in the menus of a locked home screen (#54): it says
-// that the home screen is locked and takes nothing, and Unlock beside it lets
-// it work. Changes the layout and puts it back, as LayoutEditTest does; run it
+// Nebula: a locked home screen takes no row out of a menu (#54): one that
+// would change it says that the home screen is locked and does nothing, and
+// Unlock beside that lets it work. Changes the layout and puts it back, as LayoutEditTest does; run it
 // the way SmokeTest's header says.
 @RunWith(AndroidJUnit4::class)
-class LockedHomeRemoveTest {
+class LockedHomeMenuTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val device = UiDevice.getInstance(instrumentation)
@@ -101,6 +102,28 @@ class LockedHomeRemoveTest {
         }
     }
 
+    // One hold per row: a tapped row closes its menu.
+    @Test
+    fun everyRowOfAFolderSaysSo() {
+        listOf(R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
+            pick(row, find(By.descContains("Locked folder")))
+            find(By.text(context.getString(R.string.desktop_locked_toast)))
+            device.wait(Until.gone(By.text(context.getString(R.string.desktop_locked_toast))), WAIT_MS)
+        }
+    }
+
+    // Show locked actions off: they are left out, and what isn't locked stays.
+    @Test
+    fun theyAreLeftOutWithTheSettingOff() {
+        runBlocking { graph.preferences.set(Pref.popupLockedRows, false) }
+        waitFor { !runBlocking { graph.preferences.snapshot() }.menu.popupLockedRows }
+        hold(find(By.descContains("Locked folder")))
+        find(By.text(context.getString(R.string.edit)))
+        listOf(R.string.remove, R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
+            assertFalse(device.hasObject(By.text(context.getString(row))))
+        }
+    }
+
     private fun staysUntilUnlocked(id: String, icon: () -> UiObject2) {
         remove(icon())
         find(By.text(context.getString(R.string.desktop_locked_toast)))
@@ -112,11 +135,17 @@ class LockedHomeRemoveTest {
         waitFor { !isThere(id) }
     }
 
-    private fun remove(icon: UiObject2) {
+    private fun remove(icon: UiObject2) = pick(R.string.remove, icon)
+
+    private fun pick(row: Int, icon: UiObject2) {
+        hold(icon)
+        find(By.text(context.getString(row))).click()
+    }
+
+    private fun hold(icon: UiObject2) {
         device.waitForIdle()
         val at = icon.visibleCenter
         device.swipe(at.x, at.y, at.x, at.y, HOLD_STEPS)
-        find(By.text(context.getString(R.string.remove))).click()
     }
 
     private fun isThere(id: String) = runBlocking { graph.repository.modelFlow.first() }.items.any { it.id == id }

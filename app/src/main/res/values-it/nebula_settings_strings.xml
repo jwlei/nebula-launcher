@@ -716,6 +716,8 @@
     <string name="popup_shape_roomy">Arrotondato e spazioso</string>
     <string name="popup_items_summary">Facoltative: %1$d nella Home · %2$d nel cassetto</string>
     <string name="popup_items_note">Stesso ordine del menu, dall’alto in basso. I widget hanno sempre “Informazioni app”, “Rimuovi” e “Ridimensiona”.</string>
+    <string name="popup_locked_rows">Mostra azioni bloccate</string>
+    <string name="popup_locked_rows_summary">Le azioni impedite da Blocca Home o Blocca cassetto restano nel menu e permettono di sbloccare. Se è disattivata, sono nascoste durante il blocco.</string>
     <string name="popup_items_drawer_bars">Schede e barra di ricerca del cassetto</string>
     <string name="popup_row_notifications">Notifiche</string>
     <string name="popup_row_share">Condividi app</string>

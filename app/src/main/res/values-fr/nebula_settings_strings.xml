@@ -716,6 +716,8 @@
     <string name="popup_shape_roomy">Arrondi et spacieux</string>
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
     <string name="popup_items_note">Même ordre que dans le menu, de haut en bas. Les widgets ont toujours Infos sur l’appli, Retirer et Redimensionner.</string>
+    <string name="popup_locked_rows">Afficher les actions verrouillées</string>
+    <string name="popup_locked_rows_summary">Les actions bloquées par Verrouiller l’accueil ou Verrouiller le tiroir restent dans le menu et permettent de déverrouiller. Si désactivé, elles sont masquées pendant le verrouillage.</string>
     <string name="popup_items_drawer_bars">Onglets et barre de recherche du tiroir</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="popup_row_share">Partager l’appli</string>

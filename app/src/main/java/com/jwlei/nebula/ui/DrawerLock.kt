@@ -11,10 +11,9 @@ import com.jwlei.nebula.data.LauncherPrefs
 
 // Nebula: Lock drawer (DrawerExtras.locked), the drawer's DesktopLock:
 // nothing done in the drawer moves its apps, folders, tabs or dock. A menu
-// leaves out the rows that would, all but a shortcut's Remove, its only way
-// out of the drawer (#54), and the folders and tabs under Add to (#55): those
-// and what is reached another way ask here first, and say why with a way to
-// unlock. Settings' own pages still arrange the drawer.
+// keeps the rows that would (#54, #55): they, and what is reached another way,
+// ask here first, and say why with a way to unlock. Settings' own pages still
+// arrange the drawer.
 internal object DrawerLock {
 
     // Unlocked from the drawer, and Nebula not left since (#42).
@@ -27,6 +26,16 @@ internal object DrawerLock {
         val locked = on(viewModel.state.value.prefs)
         if (locked) tell(context, viewModel, window)
         return locked
+    }
+
+    // A menu row's action, as DesktopLock's.
+    fun guarded(
+        context: Context, viewModel: LauncherViewModel, window: () -> View? = { null }, action: () -> Unit
+    ): LockableAction {
+        val prefs = viewModel.state.value.prefs
+        return LockableAction(hidden = on(prefs) && !prefs.menu.popupLockedRows) {
+            if (!refused(context, viewModel, window())) action()
+        }
     }
 
     private fun tell(context: Context, viewModel: LauncherViewModel, window: View?) {

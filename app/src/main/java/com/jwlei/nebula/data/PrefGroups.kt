@@ -586,6 +586,9 @@ data class MenuPrefs(
     // The menu's own actions (Remove, Widgets, App info...) as one row of
     // icons, named by their tooltips, instead of a labelled row each.
     val popupActionIcons: Boolean = false,
+    // Nebula: rows that Lock home or Lock drawer blocks stay in the menus and
+    // say so (ui/LockableAction), instead of being left out.
+    val popupLockedRows: Boolean = true,
     // Long-press menu layout (ui/PopupMenuStyle name): BLOCK/PILLS/ANDROID12.
     val popupStyle: PopupMenuStyle = PopupMenuStyle.BLOCK,
     // Optional popup rows (ui/NebulaPopupMenu PopupRows tokens, comma

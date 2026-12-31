@@ -716,6 +716,8 @@
     <string name="popup_shape_roomy">Redondeado y amplio</string>
     <string name="popup_items_summary">Opcionales: %1$d en inicio · %2$d en el cajón</string>
     <string name="popup_items_note">El mismo orden que en el menú, de arriba abajo. Los widgets siempre tienen Información de la app, Quitar y Cambiar tamaño.</string>
+    <string name="popup_locked_rows">Mostrar acciones bloqueadas</string>
+    <string name="popup_locked_rows_summary">Las acciones que impide Bloquear inicio o Bloquear cajón siguen en el menú y permiten desbloquear. Si se desactiva, se ocultan durante el bloqueo.</string>
     <string name="popup_items_drawer_bars">Pestañas y barra de búsqueda del cajón</string>
     <string name="popup_row_notifications">Notificaciones</string>
     <string name="popup_row_share">Compartir app</string>

@@ -711,6 +711,8 @@
     <string name="popup_shape_roomy">Rund und luftig</string>
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
     <string name="popup_items_note">Dieselbe Reihenfolge wie im Menü, von oben nach unten. Widgets haben immer „App-Info“, „Entfernen“ und „Größe ändern“.</string>
+    <string name="popup_locked_rows">Gesperrte Aktionen zeigen</string>
+    <string name="popup_locked_rows_summary">Aktionen, die „Home sperren“ oder „Drawer sperren“ blockiert, bleiben im Menü und bieten das Entsperren an. Wenn aus, sind sie bei Sperre ausgeblendet.</string>
     <string name="popup_items_drawer_bars">Tabs und Suchleiste des App-Drawers</string>
     <string name="popup_row_notifications">Benachrichtigungen</string>
     <string name="popup_row_share">App teilen</string>

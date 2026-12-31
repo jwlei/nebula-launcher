@@ -2094,14 +2094,21 @@ object SettingsCatalogue {
                 rows.needsNotificationAccess(R.string.popup_needs_access_summary) {
                     com.jwlei.nebula.ui.PopupMenus.of(it).notifies
                 },
+                // Nebula: what Lock home and Lock drawer block, in the menus or not (LockableAction).
+                SettingItem.Toggle(
+                    R.string.popup_locked_rows,
+                    get = { it.menu.popupLockedRows },
+                    set = { viewModel.set(Pref.popupLockedRows, it) },
+                    subtitle = R.string.popup_locked_rows_summary
+                ),
+                SettingItem.Header(R.string.group_appearance)
+            ) + template.whose(SurfaceId.POPUP) + template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
                 SettingItem.Toggle(
                     R.string.popup_action_icons,
                     get = { it.menu.popupActionIcons },
                     set = { viewModel.setPopupActionIcons(it) },
                     subtitle = R.string.popup_action_icons_summary
                 ),
-                SettingItem.Header(R.string.group_appearance)
-            ) + template.whose(SurfaceId.POPUP) + template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
                 SettingItem.Header(R.string.group_layout),
                 // Nebula: first, as it decides which of the rows under it apply.
                 rows.choice(
