@@ -11,6 +11,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.MenuPlace
 import com.jwlei.nebula.ui.NebulaPopupMenu
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -55,6 +56,22 @@ class MenuIconFoldTest {
                 plus.performClick()
                 view.all().single { it.contentDescription == "Move to tab" }.performClick()
                 assertEquals("tab", picked)
+            }
+        }
+    }
+
+    // Asked for twice, the menu has the divider it had, and no other.
+    @Test
+    fun theDividersAreDrawnOnce() {
+        val settings = Intent(context, SettingsActivity::class.java)
+        ActivityScenario.launch<SettingsActivity>(settings).use { scenario ->
+            scenario.onActivity { activity ->
+                val surface = Styles.resolve(activity, LauncherPrefs()).of(SurfaceId.POPUP)
+                val menu = NebulaPopupMenu(activity, surface, speed = 0f)
+                menu.addRow("Pin", R.drawable.ic_menu_add, place = MenuPlace.CONTEXT) {}
+                menu.addRow("Edit", R.drawable.ic_menu_edit) {}
+                val once = menu.previewView().all().size
+                assertEquals(once, menu.previewView().all().size)
             }
         }
     }

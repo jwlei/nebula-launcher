@@ -1032,10 +1032,11 @@ class NebulaPopupMenu(
     // Nebula: once every row is in, each group to its place (MenuZone), parted
     // from the next. With the actions as icons the rows of where the item was
     // held are among those, first, and the shortcuts alone are contextual.
+    // What parted them before is made anew, so asking twice changes nothing.
     private fun arrange() {
         val held = if (actionIcons) emptyList() else places.filterValues { it == MenuPlace.CONTEXT }.keys.toList()
         val contextual = shortcutViews + held
-        val base = content.children.filter { it !in notices && it !in contextual }.toList()
+        val base = content.children.filter { it.tag != SEPARATOR && it !in notices && it !in contextual }.toList()
         val over = notices.toList() + listOfNotNull(underNotices().takeIf { rowCount > notificationRows.size })
         val ordered = zone.order(over, contextual.toList(), base, ::zoneRule)
         content.removeAllViews()
@@ -1056,10 +1057,10 @@ class NebulaPopupMenu(
     }?.apply { tag = SEPARATOR }
 
     // Between the contextual rows and the base. Pills has no slab to draw a
-    // rule on and gets a gap. Shorter than the one under the notifications, in
+    // rule on and gets a gap; Android 12's divider is a gap. Shorter than the one under the notifications, in
     // the middle: these are still the item's own actions.
     private fun zoneRule(): View? = when {
-        style == PopupMenuStyle.PILLS -> gap()
+        style == PopupMenuStyle.PILLS || zoneDivider && style == PopupMenuStyle.ANDROID12 -> gap()
         zoneDivider -> divider(context, dividerColor, CONTEXT_RULE)
         else -> null
     }?.apply { tag = SEPARATOR }
