@@ -749,8 +749,11 @@ A **fix release** is a public release for what can't wait for the next one.
 gives it the next versionCode; the change goes in the commit that carries its notes, and the rest is a
 public release like any other. When it is out, `release.py next` names the
 release that was being worked toward again, and its test builds count on. Its
-notes file holds only what is new since the last public release: What's new
-shows the installed release's file alone, under a link to the full changelog.
+notes file repeats the one of the release it fixes, what to do after updating
+and the features too, with the fix first under `Fixed:` and without the closing
+line about smaller improvements. What's new shows the installed release's file
+alone, so whoever goes straight to the fix would otherwise never read of them.
+Its `CHANGELOG.md` entry holds the fix only.
 
 To **withdraw** a public release, delete the GitHub release and its tag
 (`gh release delete nebula-v<version> --cleanup-tag`), and take out its notes
@@ -818,7 +821,8 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      this file, to the release's own entry.
      Settings > About > What's new shows the installed release's file alone,
      over a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.releaseNotes`),
-     so each file holds only its own release's changes.
+     so each file holds only its own release's changes; a fix release's also
+     repeats those of the release it fixes.
    - `CHANGELOG.md`: the release at the top of the list, with the date, and
      every change sorted by place. The release before it is folded away then:
      its text goes between `<details>` and `</details>`, as the others are,
