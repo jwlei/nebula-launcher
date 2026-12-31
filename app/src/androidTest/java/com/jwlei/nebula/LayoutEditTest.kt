@@ -664,6 +664,43 @@ class LayoutEditTest {
 
     // An app in the drawer moves a place on by its action: the drawer's own
     // order then holds, as after a drag.
+    // Dark mode, a text size or a language change builds the home screen anew,
+    // with whatever is open on it: a name just typed was gone with the card.
+    @Test
+    fun aFolderNameBeingTypedOutlivesARebuiltHomeScreen() {
+        assumeFalse("the desktop is locked", prefsBefore.home.desktopLocked)
+        assumeTrue("folders show no name", prefsBefore.folders.folderShowName)
+        val page = modelBefore.defaultPage
+        val free = WorkspaceGeometry.findFreeCell(
+            modelBefore, page, 1, 1, prefsBefore.home.gridCols, prefsBefore.home.gridRows
+        )
+        assumeNotNull("no free cell on the main page", free)
+        val folder = LauncherItem(
+            id = "rename-folder-fixture", itemType = ItemType.FOLDER, label = "Fixture before",
+            page = page, cellX = free!!.first, cellY = free.second
+        )
+        val member = LauncherItem(
+            id = "rename-folder-member", itemType = ItemType.SHORTCUT, label = "Member",
+            intentUri = "https://example.com", container = ContainerType.FOLDER, folderId = folder.id
+        )
+        runBlocking {
+            val raw = Json.encodeToString(
+                BackupPayload(1, 0L, modelBefore.copy(items = modelBefore.items + folder + member), prefsBefore)
+            )
+            graph.repository.importBackup(raw, { _, _ -> true }, { _, _ -> true })
+        }
+        val icon = device.wait(Until.findObject(By.descContains(folder.label)), WAIT_MS)
+        assertNotNull("the folder isn't on the page", icon)
+        icon.click()
+        val title = device.wait(Until.findObject(By.res(appId, "folderTitle")), WAIT_MS)
+        assertNotNull("the folder didn't open", title)
+        title.text = "After"
+
+        onLauncher { it.recreate() }
+
+        assertNotNull("the typed name was lost", awaitItem(folder.id) { it.label == "After" })
+    }
+
     @Test
     fun aDrawerAppMovesByItsScreenReaderAction() = movesByItsAction(DrawerStyle.VERTICAL_GRID)
 

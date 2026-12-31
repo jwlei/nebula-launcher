@@ -1820,7 +1820,11 @@ class LauncherActivity :
 
     override fun onDestroy() {
         liveLaunchers.removeAll { it.get() == null || it.get() === this }
-        // Nebula: its window would outlive the activity.
+        // Nebula: their windows would outlive the activity. A folder's card
+        // stores the name typed in its title as it closes, so a rebuild (dark
+        // mode, text size, language) closes it before the activity is gone.
+        activeFolderPopup?.dismissForAction(animate = false)
+        activeFolderPopup = null
         finePositioning.dismiss()
         // A recreate (a theme flip, an accent change) can come with the feed
         // showing; its media and calendar listeners are registered with the
