@@ -1086,7 +1086,8 @@
     <string name="changed_settings_about">Tato nastavení se liší od výchozích. Klepnutím na některé k němu přejdete, podržením ho obnovíte.</string>
     <string name="changed_settings_none">Všechna nastavení jsou výchozí</string>
     <string name="check_updates">Zkontrolovat aktualizace</string>
-    <string name="check_updates_summary">Otevře nejnovější vydání na GitHubu. Nebula není v Obchodu Play ani na F-Droidu, takže bez aplikace Obtainium musíte aktualizace kontrolovat sami.</string>
+    <string name="check_updates_summary">Otevře nejnovější vydání na GitHubu. Obtainium může aktualizace instalovat za vás.</string>
+    <string name="check_updates_store_summary">Otevře %1$s, kde můžete zkontrolovat, zda je k dispozici nová verze.</string>
     <string name="check_updates_keywords">nová verze, aktualizace, nejnovější vydání, stáhnout, github, obtainium</string>
     <string name="screen_layouts">Rozvržení obrazovek (beta)</string>
     <string name="screen_wide_use">Samostatná plocha po rozložení</string>

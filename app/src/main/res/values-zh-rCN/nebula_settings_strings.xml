@@ -1060,7 +1060,8 @@
     <string name="changed_settings_about">这些设置与默认值不同。点按即可转到相应设置，长按可将其重置。</string>
     <string name="changed_settings_none">所有设置均为默认值</string>
     <string name="check_updates">检查更新</string>
-    <string name="check_updates_summary">打开 GitHub 上的最新版本。Nebula 未在 Play 商店或 F-Droid 上架，因此如果不使用 Obtainium，需要自行检查更新。</string>
+    <string name="check_updates_summary">打开 GitHub 上的最新版本。Obtainium 可以为你安装更新。</string>
+    <string name="check_updates_store_summary">打开 %1$s，你可以在那里检查是否有新版本。</string>
     <string name="check_updates_keywords">新版本, 最新版本, 升级, 更新, 下载, github, obtainium</string>
     <string name="screen_layouts">屏幕布局（测试版）</string>
     <string name="screen_wide_use">展开时使用单独的主屏幕</string>

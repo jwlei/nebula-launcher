@@ -1418,7 +1418,9 @@
          heading. A tap opens the release page in the browser. Obtainium is an
          app that installs and updates other apps from GitHub. -->
     <string name="check_updates">Check for updates</string>
-    <string name="check_updates_summary">Opens the latest release on GitHub. Nebula isn\'t on the Play Store or F-Droid, so without Obtainium you have to check yourself.</string>
+    <string name="check_updates_summary">Opens the latest release on GitHub. Obtainium can install updates for you.</string>
+    <!-- %1$s: the app that installed Nebula, e.g. Google Play Store, F-Droid or Obtainium. -->
+    <string name="check_updates_store_summary">Opens %1$s, where you can check for a new version.</string>
     <string name="check_updates_keywords">new version, latest release, upgrade, download, github, obtainium</string>
 
     <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->

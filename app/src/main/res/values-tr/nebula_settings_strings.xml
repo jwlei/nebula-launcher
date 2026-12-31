@@ -1069,7 +1069,8 @@
     <string name="changed_settings_about">Bu ayarlar varsayılanlarından farklı. Gitmek için birine dokunun, sıfırlamak için basılı tutun.</string>
     <string name="changed_settings_none">Tüm ayarlar varsayılan değerinde</string>
     <string name="check_updates">Güncellemeleri denetle</string>
-    <string name="check_updates_summary">GitHub\'daki en son sürümü açar. Nebula, Play Store\'da veya F-Droid\'de yok; bu yüzden Obtainium kullanmıyorsanız kendiniz denetlemeniz gerekir.</string>
+    <string name="check_updates_summary">GitHub\'daki en son sürümü açar. Obtainium güncellemeleri sizin için yükleyebilir.</string>
+    <string name="check_updates_store_summary">%1$s uygulamasını açar. Yeni sürüm olup olmadığını orada denetleyebilirsiniz.</string>
     <string name="check_updates_keywords">yeni sürüm, son sürüm, güncelleme, güncelle, yükseltme, indir, github, obtainium</string>
     <string name="screen_layouts">Ekran düzenleri (beta)</string>
     <string name="screen_wide_use">Katlanır açıkken ayrı ana ekran</string>

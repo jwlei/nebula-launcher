@@ -1078,7 +1078,8 @@
     <string name="changed_settings_about">Ces paramètres diffèrent de leur valeur par défaut. Appuyez sur l’un d’eux pour y accéder, ou appuyez longuement pour le réinitialiser.</string>
     <string name="changed_settings_none">Tous les paramètres sont à leur valeur par défaut</string>
     <string name="check_updates">Rechercher des mises à jour</string>
-    <string name="check_updates_summary">Ouvre la dernière version sur GitHub. Nebula n’est ni sur le Play Store ni sur F-Droid : sans Obtainium, vous devez vérifier vous-même.</string>
+    <string name="check_updates_summary">Ouvre la dernière version sur GitHub. Obtainium peut installer les mises à jour pour vous.</string>
+    <string name="check_updates_store_summary">Ouvre %1$s, où vous pouvez vérifier s’il existe une nouvelle version.</string>
     <string name="check_updates_keywords">nouvelle version, dernière version, mise à jour, mettre à jour, maj, télécharger, github, obtainium</string>
     <string name="screen_layouts">Dispositions d’écran (bêta)</string>
     <string name="screen_wide_use">Écran d’accueil distinct une fois déplié</string>

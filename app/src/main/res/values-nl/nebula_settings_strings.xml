@@ -1068,7 +1068,8 @@
     <string name="changed_settings_about">Deze instellingen wijken af van de standaard. Tik op een instelling om ernaartoe te gaan, of houd deze ingedrukt om te resetten.</string>
     <string name="changed_settings_none">Elke instelling staat op standaard</string>
     <string name="check_updates">Controleren op updates</string>
-    <string name="check_updates_summary">Opent de nieuwste release op GitHub. Nebula staat niet in de Play Store of op F-Droid, dus zonder Obtainium moet je zelf controleren.</string>
+    <string name="check_updates_summary">Opent de nieuwste release op GitHub. Obtainium kan updates voor je installeren.</string>
+    <string name="check_updates_store_summary">Opent %1$s, waar je kunt controleren of er een nieuwe versie is.</string>
     <string name="check_updates_keywords">nieuwe versie, nieuwste release, update, bijwerken, upgrade, downloaden, github, obtainium</string>
     <string name="screen_layouts">Schermindelingen (bèta)</string>
     <string name="screen_wide_use">Apart startscherm als uitgeklapt</string>

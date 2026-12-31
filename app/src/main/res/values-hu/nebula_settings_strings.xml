@@ -1068,7 +1068,8 @@
     <string name="changed_settings_about">Ezek a beállítások eltérnek az alapértéktől. Koppintson valamelyikre a megnyitásához, vagy nyomja meg hosszan a visszaállításához.</string>
     <string name="changed_settings_none">Minden beállítás az alapértéken van</string>
     <string name="check_updates">Frissítések keresése</string>
-    <string name="check_updates_summary">Megnyitja a legújabb kiadást a GitHubon. A Nebula nem érhető el a Play Áruházban és az F-Droidon, ezért Obtainium nélkül Önnek kell ellenőriznie.</string>
+    <string name="check_updates_summary">Megnyitja a legújabb kiadást a GitHubon. Az Obtainium telepítheti Ön helyett a frissítéseket.</string>
+    <string name="check_updates_store_summary">Megnyitja ezt: %1$s. Ott ellenőrizheti, hogy van-e új verzió.</string>
     <string name="check_updates_keywords">új verzió, legújabb kiadás, frissítés, letöltés, github, obtainium</string>
     <string name="screen_layouts">Képernyő-elrendezések (béta)</string>
     <string name="screen_wide_use">Külön kezdőképernyő kihajtva</string>

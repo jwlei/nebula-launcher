@@ -1060,7 +1060,8 @@
     <string name="changed_settings_about">デフォルトから変更されている設定です。タップするとその設定に移動し、長押しするとリセットできます。</string>
     <string name="changed_settings_none">すべての設定がデフォルトのままです</string>
     <string name="check_updates">アップデートを確認</string>
-    <string name="check_updates_summary">GitHubで最新のリリースを開きます。NebulaはPlayストアやF-Droidで配信されていないため、Obtainiumを使わない場合は自分で確認する必要があります。</string>
+    <string name="check_updates_summary">GitHubで最新のリリースを開きます。Obtainiumを使うと、更新を任せることができます。</string>
+    <string name="check_updates_store_summary">%1$sを開きます。新しいバージョンがあるか確認できます。</string>
     <string name="check_updates_keywords">新しいバージョン, 最新版, 最新リリース, アップデート, 更新, アップグレード, ダウンロード, github, obtainium</string>
     <string name="screen_layouts">画面ごとのレイアウト（ベータ版）</string>
     <string name="screen_wide_use">開いた画面に別のホーム画面を使用</string>
