@@ -1115,6 +1115,11 @@
     <string name="about_feedback">Problem lub sugestia</string>
     <string name="about_feedback_summary">Zgłoś problem lub zaproponuj pomysł w serwisie GitHub</string>
     <string name="about_suggest">Zaproponuj pomysł</string>
+    <string name="dev_builds">Wersje rozwojowe</string>
+    <string name="dev_builds_summary">Nowe funkcje wcześniej, ale mogą zawierać błędy</string>
+    <string name="dev_builds_on">To jest wersja rozwojowa</string>
+    <string name="dev_builds_message">Wersje rozwojowe jako pierwsze dostają nowe funkcje. Są słabiej przetestowane i mogą zawierać błędy, więc przed zmianą utwórz kopię zapasową.\n\nObtainium to aplikacja, która instaluje aktualizacje z GitHuba. Jeśli jej nie masz, najpierw ją zainstaluj albo samodzielnie pobieraj każdą wersję z GitHuba.\n\nAby wrócić, wyłącz w Obtainium wersje wstępne Nebuli. Wersję rozwojową zastąpi wtedy następne wydanie publiczne.</string>
+    <string name="dev_builds_keywords">wersja testowa, beta, wersja wstępna, obtainium</string>
     <string name="screen_layouts">Układy ekranów (beta)</string>
     <string name="screen_wide_use">Osobny ekran główny po rozłożeniu</string>
     <string name="screen_wide_summary">Wewnętrzny ekran składanego telefonu lub tablet otrzymuje osobny ekran główny. Na początku to kopia Twojego, a widżety mogą wymagać ponownej konfiguracji.</string>

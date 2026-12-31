@@ -1097,6 +1097,11 @@
     <string name="about_feedback">Πρόβλημα ή πρόταση</string>
     <string name="about_feedback_summary">Αναφέρετε ένα πρόβλημα ή προτείνετε μια ιδέα στο GitHub</string>
     <string name="about_suggest">Πρόταση ιδέας</string>
+    <string name="dev_builds">Λήψη εκδόσεων ανάπτυξης</string>
+    <string name="dev_builds_summary">Νέες λειτουργίες νωρίτερα, αλλά ίσως με σφάλματα</string>
+    <string name="dev_builds_on">Αυτή είναι έκδοση ανάπτυξης</string>
+    <string name="dev_builds_message">Οι εκδόσεις ανάπτυξης παίρνουν πρώτες τις νέες λειτουργίες. Έχουν δοκιμαστεί λιγότερο και μπορεί να περιέχουν σφάλματα, οπότε δημιουργήστε αντίγραφο ασφαλείας πριν από την αλλαγή.\n\nΤο Obtainium είναι μια εφαρμογή που εγκαθιστά ενημερώσεις από το GitHub. Αν δεν το έχετε, εγκαταστήστε το πρώτα ή κατεβάζετε μόνοι σας κάθε έκδοση από το GitHub.\n\nΓια να επιστρέψετε, απενεργοποιήστε τις προεκδόσεις για το Nebula στο Obtainium. Η επόμενη δημόσια έκδοση θα αντικαταστήσει τότε την έκδοση ανάπτυξης.</string>
+    <string name="dev_builds_keywords">δοκιμαστική έκδοση, beta, προέκδοση, obtainium</string>
     <string name="screen_layouts">Διατάξεις οθόνης (beta)</string>
     <string name="screen_wide_use">Ξεχωριστή αρχική οθόνη στο ξεδίπλωμα</string>
     <string name="screen_wide_summary">Η εσωτερική οθόνη μιας αναδιπλούμενης συσκευής ή ένα tablet αποκτά δική του αρχική οθόνη. Ξεκινά ως αντίγραφο της δικής σας και τα γραφικά στοιχεία της ίσως χρειαστούν ξανά ρύθμιση.</string>

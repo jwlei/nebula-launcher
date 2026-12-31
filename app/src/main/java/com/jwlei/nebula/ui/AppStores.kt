@@ -70,6 +70,9 @@ object AppStores {
         }
     }
 
+    // Nebula: installed by Google Play.
+    fun fromPlay(context: Context, packageName: String): Boolean = installerOf(context, packageName) == PLAY_STORE
+
     private val NOT_STORES = setOf("com.android.shell", "android")
 
     // The store button: opens the only store installed, or a menu of them

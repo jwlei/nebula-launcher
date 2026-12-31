@@ -1114,6 +1114,11 @@
     <string name="about_feedback">Problém nebo návrh</string>
     <string name="about_feedback_summary">Nahlaste problém nebo navrhněte nápad na GitHubu</string>
     <string name="about_suggest">Navrhnout nápad</string>
+    <string name="dev_builds">Získat vývojové verze</string>
+    <string name="dev_builds_summary">Nové funkce dříve, ale mohou obsahovat chyby</string>
+    <string name="dev_builds_on">Toto je vývojová verze</string>
+    <string name="dev_builds_message">Vývojové verze dostávají nové funkce jako první. Jsou méně otestované a mohou obsahovat chyby, proto si před přechodem vytvořte zálohu.\n\nObtainium je aplikace, která instaluje aktualizace z GitHubu. Pokud ji nemáte, nejprve ji nainstalujte, nebo si každou verzi stahujte z GitHubu sami.\n\nChcete-li se vrátit, vypněte v Obtainiu předběžné verze pro Nebulu. Vývojovou verzi pak nahradí příští veřejné vydání.</string>
+    <string name="dev_builds_keywords">testovací verze, beta, předběžná verze, obtainium</string>
     <string name="screen_layouts">Rozvržení obrazovek (beta)</string>
     <string name="screen_wide_use">Samostatná plocha po rozložení</string>
     <string name="screen_wide_summary">Vnitřní obrazovka skládacího telefonu nebo tablet dostane vlastní plochu. Začne jako kopie té vaší a její widgety může být potřeba znovu nastavit.</string>

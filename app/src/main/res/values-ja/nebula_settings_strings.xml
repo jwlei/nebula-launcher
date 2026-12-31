@@ -1088,6 +1088,11 @@
     <string name="about_feedback">問題の報告や提案</string>
     <string name="about_feedback_summary">GitHubで問題を報告したり、アイデアを提案したりできます</string>
     <string name="about_suggest">アイデアを提案</string>
+    <string name="dev_builds">開発版を入手</string>
+    <string name="dev_builds_summary">新機能をいち早く試せますが、不具合を含む場合があります</string>
+    <string name="dev_builds_on">これは開発版です</string>
+    <string name="dev_builds_message">開発版には新機能が最初に入ります。テストが十分でないため、不具合を含む場合があります。切り替える前にバックアップを作成してください。\n\nObtainiumは、GitHubからアップデートをインストールするアプリです。お持ちでない場合は、先にインストールするか、GitHubから毎回ご自身でダウンロードしてください。\n\n元に戻すには、ObtainiumでNebulaのプレリリースをオフにします。次の公開版が開発版と入れ替わります。</string>
+    <string name="dev_builds_keywords">テスト版, ベータ, プレリリース, obtainium</string>
     <string name="screen_layouts">画面ごとのレイアウト（ベータ版）</string>
     <string name="screen_wide_use">開いた画面に別のホーム画面を使用</string>
     <string name="screen_wide_summary">折りたたみ端末の内側の画面やタブレットで、専用のホーム画面を使います。最初は現在のホーム画面のコピーになり、ウィジェットは再設定が必要になる場合があります。</string>

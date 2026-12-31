@@ -1096,6 +1096,11 @@
     <string name="about_feedback">Hiba vagy javaslat</string>
     <string name="about_feedback_summary">Hiba bejelentése vagy ötlet javaslása a GitHubon</string>
     <string name="about_suggest">Ötlet javaslása</string>
+    <string name="dev_builds">Fejlesztői verziók</string>
+    <string name="dev_builds_summary">Új funkciók korábban, de hibákat tartalmazhat</string>
+    <string name="dev_builds_on">Ez egy fejlesztői verzió</string>
+    <string name="dev_builds_message">A fejlesztői verziók kapják meg először az új funkciókat. Kevésbé teszteltek, és hibákat tartalmazhatnak, ezért váltás előtt készíts biztonsági mentést.\n\nAz Obtainium egy alkalmazás, amely a GitHubról telepít frissítéseket. Ha nincs meg, előbb telepítsd, vagy töltsd le magad az egyes verziókat a GitHubról.\n\nA visszatéréshez kapcsold ki az Obtainiumban a Nebula előzetes kiadásait. A fejlesztői verziót ekkor a következő nyilvános kiadás váltja fel.</string>
+    <string name="dev_builds_keywords">tesztverzió, béta, előzetes kiadás, obtainium</string>
     <string name="screen_layouts">Képernyő-elrendezések (béta)</string>
     <string name="screen_wide_use">Külön kezdőképernyő kihajtva</string>
     <string name="screen_wide_summary">Az összehajtható telefon belső képernyője vagy a táblagép saját kezdőképernyőt kap. Ez a jelenlegi másolataként indul, és lehet, hogy a moduljait újra be kell állítani.</string>

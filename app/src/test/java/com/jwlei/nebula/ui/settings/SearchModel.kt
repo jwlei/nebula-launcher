@@ -594,6 +594,7 @@ internal object SearchModel {
     private val about: List<SettingItem> = listOf(
         row(R.string.about_whats_new).describedBy(R.string.about_whats_new_summary),
         row(R.string.about_license),
+        row(R.string.dev_builds).describedBy(R.string.dev_builds_summary),
         row(R.string.about_privacy).describedBy(R.string.about_privacy_summary),
         row(R.string.about_feedback).describedBy(R.string.about_feedback_summary)
     )

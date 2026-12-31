@@ -1106,6 +1106,11 @@
     <string name="about_feedback">Problema o sugerencia</string>
     <string name="about_feedback_summary">Informa de un problema o sugiere una idea en GitHub</string>
     <string name="about_suggest">Sugerir una idea</string>
+    <string name="dev_builds">Versiones de desarrollo</string>
+    <string name="dev_builds_summary">Funciones nuevas antes, pero pueden contener errores</string>
+    <string name="dev_builds_on">Esta es una versión de desarrollo</string>
+    <string name="dev_builds_message">Las versiones de desarrollo reciben antes las funciones nuevas. Están menos probadas y pueden contener errores, así que haz una copia de seguridad antes de cambiar.\n\nObtainium es una aplicación que instala actualizaciones desde GitHub. Si no la tienes, instálala primero o descarga tú cada versión desde GitHub.\n\nPara volver, desactiva las versiones preliminares de Nebula en Obtainium. La próxima versión pública sustituirá entonces a la de desarrollo.</string>
+    <string name="dev_builds_keywords">versión de prueba, beta, versión preliminar, obtainium</string>
     <string name="screen_layouts">Diseños de pantalla (beta)</string>
     <string name="screen_wide_use">Pantalla de inicio propia al desplegar</string>
     <string name="screen_wide_summary">La pantalla interior de un plegable, o una tablet, tiene su propia pantalla de inicio. Empieza como una copia de la tuya, y puede que tengas que volver a configurar sus widgets.</string>

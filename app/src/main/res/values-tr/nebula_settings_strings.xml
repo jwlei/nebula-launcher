@@ -1097,6 +1097,11 @@
     <string name="about_feedback">Sorun veya öneri</string>
     <string name="about_feedback_summary">GitHub\'da sorun bildirin veya fikir önerin</string>
     <string name="about_suggest">Fikir öner</string>
+    <string name="dev_builds">Geliştirme sürümleri</string>
+    <string name="dev_builds_summary">Yeni özellikler erkenden, ancak hata içerebilir</string>
+    <string name="dev_builds_on">Bu bir geliştirme sürümü</string>
+    <string name="dev_builds_message">Geliştirme sürümleri yeni özellikleri ilk alır. Daha az test edilmiştir ve hata içerebilirler, bu yüzden geçmeden önce yedek alın.\n\nObtainium, güncellemeleri GitHub\'dan yükleyen bir uygulamadır. Sizde yoksa önce onu yükleyin veya her sürümü GitHub\'dan kendiniz indirin.\n\nGeri dönmek için Obtainium\'da Nebula\'nın ön sürümlerini kapatın. Sonraki genel sürüm, geliştirme sürümünün yerini alır.</string>
+    <string name="dev_builds_keywords">test sürümü, beta, ön sürüm, obtainium</string>
     <string name="screen_layouts">Ekran düzenleri (beta)</string>
     <string name="screen_wide_use">Katlanır açıkken ayrı ana ekran</string>
     <string name="screen_wide_summary">Katlanabilir telefonun iç ekranı veya tablet, kendi ana ekranına sahip olur. Sizinkinin kopyası olarak başlar ve widget\'larının yeniden kurulması gerekebilir.</string>

@@ -150,7 +150,9 @@ class SearchWordsTest {
             R.string.export_backup, R.string.auto_backups, R.string.backup_folder, R.string.import_backup,
             R.string.quick_start, R.string.reset_to_default
         ),
-        R.string.about to listOf(R.string.about_whats_new, R.string.about_feedback, R.string.about_license),
+        R.string.about to listOf(
+            R.string.about_whats_new, R.string.dev_builds, R.string.about_feedback, R.string.about_license
+        ),
         R.string.labs to listOf(R.string.launcher_styles_use, R.string.screen_landscape_restart),
         R.string.home_list to listOf(R.string.list_grow, R.string.list_apps_layout, R.string.list_page_behavior),
         R.string.list_page_backgrounds to listOf(R.string.list_container_border),
@@ -291,6 +293,7 @@ class SearchWordsTest {
         R.string.quick_start to listOf("wizard", "setup"),
         R.string.reset_to_default to listOf("factory", "start over", "reset everything"),
         R.string.about_whats_new to listOf("changelog", "release notes"),
+        R.string.dev_builds to listOf("beta", "test build", "obtainium"),
         R.string.about_feedback to listOf("bug", "feedback", "report an issue", "suggest", "feature request"),
         R.string.launcher_styles_use to listOf(
             "a-z", "alphabet", "list", "index", "launcher style", "home screen style"

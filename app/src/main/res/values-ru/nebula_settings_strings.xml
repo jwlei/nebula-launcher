@@ -1115,6 +1115,11 @@
     <string name="about_feedback">Проблема или предложение</string>
     <string name="about_feedback_summary">Сообщить о проблеме или предложить идею на GitHub</string>
     <string name="about_suggest">Предложить идею</string>
+    <string name="dev_builds">Версии в разработке</string>
+    <string name="dev_builds_summary">Новые функции раньше, но возможны ошибки</string>
+    <string name="dev_builds_on">Это версия в разработке</string>
+    <string name="dev_builds_message">Версии в разработке первыми получают новые функции. Они хуже проверены и могут содержать ошибки, поэтому перед переходом сделайте резервную копию.\n\nObtainium — приложение, которое устанавливает обновления с GitHub. Если его нет, сначала установите его или скачивайте каждую версию с GitHub сами.\n\nЧтобы вернуться, отключите в Obtainium предварительные версии Nebula. Следующий публичный выпуск заменит версию в разработке.</string>
+    <string name="dev_builds_keywords">тестовая сборка, бета, предварительная версия, obtainium</string>
     <string name="screen_layouts">Макеты экранов (бета)</string>
     <string name="screen_wide_use">Отдельный главный экран в разложенном виде</string>
     <string name="screen_wide_summary">У внутреннего экрана складного телефона или у планшета будет свой главный экран. Сначала это копия вашего; виджеты, возможно, придётся настроить заново.</string>

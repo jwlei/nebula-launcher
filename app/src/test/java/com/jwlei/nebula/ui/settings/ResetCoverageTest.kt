@@ -44,6 +44,7 @@ class ResetCoverageTest {
         "SettingsCatalogue.kt badge_test",
         "SettingsCatalogue.kt changed_settings",
         "SettingsCatalogue.kt crash_log",
+        "SettingsCatalogue.kt dev_builds",
         "SettingsCatalogue.kt export_backup",
         "SettingsCatalogue.kt import_backup",
         "SettingsCatalogue.kt labs_export_icons",

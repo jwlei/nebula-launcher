@@ -79,6 +79,7 @@ import com.jwlei.nebula.ui.settings.AboutLinks
 import com.jwlei.nebula.ui.settings.ChangedPage
 import com.jwlei.nebula.ui.settings.ColorPick
 import com.jwlei.nebula.ui.settings.ColorSheet
+import com.jwlei.nebula.ui.settings.DevBuilds
 import com.jwlei.nebula.ui.settings.EnumLabels
 import com.jwlei.nebula.ui.settings.FeedbackForms
 import com.jwlei.nebula.ui.settings.GestureTitles
@@ -775,6 +776,7 @@ class SettingsActivity : AppCompatActivity() {
                 com.jwlei.nebula.ui.PermissionPrompts.forgetAsked(this)
                 PillToast.makeText(this, R.string.permission_asks_reset_done, Toast.LENGTH_SHORT).show()
             },
+            getDevBuilds = { DevBuilds.show(this, backup::pickExportFile) },
             giveFeedback = ::giveFeedback,
             showCrashLog = ::showCrashLog,
             onBadgesEnabled = {

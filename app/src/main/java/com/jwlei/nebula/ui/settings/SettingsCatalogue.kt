@@ -186,6 +186,8 @@ object SettingsCatalogue {
         val pickLanguage: () -> Unit = {},
         val openDefaultLauncher: () -> Unit = {},
         val resetPermissionAsks: () -> Unit = {},
+        // About > Get dev builds: what they are and where to get them.
+        val getDevBuilds: () -> Unit = {},
         // About > Issue or suggestion: asks which, then opens its GitHub form.
         val giveFeedback: () -> Unit = {},
         // About > Crash log: share the crash handler's log, or clear it.
@@ -2312,7 +2314,7 @@ object SettingsCatalogue {
         ),
         SettingsSection(
             R.string.about,
-            listOf(
+            listOfNotNull(
                 // Nebula: the logo, name and version (AboutBanner), whose chip copies
                 // the version and the phone's details for a GitHub report (#279).
                 AboutBanner(),
@@ -2331,6 +2333,11 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.about_source_url).removePrefix("https://") },
                     onClick = { AboutLinks.open(context, context.getString(R.string.about_source_url)) }
                 ),
+                SettingItem.Row(
+                    R.string.dev_builds,
+                    subtitle = { DevBuilds.summary(context) },
+                    onClick = actions.getDevBuilds
+                ).describedBy(R.string.dev_builds_summary).takeIf { DevBuilds.offered(context) },
                 SettingItem.Row(
                     R.string.about_privacy,
                     subtitle = { context.getString(R.string.about_privacy_summary) },

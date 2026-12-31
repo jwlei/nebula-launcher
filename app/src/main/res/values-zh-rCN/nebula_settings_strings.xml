@@ -1088,6 +1088,11 @@
     <string name="about_feedback">问题或建议</string>
     <string name="about_feedback_summary">在 GitHub 上反馈问题或提出建议</string>
     <string name="about_suggest">提出建议</string>
+    <string name="dev_builds">获取开发版</string>
+    <string name="dev_builds_summary">抢先体验新功能，但可能包含错误</string>
+    <string name="dev_builds_on">这是开发版</string>
+    <string name="dev_builds_message">开发版最先获得新功能。它们经过的测试较少，可能包含错误，切换前请先备份。\n\nObtainium 是一款从 GitHub 安装更新的应用。如果您没有，请先安装它，或自行从 GitHub 下载每个版本。\n\n如需返回，请在 Obtainium 中关闭 Nebula 的预发布版本。下一个公开版本将替换您的开发版。</string>
+    <string name="dev_builds_keywords">测试版, beta, 预发布, obtainium</string>
     <string name="screen_layouts">屏幕布局（测试版）</string>
     <string name="screen_wide_use">展开时使用单独的主屏幕</string>
     <string name="screen_wide_summary">为折叠屏手机的内屏或平板电脑提供单独的主屏幕。初始内容为当前主屏幕的副本，其中的微件可能需要重新设置。</string>
