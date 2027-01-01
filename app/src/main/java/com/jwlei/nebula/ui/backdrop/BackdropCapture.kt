@@ -23,7 +23,8 @@ import com.jwlei.nebula.ui.PillToast
 // can't read the wallpaper, so the screen is shot with this activity's window
 // hidden for those frames, by the accessibility service or by Android's screen
 // capture, as Capture method says (Shutter): the screen blinks once. The
-// status and navigation bars are in the screenshot; what they draw is taken
+// status bar is hidden with it (CaptureBar). The navigation bar is in the
+// screenshot, and the status bar where it didn't go: what they draw is taken
 // off the wallpaper again (BarFill). Nothing else may be:
 // a screenshot is kept only if the window stayed hidden and the screen stood
 // still from the hiding to the keeping (stands), and if it shows the hidden
@@ -88,9 +89,11 @@ class BackdropCapture(
         ClearWatch(activity.window.decorView, { activity.hasWindowFocus() && homeIsClear() }) { soon() }
     }
 
-    // The window hidden for a picture: the screen as it stood then, its bars,
-    // and the marks that tell the picture by.
-    private class Take(val way: ScreenWay, val edges: BarFill.Bars, val mark: ScreenMark)
+    // The window hidden for a picture: the screen as it stood then, and the
+    // marks that tell the picture by.
+    private class Take(val way: ScreenWay, val mark: ScreenMark)
+
+    private val bar = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) CaptureBar() else null
 
     // Null where there is no blur to take a picture for (Backdrop.supported).
     private val screen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -299,22 +302,17 @@ class BackdropCapture(
     @RequiresApi(Build.VERSION_CODES.R)
     private fun start(shutter: Shutter) {
         val decor = activity.window.decorView
-        val bars = decor.rootWindowInsets
-            ?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        // Buttons can be tapped; a gesture handle leaves nothing to tap.
-        val buttons = decor.rootWindowInsets?.getInsets(WindowInsets.Type.tappableElement())?.bottom ?: 0
-        val edges = BarFill.Bars(
-            bars?.left ?: 0, bars?.top ?: 0, bars?.right ?: 0, bars?.bottom ?: 0, handle = buttons == 0
-        )
         val mark = ScreenMark.random()
-        val take = Take(ScreenWay.of(activity), edges, mark).also { taking = it }
+        val take = Take(ScreenWay.of(activity), mark).also { taking = it }
         decor.postDelayed(restore, GIVE_UP_MS)
         // The hidden frame has to reach the screen before the screenshot:
         // once it is handed to the compositor, give it time to show. Taken
         // a frame or two sooner, the picture still held the launcher (the
         // dock's icons, the clock).
-        onNextFrame(activity.window) {
-            decor.postDelayed({ shoot(shutter, take) }, PRESENT_MS)
+        bar?.hide(over.lastOrNull() ?: activity.window) {
+            onNextFrame(activity.window) {
+                decor.postDelayed({ shoot(shutter, take) }, PRESENT_MS)
+            }
         }
         mark.hide(decor)
         dims = FloatArray(over.size) { over[it].attributes.dimAmount }
@@ -333,10 +331,11 @@ class BackdropCapture(
         // dialog) would be in the kept picture. Shown again, and taken later
         // once the screen is clear.
         if (!stands(take)) return drop()
+        val edges = edges()
         shutter.shoot { shot ->
             if (shot != null && stands(take)) {
                 show()
-                keep(shot, take)
+                keep(shot, take, edges)
             } else {
                 shot?.close()
                 if (taking === take) drop()
@@ -344,7 +343,21 @@ class BackdropCapture(
         }
     }
 
+    // The bars that are in the picture.
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun edges(): BarFill.Bars {
+        val decor = activity.window.decorView
+        val bars = decor.rootWindowInsets
+            ?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        // Buttons can be tapped; a gesture handle leaves nothing to tap.
+        val buttons = decor.rootWindowInsets?.getInsets(WindowInsets.Type.tappableElement())?.bottom ?: 0
+        // With the bar gone, the camera's room is left: wallpaper alone.
+        val top = if (CaptureBar.isShown(decor)) bars?.top ?: 0 else 0
+        return BarFill.Bars(bars?.left ?: 0, top, bars?.right ?: 0, bars?.bottom ?: 0, handle = buttons == 0)
+    }
+
     private fun show() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) bar?.show()
         val decor = activity.window.decorView
         decor.removeCallbacks(restore)
         taking?.mark?.show(decor)
@@ -361,11 +374,11 @@ class BackdropCapture(
     // The screenshot leaves the graphics memory, loses its bars and shrinks
     // off the main thread; Backdrop takes it back on it.
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun keep(shot: Shot, take: Take) {
+    private fun keep(shot: Shot, take: Take, edges: BarFill.Bars) {
         val wallpaper = BackdropStore.wallpaperId(activity)
         val sizes = BackdropStore.sizes(Backdrop.prefs, activity.resources.displayMetrics.density)
         BackdropStore.worker.execute {
-            val saved = shot.use { it.bitmap()?.let { BackdropStore.shrink(it, take.edges, wallpaper, take.mark) } }
+            val saved = shot.use { it.bitmap()?.let { BackdropStore.shrink(it, edges, wallpaper, take.mark) } }
             // A good one: Android's screen capture needn't go on for the blurs.
             if (saved != null) activity.runOnUiThread { if (screen?.running == true) callOff() }
             val ready = saved?.let { BackdropStore.blurAll(it.image, sizes) }.orEmpty()
