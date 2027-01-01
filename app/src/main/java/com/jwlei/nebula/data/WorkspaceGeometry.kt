@@ -12,12 +12,16 @@ import kotlin.math.roundToInt
 object WorkspaceGeometry {
 
     internal const val EPSILON = 0.08f
+    // Nebula: the same for a widget in the way of a place found for an item: one
+    // nudged a little into a row (FinePlacement) would show over its icon well
+    // before EPSILON counts it.
+    private const val SEEN = 0.02f
     // Allow only rounding noise from converting normalized centres back to cells.
     private const val ALIGN_TOLERANCE = 0.0001f
 
     // widgetOverlap pref, pushed from the ViewModel's prefs collector. When
     // set, space occupied by a widget counts as free, so items can be placed
-    // on top of widgets; grid bounds still apply.
+    // on top of widgets; grid bounds still apply. findFreeCell passes it over.
     @Volatile
     var allowWidgetOverlap: Boolean = false
 
@@ -204,11 +208,11 @@ object WorkspaceGeometry {
         }
     }
 
-    private fun overlaps(a: CellRect, b: CellRect): Boolean =
-        a.left + EPSILON < b.right - EPSILON &&
-            b.left + EPSILON < a.right - EPSILON &&
-            a.top + EPSILON < b.bottom - EPSILON &&
-            b.top + EPSILON < a.bottom - EPSILON
+    private fun overlaps(a: CellRect, b: CellRect, slack: Float = EPSILON): Boolean =
+        a.left + slack < b.right - slack &&
+            b.left + slack < a.right - slack &&
+            a.top + slack < b.bottom - slack &&
+            b.top + slack < a.bottom - slack
 
     // A Background panel lies under anything and anything over it: one being
     // moved (among excludeIds) fits wherever the page has room for it.
@@ -251,7 +255,9 @@ object WorkspaceGeometry {
         }
     }
 
-    // First cell, row-major, where a spanX x spanY item fits.
+    // First cell, row-major, where a spanX x spanY item fits. Nebula: clear of
+    // the widgets too, whatever Let items overlap says: that is for a place the
+    // user picks, and here nobody did.
     fun findFreeCell(
         model: LauncherModel,
         page: Int,
@@ -261,14 +267,29 @@ object WorkspaceGeometry {
         rows: Int,
         excludeIds: Set<String> = emptySet()
     ): Pair<Int, Int>? {
+        val widgets = widgetAreas(model, page, cols, rows, excludeIds)
         for (row in 0..(rows - spanY)) {
             for (col in 0..(cols - spanX)) {
-                if (isAreaFree(model, page, cellRect(col, row, spanX, spanY), cols, rows, excludeIds)) {
+                val area = cellRect(col, row, spanX, spanY)
+                val clear = widgets.none { overlaps(area, it, SEEN) }
+                if (clear && isAreaFree(model, page, area, cols, rows, excludeIds)) {
                     return col to row
                 }
             }
         }
         return null
+    }
+
+    // Nebula: what the widgets on a page cover, Background panels aside, which
+    // are there to have icons on them.
+    private fun widgetAreas(
+        model: LauncherModel, page: Int, cols: Int, rows: Int, excludeIds: Set<String>
+    ): List<CellRect> {
+        if (overlapsFreely(model, excludeIds, placing = false)) return emptyList()
+        return fitted(model, cols, rows).items.filter {
+            it.itemType == ItemType.WIDGET && it.container == ContainerType.WORKSPACE && it.page == page &&
+                !it.isBlurPanel && it.id !in excludeIds
+        }.map { itemRect(it, cols, rows) }
     }
 
     // Free cell whose centre lies closest to a point (in cell units).
