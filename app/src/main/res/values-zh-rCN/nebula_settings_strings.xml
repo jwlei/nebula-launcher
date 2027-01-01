@@ -1369,8 +1369,8 @@
     <string name="a11y_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="a11y_zoom_in">放大</string>
     <string name="a11y_zoom_out">缩小</string>
-    <string name="drawer_all_hidden_shown">全部，包括隐藏的应用</string>
-    <string name="drawer_tab_hidden_shown">%1$s，包括隐藏的应用</string>
+    <string name="drawer_all_hidden_shown">全部，仅显示隐藏的应用</string>
+    <string name="drawer_tab_hidden_shown">%1$s，仅显示隐藏的应用</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="other">显示抽屉 Dock 栏中的另外 %d 个项目</item>
     </plurals>

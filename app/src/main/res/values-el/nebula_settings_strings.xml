@@ -1384,8 +1384,8 @@
     <string name="a11y_step_of">Βήμα %1$d από %2$d</string>
     <string name="a11y_zoom_in">Μεγέθυνση</string>
     <string name="a11y_zoom_out">Σμίκρυνση</string>
-    <string name="drawer_all_hidden_shown">Όλες, με εμφάνιση κρυφών εφαρμογών</string>
-    <string name="drawer_tab_hidden_shown">%1$s, με εμφάνιση κρυφών εφαρμογών</string>
+    <string name="drawer_all_hidden_shown">Όλες, εμφάνιση μόνο κρυφών εφαρμογών</string>
+    <string name="drawer_tab_hidden_shown">%1$s, εμφάνιση μόνο κρυφών εφαρμογών</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Εμφάνιση %d ακόμα στο Dock συρταριού</item>
         <item quantity="other">Εμφάνιση %d ακόμα στο Dock συρταριού</item>

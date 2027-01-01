@@ -1414,8 +1414,8 @@
     <string name="a11y_step_of">Krok %1$d z %2$d</string>
     <string name="a11y_zoom_in">Powiększ</string>
     <string name="a11y_zoom_out">Pomniejsz</string>
-    <string name="drawer_all_hidden_shown">Wszystkie, widoczne ukryte aplikacje</string>
-    <string name="drawer_tab_hidden_shown">%1$s, widoczne ukryte aplikacje</string>
+    <string name="drawer_all_hidden_shown">Wszystkie, widoczne tylko ukryte aplikacje</string>
+    <string name="drawer_tab_hidden_shown">%1$s, widoczne tylko ukryte aplikacje</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Pokaż jeszcze %d element w docku w menu</item>
         <item quantity="few">Pokaż jeszcze %d elementy w docku w menu</item>

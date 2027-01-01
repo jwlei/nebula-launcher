@@ -501,6 +501,7 @@ class DrawerController(
             // the tiles once a letter is picked, the keyboard over them.
             binding.drawerSearch.text?.clear()
             hideKeyboardIfShowing()
+            showHiddenApps(false)
         }
         indexShowing = show
         val prefs = viewModel.state.value.prefs
@@ -515,6 +516,9 @@ class DrawerController(
             indexPanel.show()
         } else {
             indexPanel.hide()
+            // Its menu's hidden apps were among the rest: the list behind it
+            // would have them alone.
+            showHiddenApps(false)
         }
         updateFrequentRow()
         updateFastScrollerVisibility()
@@ -3216,6 +3220,8 @@ class DrawerController(
         // A tile's content height follows the icon size and the labels.
         if (adapter.setDisplay(drawerScale, state.prefs.drawer.drawerLabels, state.prefs)) refreshGridRows(state.prefs)
         rebuildTabs(state.prefs)
+        // Nebula: the last one unhidden or uninstalled: back to the usual list.
+        showHiddenApps(hiddenAppsShown && hasHiddenApps)
         drawTabDots(state)
         // Nebula: the letters' dots too: an app opened lays nothing out.
         if (binding.drawerAlphabetScroller.isShown) binding.drawerAlphabetScroller.refresh()
@@ -3413,7 +3419,7 @@ class DrawerController(
         )
 
     private fun privateSectionActive(prefs: LauncherPrefs): Boolean =
-        DrawerTabSet.privateSection(prefs, tabsHave(), currentStyle == DrawerStyle.PAGED_GRID)
+        !hiddenAppsShown && DrawerTabSet.privateSection(prefs, tabsHave(), currentStyle == DrawerStyle.PAGED_GRID)
 
     private fun updatePrivateSection() {
         val space = viewModel.privateSpace() ?: return
@@ -3672,7 +3678,7 @@ class DrawerController(
                 DrawerReorderDrag(
                     rows, adapter, root, DrawerReorderDrag.Ways(
                         dock, home, reorderTabs,
-                        arranges = DrawerExtras.of(viewModel.state.value.prefs).dragOrder
+                        arranges = dragArranges
                     ), ::onReorderDrop
                 )
             inDock -> DrawerDockDrag(
@@ -3728,7 +3734,7 @@ class DrawerController(
         override fun shown(): DrawerReorderDrag.TabSpot? = spot(selectedTab)
 
         override fun listsFolders(): Boolean =
-            if (selectedTab == null) !viewModel.allHidesFolders() else selectedTab is DrawerGroup
+            if (selectedTab == null) !onlyHidden && !viewModel.allHidesFolders() else selectedTab is DrawerGroup
 
         override fun select(spot: DrawerReorderDrag.TabSpot) {
             binding.drawerTabs.getTabAt(spot.index)?.select()
@@ -3767,8 +3773,16 @@ class DrawerController(
     // The holder is the list's, or one of its pages'.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
         val key = (holder.bindingAdapter as? AppDrawerAdapter)?.itemKeyAt(holder.bindingAdapterPosition)
-        return key.takeIf { !drawerLocked && !adapter.headed && DrawerExtras.of(viewModel.state.value.prefs).dragOrder }
+        return key.takeIf { !drawerLocked && !adapter.headed && dragArranges }
     }
+
+    // The All tab showing the hidden apps alone.
+    private val onlyHidden: Boolean get() = tabList.onlyHidden(dockTab)
+
+    // Not among the hidden apps alone: an order of those few would be stored
+    // as the whole list's.
+    private val dragArranges: Boolean
+        get() = DrawerExtras.of(viewModel.state.value.prefs).dragOrder && !onlyHidden
 
     // As a drag's drop would, one place over in the order shown.
     private fun moveInOrder(key: String, delta: Int): Boolean {
@@ -3826,8 +3840,8 @@ class DrawerController(
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras.dock, tab, drop)
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the
-                // tab's sort places it.
-                if (sort == DrawerSort.CUSTOM) {
+                // tab's sort places it, as it does among the hidden apps alone.
+                if (sort == DrawerSort.CUSTOM && !onlyHidden) {
                     val keys = adapter.wholeOrder(drop.keys)
                     draggedOrder = tab to keys
                     viewModel.editDrawerExtras { withOrder(tab, keys) }
@@ -4550,11 +4564,14 @@ class DrawerController(
         return true
     }
 
-    // The All tab's Show hidden apps: its list takes in the hidden apps too
-    // until it is picked again or the drawer closes, and its name carries a
-    // star meanwhile.
+    // The All tab's Show hidden apps: its list has the hidden apps alone until
+    // the menu puts them away, none is left, Search by index opens or the
+    // drawer closes, and its name carries a star meanwhile. In Search by
+    // index, whose menu turns it on as well, they are among the rest.
     var hiddenAppsShown = false
         private set
+
+    val hasHiddenApps: Boolean get() = viewModel.appsHidden().isNotEmpty()
 
     fun toggleHiddenApps() = showHiddenApps(!hiddenAppsShown)
 
@@ -4566,7 +4583,17 @@ class DrawerController(
         (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it) }.firstOrNull { it.tag == null }
             ?.let { labelTab(it, allTabLabel(prefs), prefs.drawer.drawerTabContent, allTabSpoken(prefs)) }
         drawTabDots(viewModel.state.value)
-        if (populated) submit() else needsRefresh = true
+        if (populated) listAnew(prefs) else needsRefresh = true
+    }
+
+    // On All it is another list, from its top, as a tab picked is.
+    private fun listAnew(prefs: LauncherPrefs) {
+        val onAll = selectedTab == null
+        submit(replace = onAll)
+        if (!onAll || indexShowing) return
+        updateFastScrollerVisibility()
+        refreshGridRows(prefs)
+        scrollToStart()
     }
 
     // Nebula: on every state, as an app joining a tab doesn't rebuild the bar.

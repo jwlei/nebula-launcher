@@ -1399,8 +1399,8 @@
     <string name="a11y_step_of">Paso %1$d de %2$d</string>
     <string name="a11y_zoom_in">Ampliar</string>
     <string name="a11y_zoom_out">Reducir</string>
-    <string name="drawer_all_hidden_shown">Todas, con las apps ocultas a la vista</string>
-    <string name="drawer_tab_hidden_shown">%1$s, con las apps ocultas a la vista</string>
+    <string name="drawer_all_hidden_shown">Todas, solo con las apps ocultas</string>
+    <string name="drawer_tab_hidden_shown">%1$s, solo con las apps ocultas</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Mostrar %d más en el dock del cajón</item>
         <item quantity="many">Mostrar %d más en el dock del cajón</item>

@@ -8120,11 +8120,12 @@ class LauncherActivity :
         }
     }
 
-    // The first says what it will do: shown, the hidden apps go back out of sight.
+    // The first says what it will do: shown, the hidden apps go back out of
+    // sight. Nebula: left out while there are none, as the list would be empty.
     private fun addHiddenAppsRows(menu: NebulaPopupMenu) {
         if (drawer.hiddenAppsShown) {
             menu.addRow(getString(R.string.hide_hidden_apps), R.drawable.ic_menu_hide) { drawer.toggleHiddenApps() }
-        } else {
+        } else if (drawer.hasHiddenApps) {
             menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
         }
         menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }

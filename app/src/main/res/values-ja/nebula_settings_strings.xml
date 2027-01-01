@@ -1369,8 +1369,8 @@
     <string name="a11y_step_of">ステップ%1$d/%2$d</string>
     <string name="a11y_zoom_in">拡大</string>
     <string name="a11y_zoom_out">縮小</string>
-    <string name="drawer_all_hidden_shown">すべて、非表示のアプリを表示中</string>
-    <string name="drawer_tab_hidden_shown">%1$s、非表示のアプリを表示中</string>
+    <string name="drawer_all_hidden_shown">すべて、非表示のアプリのみを表示中</string>
+    <string name="drawer_tab_hidden_shown">%1$s、非表示のアプリのみを表示中</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="other">ドロワーのドックの残り%d個を表示</item>
     </plurals>

@@ -1384,8 +1384,8 @@
     <string name="a11y_step_of">Schritt %1$d von %2$d</string>
     <string name="a11y_zoom_in">Vergrößern</string>
     <string name="a11y_zoom_out">Verkleinern</string>
-    <string name="drawer_all_hidden_shown">Alle, mit ausgeblendeten Apps</string>
-    <string name="drawer_tab_hidden_shown">%1$s, mit ausgeblendeten Apps</string>
+    <string name="drawer_all_hidden_shown">Alle, nur ausgeblendete Apps</string>
+    <string name="drawer_tab_hidden_shown">%1$s, nur ausgeblendete Apps</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">%d weiteres Element im Drawer-Dock anzeigen</item>
         <item quantity="other">%d weitere Elemente im Drawer-Dock anzeigen</item>

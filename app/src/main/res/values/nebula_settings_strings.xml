@@ -1816,9 +1816,9 @@
     <string name="a11y_step_of">Step %1$d of %2$d</string>
     <string name="a11y_zoom_in">Zoom in</string>
     <string name="a11y_zoom_out">Zoom out</string>
-    <string name="drawer_all_hidden_shown">All, showing hidden apps</string>
+    <string name="drawer_all_hidden_shown">All, showing only hidden apps</string>
     <!-- The same for an All tab the user gave another name (%1$s). -->
-    <string name="drawer_tab_hidden_shown">%1$s, showing hidden apps</string>
+    <string name="drawer_tab_hidden_shown">%1$s, showing only hidden apps</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Show %d more in the drawer dock</item>
         <item quantity="other">Show %d more in the drawer dock</item>

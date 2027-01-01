@@ -1413,8 +1413,8 @@
     <string name="a11y_step_of">Krok %1$d z %2$d</string>
     <string name="a11y_zoom_in">Přiblížit</string>
     <string name="a11y_zoom_out">Oddálit</string>
-    <string name="drawer_all_hidden_shown">Vše, skryté aplikace zobrazeny</string>
-    <string name="drawer_tab_hidden_shown">%1$s, skryté aplikace zobrazeny</string>
+    <string name="drawer_all_hidden_shown">Vše, zobrazeny jen skryté aplikace</string>
+    <string name="drawer_tab_hidden_shown">%1$s, zobrazeny jen skryté aplikace</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Zobrazit %d další v doku nabídky</item>
         <item quantity="few">Zobrazit %d další v doku nabídky</item>

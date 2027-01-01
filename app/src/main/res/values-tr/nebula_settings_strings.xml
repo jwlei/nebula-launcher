@@ -1384,8 +1384,8 @@
     <string name="a11y_step_of">Adım %1$d, toplam %2$d</string>
     <string name="a11y_zoom_in">Yakınlaştır</string>
     <string name="a11y_zoom_out">Uzaklaştır</string>
-    <string name="drawer_all_hidden_shown">Tümü, gizli uygulamalar gösteriliyor</string>
-    <string name="drawer_tab_hidden_shown">%1$s, gizli uygulamalar gösteriliyor</string>
+    <string name="drawer_all_hidden_shown">Tümü, yalnızca gizli uygulamalar gösteriliyor</string>
+    <string name="drawer_tab_hidden_shown">%1$s, yalnızca gizli uygulamalar gösteriliyor</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Çekmece dock\'unda %d tane daha göster</item>
         <item quantity="other">Çekmece dock\'unda %d tane daha göster</item>
