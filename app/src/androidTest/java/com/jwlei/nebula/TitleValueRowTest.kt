@@ -121,7 +121,7 @@ class TitleValueRowTest {
             row.settingSubtitle.setText(subtitle)
             row.settingSubtitle.isVisible = true
             // The switch the others are under has all the width, and its pill.
-            val head = title in listOf(R.string.dock_expandable, R.string.new_app_dot_fades)
+            val head = title in listOf(R.string.dock_expandable, R.string.new_app_dot_fades, R.string.badges)
             row.settingNest.root.isVisible = head
             row.settingNestDivider.isVisible = head
             // Closed, it says how many: Rows when expanded and the four after it.
@@ -150,7 +150,9 @@ class TitleValueRowTest {
         R.string.dock_expandable to R.string.dock_expandable_by_gesture,
         R.string.dock_swipe_expands to R.string.dock_swipe_expands_summary,
         R.string.dock_close_on_launch to R.string.dock_close_on_launch_summary,
-        R.string.new_app_dot_fades to R.string.new_app_dot_day
+        R.string.new_app_dot_fades to R.string.new_app_dot_day,
+        R.string.badges to R.string.new_app_dot_summary,
+        R.string.badge_pops to R.string.badge_pops_summary
     )
     private val bars = listOf(
         R.string.dock_rows, R.string.dock_expanded_rows, R.string.dock_behind_dim, R.string.dock_behind_blur,

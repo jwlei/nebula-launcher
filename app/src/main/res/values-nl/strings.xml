@@ -104,7 +104,7 @@
     <string name="show_labels">Icoonlabels tonen</string>
     <string name="wallpaper_scroll">Achtergrond meescrollen met pagina\'s</string>
     <string name="subgrid">Subraster gebruiken (halve cellen)</string>
-    <string name="badges">Meldingsbadges</string>
+    <string name="badges">Badges tonen</string>
     <string name="badges_need_access_summary">Tik om toegang te geven, zodat badges zichtbaar zijn</string>
     <string name="popup_needs_access_summary">Tik om toegang te geven, zodat het menu meldingen kan tonen</string>
     <string name="notification_access_title">Toegang tot meldingen toestaan</string>
@@ -309,7 +309,7 @@
     <string name="badge_on_corner">Badge op de hoek</string>
     <string name="badge_on_corner_summary">Half buiten het icoon, zodat er minder van wordt bedekt</string>
     <string name="badge_size">Badgegrootte</string>
-    <string name="badge_test">Meldingsbadge testen</string>
+    <string name="badge_test">Badge testen</string>
     <string name="badge_test_summary">Stuur een melding voor een badge op het icoon Instellingen</string>
     <string name="badge_test_channel">Testmeldingen</string>
     <string name="badge_test_title">Testmelding</string>
@@ -749,7 +749,7 @@
     <string name="permission_notifications">Toegang tot meldingen</string>
     <string name="permission_notifications_use">badges, meldingen in het contextmenu en de mediakaart</string>
     <string name="permission_post_notifications">Meldingen sturen</string>
-    <string name="permission_post_notifications_use">het testen van de meldingsbadge</string>
+    <string name="permission_post_notifications_use">het testen van de badge</string>
     <string name="permission_accessibility">Toegankelijkheid</string>
     <string name="permission_accessibility_use">gebaren die het scherm vergrendelen of Recente apps en Snelle instellingen openen, en de opname van de achtergrond voor vervaging</string>
     <string name="permission_device_admin">Apparaatbeheer</string>
@@ -822,7 +822,7 @@
     <string name="needs_drawer_search_bar">Vereist de zoekbalk, onder Zoekbalk in de app-lade</string>
     <string name="needs_swipe_up_drawer">Vereist dat Omhoog vegen de app-lade opent, onder Gebaren</string>
     <string name="needs_dock">Vereist het dock, onder Dock</string>
-    <string name="needs_badges">Vereist meldingsbadges, onder Iconen en labels</string>
+    <string name="needs_badges">Vereist “Badges tonen”, onder Iconen en labels</string>
     <string name="needs_two_line_labels">Labels op één regel staat aan voor deze pagina</string>
     <string name="needs_phone_animations">Animaties staan uit in de instellingen van je telefoon</string>
     <string name="infinite_scroll_summary">Veeg voorbij de laatste pagina naar de eerste; zet de gebaren links/rechts vegen uit</string>

@@ -103,7 +103,7 @@
     <string name="show_labels">Icon-Beschriftungen anzeigen</string>
     <string name="wallpaper_scroll">Hintergrundbild mit den Seiten scrollen</string>
     <string name="subgrid">Feineres Raster (halbe Zellen)</string>
-    <string name="badges">Benachrichtigungs-Badges</string>
+    <string name="badges">Badges anzeigen</string>
     <string name="badges_need_access_summary">Tippen und zulassen, damit Badges angezeigt werden</string>
     <string name="popup_needs_access_summary">Tippen und zulassen, damit das Menü Benachrichtigungen anzeigen kann</string>
     <string name="notification_access_title">Benachrichtigungszugriff zulassen</string>
@@ -303,7 +303,7 @@
     <string name="badge_on_corner">Badge auf der Ecke</string>
     <string name="badge_on_corner_summary">Ragt zur Hälfte über das Icon hinaus und verdeckt weniger davon</string>
     <string name="badge_size">Badge-Größe</string>
-    <string name="badge_test">Benachrichtigungs-Badge testen</string>
+    <string name="badge_test">Badge testen</string>
     <string name="badge_test_summary">Sendet eine Benachrichtigung, damit das Icon der Einstellungen ein Badge bekommt</string>
     <string name="badge_test_channel">Testbenachrichtigungen</string>
     <string name="badge_test_title">Testbenachrichtigung</string>
@@ -734,7 +734,7 @@
     <string name="permission_notifications">Benachrichtigungszugriff</string>
     <string name="permission_notifications_use">für Badges, Benachrichtigungen im Kontextmenü und die Medienkarte</string>
     <string name="permission_post_notifications">Benachrichtigungen senden</string>
-    <string name="permission_post_notifications_use">zum Testen des Benachrichtigungs-Badges</string>
+    <string name="permission_post_notifications_use">zum Testen des Badges</string>
     <string name="permission_accessibility">Bedienungshilfen</string>
     <string name="permission_accessibility_use">für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen, und für das Bild des Hintergrunds für die Unschärfe</string>
     <string name="permission_device_admin">Geräteadministrator</string>
@@ -800,7 +800,7 @@
     <string name="needs_drawer_search_bar">Erfordert die Drawer-Suchleiste (unter „App-Drawer“)</string>
     <string name="needs_swipe_up_drawer">„Nach oben wischen“ muss unter „Gesten“ auf „App-Drawer öffnen“ eingestellt sein</string>
     <string name="needs_dock">Erfordert das Dock (unter „Dock“)</string>
-    <string name="needs_badges">Erfordert Benachrichtigungs-Badges (unter „Icons &amp; Beschriftungen“)</string>
+    <string name="needs_badges">Erfordert „Badges anzeigen“ (unter „Icons &amp; Beschriftungen“)</string>
     <string name="needs_phone_animations">Animationen sind in den Einstellungen deines Geräts deaktiviert</string>
     <string name="infinite_scroll_summary">Von der letzten Seite weiter zur ersten wischen; schaltet die Gesten „Nach links/rechts wischen“ aus</string>
     <string name="settings_search_no_matches">Keine Einstellungen für „%1$s“ gefunden</string>

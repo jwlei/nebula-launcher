@@ -819,7 +819,7 @@
     <string name="badge_style_sender">Foto van afzender of app-symbool</string>
     <string name="badge_style_number">Getal</string>
     <string name="new_app_dot">Stip op nieuwe apps</string>
-    <string name="new_app_dot_summary">Een pas geïnstalleerde app heeft een stip tot je hem opent, ook als Meldingsbadges uit staat</string>
+    <string name="new_app_dot_summary">Een pas geïnstalleerde app heeft een stip tot je hem opent, ook als “Badges tonen” uit staat</string>
     <string name="new_app_dot_fades">Stip verdwijnt</string>
     <string name="new_app_dot_hour">Na 1 uur</string>
     <string name="new_app_dot_day">Na 1 dag</string>
@@ -1564,7 +1564,7 @@
     <string name="label_color_keywords">tekstkleur, letterkleur, kleur van namen</string>
     <string name="icon_shape_keywords">rond, cirkel, vierkant, squircle</string>
     <string name="themed_icons_keywords">monochroom, material you, één kleur, eenkleurig</string>
-    <string name="badge_keywords">badgegetal, aantal meldingen, meldingsstip, bolletje</string>
+    <string name="badge_keywords">meldingsbadges, badgegetal, aantal meldingen, meldingsstip, bolletje</string>
     <string name="badge_pops_keywords">badge-animatie, pop, ring, puls</string>
     <string name="popup_rows_keywords">contextmenu, snelmenu, verwijderen, app-info, app sluiten</string>
     <string name="menu_context_keywords">contextmenu, snelkoppelingen eerst, snelkoppelingen bovenaan, volgorde, scheiding, lijn</string>
