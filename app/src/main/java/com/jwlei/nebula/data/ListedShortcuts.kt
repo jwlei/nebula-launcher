@@ -6,11 +6,20 @@ import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
 import android.os.Looper
 import android.os.UserHandle
+import android.os.UserManager
 import android.util.LruCache
 import com.jwlei.nebula.runLogged
 
 // Nebula: the icon of a shortcut published without one, its app's.
 typealias StandIn = () -> Drawable?
+
+// Nebula: whether the system hands out a user's shortcuts now: only to the home
+// app, and not those of a profile that is off.
+fun Context.readsShortcuts(user: UserHandle?): Boolean = runCatching {
+    val users = getSystemService(UserManager::class.java)
+    user != null && getSystemService(LauncherApps::class.java).hasShortcutHostPermission() &&
+        users.isUserUnlocked(user) && !users.isQuietModeEnabled(user)
+}.getOrDefault(false)
 
 // App shortcuts as menus, search and cards list them, their icons in their
 // app's icon shape and badged for their profile. The icons are never to be

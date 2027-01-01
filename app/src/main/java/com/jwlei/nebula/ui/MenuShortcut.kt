@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
 import androidx.appcompat.content.res.AppCompatResources
+import com.jwlei.nebula.R
 import com.jwlei.nebula.data.AddedShortcut
 import com.jwlei.nebula.data.LaunchTarget
 import com.jwlei.nebula.data.LauncherPrefs
@@ -39,6 +40,12 @@ internal object AddedShortcuts {
         val (app, serial) = appOf(shortcut.target) ?: return false
         return PackageLock.hides(prefs, serial ?: ownSerial, app)
     }
+
+    // For a list of them all: one that waits has neither its name nor, as it
+    // says nothing of what it opens, its picture there.
+    fun listed(context: Context, prefs: LauncherPrefs, shortcut: AddedShortcut, ownSerial: Long): AddedShortcut =
+        if (!waits(prefs, shortcut, ownSerial)) shortcut
+        else shortcut.copy(target = "", label = context.getString(R.string.edit_layout_locked))
 
     // The app's or the shortcut's icon, a launcher action's tile, or for an
     // app's screen the icon of its app.

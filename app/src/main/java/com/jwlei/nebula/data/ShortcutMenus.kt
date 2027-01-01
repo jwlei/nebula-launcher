@@ -110,6 +110,16 @@ data class ShortcutMenu(
         )
     }
 
+    // shown: those listed now, as dragged. One that isn't (hidden, or not
+    // published right now) keeps its place, after the one it came after.
+    fun reordered(shown: List<String>): ShortcutMenu {
+        val next = shown.toMutableList()
+        order.forEachIndexed { at, id ->
+            if (id !in shown) next.add(if (at == 0) 0 else next.indexOf(order[at - 1]) + 1, id)
+        }
+        return copy(order = next)
+    }
+
     fun dropping(id: String): ShortcutMenu = copy(added = added.filterNot { it.id == id }, order = order - id)
 
     fun withAdded(to: (AddedShortcut) -> AddedShortcut): ShortcutMenu = copy(added = added.map(to))

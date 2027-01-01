@@ -93,4 +93,11 @@ class ShortcutMenusTest {
         assertEquals(menus, ShortcutMenus.decode(menus.encode()))
         assertEquals("", menus.with(0, "com.mail", ShortcutMenu()).encode())
     }
+
+    @Test
+    fun `a drag keeps the place of one that is not listed right now`() {
+        val menu = ShortcutMenu(order = listOf("gone", "a", "quiet", "b"))
+        assertEquals(listOf("gone", "b", "a", "quiet"), menu.reordered(listOf("b", "a")).order)
+        assertEquals(listOf("b", "a"), ShortcutMenu().reordered(listOf("b", "a")).order)
+    }
 }
