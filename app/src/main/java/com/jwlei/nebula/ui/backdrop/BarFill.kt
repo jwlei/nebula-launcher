@@ -9,7 +9,9 @@ import kotlin.math.abs
 // takes the colour beside it (an opening and a closing, as image editors call
 // them). The clock and icons are all light or all dark, so that is asked once for
 // the bar: asked for each line, two stars on one had the sky between them filled
-// with their light (#70). What is taken off is then evened out with what is
+// with their light (#70). Something drawn can have the other kind inside it, as a
+// battery has its percentage: such gaps are filled first and go with it, or the
+// digits would pass for the wallpaper (#70). What is taken off is then evened out with what is
 // round it, as each line alone ends in a colour of its own and shows as a streak.
 // A bar the phone paints solid hides the wallpaper, and takes the part
 // next to it, mirrored. A gesture handle is GestureHandle's. Pure, on ARGB ints, for a plain unit test.
@@ -62,22 +64,29 @@ object BarFill {
         }
     }
 
-    // One line across the bar: as it is, and with what is light or what is dark
-    // on it taken off.
+    // One line across the bar: as it is, with the gaps in what is light or in
+    // what is dark on it filled, and with that taken off.
     private class Line(pixels: IntArray, strip: Strip, line: Int) {
         private val length = minOf(strip.depth, 2 * strip.thickness)
         private val whole = IntArray(length) { pixels[strip.at(line, it)] }
+        private val light = IntArray(length) { OPAQUE }
+        private val dark = IntArray(length) { OPAQUE }
         private val noLight = IntArray(length) { OPAQUE }
         private val noDark = IntArray(length) { OPAQUE }
         private val bar = 0 until strip.thickness
 
         init {
             val reach = (strip.thickness * REACH).toInt().coerceAtLeast(1)
+            val gap = (strip.thickness * GAP).toInt()
             for (shift in CHANNELS) {
                 val values = pastEdge(IntArray(length) { whole[it] ushr shift and CHANNEL }, 2 * reach)
-                val opened = around(around(values, reach, ::minOf), reach, ::maxOf)
-                val closed = around(around(values, reach, ::maxOf), reach, ::minOf)
+                val noDarkGaps = closed(values, gap)
+                val noLightGaps = opened(values, gap)
+                val opened = opened(noDarkGaps, reach)
+                val closed = closed(noLightGaps, reach)
                 for (i in 0 until length) {
+                    light[i] = light[i] or (noDarkGaps[i + 2 * reach] shl shift)
+                    dark[i] = dark[i] or (noLightGaps[i + 2 * reach] shl shift)
                     noLight[i] = noLight[i] or (opened[i + 2 * reach] shl shift)
                     noDark[i] = noDark[i] or (closed[i + 2 * reach] shl shift)
                 }
@@ -86,20 +95,22 @@ object BarFill {
 
         // How far what is light on it, or dark, stands out. Squared, so that a
         // clock on a few lines outweighs the wallpaper's own grain on them all.
-        val lightness = most(noLight)
-        val darkness = most(noDark)
+        val lightness = most(light, noLight)
+        val darkness = most(dark, noDark)
 
         // Which pixels were drawn on, once bare was asked.
         var drawn = BooleanArray(0)
             private set
 
         fun bare(light: Boolean): IntArray {
+            val full = if (light) this.light else dark
             val clean = if (light) noLight else noDark
-            drawn = BooleanArray(bar.count()) { apart(whole[it], clean[it]) > DETAIL }
+            drawn = BooleanArray(bar.count()) { apart(full[it], clean[it]) > DETAIL }
             return IntArray(drawn.size) { if (drawn[it]) clean[it] else whole[it] }
         }
 
-        private fun most(clean: IntArray): Long = bar.maxOf { apart(whole[it], clean[it]) }.toLong().let { it * it }
+        private fun most(full: IntArray, clean: IntArray): Long =
+            bar.maxOf { apart(full[it], clean[it]) }.toLong().let { it * it }
     }
 
     // Each pixel that was drawn on takes the middle colour of those round it.
@@ -125,6 +136,14 @@ object BarFill {
     private fun pastEdge(values: IntArray, extra: Int): IntArray = IntArray(values.size + extra) { i ->
         if (i >= extra) values[i - extra] else 2 * values[0] - values[(extra - i).coerceAtMost(values.size - 1)]
     }
+
+    // Without what is lighter than its surroundings and at most twice reach long.
+    private fun opened(values: IntArray, reach: Int): IntArray =
+        around(around(values, reach, ::minOf), reach, ::maxOf)
+
+    // The same for what is darker.
+    private fun closed(values: IntArray, reach: Int): IntArray =
+        around(around(values, reach, ::maxOf), reach, ::minOf)
 
     // The least or the most of the values up to reach away from each.
     private inline fun around(values: IntArray, reach: Int, pick: (Int, Int) -> Int): IntArray =
@@ -156,6 +175,9 @@ object BarFill {
     // Each way, as a share of the bar: together, what is drawn can be up to
     // three quarters of it across.
     private const val REACH = 0.38f
+    // The same for a gap in it: up to a quarter of the bar, as high as digits
+    // in a battery are.
+    private const val GAP = 0.12f
     // Less than this from its surroundings is the wallpaper's own detail.
     private const val DETAIL = 10
     private const val SOLID = 2

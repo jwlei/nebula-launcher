@@ -70,6 +70,29 @@ class BarFillTest {
         }
     }
 
+    // The percentage inside a battery is dark on light, and greyer than a blue
+    // sky: the sky may not take its colour, up to the screen's edge (#70).
+    @Test
+    fun `dark digits inside a light battery go with it`() {
+        val sky = (0xFF shl 24) or (40 shl 16) or (16 shl 8) or 92
+        val pixels = IntArray(20 * 100) { sky }
+        for (y in 16..28) for (x in 3..16) pixels[y * 20 + x] = white
+        for (y in 18..25) for (x in 7..11) pixels[y * 20 + x] = grey(60)
+        BarFill.fill(pixels, 20, BarFill.Bars(top = 46))
+        assertArrayEquals(IntArray(20 * 100) { sky }, pixels)
+    }
+
+    // A branch against a light sky, say, under a white clock.
+    @Test
+    fun `a thin dark line of the wallpaper's own stays`() {
+        val pixels = IntArray(20 * 100) { grey(120) }
+        for (x in 0 until 20) pixels[30 * 20 + x] = grey(60)
+        val clean = pixels.copyOf()
+        for (y in 12..20) for (x in 2..6) pixels[y * 20 + x] = white
+        BarFill.fill(pixels, 20, BarFill.Bars(top = 46))
+        assertArrayEquals(clean, pixels)
+    }
+
     @Test
     fun `buttons on a bar at the side go`() {
         // On its side: 40 wide, 4 tall.
