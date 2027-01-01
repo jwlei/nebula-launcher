@@ -12,8 +12,8 @@ import androidx.core.view.isVisible
 
 // Nebula: while an icon is held in the drawer, a plate with a house and "Home
 // screen" on it lies in the strip the drawer keeps clear at its top, above
-// the first row or the search bar or tabs over it (HomeDropPlace): holding the
-// icon there takes it on to the home screen. It covers nothing and moves
+// the first row or the search bar or tabs over it (HomeDropPlace): letting the
+// icon go there adds it to the home screen, holding it there takes it on to it. It covers nothing and moves
 // nothing, so its place comes from how the drawer is laid out. A status bar in
 // that strip is hidden meanwhile (Look.hideBar). With no such strip, as with
 // neither a status bar nor a camera there, a thin bar along the list's top
@@ -148,9 +148,10 @@ class HomeDropMark(
     }
 
     companion object {
-        // The hold that takes the icon home: long enough that passing over it,
-        // or overshooting the top row just under it, takes nothing away. The
-        // drags that show the plate wait this long (exitDelayMs).
+        // The hold that goes on to the home screen with the icon: long enough
+        // that passing over the plate takes nothing away. The drags that show
+        // it wait this long (exitDelayMs). Let go sooner, the icon is added
+        // from here (LiveDragController.Host.addHomeFromPlate).
         const val HOLD_MS = 600L
 
         val holdMs: Long get() = HoldDelay.wait(HOLD_MS)

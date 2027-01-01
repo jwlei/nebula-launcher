@@ -64,7 +64,7 @@ internal class DrawerHomeDrag(
 
     override fun handOff() = end()
 
-    // Home only after a hold on the plate (HomeDropMark).
+    // On to the home screen after a hold on the plate (HomeDropMark).
     override val exitDelayMs: Long get() = HomeDropMark.holdMs
     override val leavesOnRelease: Boolean get() = false
     override val leavesWindow: Boolean get() = home.open

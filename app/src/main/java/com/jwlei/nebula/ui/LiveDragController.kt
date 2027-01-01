@@ -154,6 +154,10 @@ class LiveDragController(
         // on: the padlock, and once that is off the item is added.
         fun addHomeOnceUnlocked(payload: DragPayload)
 
+        // Nebula: a drawer item was let go there before the hold was up: it is
+        // added to the home screen, and the drawer stays open.
+        fun addHomeFromPlate(payload: DragPayload)
+
         // Geometry the settle needs: cell size, icon boxes, the dock icon's
         // top inset, the desktop icon base and the pixel padding of an item.
         fun currentCellSizePx(): Pair<Int, Int>
@@ -227,8 +231,9 @@ class LiveDragController(
         val exitDelayMs: Long get() = HoldDelay.wait(WINDOW_EXIT_DELAY_MS)
 
         // Let go out of the window's area before that delay is up: true, the
-        // home screen takes it there and then; false, it goes back as it was,
-        // so only a held finger takes it home.
+        // home screen takes it there and then; false, it goes back as it was
+        // and the home screen gets one in its first free cell
+        // (Host.addHomeFromPlate).
         val leavesOnRelease: Boolean get() = true
 
         // Nebula: false, the drag stays in its window wherever the finger
@@ -708,11 +713,12 @@ class LiveDragController(
             state.drag.drop()
             return
         }
-        // Nebula: the drawer's way home asks for a hold: let go on it too
-        // soon, and the icon stays where it was.
+        // Nebula: let go on the drawer's way home before the hold is up: it
+        // goes on the home screen from here, the drawer as it was.
         if (!state.drag.leavesOnRelease) {
-            endWindowDrag()
-            state.drag.cancel()
+            dropHaptic(landed = !state.drag.homeLocked)
+            callOffWindowDrag(state)
+            host.addHomeFromPlate(state.payload)
             return
         }
         handOffWindowDrag(ev)

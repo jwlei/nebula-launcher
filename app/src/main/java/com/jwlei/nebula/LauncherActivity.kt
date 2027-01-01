@@ -5904,12 +5904,20 @@ class LauncherActivity :
         val spot = com.jwlei.nebula.ui.TappedPlacement.find(viewModel, page) ?: return
         val undo = com.jwlei.nebula.ui.HeldToHome.add(viewModel, payload, spot) ?: return
         closeItemSources()
-        val said = if (spot.page == page) {
-            getString(R.string.added_to_home)
-        } else {
-            getString(R.string.added_to_page, spot.page + 1)
-        }
+        val said = com.jwlei.nebula.ui.HeldToHome.said(this, spot, page)
         showHomeUndo(said, emptyList(), HomePlace.of(viewModel.state.value.model), onUndo = undo)
+    }
+
+    // Nebula: let go on that plate (#72). The drawer stays, so the next one can
+    // follow, and a short message says what can't be seen from there.
+    override fun addHomeFromPlate(payload: DragPayload) {
+        if (refusedHome { addHomeFromPlate(payload) }) return
+        val page = viewModel.state.value.currentPage
+        val spot = com.jwlei.nebula.ui.TappedPlacement.find(viewModel, page) ?: return
+        if (com.jwlei.nebula.ui.HeldToHome.add(viewModel, payload, spot) != null) {
+            val said = com.jwlei.nebula.ui.HeldToHome.said(this, spot, page)
+            com.jwlei.nebula.ui.PillToast.makeText(this, said, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun drawerFolderMemberActions(
