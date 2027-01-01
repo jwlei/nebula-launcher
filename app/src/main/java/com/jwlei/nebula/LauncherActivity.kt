@@ -4818,6 +4818,8 @@ class LauncherActivity :
         // A folder card the same swipe closed on its first touch (#110), read
         // after the reset, whose own closes don't count twice.
         val closed = com.jwlei.nebula.ui.OpenDialogs.dismissAll(this) or
+            // Nebula: the drawer's sort menu stayed up over the home screen.
+            com.jwlei.nebula.ui.ChoiceMenu.dismissCurrent() or
             resetToHome(
                 scroll, keepDrawer = keepsDrawer(keepFolder, fromAnotherApp), keepPage = keepPage,
                 animateFolder = !cameFromBackground, keepFolder = keepFolder

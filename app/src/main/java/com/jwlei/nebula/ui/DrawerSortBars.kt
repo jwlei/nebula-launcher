@@ -96,6 +96,14 @@ class DrawerSortBars(
         ).apply { radius = context.dp(RIPPLE_RADIUS_DP) }
     }
 
+    // A tap the scrollbar took over the list's button.
+    fun tap(event: android.view.MotionEvent) {
+        val at = android.graphics.Rect()
+        val hit = listButton.isShown && listButton.getGlobalVisibleRect(at) &&
+            at.contains(event.rawX.toInt(), event.rawY.toInt())
+        if (hit) listButton.performClick()
+    }
+
     private fun pickListOrder(anchor: View) {
         val picker = picker ?: return
         val prefs = picker.prefs()

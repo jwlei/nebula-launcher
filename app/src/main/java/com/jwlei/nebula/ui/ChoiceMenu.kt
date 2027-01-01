@@ -30,9 +30,12 @@ object ChoiceMenu {
     // The menu on screen, if any, for whoever has to take it away again.
     private var current: android.widget.PopupWindow? = null
 
-    fun dismissCurrent() {
-        current?.dismiss()
+    // Nebula: true where there was one.
+    fun dismissCurrent(): Boolean {
+        val open = current ?: return false
+        open.dismiss()
         current = null
+        return true
     }
 
     // How much of the screen a long list may cover before it scrolls inside

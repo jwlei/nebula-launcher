@@ -2255,6 +2255,7 @@ class DrawerController(
         binding.drawerFastScroller.haptics = { viewModel.state.value.prefs.drawer.drawerAlphabetHaptic }
         // The thumb drags the list as a finger would, and drops the keyboard too.
         binding.drawerFastScroller.onDragStart = { if (binding.drawerSearch.hasFocus()) hideKeyboard() }
+        binding.drawerFastScroller.onTap = sortBars::tap
         // Nebula: the letter column, the scroller's other style.
         binding.drawerAlphabetScroller.attach(binding.drawerRecycler)
         binding.drawerAlphabetScroller.sections = { adapter.fastScrollSections() }

@@ -37,6 +37,9 @@ class FastScrollerView @JvmOverloads constructor(
     // list not sorted by name, which the thumb then moves item by item.
     internal var sections: () -> List<FastScrollMath.Section> = { emptyList() }
 
+    // Nebula: the thumb was pressed and let go where it was.
+    internal var onTap: (MotionEvent) -> Unit = {}
+
     // A thumb drag begins: the list moves without a touch drag of its own,
     // so its owner hears of it here.
     internal var onDragStart: () -> Unit = {}
@@ -181,6 +184,12 @@ class FastScrollerView @JvmOverloads constructor(
         canvas.drawRoundRect(centre - thumbHalf, top, centre + thumbHalf, top + thumbHeight, thumbHalf, thumbHalf, thumbPaint)
     }
 
+    // Nebula: the strip lies over the end of the list's first row, with the sort
+    // button: a tap on it is the button's.
+    private fun letGo(event: MotionEvent) {
+        if (event.actionMasked == MotionEvent.ACTION_UP) onTap(event)
+    }
+
     @Suppress("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
@@ -207,7 +216,7 @@ class FastScrollerView @JvmOverloads constructor(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (!tracking) return false
                 tracking = false
-                if (dragging) endDrag()
+                if (dragging) endDrag() else letGo(event)
                 fade.used()
                 return true
             }
