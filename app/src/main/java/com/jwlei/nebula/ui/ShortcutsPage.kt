@@ -21,8 +21,8 @@ import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.ShortcutMenu
 import com.jwlei.nebula.data.ShortcutMenus
 import com.jwlei.nebula.databinding.ItemShortcutBinding
+import com.jwlei.nebula.databinding.ItemShortcutDynamicBinding
 import com.jwlei.nebula.databinding.ItemShortcutLabelBinding
-import com.jwlei.nebula.databinding.ItemShortcutNewBinding
 import com.jwlei.nebula.databinding.PageShortcutsBinding
 
 // Nebula (#69): Manage shortcuts, a page over an app's Edit: its shortcuts as
@@ -69,6 +69,7 @@ internal class ShortcutsPage(
 
     private fun entries(now: ShortcutRows): List<Entry> = buildList {
         add(Entry.Note)
+        add(Entry.Dynamic)
         if (now.shown.isNotEmpty()) add(Entry.Label(R.string.shortcuts_in_menu))
         now.shown.forEachIndexed { at, row ->
             if (at == PopupShortcuts.MAX_SHORTCUTS) add(Entry.Label(R.string.shortcuts_under_more))
@@ -76,7 +77,6 @@ internal class ShortcutsPage(
         }
         if (now.hidden.isNotEmpty()) add(Entry.Label(R.string.shortcuts_hidden))
         now.hidden.forEach { add(Entry.One(it)) }
-        add(Entry.New)
     }
 
     // said: the bar that says so, whose Undo takes it back; 0 for none.
@@ -116,10 +116,10 @@ internal class ShortcutsPage(
 
     private fun paint(row: View, at: Int) {
         val entry = rows.getOrNull(at)
-        if (entry !is Entry.One && entry != Entry.New) return
-        // Hide new shortcuts is a card of its own.
-        val first = entry == Entry.New || rows.getOrNull(at - 1) !is Entry.One
-        val last = entry == Entry.New || rows.getOrNull(at + 1) !is Entry.One
+        if (entry !is Entry.One && entry != Entry.Dynamic) return
+        // Dynamic shortcuts is a card of its own.
+        val first = entry == Entry.Dynamic || rows.getOrNull(at - 1) !is Entry.One
+        val last = entry == Entry.Dynamic || rows.getOrNull(at + 1) !is Entry.One
         row.background = look.row(first, last, look.card, lined = !first)
     }
 
@@ -135,7 +135,7 @@ internal class ShortcutsPage(
         data object Note : Entry
         data class Label(@StringRes val text: Int) : Entry
         data class One(val row: ShortcutRows.Row) : Entry
-        data object New : Entry
+        data object Dynamic : Entry
     }
 
     private class Changes(private val was: List<Entry>, private val now: List<Entry>) : DiffUtil.Callback() {
@@ -155,7 +155,7 @@ internal class ShortcutsPage(
 
         override fun getItemViewType(position: Int): Int = when (rows[position]) {
             is Entry.One -> ONE
-            Entry.New -> NEW
+            Entry.Dynamic -> DYNAMIC
             else -> LABEL
         }
 
@@ -164,7 +164,7 @@ internal class ShortcutsPage(
             return Holder(
                 when (viewType) {
                     ONE -> ItemShortcutBinding.inflate(inflater, parent, false)
-                    NEW -> ItemShortcutNewBinding.inflate(inflater, parent, false)
+                    DYNAMIC -> ItemShortcutDynamicBinding.inflate(inflater, parent, false)
                     else -> ItemShortcutLabelBinding.inflate(inflater, parent, false)
                 }
             )
@@ -174,7 +174,7 @@ internal class ShortcutsPage(
             val views = holder.views
             when (val entry = rows[position]) {
                 is Entry.One -> bindOne(holder, views as ItemShortcutBinding, entry.row)
-                Entry.New -> bindNew(views as ItemShortcutNewBinding)
+                Entry.Dynamic -> bindDynamic(views as ItemShortcutDynamicBinding)
                 Entry.Note -> (views as ItemShortcutLabelBinding).label(
                     context.getString(R.string.shortcuts_scope, app.label), heading = false
                 )
@@ -222,13 +222,14 @@ internal class ShortcutsPage(
             MoveActions.set(views.shortcutHandle) { delta -> move(row.id, delta).also { if (it) store() } }
         }
 
-        private fun bindNew(views: ItemShortcutNewBinding) {
-            views.shortcutNewSwitch.setOnCheckedChangeListener(null)
-            views.shortcutNewSwitch.isChecked = menu.hideNew
-            views.shortcutNewSwitch.setOnCheckedChangeListener { _, on ->
-                change(menu.hidingNew(on, published.map { it.id }))
+        private fun bindDynamic(views: ItemShortcutDynamicBinding) {
+            views.shortcutDynamicSwitch.setOnCheckedChangeListener(null)
+            // On to begin with; what is stored is that it was turned off.
+            views.shortcutDynamicSwitch.isChecked = !menu.hideNew
+            views.shortcutDynamicSwitch.setOnCheckedChangeListener { _, on ->
+                change(menu.hidingNew(!on, published.map { it.id }))
             }
-            views.root.setOnClickListener { views.shortcutNewSwitch.toggle() }
+            views.root.setOnClickListener { views.shortcutDynamicSwitch.toggle() }
         }
     }
 
@@ -276,7 +277,7 @@ internal class ShortcutsPage(
     companion object {
         private const val LABEL = 0
         private const val ONE = 1
-        private const val NEW = 2
+        private const val DYNAMIC = 2
         private const val HIDDEN_ALPHA = 0.5f
 
         fun labelOf(shortcut: ShortcutInfo): String =

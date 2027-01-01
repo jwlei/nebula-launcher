@@ -450,8 +450,8 @@
     <string name="shortcuts_in_menu">Показаны в меню</string>
     <string name="shortcuts_under_more">В разделе «%1$s»</string>
     <string name="shortcuts_hidden">Скрыты</string>
-    <string name="shortcuts_hide_new">Скрывать новые ярлыки</string>
-    <string name="shortcuts_hide_new_summary">Ярлыки, которые приложение добавит позже, сначала будут скрыты</string>
+    <string name="shortcuts_dynamic">Динамические ярлыки</string>
+    <string name="shortcuts_dynamic_hint">Приложение добавляет их само, например недавние чаты. Если выключено, новые сначала будут скрыты.</string>
     <string name="shortcut_not_offered">Приложение сейчас его не предлагает</string>
     <string name="shortcut_hide">Скрыть «%1$s»</string>
     <string name="shortcut_show">Показать «%1$s»</string>

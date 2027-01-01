@@ -447,8 +447,8 @@
     <string name="shortcuts_in_menu">Visibles en el menú</string>
     <string name="shortcuts_under_more">En «%1$s»</string>
     <string name="shortcuts_hidden">Ocultos</string>
-    <string name="shortcuts_hide_new">Ocultar accesos directos nuevos</string>
-    <string name="shortcuts_hide_new_summary">Los que la app añada más adelante estarán ocultos al principio</string>
+    <string name="shortcuts_dynamic">Accesos directos dinámicos</string>
+    <string name="shortcuts_dynamic_hint">La app los añade por su cuenta, como los chats recientes. Si está desactivado, los nuevos estarán ocultos al principio.</string>
     <string name="shortcut_not_offered">La app no lo ofrece en este momento</string>
     <string name="shortcut_hide">Ocultar %1$s</string>
     <string name="shortcut_show">Mostrar %1$s</string>

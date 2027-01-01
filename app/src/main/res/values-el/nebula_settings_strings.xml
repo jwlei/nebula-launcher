@@ -444,8 +444,8 @@
     <string name="shortcuts_in_menu">Ορατές στο μενού</string>
     <string name="shortcuts_under_more">Στο «%1$s»</string>
     <string name="shortcuts_hidden">Κρυφές</string>
-    <string name="shortcuts_hide_new">Απόκρυψη νέων συντομεύσεων</string>
-    <string name="shortcuts_hide_new_summary">Όσες προσθέσει η εφαρμογή αργότερα θα είναι αρχικά κρυφές</string>
+    <string name="shortcuts_dynamic">Δυναμικές συντομεύσεις</string>
+    <string name="shortcuts_dynamic_hint">Τις προσθέτει μόνη της η εφαρμογή, π.χ. πρόσφατες συνομιλίες. Όταν είναι ανενεργό, οι νέες είναι αρχικά κρυφές.</string>
     <string name="shortcut_not_offered">Η εφαρμογή δεν την προσφέρει αυτή τη στιγμή</string>
     <string name="shortcut_hide">Απόκρυψη: %1$s</string>
     <string name="shortcut_show">Εμφάνιση: %1$s</string>

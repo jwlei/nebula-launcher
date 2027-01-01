@@ -444,8 +444,8 @@
     <string name="shortcuts_in_menu">Menüde gösterilen</string>
     <string name="shortcuts_under_more">“%1$s” altında</string>
     <string name="shortcuts_hidden">Gizli</string>
-    <string name="shortcuts_hide_new">Yeni kısayolları gizle</string>
-    <string name="shortcuts_hide_new_summary">Uygulamanın sonradan eklediği kısayollar başta gizli olur</string>
+    <string name="shortcuts_dynamic">Dinamik kısayollar</string>
+    <string name="shortcuts_dynamic_hint">Uygulama bunları kendisi ekler, örneğin son sohbetler. Kapalıyken yeniler başta gizli olur.</string>
     <string name="shortcut_not_offered">Uygulama şu anda sunmuyor</string>
     <string name="shortcut_hide">Gizle: %1$s</string>
     <string name="shortcut_show">Göster: %1$s</string>

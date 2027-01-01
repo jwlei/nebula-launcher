@@ -443,8 +443,8 @@
     <string name="shortcuts_in_menu">Getoond in het menu</string>
     <string name="shortcuts_under_more">Onder ‘%1$s’</string>
     <string name="shortcuts_hidden">Verborgen</string>
-    <string name="shortcuts_hide_new">Nieuwe snelkoppelingen verbergen</string>
-    <string name="shortcuts_hide_new_summary">Snelkoppelingen die de app later toevoegt, zijn eerst verborgen</string>
+    <string name="shortcuts_dynamic">Dynamische snelkoppelingen</string>
+    <string name="shortcuts_dynamic_hint">De app voegt deze zelf toe, zoals recente chats. Als dit uit staat, zijn nieuwe eerst verborgen.</string>
     <string name="shortcut_not_offered">Wordt nu niet door de app aangeboden</string>
     <string name="shortcut_hide">%1$s verbergen</string>
     <string name="shortcut_show">%1$s tonen</string>

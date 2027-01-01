@@ -441,8 +441,8 @@
     <string name="shortcuts_in_menu">显示在菜单中</string>
     <string name="shortcuts_under_more">在“%1$s”下</string>
     <string name="shortcuts_hidden">已隐藏</string>
-    <string name="shortcuts_hide_new">隐藏新的快捷方式</string>
-    <string name="shortcuts_hide_new_summary">应用以后添加的快捷方式一开始会被隐藏</string>
+    <string name="shortcuts_dynamic">动态快捷方式</string>
+    <string name="shortcuts_dynamic_hint">由应用自动添加，例如最近的聊天。关闭后，新的快捷方式一开始会被隐藏。</string>
     <string name="shortcut_not_offered">应用目前未提供</string>
     <string name="shortcut_hide">隐藏“%1$s”</string>
     <string name="shortcut_show">显示“%1$s”</string>

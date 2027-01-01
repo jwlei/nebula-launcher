@@ -440,8 +440,8 @@
     <string name="shortcuts_in_menu">顯示在選單中</string>
     <string name="shortcuts_under_more">在「%1$s」下</string>
     <string name="shortcuts_hidden">已隱藏</string>
-    <string name="shortcuts_hide_new">隱藏新的捷徑</string>
-    <string name="shortcuts_hide_new_summary">應用程式日後新增的捷徑一開始會隱藏</string>
+    <string name="shortcuts_dynamic">動態捷徑</string>
+    <string name="shortcuts_dynamic_hint">由應用程式自動新增，例如最近的聊天。關閉後，新的捷徑一開始會隱藏。</string>
     <string name="shortcut_not_offered">應用程式目前未提供</string>
     <string name="shortcut_hide">隱藏「%1$s」</string>
     <string name="shortcut_show">顯示「%1$s」</string>

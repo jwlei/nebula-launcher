@@ -579,8 +579,8 @@
     <string name="shortcuts_in_menu">Shown in the menu</string>
     <string name="shortcuts_under_more">Under “%1$s”</string>
     <string name="shortcuts_hidden">Hidden</string>
-    <string name="shortcuts_hide_new">Hide new shortcuts</string>
-    <string name="shortcuts_hide_new_summary">Shortcuts the app adds later start out hidden</string>
+    <string name="shortcuts_dynamic">Dynamic shortcuts</string>
+    <string name="shortcuts_dynamic_hint">The app adds these by itself, such as recent chats. When off, new ones start out hidden.</string>
     <string name="shortcut_not_offered">Not offered by the app right now</string>
     <string name="shortcut_hide">Hide %1$s</string>
     <string name="shortcut_show">Show %1$s</string>

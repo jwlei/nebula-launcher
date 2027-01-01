@@ -443,8 +443,8 @@
     <string name="shortcuts_in_menu">A menüben látható</string>
     <string name="shortcuts_under_more">Itt: „%1$s”</string>
     <string name="shortcuts_hidden">Elrejtve</string>
-    <string name="shortcuts_hide_new">Új parancsikonok elrejtése</string>
-    <string name="shortcuts_hide_new_summary">Az alkalmazás által később hozzáadottak kezdetben rejtve lesznek</string>
+    <string name="shortcuts_dynamic">Dinamikus parancsikonok</string>
+    <string name="shortcuts_dynamic_hint">Ezeket az alkalmazás magától adja hozzá, például a legutóbbi csevegéseket. Kikapcsolva az újak kezdetben rejtve lesznek.</string>
     <string name="shortcut_not_offered">Az alkalmazás most nem kínálja fel</string>
     <string name="shortcut_hide">%1$s elrejtése</string>
     <string name="shortcut_show">%1$s megjelenítése</string>

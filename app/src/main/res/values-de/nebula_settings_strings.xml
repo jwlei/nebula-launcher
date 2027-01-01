@@ -444,8 +444,8 @@
     <string name="shortcuts_in_menu">Im Menü angezeigt</string>
     <string name="shortcuts_under_more">Unter „%1$s“</string>
     <string name="shortcuts_hidden">Ausgeblendet</string>
-    <string name="shortcuts_hide_new">Neue Verknüpfungen ausblenden</string>
-    <string name="shortcuts_hide_new_summary">Später von der App hinzugefügte Verknüpfungen sind zunächst ausgeblendet</string>
+    <string name="shortcuts_dynamic">Dynamische Verknüpfungen</string>
+    <string name="shortcuts_dynamic_hint">Die App fügt sie selbst hinzu, zum Beispiel letzte Chats. Wenn aus, sind neue zunächst ausgeblendet.</string>
     <string name="shortcut_not_offered">Wird von der App gerade nicht angeboten</string>
     <string name="shortcut_hide">%1$s ausblenden</string>
     <string name="shortcut_show">%1$s einblenden</string>

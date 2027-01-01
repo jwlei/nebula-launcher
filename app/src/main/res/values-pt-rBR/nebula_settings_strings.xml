@@ -447,8 +447,8 @@
     <string name="shortcuts_in_menu">Visíveis no menu</string>
     <string name="shortcuts_under_more">Em “%1$s”</string>
     <string name="shortcuts_hidden">Ocultos</string>
-    <string name="shortcuts_hide_new">Ocultar novos atalhos</string>
-    <string name="shortcuts_hide_new_summary">Os atalhos que o app adicionar depois ficarão ocultos no início</string>
+    <string name="shortcuts_dynamic">Atalhos dinâmicos</string>
+    <string name="shortcuts_dynamic_hint">O app os adiciona sozinho, como conversas recentes. Se desativado, os novos ficam ocultos no início.</string>
     <string name="shortcut_not_offered">O app não oferece este atalho no momento</string>
     <string name="shortcut_hide">Ocultar %1$s</string>
     <string name="shortcut_show">Mostrar %1$s</string>

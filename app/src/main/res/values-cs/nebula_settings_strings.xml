@@ -449,8 +449,8 @@
     <string name="shortcuts_in_menu">Zobrazené v nabídce</string>
     <string name="shortcuts_under_more">V části „%1$s“</string>
     <string name="shortcuts_hidden">Skryté</string>
-    <string name="shortcuts_hide_new">Skrývat nové zástupce</string>
-    <string name="shortcuts_hide_new_summary">Zástupci, které aplikace přidá později, budou zpočátku skrytí</string>
+    <string name="shortcuts_dynamic">Dynamičtí zástupci</string>
+    <string name="shortcuts_dynamic_hint">Aplikace je přidává sama, například nedávné chaty. Když je volba vypnutá, noví budou zpočátku skrytí.</string>
     <string name="shortcut_not_offered">Aplikace ho teď nenabízí</string>
     <string name="shortcut_hide">Skrýt: %1$s</string>
     <string name="shortcut_show">Zobrazit: %1$s</string>

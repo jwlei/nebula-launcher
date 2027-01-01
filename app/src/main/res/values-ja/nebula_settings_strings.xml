@@ -441,8 +441,8 @@
     <string name="shortcuts_in_menu">メニューに表示</string>
     <string name="shortcuts_under_more">「%1$s」の中</string>
     <string name="shortcuts_hidden">非表示</string>
-    <string name="shortcuts_hide_new">新しいショートカットを隠す</string>
-    <string name="shortcuts_hide_new_summary">アプリが後から追加したショートカットは、最初は非表示になります</string>
+    <string name="shortcuts_dynamic">動的ショートカット</string>
+    <string name="shortcuts_dynamic_hint">最近のチャットなど、アプリが自動で追加するものです。オフにすると、新しいものは最初は非表示になります。</string>
     <string name="shortcut_not_offered">現在アプリから提供されていません</string>
     <string name="shortcut_hide">%1$sを非表示</string>
     <string name="shortcut_show">%1$sを表示</string>

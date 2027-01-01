@@ -450,8 +450,8 @@
     <string name="shortcuts_in_menu">Widoczne w menu</string>
     <string name="shortcuts_under_more">W sekcji „%1$s”</string>
     <string name="shortcuts_hidden">Ukryte</string>
-    <string name="shortcuts_hide_new">Ukrywaj nowe skróty</string>
-    <string name="shortcuts_hide_new_summary">Skróty, które aplikacja doda później, będą początkowo ukryte</string>
+    <string name="shortcuts_dynamic">Dynamiczne skróty</string>
+    <string name="shortcuts_dynamic_hint">Aplikacja dodaje je sama, na przykład ostatnie czaty. Po wyłączeniu nowe będą początkowo ukryte.</string>
     <string name="shortcut_not_offered">Aplikacja teraz go nie udostępnia</string>
     <string name="shortcut_hide">Ukryj: %1$s</string>
     <string name="shortcut_show">Pokaż: %1$s</string>

@@ -447,8 +447,8 @@
     <string name="shortcuts_in_menu">Affichés dans le menu</string>
     <string name="shortcuts_under_more">Sous « %1$s »</string>
     <string name="shortcuts_hidden">Masqués</string>
-    <string name="shortcuts_hide_new">Masquer les nouveaux raccourcis</string>
-    <string name="shortcuts_hide_new_summary">Les raccourcis que l’appli ajoutera plus tard seront masqués au départ</string>
+    <string name="shortcuts_dynamic">Raccourcis dynamiques</string>
+    <string name="shortcuts_dynamic_hint">L’appli les ajoute d’elle-même, comme les discussions récentes. Si l’option est désactivée, les nouveaux sont masqués au départ.</string>
     <string name="shortcut_not_offered">Non proposé par l’appli pour le moment</string>
     <string name="shortcut_hide">Masquer %1$s</string>
     <string name="shortcut_show">Afficher %1$s</string>

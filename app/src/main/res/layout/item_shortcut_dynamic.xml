@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: Hide new shortcuts, a card of its own under the shortcuts. -->
+<!-- Nebula: Dynamic shortcuts, a card of its own above the shortcuts. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/SheetRow"
-    android:layout_marginTop="@dimen/space_lg"
+    android:layout_marginTop="@dimen/space_ms"
     android:paddingStart="@dimen/space_md"
     android:paddingEnd="@dimen/space_md">
 
@@ -12,19 +12,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="@string/shortcuts_hide_new"
+            android:text="@string/shortcuts_dynamic"
             android:textColor="@color/textPrimary"
             android:textSize="@dimen/text_body" />
 
         <TextView
             style="@style/SheetRowSubtitle"
-            android:text="@string/shortcuts_hide_new_summary" />
+            android:text="@string/shortcuts_dynamic_hint" />
     </LinearLayout>
 
     <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/shortcutNewSwitch"
+        android:id="@+id/shortcutDynamicSwitch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_ms"
-        android:contentDescription="@string/shortcuts_hide_new" />
+        android:contentDescription="@string/shortcuts_dynamic" />
 </LinearLayout>

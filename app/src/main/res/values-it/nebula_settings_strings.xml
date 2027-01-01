@@ -447,8 +447,8 @@
     <string name="shortcuts_in_menu">Mostrate nel menu</string>
     <string name="shortcuts_under_more">In “%1$s”</string>
     <string name="shortcuts_hidden">Nascoste</string>
-    <string name="shortcuts_hide_new">Nascondi nuove scorciatoie</string>
-    <string name="shortcuts_hide_new_summary">Quelle che l’app aggiungerà in seguito saranno nascoste all’inizio</string>
+    <string name="shortcuts_dynamic">Scorciatoie dinamiche</string>
+    <string name="shortcuts_dynamic_hint">L’app le aggiunge da sola, ad esempio le chat recenti. Se disattivato, quelle nuove sono nascoste all’inizio.</string>
     <string name="shortcut_not_offered">Al momento l’app non la offre</string>
     <string name="shortcut_hide">Nascondi %1$s</string>
     <string name="shortcut_show">Mostra %1$s</string>

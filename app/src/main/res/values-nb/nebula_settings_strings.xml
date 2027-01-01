@@ -463,8 +463,8 @@
     <string name="shortcuts_in_menu">Vises i menyen</string>
     <string name="shortcuts_under_more">Under «%1$s»</string>
     <string name="shortcuts_hidden">Skjult</string>
-    <string name="shortcuts_hide_new">Skjul nye snarveier</string>
-    <string name="shortcuts_hide_new_summary">Snarveier appen legger til senere, er skjult fra start</string>
+    <string name="shortcuts_dynamic">Dynamiske snarveier</string>
+    <string name="shortcuts_dynamic_hint">Appen legger dem til selv, for eksempel nylige chatter. Når dette er av, er nye skjult fra start.</string>
     <string name="shortcut_not_offered">Tilbys ikke av appen akkurat nå</string>
     <string name="shortcut_hide">Skjul %1$s</string>
     <string name="shortcut_show">Vis %1$s</string>
