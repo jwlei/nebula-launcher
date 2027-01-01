@@ -117,15 +117,15 @@ class ScreenLayoutRows(
                 subtitle = titles.summary
             ),
             bar(
-                titles.columns, GridLimits.DESKTOP, GridLimits.DESKTOP_BIG, GRID_MIN,
+                titles.columns, GridLimits.desktop(wide), GridLimits.DESKTOP_BIG, GRID_MIN,
                 { grid(it).cols ?: it.home.gridCols }
             ) { copy(cols = it) },
             bar(
-                titles.rows, GridLimits.DESKTOP, GridLimits.DESKTOP_BIG, GRID_MIN,
+                titles.rows, GridLimits.desktop(wide), GridLimits.DESKTOP_BIG, GRID_MIN,
                 { grid(it).rows ?: it.home.gridRows }
             ) { copy(rows = it) },
             bar(
-                titles.dock, GridLimits.dock(wide), GridLimits.DOCK_BIG, DOCK_MIN,
+                titles.dock, GridLimits.dock(wide), GridLimits.dockBig(wide), DOCK_MIN,
                 { grid(it).dock ?: it.dock.dockCount }
             ) { copy(dock = it) },
             SettingItem.Row(

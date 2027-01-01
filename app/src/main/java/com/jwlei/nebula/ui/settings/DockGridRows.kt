@@ -33,7 +33,7 @@ internal object DockGridRows {
             SettingItem.Slider(
                 R.string.dock_columns,
                 min = 3, max = GridLimits.dock(DeviceProfile.isWide(context)),
-                bigGridMax = GridLimits.DOCK_BIG,
+                bigGridMax = GridLimits.dockBig(DeviceProfile.isWide(context)),
                 get = { it.dock.dockCount },
                 set = { viewModel.set(Pref.dockCount, it) },
                 display = { it.toString() },

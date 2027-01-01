@@ -12,17 +12,30 @@ class GridLimitsTest {
 
     @Test
     fun `a wide screen offers more columns without Labs`() {
-        assertEquals(GridLimits.DOCK_BIG, GridLimits.dock(wide = true))
+        assertEquals(16, GridLimits.desktop(plain, wide = true))
+        assertEquals(16, GridLimits.dock(wide = true))
         assertEquals(GridLimits.FOLDER_COLUMNS_BIG, GridLimits.folderColumns(wide = true))
-        assertEquals(GridLimits.DRAWER_COLUMNS_BIG, GridLimits.drawerColumns(plain, wide = true))
+        assertEquals(16, GridLimits.drawerColumns(plain, wide = true))
+        assertEquals(16, GridLimits.drawerRows(plain, wide = true))
     }
 
     @Test
     fun `a phone offers what it did, and more with Big grid size options`() {
-        assertEquals(GridLimits.DOCK, GridLimits.dock(wide = false))
+        assertEquals(12, GridLimits.desktop(plain, wide = false))
+        assertEquals(8, GridLimits.dock(wide = false))
+        assertEquals(12, GridLimits.dockBig(wide = false))
         assertEquals(GridLimits.FOLDER_COLUMNS, GridLimits.folderColumns(wide = false))
-        assertEquals(GridLimits.DRAWER_COLUMNS, GridLimits.drawerColumns(plain, wide = false))
-        assertEquals(GridLimits.DRAWER_COLUMNS_BIG, GridLimits.drawerColumns(bigGrid, wide = false))
+        assertEquals(8, GridLimits.drawerColumns(plain, wide = false))
+        assertEquals(12, GridLimits.drawerRows(plain, wide = false))
+        assertEquals(12, GridLimits.drawerColumns(bigGrid, wide = false))
+    }
+
+    @Test
+    fun `Big grid size options never offers a wide screen less`() {
+        assertTrue(GridLimits.desktop(bigGrid, wide = true) >= GridLimits.desktop(plain, wide = true))
+        assertTrue(GridLimits.dockBig(wide = true) >= GridLimits.dock(wide = true))
+        assertTrue(GridLimits.drawerColumns(bigGrid, wide = true) >= GridLimits.drawerColumns(plain, wide = true))
+        assertTrue(GridLimits.drawerRows(bigGrid, wide = true) >= GridLimits.drawerRows(plain, wide = true))
     }
 
     @Test

@@ -541,16 +541,16 @@ class BackupRoundTripTest {
             target,
             nonDefaultPrefs()
                 .withHome { copy(gridRows = GridLimits.DESKTOP_BIG, gridCols = 16) }
-                .withDock { copy(dockCount = GridLimits.DOCK_BIG) }
+                .withDock { copy(dockCount = GridLimits.DOCK_WIDE) }
                 .withDrawer {
-                    copy(drawerColumns = GridLimits.DRAWER_COLUMNS_BIG, drawerRows = GridLimits.DRAWER_ROWS_BIG)
+                    copy(drawerColumns = GridLimits.DRAWER_COLUMNS_WIDE, drawerRows = GridLimits.DRAWER_ROWS_BIG)
                 }
                 .withFolders { copy(folderColumns = GridLimits.FOLDER_COLUMNS_BIG) }
         )
         assertEquals(GridLimits.DESKTOP_BIG, target[Pref.gridRows.key])
         assertEquals(16, target[Pref.gridCols.key])
-        assertEquals(GridLimits.DOCK_BIG, target[Pref.dockCount.key])
-        assertEquals(GridLimits.DRAWER_COLUMNS_BIG, target[Pref.drawerColumns.key])
+        assertEquals(GridLimits.DOCK_WIDE, target[Pref.dockCount.key])
+        assertEquals(GridLimits.DRAWER_COLUMNS_WIDE, target[Pref.drawerColumns.key])
         assertEquals(GridLimits.DRAWER_ROWS_BIG, target[Pref.drawerRows.key])
         assertEquals(GridLimits.FOLDER_COLUMNS_BIG, target[Pref.folderColumns.key])
     }

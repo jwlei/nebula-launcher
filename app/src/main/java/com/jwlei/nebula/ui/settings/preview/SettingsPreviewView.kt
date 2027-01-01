@@ -2048,10 +2048,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
-    // Nebula: no more columns than the home grid can have (GridLimits).
+    // Nebula: no more columns than the preview has room for.
     private fun homeColumns(prefs: LauncherPrefs): Int =
-        prefs.home.gridCols.coerceAtMost(com.jwlei.nebula.data.GridLimits.desktop(prefs))
-            .coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
+        prefs.home.gridCols.coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
 
     // Nebula: the person's home page's top row of icons (HomeRow), or with
     // none there a few apps at random, the same ones while the page is open.
@@ -2096,9 +2095,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             bar.background = drawable
             com.jwlei.nebula.ui.theme.SurfaceBorder.apply(bar, resolved.outline, resources.displayMetrics.density)
         }
-        // Every slot the dock can have, Big grid's included; binding shows
+        // Every slot the dock can have, a wide screen's included; binding shows
         // dockCount of them.
-        val slots = com.jwlei.nebula.data.GridLimits.DOCK_BIG * com.jwlei.nebula.data.DockRows.MAX
+        val slots = com.jwlei.nebula.data.GridLimits.DOCK_WIDE * com.jwlei.nebula.data.DockRows.MAX
         val own = ownDock(prefs, viewModel)
         val apps by lazy { sampleApps(viewModel, slots) }
         repeat(slots) { index ->

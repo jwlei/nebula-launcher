@@ -56,7 +56,8 @@ class IndexAppsRows(
         ) { copy(columns = it) }.gridOnly(),
         // Nothing to share out in a panel that fits its apps.
         items.count(
-            R.string.index_apps_rows, GridLimits.drawerRows(viewModel.state.value.prefs), { it.rows },
+            R.string.index_apps_rows,
+            GridLimits.drawerRows(viewModel.state.value.prefs, DeviceProfile.isWide(context)), { it.rows },
             R.string.index_apps_rows_note
         ) { copy(rows = it) }.gridOnly()
             .waitsOn(R.string.index_fixed_size) { !SurfaceSpacing.index(it).fixedSize },

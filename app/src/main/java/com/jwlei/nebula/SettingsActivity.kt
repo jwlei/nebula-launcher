@@ -2573,7 +2573,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         // A grid set while Big grid was on keeps its size as the cap, so "+"
         // never shrinks it.
-        val most = com.jwlei.nebula.data.GridLimits.desktop(prefs)
+        val most = com.jwlei.nebula.data.GridLimits.desktop(prefs, com.jwlei.nebula.data.DeviceProfile.isWide(this))
         val mostRows = maxOf(most, prefs.home.gridRows)
         val mostCols = maxOf(most, prefs.home.gridCols)
         fun nudge(current: Int, delta: Int, least: Int, most: Int, set: (Int) -> Unit): Boolean {
@@ -2636,7 +2636,8 @@ class SettingsActivity : AppCompatActivity() {
             dialogBinding.gridNote.text = drawerGridNote(sideways)
         }
         val mostRows = maxOf(
-            com.jwlei.nebula.data.GridLimits.drawerRows(prefs), prefs.drawer.drawerRows, prefs.drawer.drawerRowsLand
+            com.jwlei.nebula.data.GridLimits.drawerRows(prefs, com.jwlei.nebula.data.DeviceProfile.isWide(this)),
+            prefs.drawer.drawerRows, prefs.drawer.drawerRowsLand
         )
         val mostCols = maxOf(
             com.jwlei.nebula.data.GridLimits.drawerColumns(prefs, com.jwlei.nebula.data.DeviceProfile.isWide(this)),

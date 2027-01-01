@@ -46,7 +46,7 @@ data class IndexApps(
                 copy(
                     drawerStyle = style,
                     drawerSort = sort,
-                    drawerColumns = columns.coerceIn(0, GridLimits.DRAWER_COLUMNS_BIG),
+                    drawerColumns = columns.coerceIn(0, GridLimits.DRAWER_COLUMNS_WIDE),
                     drawerRows = rows.coerceIn(0, GridLimits.DRAWER_ROWS_BIG),
                     drawerMatchDesktop = false,
                     drawerIconScale = iconSize.coerceIn(ICON_MIN, ICON_MAX) / PERCENT,
