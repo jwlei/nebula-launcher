@@ -539,8 +539,6 @@
     <string name="lock_both">Home und Drawer sperren</string>
     <string name="unlock_both">Home und Drawer entsperren</string>
     <string name="both_locked">Home und Drawer sind gesperrt</string>
-    <string name="both_unlocked">Home und Drawer sind entsperrt</string>
-    <string name="both_unlocked_until_launch">Home und Drawer entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
     <string name="relock_both_summary">Nach dem Entsperren auf dem Startbildschirm oder im Drawer werden beide wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
     <string name="group_hold">Gedrückt halten</string>
     <string name="hold_menu">Halten für Menüs</string>
@@ -1068,12 +1066,10 @@
     <string name="relock_drawer_summary">Nach dem Entsperren im Drawer selbst wird er wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
     <string name="lock_drawer_order">Drawer sperren</string>
     <string name="lock_drawer_order_summary">Apps, Ordner, Tabs und das Drawer-Dock bleiben an ihrem Platz</string>
-    <string name="lock_home_done">Icons und Widgets bleiben an ihrem Platz</string>
     <string name="lock_hold_hint">Gedrückt halten für erneutes Sperren</string>
-    <string name="unlock_home_done">Icons und Widgets lassen sich verschieben</string>
-    <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im Drawer verschieben</string>
     <string name="drawer_locked_toast">Der Drawer ist gesperrt</string>
-    <string name="drawer_unlocked_until_launch">Drawer entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
+    <string name="lock_went_on">Gesperrt</string>
+    <string name="lock_went_off">Entsperrt</string>
     <string name="index_columns">Tastenspalten</string>
     <string name="color_name_red">Rot</string>
     <string name="color_name_orange">Orange</string>

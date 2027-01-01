@@ -629,7 +629,6 @@
     <string name="desktop_locked_toast">Startscherm is vergrendeld</string>
     <string name="desktop_unlock">Ontgrendelen</string>
     <string name="desktop_unlocked_toast">Startscherm ontgrendeld</string>
-    <string name="desktop_unlocked_until_launch">Startscherm ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
     <string name="desktop_auto_relock">Automatisch opnieuw vergrendelen</string>
     <string name="page_indicator">Pagina-indicator</string>
     <string name="page_indicator_auto_hide">Pagina-indicator automatisch verbergen</string>

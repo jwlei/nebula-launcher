@@ -692,7 +692,6 @@
     <string name="desktop_locked_toast">Startskjermen er låst</string>
     <string name="desktop_unlock">Lås opp</string>
     <string name="desktop_unlocked_toast">Startskjermen er låst opp</string>
-    <string name="desktop_unlocked_until_launch">Startskjermen er låst opp til du går ut av Nebula eller slår av skjermen</string>
     <string name="desktop_auto_relock">Lås igjen automatisk</string>
     <string name="page_indicator">Sideindikator</string>
     <string name="page_indicator_auto_hide">Skjul sideindikatoren automatisk</string>

@@ -1036,12 +1036,10 @@
     <string name="lock_drawer_order">Lås skuffen</string>
     <string name="lock_drawer_order_summary">Apper, mapper, faner og skuffedokken blir der de er</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
-    <string name="lock_home_done">Ikoner og moduler blir der de er</string>
     <string name="lock_hold_hint">Hold inne for automatisk ny låsing</string>
-    <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
-    <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i skuffen</string>
     <string name="drawer_locked_toast">Skuffen er låst</string>
-    <string name="drawer_unlocked_until_launch">Skuffen er låst opp til du går ut av Nebula eller slår av skjermen</string>
+    <string name="lock_went_on">Låst</string>
+    <string name="lock_went_off">Låst opp</string>
     <string name="index_columns">Knappekolonner</string>
     <string name="color_name_red">Rød</string>
     <string name="color_name_orange">Oransje</string>
@@ -1096,8 +1094,6 @@
     <string name="lock_both">Lås startskjerm og skuff</string>
     <string name="unlock_both">Lås opp startskjerm og skuff</string>
     <string name="both_locked">Startskjermen og skuffen er låst</string>
-    <string name="both_unlocked">Startskjermen og skuffen er låst opp</string>
-    <string name="both_unlocked_until_launch">Startskjermen og skuffen er låst opp til du går ut av Nebula eller slår av skjermen</string>
     <string name="relock_both_summary">Når du har låst dem opp fra startskjermen eller skuffen, låses begge igjen når du går ut av Nebula eller skjermen slås av</string>
     <string name="group_hold">Trykk og hold</string>
     <string name="hold_menu">Hold for å åpne menyer</string>

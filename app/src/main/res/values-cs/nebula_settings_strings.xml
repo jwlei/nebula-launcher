@@ -546,8 +546,6 @@
     <string name="lock_both">Uzamknout plochu a nabídku</string>
     <string name="unlock_both">Odemknout plochu a nabídku</string>
     <string name="both_locked">Plocha a nabídka jsou uzamčeny</string>
-    <string name="both_unlocked">Plocha a nabídka jsou odemčeny</string>
-    <string name="both_unlocked_until_launch">Plocha a nabídka zůstanou odemčené, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
     <string name="relock_both_summary">Když je odemknete na ploše nebo v nabídce, obě se znovu uzamknou po opuštění Nebuly nebo vypnutí obrazovky</string>
     <string name="group_hold">Podržení prstu</string>
     <string name="hold_menu">Podržení pro nabídky</string>
@@ -1085,12 +1083,10 @@
     <string name="relock_drawer_summary">Když nabídku odemknete přímo v ní, znovu se uzamkne po opuštění Nebuly nebo vypnutí obrazovky</string>
     <string name="lock_drawer_order">Uzamknout nabídku</string>
     <string name="lock_drawer_order_summary">Aplikace, složky, karty a dok nabídky zůstanou na místě</string>
-    <string name="lock_home_done">Ikony a widgety zůstanou na místě</string>
     <string name="lock_hold_hint">Podržením nastavíte automatický zámek</string>
-    <string name="unlock_home_done">Ikony a widgety lze přesouvat</string>
-    <string name="unlock_drawer_done">Aplikace, složky a karty lze v nabídce přesouvat</string>
     <string name="drawer_locked_toast">Nabídka je uzamčena</string>
-    <string name="drawer_unlocked_until_launch">Nabídka zůstane odemčená, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
+    <string name="lock_went_on">Uzamčeno</string>
+    <string name="lock_went_off">Odemčeno</string>
     <string name="index_columns">Sloupce tlačítek</string>
     <string name="color_name_red">Červená</string>
     <string name="color_name_orange">Oranžová</string>

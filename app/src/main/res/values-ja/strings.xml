@@ -676,7 +676,6 @@
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">ロックを解除</string>
     <string name="desktop_unlocked_toast">ホームのロックを解除しました</string>
-    <string name="desktop_unlocked_until_launch">Nebulaを離れるか画面をオフにするまで、ホームのロックを解除しました</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
     <string name="desktop_auto_relock">自動的に再ロック</string>
     <string name="page_indicator">ページインジケーター</string>

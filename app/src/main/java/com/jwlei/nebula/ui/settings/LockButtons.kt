@@ -1,7 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
+import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -15,7 +15,6 @@ import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.OneLock
-import com.jwlei.nebula.ui.PillToast
 
 // Nebula: the two buttons at the top of Settings' main list, or of App
 // settings for who never locks (AppPrefs.lockButtonsOnTop): the home
@@ -50,22 +49,10 @@ class LockButtons(
 
     class Holder(private val binding: ItemSettingLockButtonsBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        // The last tap's message: taken down for the next one, so taps in a
-        // row don't leave their messages waiting in line.
-        private var said: Toast? = null
-
         fun bind(item: LockButtons, prefs: LauncherPrefs) {
             val one = OneLock.on(prefs)
-            binding.lockHome.setOnClickListener {
-                if (one) {
-                    say(item.toggleHome(), R.string.both_locked, R.string.both_unlocked)
-                } else {
-                    say(item.toggleHome(), R.string.lock_home_done, R.string.unlock_home_done)
-                }
-            }
-            binding.lockDrawer.setOnClickListener {
-                say(item.toggleDrawer(), R.string.lock_drawer_order_summary, R.string.unlock_drawer_done)
-            }
+            binding.lockHome.setOnClickListener { tell(it, item.toggleHome()) }
+            binding.lockDrawer.setOnClickListener { tell(it, item.toggleDrawer()) }
             Lock.entries.forEach { lock ->
                 val menu = SettingItem.Hold(R.string.desktop_auto_relock) { openMenu(item, lock) }
                 HoldRow.bind(buttonOf(lock), menu, onHeld = {})
@@ -87,11 +74,11 @@ class LockButtons(
             Lock.DRAWER -> binding.lockDrawer
         }
 
-        private fun say(locked: Boolean, lock: Int, unlock: Int) {
-            val context = binding.root.context
-            said?.cancel()
-            said = PillToast.makeText(context, if (locked) lock else unlock, Toast.LENGTH_SHORT).also { it.show() }
-        }
+        // No message on the screen: the button's own words and padlock change.
+        // A screen reader is told, as it doesn't read those again by itself.
+        private fun tell(button: View, locked: Boolean) = button.announceForAccessibility(
+            button.context.getString(if (locked) R.string.lock_went_on else R.string.lock_went_off)
+        )
 
         private fun show(button: TextView, name: Int, locked: Boolean, relocks: Boolean) {
             button.setText(name)

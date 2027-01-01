@@ -538,8 +538,6 @@
     <string name="lock_both">Startscherm en lade vergrendelen</string>
     <string name="unlock_both">Startscherm en lade ontgrendelen</string>
     <string name="both_locked">Startscherm en lade zijn vergrendeld</string>
-    <string name="both_unlocked">Startscherm en lade zijn ontgrendeld</string>
-    <string name="both_unlocked_until_launch">Startscherm en lade ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
     <string name="relock_both_summary">Nadat je ze vanaf het startscherm of de lade hebt ontgrendeld, worden beide weer vergrendeld als je Nebula verlaat of het scherm uitgaat</string>
     <string name="group_hold">Ingedrukt houden</string>
     <string name="hold_menu">Vasthouden voor menu\'s</string>
@@ -1067,12 +1065,10 @@
     <string name="relock_drawer_summary">Nadat je de lade vanuit de lade zelf hebt ontgrendeld, wordt deze weer vergrendeld als je Nebula verlaat of het scherm uitgaat</string>
     <string name="lock_drawer_order">Lade vergrendelen</string>
     <string name="lock_drawer_order_summary">Apps, mappen, tabbladen en het dock in de app-lade blijven op hun plek</string>
-    <string name="lock_home_done">Iconen en widgets blijven op hun plek</string>
     <string name="lock_hold_hint">Houd ingedrukt voor auto-vergrendelen</string>
-    <string name="unlock_home_done">Iconen en widgets kunnen worden verplaatst</string>
-    <string name="unlock_drawer_done">Apps, mappen en tabbladen kunnen in de lade worden verplaatst</string>
     <string name="drawer_locked_toast">Lade is vergrendeld</string>
-    <string name="drawer_unlocked_until_launch">Lade ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
+    <string name="lock_went_on">Vergrendeld</string>
+    <string name="lock_went_off">Ontgrendeld</string>
     <string name="index_columns">Kolommen met knoppen</string>
     <string name="color_name_red">Rood</string>
     <string name="color_name_orange">Oranje</string>

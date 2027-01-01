@@ -539,8 +539,6 @@
     <string name="lock_both">Ana ekranı ve çekmeceyi kilitle</string>
     <string name="unlock_both">Ana ekran ve çekmece kilidini aç</string>
     <string name="both_locked">Ana ekran ve çekmece kilitli</string>
-    <string name="both_unlocked">Ana ekranın ve çekmecenin kilidi açık</string>
-    <string name="both_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar ana ekranın ve çekmecenin kilidi açık</string>
     <string name="relock_both_summary">Kilitlerini ana ekrandan veya çekmeceden açtıktan sonra, Nebula\'dan çıktığınızda veya ekran kapandığında ikisi de yeniden kilitlenir</string>
     <string name="group_hold">Dokunup basılı tutma</string>
     <string name="hold_menu">Menü için basılı tutma</string>
@@ -1068,12 +1066,10 @@
     <string name="relock_drawer_summary">Kilidini çekmecenin içinden açtıktan sonra, Nebula\'dan çıktığınızda veya ekran kapandığında çekmece yeniden kilitlenir</string>
     <string name="lock_drawer_order">Çekmeceyi kilitle</string>
     <string name="lock_drawer_order_summary">Uygulamalar, klasörler, sekmeler ve çekmece dock\'u yerinde kalır</string>
-    <string name="lock_home_done">Simgeler ve widget\'lar yerinde kalır</string>
     <string name="lock_hold_hint">Otomatik kilit için basılı tutun</string>
-    <string name="unlock_home_done">Simgeler ve widget\'lar taşınabilir</string>
-    <string name="unlock_drawer_done">Uygulamalar, klasörler ve sekmeler çekmecede taşınabilir</string>
     <string name="drawer_locked_toast">Çekmece kilitli</string>
-    <string name="drawer_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar çekmecenin kilidi açık</string>
+    <string name="lock_went_on">Kilitlendi</string>
+    <string name="lock_went_off">Kilit açıldı</string>
     <string name="index_columns">Düğme sütunları</string>
     <string name="color_name_red">Kırmızı</string>
     <string name="color_name_orange">Turuncu</string>

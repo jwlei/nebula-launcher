@@ -105,7 +105,6 @@
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Открепить</string>
     <string name="desktop_unlocked_toast">Главный экран откреплён</string>
-    <string name="desktop_unlocked_until_launch">Главный экран откреплён, пока вы не выйдете из Nebula или не выключите экран</string>
     <string name="desktop_auto_relock">Закреплять снова автоматически</string>
     <string name="search_recent_searches">Недавние запросы</string>
     <string name="search_suggested_apps">Рекомендуемые приложения</string>

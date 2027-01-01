@@ -103,7 +103,6 @@
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Desbloquear</string>
     <string name="desktop_unlocked_toast">Tela inicial desbloqueada</string>
-    <string name="desktop_unlocked_until_launch">Tela inicial desbloqueada até você sair do Nebula ou desligar a tela</string>
     <string name="desktop_auto_relock">Bloquear de novo automaticamente</string>
     <string name="search_recent_searches">Pesquisas recentes</string>
     <string name="search_suggested_apps">Apps sugeridos</string>

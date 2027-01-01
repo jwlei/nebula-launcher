@@ -535,8 +535,6 @@
     <string name="lock_both">锁定主屏幕和抽屉</string>
     <string name="unlock_both">解锁主屏幕和抽屉</string>
     <string name="both_locked">主屏幕和抽屉已锁定</string>
-    <string name="both_unlocked">主屏幕和抽屉已解锁</string>
-    <string name="both_unlocked_until_launch">主屏幕和抽屉已解锁，离开 Nebula 或关闭屏幕后重新锁定</string>
     <string name="relock_both_summary">在主屏幕或抽屉中解锁后，离开 Nebula 或屏幕关闭时两者都会重新锁定</string>
     <string name="group_hold">长按</string>
     <string name="hold_menu">打开菜单的长按时间</string>
@@ -1059,12 +1057,10 @@
     <string name="relock_drawer_summary">在抽屉中解锁抽屉后，离开 Nebula 或屏幕关闭时会重新锁定</string>
     <string name="lock_drawer_order">锁定抽屉</string>
     <string name="lock_drawer_order_summary">应用、文件夹、标签页和抽屉 Dock 栏的位置保持不变</string>
-    <string name="lock_home_done">图标和微件将保持原位</string>
     <string name="lock_hold_hint">按住可设置自动重新锁定</string>
-    <string name="unlock_home_done">图标和微件可以移动</string>
-    <string name="unlock_drawer_done">可以在抽屉中移动应用、文件夹和标签页</string>
     <string name="drawer_locked_toast">抽屉已锁定</string>
-    <string name="drawer_unlocked_until_launch">抽屉已解锁，离开 Nebula 或关闭屏幕后重新锁定</string>
+    <string name="lock_went_on">已锁定</string>
+    <string name="lock_went_off">已解锁</string>
     <string name="index_columns">按钮列数</string>
     <string name="color_name_red">红色</string>
     <string name="color_name_orange">橙色</string>

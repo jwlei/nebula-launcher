@@ -543,8 +543,6 @@
     <string name="lock_both">Bloquear tela inicial e gaveta</string>
     <string name="unlock_both">Desbloquear tela inicial e gaveta</string>
     <string name="both_locked">A tela inicial e a gaveta estão bloqueadas</string>
-    <string name="both_unlocked">A tela inicial e a gaveta estão desbloqueadas</string>
-    <string name="both_unlocked_until_launch">Tela inicial e gaveta desbloqueadas até você sair do Nebula ou desligar a tela</string>
     <string name="relock_both_summary">Depois de desbloqueá-las na tela inicial ou na gaveta, o bloqueio das duas volta quando você sai do Nebula ou a tela se apaga</string>
     <string name="group_hold">Tocar e segurar</string>
     <string name="hold_menu">Segurar para abrir menus</string>
@@ -1077,12 +1075,10 @@
     <string name="relock_drawer_summary">Depois de desbloquear a gaveta nela mesma, o bloqueio volta quando você sai do Nebula ou a tela se apaga</string>
     <string name="lock_drawer_order">Bloquear gaveta</string>
     <string name="lock_drawer_order_summary">Apps, pastas, abas e o dock da gaveta ficam no lugar</string>
-    <string name="lock_home_done">Os ícones e widgets ficam no lugar</string>
     <string name="lock_hold_hint">Segure: bloqueio automático</string>
-    <string name="unlock_home_done">Os ícones e widgets podem ser movidos</string>
-    <string name="unlock_drawer_done">Apps, pastas e abas podem ser movidos na gaveta</string>
     <string name="drawer_locked_toast">A gaveta está bloqueada</string>
-    <string name="drawer_unlocked_until_launch">Gaveta desbloqueada até você sair do Nebula ou desligar a tela</string>
+    <string name="lock_went_on">Bloqueado</string>
+    <string name="lock_went_off">Desbloqueado</string>
     <string name="index_columns">Colunas de botões</string>
     <string name="color_name_red">Vermelho</string>
     <string name="color_name_orange">Laranja</string>

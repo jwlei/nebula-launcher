@@ -543,8 +543,6 @@
     <string name="lock_both">Bloquear inicio y cajón</string>
     <string name="unlock_both">Desbloquear inicio y cajón</string>
     <string name="both_locked">Inicio y cajón están bloqueados</string>
-    <string name="both_unlocked">Inicio y cajón están desbloqueados</string>
-    <string name="both_unlocked_until_launch">Inicio y cajón desbloqueados hasta que salgas de Nebula o apagues la pantalla</string>
     <string name="relock_both_summary">Tras desbloquearlos desde la pantalla de inicio o el cajón, ambos se bloquean de nuevo cuando sales de Nebula o se apaga la pantalla</string>
     <string name="group_hold">Mantener pulsado</string>
     <string name="hold_menu">Pulsación para menús</string>
@@ -1077,12 +1075,10 @@
     <string name="relock_drawer_summary">Tras desbloquear el cajón desde el propio cajón, se bloquea de nuevo cuando sales de Nebula o se apaga la pantalla</string>
     <string name="lock_drawer_order">Bloquear cajón</string>
     <string name="lock_drawer_order_summary">Las apps, las carpetas, las pestañas y el dock del cajón no se mueven de su sitio</string>
-    <string name="lock_home_done">Los iconos y widgets no se mueven</string>
     <string name="lock_hold_hint">Mantén pulsado: bloqueo automático</string>
-    <string name="unlock_home_done">Los iconos y widgets se pueden mover</string>
-    <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón</string>
     <string name="drawer_locked_toast">El cajón está bloqueado</string>
-    <string name="drawer_unlocked_until_launch">Cajón desbloqueado hasta que salgas de Nebula o apagues la pantalla</string>
+    <string name="lock_went_on">Bloqueado</string>
+    <string name="lock_went_off">Desbloqueado</string>
     <string name="index_columns">Columnas de botones</string>
     <string name="color_name_red">Rojo</string>
     <string name="color_name_orange">Naranja</string>

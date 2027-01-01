@@ -535,8 +535,6 @@
     <string name="lock_both">ホームとドロワーをロック</string>
     <string name="unlock_both">ホームとドロワーのロックを解除</string>
     <string name="both_locked">ホームとドロワーはロックされています</string>
-    <string name="both_unlocked">ホームとドロワーのロックを解除しました</string>
-    <string name="both_unlocked_until_launch">Nebulaを離れるか画面をオフにするまで、ホームとドロワーのロックを解除しました</string>
     <string name="relock_both_summary">ホーム画面またはドロワーでロックを解除しても、Nebulaを離れるか画面がオフになると両方とも再びロックされます</string>
     <string name="group_hold">長押し</string>
     <string name="hold_menu">メニューを開く長押し</string>
@@ -1059,12 +1057,10 @@
     <string name="relock_drawer_summary">ドロワー内でドロワーのロックを解除しても、Nebulaを離れるか画面がオフになると再びロックされます</string>
     <string name="lock_drawer_order">ドロワーをロック</string>
     <string name="lock_drawer_order_summary">アプリ、フォルダ、タブ、ドロワーのドックが動かなくなります</string>
-    <string name="lock_home_done">アイコンとウィジェットの位置を固定しました</string>
     <string name="lock_hold_hint">長押しで自動再ロックを設定</string>
-    <string name="unlock_home_done">アイコンとウィジェットを移動できます</string>
-    <string name="unlock_drawer_done">ドロワーでアプリ、フォルダ、タブを移動できます</string>
     <string name="drawer_locked_toast">ドロワーはロックされています</string>
-    <string name="drawer_unlocked_until_launch">Nebulaを離れるか画面をオフにするまで、ドロワーのロックを解除しました</string>
+    <string name="lock_went_on">ロックしました</string>
+    <string name="lock_went_off">ロックを解除しました</string>
     <string name="index_columns">ボタンの列数</string>
     <string name="color_name_red">赤</string>
     <string name="color_name_orange">オレンジ</string>

@@ -51,14 +51,7 @@ object DesktopLock {
     private fun unlockFor(context: Context, viewModel: LauncherViewModel, relocks: Boolean, then: (() -> Unit)?) {
         unlock(viewModel, relocks)
         if (then != null) return viewModel.onceUnlocked({ it.home.desktopLocked }, then)
-        val both = OneLock.on(viewModel.state.value.prefs)
-        val said = when {
-            both && relocks -> R.string.both_unlocked_until_launch
-            both -> R.string.both_unlocked
-            relocks -> R.string.desktop_unlocked_until_launch
-            else -> R.string.desktop_unlocked_toast
-        }
-        PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(context, R.string.lock_went_off, Toast.LENGTH_SHORT).show()
     }
 
     // Off for a change made now, and Nebula not left since.

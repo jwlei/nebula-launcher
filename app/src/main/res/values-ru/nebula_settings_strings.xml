@@ -547,8 +547,6 @@
     <string name="lock_both">Закрепить экран и меню</string>
     <string name="unlock_both">Открепить экран и меню</string>
     <string name="both_locked">Главный экран и меню закреплены</string>
-    <string name="both_unlocked">Главный экран и меню откреплены</string>
-    <string name="both_unlocked_until_launch">Главный экран и меню откреплены, пока вы не выйдете из Nebula или не выключите экран</string>
     <string name="relock_both_summary">Если открепить их на главном экране или в меню, закрепление обоих вернётся, когда вы выйдете из Nebula или экран выключится</string>
     <string name="group_hold">Удержание</string>
     <string name="hold_menu">Удержание для меню</string>
@@ -1086,12 +1084,10 @@
     <string name="relock_drawer_summary">Если открепить меню из самого меню, закрепление вернётся, когда вы выйдете из Nebula или экран выключится</string>
     <string name="lock_drawer_order">Закрепить меню</string>
     <string name="lock_drawer_order_summary">Приложения, папки, вкладки и док-панель меню остаются на своих местах</string>
-    <string name="lock_home_done">Иконки и виджеты остаются на месте</string>
     <string name="lock_hold_hint">Удерживайте: автозакрепление</string>
-    <string name="unlock_home_done">Иконки и виджеты можно перемещать</string>
-    <string name="unlock_drawer_done">Приложения, папки и вкладки в меню можно перемещать</string>
     <string name="drawer_locked_toast">Меню закреплено</string>
-    <string name="drawer_unlocked_until_launch">Меню откреплено, пока вы не выйдете из Nebula или не выключите экран</string>
+    <string name="lock_went_on">Закреплено</string>
+    <string name="lock_went_off">Откреплено</string>
     <string name="index_columns">Столбцы кнопок</string>
     <string name="color_name_red">Красный</string>
     <string name="color_name_orange">Оранжевый</string>

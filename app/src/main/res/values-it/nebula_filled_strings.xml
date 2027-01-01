@@ -103,7 +103,6 @@
     <string name="blur_dp">%1$s%%</string>
     <string name="desktop_unlock">Sblocca</string>
     <string name="desktop_unlocked_toast">Home sbloccata</string>
-    <string name="desktop_unlocked_until_launch">Home sbloccata finché non esci da Nebula o spegni lo schermo</string>
     <string name="desktop_auto_relock">Riblocca automaticamente</string>
     <string name="search_recent_searches">Ricerche recenti</string>
     <string name="search_suggested_apps">App suggerite</string>

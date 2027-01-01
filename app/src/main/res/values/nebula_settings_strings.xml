@@ -698,8 +698,6 @@
     <string name="lock_both">Lock home and drawer</string>
     <string name="unlock_both">Unlock home and drawer</string>
     <string name="both_locked">Home and drawer are locked</string>
-    <string name="both_unlocked">Home and drawer are unlocked</string>
-    <string name="both_unlocked_until_launch">Home and drawer unlocked until you leave Nebula or turn off the screen</string>
     <string name="relock_both_summary">After you unlock them from the home screen or the drawer, both lock again when you leave Nebula or the screen turns off</string>
     <!-- General settings: how long holds take. Under it Hold to open menus and Hold to drag and Hold to unlock, three bars, and Waits while dragging. -->
     <string name="group_hold">Touch and hold</string>
@@ -1415,14 +1413,12 @@
     <string name="relock_drawer_summary">After you unlock the drawer from the drawer itself, it locks again when you leave Nebula or the screen turns off</string>
     <string name="lock_drawer_order">Lock drawer</string>
     <string name="lock_drawer_order_summary">Apps, folders, tabs and the drawer dock stay put</string>
-    <!-- What a tap on the two lock buttons at the top of Settings did. -->
-    <string name="lock_home_done">Icons and widgets stay put</string>
-    <!-- A tiny line under those buttons: a hold opens Relock automatically. -->
+    <!-- A tiny line under the two lock buttons at the top of Settings: a hold opens Relock automatically. -->
     <string name="lock_hold_hint">Press and hold to set auto relock</string>
-    <string name="unlock_home_done">Icons and widgets can be moved</string>
-    <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the drawer</string>
     <string name="drawer_locked_toast">Drawer is locked</string>
-    <string name="drawer_unlocked_until_launch">Drawer unlocked until you leave Nebula or turn off the screen</string>
+    <!-- A short message, said as Lock home, Lock drawer or both went on or off. -->
+    <string name="lock_went_on">Locked</string>
+    <string name="lock_went_off">Unlocked</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
     <string name="color_name_red">Red</string>

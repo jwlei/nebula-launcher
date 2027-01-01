@@ -726,7 +726,6 @@
     <!-- Tlačítko ve zprávě „Rozvržení je uzamčeno“ a text, který se zobrazí po jeho stisknutí. -->
     <string name="desktop_unlock">Odemknout</string>
     <string name="desktop_unlocked_toast">Plocha odemčena</string>
-    <string name="desktop_unlocked_until_launch">Plocha zůstane odemčená, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
     <!-- Panel režimu úprav při uzamčeném rozvržení: popis zámku a přepínač automatického opětovného uzamčení s významem každého stavu. -->
     <string name="desktop_auto_relock">Automaticky znovu zamknout</string>
     <string name="page_indicator">Indikátor stránky</string>

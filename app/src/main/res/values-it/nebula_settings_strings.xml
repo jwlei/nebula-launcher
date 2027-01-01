@@ -543,8 +543,6 @@
     <string name="lock_both">Blocca Home e cassetto</string>
     <string name="unlock_both">Sblocca Home e cassetto</string>
     <string name="both_locked">Home e cassetto sono bloccati</string>
-    <string name="both_unlocked">Home e cassetto sono sbloccati</string>
-    <string name="both_unlocked_until_launch">Home e cassetto sbloccati finché non esci da Nebula o spegni lo schermo</string>
     <string name="relock_both_summary">Dopo averli sbloccati dalla schermata Home o dal cassetto, entrambi si bloccano di nuovo quando esci da Nebula o si spegne lo schermo</string>
     <string name="group_hold">Tocco prolungato</string>
     <string name="hold_menu">Tocco per i menu</string>
@@ -1077,12 +1075,10 @@
     <string name="relock_drawer_summary">Dopo averlo sbloccato dal cassetto stesso, il cassetto si blocca di nuovo quando esci da Nebula o si spegne lo schermo</string>
     <string name="lock_drawer_order">Blocca cassetto</string>
     <string name="lock_drawer_order_summary">App, cartelle, schede e dock del cassetto restano al loro posto</string>
-    <string name="lock_home_done">Icone e widget restano al loro posto</string>
     <string name="lock_hold_hint">Tieni premuto: blocco automatico</string>
-    <string name="unlock_home_done">Icone e widget si possono spostare</string>
-    <string name="unlock_drawer_done">App, cartelle e schede si possono spostare nel cassetto</string>
     <string name="drawer_locked_toast">Il cassetto è bloccato</string>
-    <string name="drawer_unlocked_until_launch">Cassetto sbloccato finché non esci da Nebula o spegni lo schermo</string>
+    <string name="lock_went_on">Bloccato</string>
+    <string name="lock_went_off">Sbloccato</string>
     <string name="index_columns">Colonne di pulsanti</string>
     <string name="color_name_red">Rosso</string>
     <string name="color_name_orange">Arancione</string>

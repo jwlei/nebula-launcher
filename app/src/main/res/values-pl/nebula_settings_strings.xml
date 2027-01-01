@@ -547,8 +547,6 @@
     <string name="lock_both">Zablokuj pulpit i menu aplikacji</string>
     <string name="unlock_both">Odblokuj pulpit i menu aplikacji</string>
     <string name="both_locked">Pulpit i menu aplikacji są zablokowane</string>
-    <string name="both_unlocked">Pulpit i menu aplikacji są odblokowane</string>
-    <string name="both_unlocked_until_launch">Pulpit i menu aplikacji odblokowane do wyjścia z Nebuli lub wyłączenia ekranu</string>
     <string name="relock_both_summary">Po odblokowaniu z ekranu głównego lub menu aplikacji obie blokady wrócą, gdy wyjdziesz z Nebuli lub ekran się wyłączy</string>
     <string name="group_hold">Przytrzymanie</string>
     <string name="hold_menu">Przytrzymanie: menu</string>
@@ -1086,12 +1084,10 @@
     <string name="relock_drawer_summary">Po odblokowaniu menu aplikacji z samego menu blokada wróci, gdy wyjdziesz z Nebuli lub ekran się wyłączy</string>
     <string name="lock_drawer_order">Zablokuj menu aplikacji</string>
     <string name="lock_drawer_order_summary">Aplikacje, foldery, zakładki i dock w menu pozostają na miejscu</string>
-    <string name="lock_home_done">Ikony i widżety pozostają na miejscu</string>
     <string name="lock_hold_hint">Przytrzymaj, by ustawić autoblokadę</string>
-    <string name="unlock_home_done">Ikony i widżety można przenosić</string>
-    <string name="unlock_drawer_done">Aplikacje, foldery i zakładki można przenosić w menu aplikacji</string>
     <string name="drawer_locked_toast">Menu aplikacji jest zablokowane</string>
-    <string name="drawer_unlocked_until_launch">Menu aplikacji odblokowane do wyjścia z Nebuli lub wyłączenia ekranu</string>
+    <string name="lock_went_on">Zablokowano</string>
+    <string name="lock_went_off">Odblokowano</string>
     <string name="index_columns">Kolumny przycisków</string>
     <string name="color_name_red">Czerwony</string>
     <string name="color_name_orange">Pomarańczowy</string>

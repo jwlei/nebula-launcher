@@ -790,7 +790,6 @@
     <!-- The button on the "Home is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Unlock</string>
     <string name="desktop_unlocked_toast">Home unlocked</string>
-    <string name="desktop_unlocked_until_launch">Home unlocked until you leave Nebula or turn off the screen</string>
     <!-- The setting for locking again by itself. -->
     <string name="desktop_auto_relock">Relock automatically</string>
     <string name="page_indicator">Page indicator</string>

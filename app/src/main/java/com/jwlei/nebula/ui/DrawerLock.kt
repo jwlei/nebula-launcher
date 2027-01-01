@@ -59,8 +59,7 @@ internal object DrawerLock {
             val lock = if (both) R.string.lock_both else R.string.lock_drawer
             menu.addRow(context.getString(lock), R.drawable.ic_padlock) {
                 setByHand(viewModel, locked = true)
-                val said = if (both) R.string.both_locked else R.string.drawer_locked_toast
-                PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
+                PillToast.makeText(context, R.string.lock_went_on, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -72,14 +71,7 @@ internal object DrawerLock {
     ) {
         OneLock.put(viewModel, home = false, locked = false) { unlocked(relocks) }
         if (then != null) return viewModel.onceUnlocked(::on, then)
-        val both = OneLock.on(viewModel.state.value.prefs)
-        val said = when {
-            both && relocks -> R.string.both_unlocked_until_launch
-            both -> R.string.both_unlocked
-            relocks -> R.string.drawer_unlocked_until_launch
-            else -> R.string.unlock_drawer_done
-        }
-        PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
+        PillToast.makeText(context, R.string.lock_went_off, Toast.LENGTH_SHORT).show()
     }
 
     fun relockIfPending(viewModel: LauncherViewModel) {
