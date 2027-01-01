@@ -545,6 +545,8 @@
     <string name="hold_drag">开始拖动的长按时间</string>
     <string name="hold_drag_with_menu">与菜单同时</string>
     <string name="hold_drag_note">从刚触摸时算起。设得比上面的时间长，就会先打开菜单，之后才能拖动。</string>
+    <string name="hold_unlock">解锁的长按时间</string>
+    <string name="hold_unlock_note">用于主屏幕或应用抽屉锁定时长按的挂锁，以及编辑模式中的挂锁</string>
     <string name="hold_ms">%1$d 毫秒</string>
     <string name="drag_waits">拖动时的等待时间</string>
     <string name="drag_waits_summary">%1$s · 翻页、打开标签页或图标让位之前</string>

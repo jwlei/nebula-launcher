@@ -549,6 +549,8 @@
     <string name="hold_drag">Κράτημα για μεταφορά</string>
     <string name="hold_drag_with_menu">Μαζί με το μενού</string>
     <string name="hold_drag_note">Μετράει από το πρώτο άγγιγμα. Ορίστε περισσότερο χρόνο από τον παραπάνω, για να ανοίγει πρώτα το μενού και η μεταφορά να ξεκινά αργότερα.</string>
+    <string name="hold_unlock">Κράτημα για ξεκλείδωμα</string>
+    <string name="hold_unlock_note">Για το λουκέτο που κρατάτε όταν η αρχική οθόνη ή το συρτάρι είναι κλειδωμένα, και για αυτό στη λειτουργία επεξεργασίας</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Αναμονή στη μεταφορά</string>
     <string name="drag_waits_summary">%1$s · Πριν αλλάξει σελίδα, ανοίξει καρτέλα ή παραμερίσουν τα εικονίδια</string>

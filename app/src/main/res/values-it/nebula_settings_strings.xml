@@ -553,6 +553,8 @@
     <string name="hold_drag">Tocco per trascinare</string>
     <string name="hold_drag_with_menu">Con il menu</string>
     <string name="hold_drag_note">Si conta dal primo tocco. Imposta un tempo più lungo di quello sopra per aprire prima il menu e trascinare dopo.</string>
+    <string name="hold_unlock">Tocco per sbloccare</string>
+    <string name="hold_unlock_note">Per il lucchetto da tenere premuto quando la Home o il cassetto è bloccato, e per quello in modalità di modifica</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Attese nel trascinare</string>
     <string name="drag_waits_summary">%1$s · Prima di cambiare pagina, aprire una scheda o spostare le icone</string>

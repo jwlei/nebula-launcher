@@ -335,6 +335,7 @@ object Pref {
     val lockMethod = choice("lock_method", LockMethod.entries)
     val holdMenuMs = int("hold_menu_ms", 0..HoldDelay.MAX_MS)
     val holdDragMs = int("hold_drag_ms", 0..HoldDelay.MAX_MS)
+    val holdUnlockMs = int("hold_unlock_ms", HoldDelay.UNLOCK_MIN_MS..HoldDelay.UNLOCK_MAX_MS)
     val dragWaits = choice("drag_waits", DragWaits.entries)
     val badgeColor = text("badge_color")
     val badgePosition = choice("badge_position", BadgePosition.entries)

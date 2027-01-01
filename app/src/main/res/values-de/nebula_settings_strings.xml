@@ -549,6 +549,8 @@
     <string name="hold_drag">Halten zum Ziehen</string>
     <string name="hold_drag_with_menu">Mit dem Menü</string>
     <string name="hold_drag_note">Gezählt ab der ersten Berührung. Stelle mehr Zeit als oben ein, damit sich zuerst das Menü öffnet und du erst danach ziehen kannst.</string>
+    <string name="hold_unlock">Halten zum Entsperren</string>
+    <string name="hold_unlock_note">Für das Schloss, das du bei gesperrtem Startbildschirm oder Drawer hältst, und das im Bearbeitungsmodus</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Wartezeiten beim Ziehen</string>
     <string name="drag_waits_summary">%1$s · Bevor eine Seite wechselt, ein Tab sich öffnet oder Symbole Platz machen</string>

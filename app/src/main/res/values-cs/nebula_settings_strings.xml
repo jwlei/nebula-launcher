@@ -556,6 +556,8 @@
     <string name="hold_drag">Podržení pro přetažení</string>
     <string name="hold_drag_with_menu">Spolu s nabídkou</string>
     <string name="hold_drag_note">Počítá se od prvního dotyku. Nastavte delší čas než výše, aby se nejdřív otevřela nabídka a přetahovat šlo až potom.</string>
+    <string name="hold_unlock">Podržení pro odemčení</string>
+    <string name="hold_unlock_note">Pro zámek, který podržíte na zamčené ploše nebo v nabídce aplikací, a pro ten v režimu úprav</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Čekání při přetahování</string>
     <string name="drag_waits_summary">%1$s · Než se otočí stránka, otevře karta nebo uhnou ikony</string>

@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui
 import com.jwlei.nebula.data.GesturePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.settings.HoldSteps
+import com.jwlei.nebula.ui.settings.UnlockSteps
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,6 +53,23 @@ class HoldDelayTest {
         assertEquals(450L, HoldDelay.wait(450))
         follow(waits = DragWaits.SLOW)
         assertEquals(675L, HoldDelay.wait(450))
+    }
+
+    @Test
+    fun `a padlock has a time of its own, which a drag's waits leave alone`() {
+        follow(waits = DragWaits.SLOW)
+        assertEquals(600L, HoldDelay.unlockMs)
+        HoldDelay.follow(LauncherPrefs(gestures = GesturePrefs(holdUnlockMs = 900)))
+        assertEquals(900L, HoldDelay.unlockMs)
+        assertEquals(600L, HomeDropMark.holdMs)
+        HoldDelay.follow(LauncherPrefs(gestures = GesturePrefs(holdUnlockMs = 0)))
+        assertEquals(200L, HoldDelay.unlockMs)
+    }
+
+    @Test
+    fun `a padlock's bar goes from 200 to 1000 by 50`() {
+        assertEquals((200..1000 step 50).toList(), (0..UnlockSteps.LAST).map(UnlockSteps::ms))
+        (0..UnlockSteps.LAST).forEach { assertEquals(it, UnlockSteps.of(UnlockSteps.ms(it))) }
     }
 
     @Test

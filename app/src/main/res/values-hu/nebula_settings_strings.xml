@@ -548,6 +548,8 @@
     <string name="hold_drag">Nyomva tartás húzáshoz</string>
     <string name="hold_drag_with_menu">A menüvel együtt</string>
     <string name="hold_drag_note">Az első érintéstől számít. Állítsa hosszabbra a fentinél, hogy előbb a menü nyíljon meg, és csak később lehessen húzni.</string>
+    <string name="hold_unlock">Nyomva tartás feloldáshoz</string>
+    <string name="hold_unlock_note">A zárolt kezdőképernyőn vagy alkalmazásfiókban nyomva tartott lakathoz, és a szerkesztési módban lévőhöz</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Várakozás húzás közben</string>
     <string name="drag_waits_summary">%1$s · Mielőtt az oldal lapoz, egy lap megnyílik vagy az ikonok félrehúzódnak</string>

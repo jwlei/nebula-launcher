@@ -701,7 +701,7 @@
     <string name="both_unlocked">Home and drawer are unlocked</string>
     <string name="both_unlocked_until_launch">Home and drawer unlocked until you leave Nebula or turn off the screen</string>
     <string name="relock_both_summary">After you unlock them from the home screen or the drawer, both lock again when you leave Nebula or the screen turns off</string>
-    <!-- General settings: how long holds take. Under it Hold to open menus and Hold to drag, two bars, and Waits while dragging. -->
+    <!-- General settings: how long holds take. Under it Hold to open menus and Hold to drag and Hold to unlock, three bars, and Waits while dragging. -->
     <string name="group_hold">Touch and hold</string>
     <string name="hold_menu">Hold to open menus</string>
     <!-- The first step of Hold to open menus: the phone's own time. -->
@@ -711,6 +711,9 @@
     <!-- The first step of Hold to drag: dragging can start as soon as the menu is open. -->
     <string name="hold_drag_with_menu">With the menu</string>
     <string name="hold_drag_note">Counted from the first touch. Set it longer than the time above to open the menu first and drag later.</string>
+    <!-- The same kind of bar, for the padlock that a hold opens (lock_pad_hold on its card); it has no step without a time. -->
+    <string name="hold_unlock">Hold to unlock</string>
+    <string name="hold_unlock_note">For the padlock you hold on a locked home screen or drawer, and the one in edit mode</string>
     <!-- A time in milliseconds. -->
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Waits while dragging</string>

@@ -553,6 +553,8 @@
     <string name="hold_drag">Pulsación para arrastrar</string>
     <string name="hold_drag_with_menu">Con el menú</string>
     <string name="hold_drag_note">Se cuenta desde el primer toque. Pon más tiempo que arriba para que primero se abra el menú y se pueda arrastrar después.</string>
+    <string name="hold_unlock">Pulsación para desbloquear</string>
+    <string name="hold_unlock_note">Para el candado que mantienes pulsado con el inicio o el cajón bloqueados, y el del modo de edición</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Esperas al arrastrar</string>
     <string name="drag_waits_summary">%1$s · Antes de pasar de página, abrir una pestaña o apartar los iconos</string>

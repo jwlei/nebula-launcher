@@ -1107,6 +1107,8 @@
     <string name="hold_drag">Hold for å dra</string>
     <string name="hold_drag_with_menu">Sammen med menyen</string>
     <string name="hold_drag_note">Regnes fra første berøring. Sett den lengre enn tiden over for å åpne menyen først og dra senere.</string>
+    <string name="hold_unlock">Hold for å låse opp</string>
+    <string name="hold_unlock_note">For hengelåsen du holder når startskjermen eller skuffen er låst, og den i redigeringsmodus</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Ventetid mens du drar</string>
     <string name="drag_waits_summary">%1$s · Før siden blar, en fane åpnes eller ikoner flytter seg</string>

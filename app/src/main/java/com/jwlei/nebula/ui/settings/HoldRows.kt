@@ -8,14 +8,14 @@ import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.LauncherViewModel
 
 // Nebula: General settings' Touch and hold: how long a hold takes to open a
-// menu and to start a drag, and the waits of a drag (HoldDelay). Gestures and
+// menu, to start a drag and to open a padlock, and the waits of a drag (HoldDelay). Gestures and
 // Long-press menu lead here too (SeeAlso).
 internal class HoldRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val actions: SettingsCatalogue.Actions
 ) {
-    fun all(): List<SettingItem> = listOf(SettingItem.Header(R.string.group_hold), menu(), drag(), waits())
+    fun all(): List<SettingItem> = listOf(SettingItem.Header(R.string.group_hold), menu(), drag(), unlock(), waits())
 
     fun menu(): SettingItem = SettingItem.Slider(
         R.string.hold_menu, min = 0, max = HoldSteps.LAST,
@@ -33,6 +33,14 @@ internal class HoldRows(
         note = { context.getString(R.string.hold_drag_note) }
     ).searchableBy(R.string.hold_keywords)
 
+    private fun unlock(): SettingItem = SettingItem.Slider(
+        R.string.hold_unlock, min = 0, max = UnlockSteps.LAST,
+        get = { UnlockSteps.of(it.gestures.holdUnlockMs) },
+        set = { viewModel.set(Pref.holdUnlockMs, UnlockSteps.ms(it)) },
+        display = { ms(UnlockSteps.ms(it)) },
+        note = { context.getString(R.string.hold_unlock_note) }
+    ).searchableBy(R.string.hold_keywords)
+
     private fun waits(): SettingItem = SettingsCatalogue.Rows(context, viewModel, actions).choice(
         R.string.drag_waits, DragWaits.entries, { it.gestures.dragWaits }, { EnumLabels.of(it) },
         subtitle = {
@@ -42,7 +50,9 @@ internal class HoldRows(
     ) { viewModel.set(Pref.dragWaits, it) }
 
     private fun time(step: Int, unset: Int): String =
-        if (step == 0) context.getString(unset) else context.getString(R.string.hold_ms, HoldSteps.ms(step))
+        if (step == 0) context.getString(unset) else ms(HoldSteps.ms(step))
+
+    private fun ms(time: Int): String = context.getString(R.string.hold_ms, time)
 }
 
 // The bar's steps: the first is no time of its own, the rest go up from
@@ -55,4 +65,15 @@ internal object HoldSteps {
 
     fun of(ms: Int): Int =
         if (ms <= HoldDelay.DEFAULT) 0 else ((ms - HoldDelay.MIN_MS) / STEP_MS + 1).coerceIn(1, LAST)
+}
+
+// A padlock's bar, which always has a time: from HoldDelay.UNLOCK_MIN_MS to
+// HoldDelay.UNLOCK_MAX_MS.
+internal object UnlockSteps {
+    private const val STEP_MS = 50
+    const val LAST = (HoldDelay.UNLOCK_MAX_MS - HoldDelay.UNLOCK_MIN_MS) / STEP_MS
+
+    fun ms(step: Int): Int = HoldDelay.UNLOCK_MIN_MS + step * STEP_MS
+
+    fun of(ms: Int): Int = ((ms - HoldDelay.UNLOCK_MIN_MS) / STEP_MS).coerceIn(0, LAST)
 }

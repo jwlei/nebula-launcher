@@ -82,6 +82,7 @@ internal object SearchModel {
         label(R.string.group_hold),
         row(R.string.hold_menu).searchableBy(R.string.hold_keywords),
         row(R.string.hold_drag).searchableBy(R.string.hold_keywords),
+        row(R.string.hold_unlock).searchableBy(R.string.hold_keywords),
         row(R.string.drag_waits),
         label(R.string.settings_look),
         row(R.string.settings_palette).searchableBy(R.string.material_surfaces),

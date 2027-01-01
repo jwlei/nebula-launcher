@@ -553,6 +553,8 @@
     <string name="hold_drag">Segurar para arrastar</string>
     <string name="hold_drag_with_menu">Junto com o menu</string>
     <string name="hold_drag_note">Contado a partir do primeiro toque. Defina um tempo maior que o de cima para abrir o menu primeiro e arrastar depois.</string>
+    <string name="hold_unlock">Segurar para desbloquear</string>
+    <string name="hold_unlock_note">Para o cadeado que você segura com a tela inicial ou a gaveta bloqueada, e o do modo de edição</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Esperas ao arrastar</string>
     <string name="drag_waits_summary">%1$s · Antes de mudar de página, abrir uma guia ou afastar os ícones</string>

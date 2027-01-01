@@ -548,6 +548,8 @@
     <string name="hold_drag">Vasthouden om te slepen</string>
     <string name="hold_drag_with_menu">Samen met het menu</string>
     <string name="hold_drag_note">Geteld vanaf de eerste aanraking. Stel meer tijd in dan hierboven om eerst het menu te openen en pas later te slepen.</string>
+    <string name="hold_unlock">Vasthouden om te ontgrendelen</string>
+    <string name="hold_unlock_note">Voor het hangslot dat je vasthoudt als het startscherm of de lade vergrendeld is, en dat in de bewerkmodus</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Wachttijd bij slepen</string>
     <string name="drag_waits_summary">%1$s · Voordat een pagina omslaat, een tabblad opent of pictogrammen opzijgaan</string>

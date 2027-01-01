@@ -557,6 +557,8 @@
     <string name="hold_drag">Удержание для переноса</string>
     <string name="hold_drag_with_menu">Вместе с меню</string>
     <string name="hold_drag_note">Отсчёт идёт с первого касания. Задайте больше времени, чем выше, чтобы сначала открывалось меню, а перенос начинался позже.</string>
+    <string name="hold_unlock">Удержание для открепления</string>
+    <string name="hold_unlock_note">Для замка, который вы удерживаете на закреплённом главном экране или в меню приложений, и замка в режиме редактирования</string>
     <string name="hold_ms">%1$d мс</string>
     <string name="drag_waits">Ожидание при переносе</string>
     <string name="drag_waits_summary">%1$s · Перед сменой страницы, открытием вкладки или сдвигом значков</string>

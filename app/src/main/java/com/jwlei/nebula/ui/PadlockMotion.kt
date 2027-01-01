@@ -23,7 +23,7 @@ internal class PadlockMotion(private val view: View, private val face: PadlockFa
     fun press() {
         play(Part.PUSH, 1f, IN_MS)
         // In the hold's own time, not the animations'.
-        if (speed() > 0f) run(Part.FILL, 1f, HomeDropMark.holdMs, null)
+        if (speed() > 0f) run(Part.FILL, 1f, HoldDelay.unlockMs, null)
     }
 
     fun back() {

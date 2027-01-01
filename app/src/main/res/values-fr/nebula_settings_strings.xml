@@ -553,6 +553,8 @@
     <string name="hold_drag">Appui pour déplacer</string>
     <string name="hold_drag_with_menu">Avec le menu</string>
     <string name="hold_drag_note">Compté depuis le premier contact. Choisissez une durée plus longue que ci-dessus pour ouvrir d’abord le menu et déplacer ensuite.</string>
+    <string name="hold_unlock">Appui pour déverrouiller</string>
+    <string name="hold_unlock_note">Pour le cadenas à maintenir quand l’accueil ou le tiroir est verrouillé, et celui du mode Édition</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Attentes en déplaçant</string>
     <string name="drag_waits_summary">%1$s · Avant de changer de page, d’ouvrir un onglet ou d’écarter les icônes</string>

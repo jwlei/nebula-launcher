@@ -30,14 +30,25 @@ object HoldDelay {
     const val MIN_MS = 150
     const val MAX_MS = 750
 
+    // A padlock's own, which is never Android's: until it is set, and the
+    // shortest and longest it can be.
+    const val UNLOCK_MS = 600
+    const val UNLOCK_MIN_MS = 200
+    const val UNLOCK_MAX_MS = 1000
+
     private var menu = DEFAULT
     private var drag = DEFAULT
     private var waits = DragWaits.NORMAL
+
+    // How long a padlock is held to open (PadlockButton).
+    var unlockMs = UNLOCK_MS.toLong()
+        private set
 
     fun follow(prefs: LauncherPrefs) {
         menu = held(prefs.gestures.holdMenuMs)
         drag = held(prefs.gestures.holdDragMs)
         waits = prefs.gestures.dragWaits
+        unlockMs = prefs.gestures.holdUnlockMs.coerceIn(UNLOCK_MIN_MS, UNLOCK_MAX_MS).toLong()
     }
 
     // Whether holds are timed here (HoldPress) and not by Android.

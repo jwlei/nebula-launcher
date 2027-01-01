@@ -545,6 +545,8 @@
     <string name="hold_drag">ドラッグを始める長押し</string>
     <string name="hold_drag_with_menu">メニューと同時</string>
     <string name="hold_drag_note">最初に触れてからの時間です。上の時間より長くすると、先にメニューが開き、その後でドラッグできます。</string>
+    <string name="hold_unlock">ロックを解除する長押し</string>
+    <string name="hold_unlock_note">ホーム画面やドロワーのロック中に長押しする南京錠と、編集モードの南京錠に使われます</string>
     <string name="hold_ms">%1$d ミリ秒</string>
     <string name="drag_waits">ドラッグ中の待ち時間</string>
     <string name="drag_waits_summary">%1$s · ページの切り替え、タブの表示、アイコンの移動までの時間</string>

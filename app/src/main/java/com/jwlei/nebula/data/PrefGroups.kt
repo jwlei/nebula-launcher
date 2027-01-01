@@ -22,6 +22,7 @@ import com.jwlei.nebula.ui.DrawerTransition
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderPreviewStyle
 import com.jwlei.nebula.ui.FolderScroll
+import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
@@ -575,6 +576,8 @@ data class GesturePrefs(
     // (ui/HoldDelay).
     val holdMenuMs: Int = 0,
     val holdDragMs: Int = 0,
+    // And to open a padlock (ui/PadlockButton).
+    val holdUnlockMs: Int = HoldDelay.UNLOCK_MS,
     val dragWaits: DragWaits = DragWaits.NORMAL
 )
 

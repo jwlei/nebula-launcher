@@ -557,6 +557,8 @@
     <string name="hold_drag">Przytrzymanie: przeciąganie</string>
     <string name="hold_drag_with_menu">Razem z menu</string>
     <string name="hold_drag_note">Liczone od pierwszego dotknięcia. Ustaw dłuższy czas niż powyżej, aby najpierw otwierało się menu, a przeciąganie zaczynało się później.</string>
+    <string name="hold_unlock">Przytrzymanie: odblokowanie</string>
+    <string name="hold_unlock_note">Dla kłódki przytrzymywanej na zablokowanym pulpicie lub w menu aplikacji oraz tej w trybie edycji</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Czekanie przy przeciąganiu</string>
     <string name="drag_waits_summary">%1$s · Zanim zmieni się strona, otworzy karta lub rozsuną ikony</string>

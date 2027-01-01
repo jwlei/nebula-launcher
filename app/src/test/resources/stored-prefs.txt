@@ -135,6 +135,7 @@ themed_icon_look String = ""
 lock_method String = "ACCESSIBILITY"
 hold_menu_ms Int = 0
 hold_drag_ms Int = 0
+hold_unlock_ms Int = 600
 drag_waits String = "NORMAL"
 badge_color String = ""
 badge_position String = "TOP_RIGHT"

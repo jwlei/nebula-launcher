@@ -9,10 +9,9 @@ import android.view.View
 
 // Nebula: a padlock that a hold opens, on LockPad's card and in edit mode. It
 // sinks in under the finger, a ring fills round it and a glow grows out past the
-// finger for as long as the hold takes, which is the time an icon is held at the
-// drawer's top to go home (HomeDropMark), and the shackle springs open at the
-// end. Let go early, the ring runs back and it shakes. A screen reader or a
-// keyboard opens it with an ordinary click.
+// finger for as long as the hold takes (HoldDelay.unlockMs, a setting), and the
+// shackle springs open at the end. Let go early, the ring runs back and it
+// shakes. A screen reader or a keyboard opens it with an ordinary click.
 class PadlockButton @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private val face = PadlockFace()
@@ -65,7 +64,7 @@ class PadlockButton @JvmOverloads constructor(context: Context, attrs: Attribute
         if (opened) return
         parent?.requestDisallowInterceptTouchEvent(true)
         held = true
-        postDelayed(opens, HomeDropMark.holdMs)
+        postDelayed(opens, HoldDelay.unlockMs)
         motion.press()
     }
 

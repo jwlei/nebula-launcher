@@ -549,6 +549,8 @@
     <string name="hold_drag">Sürükleme için basılı tutma</string>
     <string name="hold_drag_with_menu">Menüyle birlikte</string>
     <string name="hold_drag_note">İlk dokunuştan itibaren sayılır. Önce menünün açılması, sürüklemenin sonra başlaması için yukarıdakinden uzun bir süre seçin.</string>
+    <string name="hold_unlock">Kilit açmak için basılı tutma</string>
+    <string name="hold_unlock_note">Ana ekran veya uygulama çekmecesi kilitliyken bastığınız asma kilit ve düzenleme modundaki için</string>
     <string name="hold_ms">%1$d ms</string>
     <string name="drag_waits">Sürüklerken bekleme</string>
     <string name="drag_waits_summary">%1$s · Sayfa değişmeden, sekme açılmadan veya simgeler kenara çekilmeden önce</string>
