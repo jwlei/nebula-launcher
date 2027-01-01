@@ -1743,7 +1743,7 @@
     <string name="how_add_widget_line">Appuyez longuement sur un emplacement vide de l’écran d’accueil et touchez « Widgets et raccourcis »</string>
     <string name="how_add_widget_keywords">nouveau widget, horloge, calendrier, agenda, batterie, en un coup d’œil, lecteur multimédia, cadre photo, météo</string>
     <string name="how_folder">Style propre à un dossier</string>
-    <string name="how_folder_line">Appuyez longuement sur le dossier et touchez « Apparence », puis « Style »</string>
+    <string name="how_folder_line">Appuyez longuement sur le dossier et touchez « Modifier », puis « Style »</string>
     <string name="how_home_page">Choisir la page d’accueil</string>
     <string name="how_home_page_line">Appuyez longuement sur un emplacement vide de l’écran d’accueil et touchez « Toutes les pages ». Dans le menu d’une page, touchez « Définir comme page d’accueil ».</string>
     <string name="how_home_page_keywords">page par défaut, page principale, première page</string>

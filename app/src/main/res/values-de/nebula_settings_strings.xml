@@ -1722,7 +1722,7 @@
     <string name="how_add_widget_line">Eine leere Stelle auf dem Startbildschirm gedrückt halten und auf „Widgets &amp; Verknüpfungen“ tippen</string>
     <string name="how_add_widget_keywords">neues widget, uhr, kalender, akku, auf einen blick, mediaplayer, fotorahmen, wetter</string>
     <string name="how_folder">Eigener Stil eines Ordners</string>
-    <string name="how_folder_line">Den Ordner gedrückt halten und auf „Aussehen“ tippen, dann „Stil“</string>
+    <string name="how_folder_line">Den Ordner gedrückt halten und auf „Bearbeiten“ tippen, dann „Stil“</string>
     <string name="how_home_page">Startseite auswählen</string>
     <string name="how_home_page_line">Eine leere Stelle auf dem Startbildschirm gedrückt halten und auf „Alle Seiten“ tippen. Im Menü einer Seite auf „Als Startseite festlegen“ tippen.</string>
     <string name="how_home_page_keywords">standardseite, hauptseite, erste seite</string>

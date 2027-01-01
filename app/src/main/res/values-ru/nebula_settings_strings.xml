@@ -1764,7 +1764,7 @@
     <string name="how_add_widget_line">Удерживайте пустое место на главном экране и нажмите «Виджеты и ярлыки»</string>
     <string name="how_add_widget_keywords">новый виджет, часы, календарь, батарея, коротко о главном, медиаплеер, фоторамка, погода</string>
     <string name="how_folder">Свой стиль одной папки</string>
-    <string name="how_folder_line">Удерживайте папку и нажмите «Внешний вид», затем «Стиль»</string>
+    <string name="how_folder_line">Удерживайте папку и нажмите «Изменить», затем «Стиль»</string>
     <string name="how_home_page">Выбрать главную страницу</string>
     <string name="how_home_page_line">Удерживайте пустое место на главном экране и нажмите «Все страницы». В меню страницы нажмите «Сделать главной».</string>
     <string name="how_home_page_keywords">страница по умолчанию, основная страница, начальная страница</string>

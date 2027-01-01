@@ -1701,7 +1701,7 @@
     <string name="how_add_widget_line">ホーム画面の空いている場所を長押しして「ウィジェット/ショートカット」をタップします</string>
     <string name="how_add_widget_keywords">新しいウィジェット, 時計, カレンダー, バッテリー, スナップショット, メディアプレーヤー, フォトフレーム, 天気</string>
     <string name="how_folder">1つのフォルダのスタイル</string>
-    <string name="how_folder_line">フォルダを長押しして「外観」をタップし、「スタイル」を選びます</string>
+    <string name="how_folder_line">フォルダを長押しして「編集」をタップし、「スタイル」を選びます</string>
     <string name="how_home_page">メインページを選ぶ</string>
     <string name="how_home_page_line">ホーム画面の空いている場所を長押しして「すべてのページ」をタップします。ページのメニューで「メインページにする」をタップします。</string>
     <string name="how_home_page_keywords">デフォルトのページ, メインページ, 最初のページ</string>

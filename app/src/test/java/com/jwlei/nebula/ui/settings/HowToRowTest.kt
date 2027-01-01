@@ -30,7 +30,7 @@ class HowToRowTest {
         HowTo.WIDGET.how to listOf(R.string.your_widgets, R.string.widget_style, R.string.widget_resize),
         HowTo.STACK.how to listOf(R.string.stack_add),
         HowTo.ADD_WIDGET.how to listOf(R.string.edit_widgets_shortcuts_short),
-        HowTo.FOLDER.how to listOf(R.string.group_appearance, R.string.folder_style),
+        HowTo.FOLDER.how to listOf(R.string.edit, R.string.folder_style),
         HowTo.HOME_PAGE.how to listOf(R.string.edit_all_pages, R.string.previews_make_home),
         R.string.your_widgets_none to listOf(R.string.edit_widgets_shortcuts_short)
     )

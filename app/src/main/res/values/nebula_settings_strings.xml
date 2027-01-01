@@ -2245,7 +2245,7 @@
     <string name="how_add_widget_line">Hold an empty spot on the home screen and tap Widgets &amp; shortcuts</string>
     <string name="how_add_widget_keywords">new widget, clock, calendar, battery, at a glance, media player, photo frame, weather</string>
     <string name="how_folder">One folder\'s own style</string>
-    <string name="how_folder_line">Hold the folder and tap Appearance, then Style</string>
+    <string name="how_folder_line">Hold the folder and tap Edit, then Style</string>
     <string name="how_home_page">Choose the home page</string>
     <string name="how_home_page_line">Hold an empty spot on the home screen and tap All pages. In a page\'s menu, tap Make home page.</string>
     <string name="how_home_page_keywords">default page, main page, start page</string>

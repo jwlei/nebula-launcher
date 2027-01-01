@@ -1743,7 +1743,7 @@
     <string name="how_add_widget_line">Mantén pulsado un hueco vacío de la pantalla de inicio y toca «Widgets y accesos»</string>
     <string name="how_add_widget_keywords">nuevo widget, reloj, calendario, batería, de un vistazo, reproductor multimedia, marco de fotos, tiempo, clima</string>
     <string name="how_folder">Estilo propio de una carpeta</string>
-    <string name="how_folder_line">Mantén pulsada la carpeta y toca «Apariencia»; después, «Estilo»</string>
+    <string name="how_folder_line">Mantén pulsada la carpeta y toca «Editar»; después, «Estilo»</string>
     <string name="how_home_page">Elegir la página principal</string>
     <string name="how_home_page_line">Mantén pulsado un hueco vacío de la pantalla de inicio y toca «Todas las páginas». En el menú de una página, toca «Usar como página principal».</string>
     <string name="how_home_page_keywords">página predeterminada, página principal, página de inicio</string>

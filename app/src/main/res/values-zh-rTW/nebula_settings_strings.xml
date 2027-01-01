@@ -1700,7 +1700,7 @@
     <string name="how_add_widget_line">長按主畫面的空白處，然後輕觸「小工具與捷徑」</string>
     <string name="how_add_widget_keywords">新的小工具, 時鐘, 日曆, 行事曆, 電池, 速覽, 媒體播放器, 相框, 天氣</string>
     <string name="how_folder">單一資料夾的專屬樣式</string>
-    <string name="how_folder_line">長按資料夾並輕觸「外觀」，然後選擇「樣式」</string>
+    <string name="how_folder_line">長按資料夾並輕觸「編輯」，然後選擇「樣式」</string>
     <string name="how_home_page">選擇首頁</string>
     <string name="how_home_page_line">長按主畫面的空白處，然後輕觸「所有頁面」。在頁面的選單中，輕觸「設為首頁」。</string>
     <string name="how_home_page_keywords">預設頁面, 主要頁面, 起始頁面</string>

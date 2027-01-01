@@ -1799,7 +1799,7 @@
     <string name="how_add_widget_line">Hold på et tomt sted på startskjermen og trykk Moduler og snarveier</string>
     <string name="how_add_widget_keywords">ny modul, widget, klokke, kalender, batteri, mediespiller, bilderamme, vær</string>
     <string name="how_folder">Egen stil for én mappe</string>
-    <string name="how_folder_line">Hold på mappen og trykk Utseende, og så Stil</string>
+    <string name="how_folder_line">Hold på mappen og trykk Rediger, og så Stil</string>
     <string name="how_home_page">Velg startsiden</string>
     <string name="how_home_page_line">Hold på et tomt sted på startskjermen og trykk Alle sider. Trykk Gjør til startside i menyen til en side.</string>
     <string name="how_home_page_keywords">standardside, hovedside, home page</string>

@@ -1701,7 +1701,7 @@
     <string name="how_add_widget_line">长按主屏幕的空白处并点按“微件和快捷方式”</string>
     <string name="how_add_widget_keywords">新微件, 小部件, 时钟, 日历, 电池, 概览, 媒体播放器, 相框, 天气</string>
     <string name="how_folder">单个文件夹的样式</string>
-    <string name="how_folder_line">长按文件夹并点按“外观”，然后选择“样式”</string>
+    <string name="how_folder_line">长按文件夹并点按“编辑”，然后选择“样式”</string>
     <string name="how_home_page">选择主页</string>
     <string name="how_home_page_line">长按主屏幕的空白处并点按“所有页面”。在页面的菜单中点按“设为主页”。</string>
     <string name="how_home_page_keywords">默认页面, 主页面, 首页</string>

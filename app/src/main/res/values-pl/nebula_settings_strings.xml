@@ -1764,7 +1764,7 @@
     <string name="how_add_widget_line">Przytrzymaj puste miejsce na ekranie głównym i dotknij „Widżety i skróty”</string>
     <string name="how_add_widget_keywords">nowy widżet, zegar, kalendarz, bateria, w skrócie, odtwarzacz multimediów, ramka na zdjęcia, pogoda</string>
     <string name="how_folder">Własny styl jednego folderu</string>
-    <string name="how_folder_line">Przytrzymaj folder i dotknij „Wygląd”, a potem „Styl”</string>
+    <string name="how_folder_line">Przytrzymaj folder i dotknij „Edytuj”, a potem „Styl”</string>
     <string name="how_home_page">Wybierz stronę główną</string>
     <string name="how_home_page_line">Przytrzymaj puste miejsce na ekranie głównym i dotknij „Wszystkie strony”. W menu strony dotknij „Ustaw jako stronę główną”.</string>
     <string name="how_home_page_keywords">strona domyślna, strona główna, strona startowa</string>

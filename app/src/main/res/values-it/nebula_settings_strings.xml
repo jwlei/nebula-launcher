@@ -1743,7 +1743,7 @@
     <string name="how_add_widget_line">Tieni premuto un punto vuoto della schermata Home e tocca “Widget e scorciatoie”</string>
     <string name="how_add_widget_keywords">nuovo widget, orologio, calendario, batteria, in breve, lettore multimediale, cornice foto, meteo</string>
     <string name="how_folder">Stile proprio di una cartella</string>
-    <string name="how_folder_line">Tieni premuta la cartella e tocca “Aspetto”, poi “Stile”</string>
+    <string name="how_folder_line">Tieni premuta la cartella e tocca “Modifica”, poi “Stile”</string>
     <string name="how_home_page">Scegli la pagina principale</string>
     <string name="how_home_page_line">Tieni premuto un punto vuoto della schermata Home e tocca “Tutte le pagine”. Nel menu di una pagina tocca “Imposta come pagina principale”.</string>
     <string name="how_home_page_keywords">pagina predefinita, pagina principale, pagina iniziale</string>

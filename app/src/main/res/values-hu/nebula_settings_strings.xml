@@ -1721,7 +1721,7 @@
     <string name="how_add_widget_line">Nyomjon meg hosszan egy üres helyet a kezdőképernyőn, és koppintson a Modulok és parancsikonok gombra</string>
     <string name="how_add_widget_keywords">új modul, új widget, óra, naptár, akkumulátor, egy pillantásra, médialejátszó, fotókeret, időjárás</string>
     <string name="how_folder">Egy mappa saját stílusa</string>
-    <string name="how_folder_line">Nyomja meg hosszan a mappát, koppintson a Megjelenés, majd a Stílus elemre</string>
+    <string name="how_folder_line">Nyomja meg hosszan a mappát, koppintson a Szerkesztés, majd a Stílus elemre</string>
     <string name="how_home_page">Kezdőoldal kiválasztása</string>
     <string name="how_home_page_line">Nyomjon meg hosszan egy üres helyet a kezdőképernyőn, és koppintson az Összes oldal gombra. Az oldal menüjében koppintson a Beállítás kezdőoldalként elemre.</string>
     <string name="how_home_page_keywords">alapértelmezett oldal, főoldal, kezdőlap</string>

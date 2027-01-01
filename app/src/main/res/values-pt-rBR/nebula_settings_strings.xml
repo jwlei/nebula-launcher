@@ -1743,7 +1743,7 @@
     <string name="how_add_widget_line">Mantenha um espaço vazio da tela inicial pressionado e toque em “Widgets e atalhos”</string>
     <string name="how_add_widget_keywords">novo widget, relógio, calendário, agenda, bateria, resumo, player de mídia, porta-retratos, clima</string>
     <string name="how_folder">Estilo próprio de uma pasta</string>
-    <string name="how_folder_line">Mantenha a pasta pressionada e toque em “Aparência” e depois em “Estilo”</string>
+    <string name="how_folder_line">Mantenha a pasta pressionada e toque em “Editar” e depois em “Estilo”</string>
     <string name="how_home_page">Escolher a página principal</string>
     <string name="how_home_page_line">Mantenha um espaço vazio da tela inicial pressionado e toque em “Todas as páginas”. No menu de uma página, toque em “Definir como página principal”.</string>
     <string name="how_home_page_keywords">página padrão, página principal, primeira página</string>
