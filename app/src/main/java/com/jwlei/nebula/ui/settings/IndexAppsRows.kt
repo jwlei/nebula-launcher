@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DrawerSort
@@ -50,7 +51,8 @@ class IndexAppsRows(
             { IndexApps.stored(it).style }, { EnumLabels.of(it) }
         ) { copy(style = it) }.ownOnly(),
         items.count(
-            R.string.index_apps_columns, GridLimits.drawerColumns(viewModel.state.value.prefs), { it.columns }
+            R.string.index_apps_columns,
+            GridLimits.drawerColumns(viewModel.state.value.prefs, DeviceProfile.isWide(context)), { it.columns }
         ) { copy(columns = it) }.gridOnly(),
         // Nothing to share out in a panel that fits its apps.
         items.count(

@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.DockExpandable
 import com.jwlei.nebula.data.DockParked
 import com.jwlei.nebula.data.DockRows
@@ -31,7 +32,7 @@ internal object DockGridRows {
         return listOf(
             SettingItem.Slider(
                 R.string.dock_columns,
-                min = 3, max = GridLimits.DOCK,
+                min = 3, max = GridLimits.dock(DeviceProfile.isWide(context)),
                 bigGridMax = GridLimits.DOCK_BIG,
                 get = { it.dock.dockCount },
                 set = { viewModel.set(Pref.dockCount, it) },

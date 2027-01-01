@@ -1738,7 +1738,10 @@ object SettingsCatalogue {
             ) + SettingItem.Header(R.string.group_open_folder_layout) + listOf(
                 SettingItem.Slider(
                     R.string.folder_columns_named,
-                    min = 0, max = com.jwlei.nebula.data.GridLimits.FOLDER_COLUMNS,
+                    min = 0,
+                    max = com.jwlei.nebula.data.GridLimits.folderColumns(
+                        com.jwlei.nebula.data.DeviceProfile.isWide(context)
+                    ),
                     bigGridMax = com.jwlei.nebula.data.GridLimits.FOLDER_COLUMNS_BIG,
                     get = { it.folders.folderColumns },
                     set = { viewModel.set(Pref.folderColumns, it) },

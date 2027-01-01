@@ -2639,8 +2639,8 @@ class SettingsActivity : AppCompatActivity() {
             com.jwlei.nebula.data.GridLimits.drawerRows(prefs), prefs.drawer.drawerRows, prefs.drawer.drawerRowsLand
         )
         val mostCols = maxOf(
-            com.jwlei.nebula.data.GridLimits.drawerColumns(prefs), prefs.drawer.drawerColumns,
-            prefs.drawer.drawerColumnsLand
+            com.jwlei.nebula.data.GridLimits.drawerColumns(prefs, com.jwlei.nebula.data.DeviceProfile.isWide(this)),
+            prefs.drawer.drawerColumns, prefs.drawer.drawerColumnsLand
         )
         fun nudge(index: Int, delta: Int, most: Int): Boolean {
             val current = editing[index]

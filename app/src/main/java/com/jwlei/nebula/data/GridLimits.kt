@@ -1,7 +1,10 @@
 package com.jwlei.nebula.data
 
 // The largest grids the pickers offer. Labs' Big grid size options
-// lifts them to the BIG values, for heavily customized setups. Stored values
+// lifts them to the BIG values, for heavily customized setups. What is counted
+// across the screen (dock, drawer and folder columns) has the BIG values on a
+// wide screen too, a tablet or an unfolded foldable (DeviceProfile.isWide):
+// seven icons leave most of a tablet's dock empty. Stored values
 // are always clamped to the big range, so a grid set while it was on stays
 // as it is when it goes off; only the pickers stop offering more.
 object GridLimits {
@@ -17,6 +20,9 @@ object GridLimits {
     const val FOLDER_COLUMNS_BIG = 10
 
     fun desktop(prefs: LauncherPrefs) = if (prefs.labs.labsBigGrid) DESKTOP_BIG else DESKTOP
-    fun drawerColumns(prefs: LauncherPrefs) = if (prefs.labs.labsBigGrid) DRAWER_COLUMNS_BIG else DRAWER_COLUMNS
+    fun dock(wide: Boolean) = if (wide) DOCK_BIG else DOCK
+    fun folderColumns(wide: Boolean) = if (wide) FOLDER_COLUMNS_BIG else FOLDER_COLUMNS
+    fun drawerColumns(prefs: LauncherPrefs, wide: Boolean) =
+        if (wide || prefs.labs.labsBigGrid) DRAWER_COLUMNS_BIG else DRAWER_COLUMNS
     fun drawerRows(prefs: LauncherPrefs) = if (prefs.labs.labsBigGrid) DRAWER_ROWS_BIG else DRAWER_ROWS
 }

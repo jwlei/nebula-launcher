@@ -106,6 +106,9 @@ class ScreenLayoutRows(
                 RowReset({ a, b -> on(a) && get(a) != get(b) }) { set(get(it)) }
             ).whileOn().nested()
         }
+        // By the screen the rows are for: the unfolded one's dock can be set
+        // with the phone folded.
+        val wide = kind == ScreenKind.WIDE || DeviceProfile.isWide(context)
         return listOf(
             SettingItem.Toggle(
                 titles.use,
@@ -122,7 +125,7 @@ class ScreenLayoutRows(
                 { grid(it).rows ?: it.home.gridRows }
             ) { copy(rows = it) },
             bar(
-                titles.dock, GridLimits.DOCK, GridLimits.DOCK_BIG, DOCK_MIN,
+                titles.dock, GridLimits.dock(wide), GridLimits.DOCK_BIG, DOCK_MIN,
                 { grid(it).dock ?: it.dock.dockCount }
             ) { copy(dock = it) },
             SettingItem.Row(
