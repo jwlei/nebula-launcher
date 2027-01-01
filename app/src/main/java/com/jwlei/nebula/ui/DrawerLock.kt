@@ -2,7 +2,6 @@ package com.jwlei.nebula.ui
 
 import android.content.Context
 import android.view.View
-import android.widget.Toast
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
@@ -27,7 +26,7 @@ internal object DrawerLock {
         if (!on(prefs)) return false
         val said = if (OneLock.on(prefs)) R.string.both_locked else R.string.drawer_locked_toast
         LockPad(said, DrawerExtras.of(prefs).relock) { relocks ->
-            unlock(context, viewModel, relocks, then)
+            unlock(viewModel, relocks, then)
         }.show(context, prefs, from)
         return true
     }
@@ -46,32 +45,30 @@ internal object DrawerLock {
     fun isOpenForNow(prefs: LauncherPrefs): Boolean = relock.pending && !on(prefs)
 
     // The drawer's own menus' row, unless left out in Long-press menu items:
-    // says what a tap will do, and does it.
+    // says what a tap will do. Unlock brings up the padlock to hold, as what
+    // the lock refuses does. Neither says it is done in a message: the padlock
+    // is seen to open, and the row to have changed.
     fun addRow(menu: NebulaPopupMenu, context: Context, viewModel: LauncherViewModel) {
         if (PopupExtraRow.DRAWER_LOCK !in PopupMenus.of(viewModel.state.value.prefs).drawer) return
         val both = OneLock.on(viewModel.state.value.prefs)
         if (on(viewModel.state.value.prefs)) {
             val unlock = if (both) R.string.unlock_both else R.string.unlock_drawer
             menu.addRow(context.getString(unlock), R.drawable.ic_lock_open) {
-                unlock(context, viewModel, DrawerExtras.of(viewModel.state.value.prefs).relock)
+                refused(context, viewModel)
             }
         } else {
             val lock = if (both) R.string.lock_both else R.string.lock_drawer
             menu.addRow(context.getString(lock), R.drawable.ic_padlock) {
                 setByHand(viewModel, locked = true)
-                PillToast.makeText(context, R.string.lock_went_on, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     // For a change made now. relocks: it locks again as Nebula is left.
     // then: as DesktopLock's.
-    private fun unlock(
-        context: Context, viewModel: LauncherViewModel, relocks: Boolean, then: (() -> Unit)? = null
-    ) {
+    private fun unlock(viewModel: LauncherViewModel, relocks: Boolean, then: (() -> Unit)?) {
         OneLock.put(viewModel, home = false, locked = false) { unlocked(relocks) }
-        if (then != null) return viewModel.onceUnlocked(::on, then)
-        PillToast.makeText(context, R.string.lock_went_off, Toast.LENGTH_SHORT).show()
+        then?.let { viewModel.onceUnlocked(::on, it) }
     }
 
     fun relockIfPending(viewModel: LauncherViewModel) {
