@@ -39,7 +39,8 @@ class DrawerGroupsPane(
     private val container: ViewGroup,
     private val viewModel: LauncherViewModel,
     private val itemIcons: ItemIcons,
-    // The toolbar's title follows the page: a group's name on its own page.
+    // The toolbar's title follows the page: on a group's own, what it is and
+    // its name.
     private val onTitleChanged: () -> Unit,
     // A drawer folder's icon: its Edit sheet, which can rename the folder
     // too; the page follows the name from the state.
@@ -77,10 +78,11 @@ class DrawerGroupsPane(
     var editing: String? = null
         private set
 
-    // The open group's name, for the toolbar: a rename shows at once, before
-    // the state has it.
-    var title: String? = null
-        private set
+    // What the open group is and its name, for the toolbar: a rename shows at
+    // once, before the state has it. All is a tab.
+    val title: String? get() = openName?.let { openType.pageTitle(activity, it) }
+    private var openName: String? = null
+    private var openType = DrawerGroupType.TAB
 
     // A new group's id, that the state has yet to show: the page waits for
     // it rather than taking the group for deleted.
@@ -132,7 +134,7 @@ class DrawerGroupsPane(
     private fun showList() {
         val left = openPage
         editing = null
-        title = null
+        openName = null
         left?.shown = false
         binding.groupsList.isVisible = true
         adapter.submit(builder.rows())
@@ -149,16 +151,17 @@ class DrawerGroupsPane(
         page.open()
     }
 
-    private fun showTitle(page: EditPage, name: String) {
+    private fun showTitle(page: EditPage, type: DrawerGroupType, name: String) {
         // A name still being typed stays the title until it is saved.
-        if (!page.typing()) title = name
+        if (!page.typing()) openName = name
+        openType = type
         onTitleChanged()
     }
 
     private fun showAll(page: AllTabPage) {
         showPage(page)
         page.bind()
-        showTitle(page, DrawerTabSet.allName(activity, viewModel.state.value.prefs))
+        showTitle(page, DrawerGroupType.TAB, DrawerTabSet.allName(activity, viewModel.state.value.prefs))
     }
 
     private fun makeAllPage(): AllTabPage {
@@ -180,7 +183,7 @@ class DrawerGroupsPane(
     private fun showGroup(group: DrawerGroup) {
         showPage(editPage)
         editPage.bind(group)
-        showTitle(editPage, group.name)
+        showTitle(editPage, group.type, group.name)
         if (pickAppsFor == group.id) {
             pickAppsFor = null
             selectApps(group)
@@ -195,7 +198,7 @@ class DrawerGroupsPane(
         activity.getSystemService(InputMethodManager::class.java)
             ?.hideSoftInputFromWindow(binding.root.windowToken, 0)
         editing = null
-        title = null
+        openName = null
         awaiting = null
         refresh()
         return true
@@ -209,7 +212,8 @@ class DrawerGroupsPane(
     override fun add(type: DrawerGroupType) {
         NewGroupSheet.show(activity, viewModel, type) { created ->
             editing = created.id
-            title = created.name
+            openName = created.name
+            openType = created.type
             awaiting = created.id
             pickAppsFor = created.id
             refresh()
@@ -254,7 +258,7 @@ class DrawerGroupsPane(
     // show.
     private fun followRename(name: String) {
         if (editing == null) return
-        title = name
+        openName = name
         onTitleChanged()
     }
 
@@ -269,7 +273,7 @@ class DrawerGroupsPane(
         val extras = DrawerExtras.of(viewModel.state.value.prefs)
         viewModel.removeGroup(group)
         editing = null
-        title = null
+        openName = null
         awaiting = null
         refresh()
         PillBar.make(container, activity.getString(R.string.group_deleted, group.name), UndoBar.DURATION_MS)

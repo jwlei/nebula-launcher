@@ -1252,7 +1252,7 @@ class SettingsActivity : AppCompatActivity() {
     // page said as it comes (PaneTitles).
     private fun sayPage(title: CharSequence) = com.jwlei.nebula.ui.PaneTitles.name(binding.settingsRecycler, title)
 
-    // A group's own page goes by the group's name.
+    // A group's own page goes by what it is and its name.
     private fun applyGroupsTitle() {
         if (!onGroupsPage()) return
         binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_tabs_folders)

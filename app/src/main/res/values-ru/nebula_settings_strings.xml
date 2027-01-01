@@ -1367,6 +1367,7 @@
     <string name="widget_style_reset_done">Настройки виджета сброшены</string>
     <string name="widget_style_reset_stack">Настройки виджета и его стопки сброшены</string>
     <string name="tab_short">Вкладка</string>
+    <string name="tab_name">Название вкладки</string>
     <string name="move_to_tab">Переместить на вкладку</string>
     <string name="moved_to_tab">Перемещено в «%1$s»</string>
     <string name="moved_to_home">Перемещено на главный экран</string>

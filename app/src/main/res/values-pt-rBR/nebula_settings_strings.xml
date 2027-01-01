@@ -1355,6 +1355,7 @@
     <string name="widget_style_reset_done">Widget de volta ao padrão</string>
     <string name="widget_style_reset_stack">Widget e pilha de volta ao padrão</string>
     <string name="tab_short">Aba</string>
+    <string name="tab_name">Nome da aba</string>
     <string name="move_to_tab">Mover para aba</string>
     <string name="moved_to_tab">Movido para %1$s</string>
     <string name="moved_to_home">Movido para a tela inicial</string>

@@ -1331,6 +1331,7 @@
     <string name="widget_style_reset_done">微件已恢复默认设置</string>
     <string name="widget_style_reset_stack">微件及其堆叠已恢复默认设置</string>
     <string name="tab_short">标签页</string>
+    <string name="tab_name">标签页名称</string>
     <string name="move_to_tab">移到标签页</string>
     <string name="moved_to_tab">已移到“%1$s”</string>
     <string name="moved_to_home">已移到主屏幕</string>

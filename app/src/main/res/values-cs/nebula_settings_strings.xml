@@ -1366,6 +1366,7 @@
     <string name="widget_style_reset_done">Widget má opět výchozí nastavení</string>
     <string name="widget_style_reset_stack">Widget i jeho stoh mají opět výchozí nastavení</string>
     <string name="tab_short">Karta</string>
+    <string name="tab_name">Název karty</string>
     <string name="move_to_tab">Přesunout na kartu</string>
     <string name="moved_to_tab">Přesunuto na kartu %1$s</string>
     <string name="moved_to_home">Přesunuto na plochu</string>

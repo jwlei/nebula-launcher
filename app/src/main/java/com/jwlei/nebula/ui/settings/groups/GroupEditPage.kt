@@ -95,6 +95,7 @@ class GroupEditPage(
         if (another || !typing()) typedName = next.name
         group = next
         val tab = next.type == DrawerGroupType.TAB
+        binding.groupNameLayout.hint = binding.root.context.getString(next.type.nameLabel)
         // A tab's icon shows in the bar when Tab content has icons.
         if (tab) {
             binding.showIcon(icons.tabIcon(next), R.string.group_tab_icon, glyph = true)

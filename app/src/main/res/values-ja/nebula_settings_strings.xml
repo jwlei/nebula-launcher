@@ -1331,6 +1331,7 @@
     <string name="widget_style_reset_done">ウィジェットをデフォルトに戻しました</string>
     <string name="widget_style_reset_stack">ウィジェットとそのスタックをデフォルトに戻しました</string>
     <string name="tab_short">タブ</string>
+    <string name="tab_name">タブ名</string>
     <string name="move_to_tab">タブに移動</string>
     <string name="moved_to_tab">%1$sに移動しました</string>
     <string name="moved_to_home">ホームに移動しました</string>

@@ -1367,6 +1367,7 @@
     <string name="widget_style_reset_done">Przywrócono domyślne ustawienia widżetu</string>
     <string name="widget_style_reset_stack">Przywrócono domyślne ustawienia widżetu i jego stosu</string>
     <string name="tab_short">Zakładka</string>
+    <string name="tab_name">Nazwa zakładki</string>
     <string name="move_to_tab">Przenieś do zakładki</string>
     <string name="moved_to_tab">Przeniesiono do: %1$s</string>
     <string name="moved_to_home">Przeniesiono na ekran główny</string>

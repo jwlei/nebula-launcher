@@ -36,6 +36,7 @@ object NewGroupSheet {
         fun render() {
             val tab = picked() == DrawerGroupType.TAB
             binding.newGroupTitle.setText(if (tab) R.string.new_tab else R.string.new_folder_group)
+            binding.newGroupNameLayout.hint = colors.getString(picked().nameLabel)
             binding.newGroupHint.setText(if (tab) R.string.group_type_tab_hint else R.string.group_type_folder_hint)
             val asksHide = viewModel.keepIsAsked(picked())
             binding.newGroupHide.isVisible = asksHide

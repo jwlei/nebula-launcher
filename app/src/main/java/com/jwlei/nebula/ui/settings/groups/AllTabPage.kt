@@ -46,7 +46,7 @@ internal class AllTabPage(
         binding.root.isSaveFromParentEnabled = false
         leaveOutGroupParts()
         // Empty is a name here too: the language's own word, shown as a hint.
-        binding.groupNameLayout.hint = binding.root.context.getString(R.string.edit_name)
+        binding.groupNameLayout.hint = binding.root.context.getString(R.string.tab_name)
         binding.groupNameLayout.isExpandedHintEnabled = false
         binding.groupNameLayout.placeholderText = binding.root.context.getString(R.string.drawer_all)
         wireControls()

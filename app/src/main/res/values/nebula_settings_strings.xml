@@ -1767,6 +1767,9 @@
     <string name="widget_style_reset_done">Widget back to its defaults</string>
     <string name="widget_style_reset_stack">Widget and its stack back to defaults</string>
     <string name="tab_short">Tab</string>
+    <string name="tab_name">Tab name</string>
+    <!-- The title of a tab's or folder's own page: what it is, and its name. "Folder · Media". -->
+    <string name="group_page_title" translatable="false">%1$s · %2$s</string>
     <string name="move_to_tab">Move to tab</string>
     <string name="moved_to_tab">Moved to %1$s</string>
     <string name="moved_to_home">Moved to Home</string>

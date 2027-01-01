@@ -1376,6 +1376,7 @@
     <string name="widget_style_reset_done">Modulen er tilbake til standard</string>
     <string name="widget_style_reset_stack">Modulen og stabelen er tilbake til standard</string>
     <string name="tab_short">Fane</string>
+    <string name="tab_name">Fanenavn</string>
     <string name="move_to_tab">Flytt til fane</string>
     <string name="moved_to_tab">Flyttet til %1$s</string>
     <string name="moved_to_home">Flyttet til startskjermen</string>

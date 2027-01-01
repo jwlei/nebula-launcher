@@ -1355,6 +1355,7 @@
     <string name="widget_style_reset_done">El widget vuelve a sus valores predeterminados</string>
     <string name="widget_style_reset_stack">El widget y su pila vuelven a los valores predeterminados</string>
     <string name="tab_short">Pestaña</string>
+    <string name="tab_name">Nombre de la pestaña</string>
     <string name="move_to_tab">Mover a una pestaña</string>
     <string name="moved_to_tab">Se movió a %1$s</string>
     <string name="moved_to_home">Se movió a inicio</string>

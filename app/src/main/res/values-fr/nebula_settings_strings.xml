@@ -1355,6 +1355,7 @@
     <string name="widget_style_reset_done">Widget réinitialisé par défaut</string>
     <string name="widget_style_reset_stack">Widget et sa pile réinitialisés par défaut</string>
     <string name="tab_short">Onglet</string>
+    <string name="tab_name">Nom de l’onglet</string>
     <string name="move_to_tab">Déplacer vers un onglet</string>
     <string name="moved_to_tab">Déplacé vers %1$s</string>
     <string name="moved_to_home">Déplacé vers l’accueil</string>

@@ -1342,6 +1342,7 @@
     <string name="widget_style_reset_done">Standaardinstellingen van widget hersteld</string>
     <string name="widget_style_reset_stack">Standaardinstellingen van widget en stapel hersteld</string>
     <string name="tab_short">Tabblad</string>
+    <string name="tab_name">Tabbladnaam</string>
     <string name="move_to_tab">Naar tabblad verplaatsen</string>
     <string name="moved_to_tab">Verplaatst naar %1$s</string>
     <string name="moved_to_home">Verplaatst naar startscherm</string>

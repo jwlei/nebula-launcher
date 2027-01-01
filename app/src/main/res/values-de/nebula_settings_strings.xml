@@ -1343,6 +1343,7 @@
     <string name="widget_style_reset_done">Widget auf Standard zurückgesetzt</string>
     <string name="widget_style_reset_stack">Widget und sein Stapel auf Standard zurückgesetzt</string>
     <string name="tab_short">Tab</string>
+    <string name="tab_name">Tabname</string>
     <string name="move_to_tab">In Tab verschieben</string>
     <string name="moved_to_tab">In %1$s verschoben</string>
     <string name="moved_to_home">Auf den Startbildschirm verschoben</string>

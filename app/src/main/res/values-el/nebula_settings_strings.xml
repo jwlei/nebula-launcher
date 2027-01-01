@@ -1343,6 +1343,7 @@
     <string name="widget_style_reset_done">Το γραφικό στοιχείο επανήλθε στις προεπιλογές</string>
     <string name="widget_style_reset_stack">Το γραφικό στοιχείο και η στοίβα του επανήλθαν στις προεπιλογές</string>
     <string name="tab_short">Καρτέλα</string>
+    <string name="tab_name">Όνομα καρτέλας</string>
     <string name="move_to_tab">Μετακίνηση σε καρτέλα</string>
     <string name="moved_to_tab">Μετακινήθηκε στο %1$s</string>
     <string name="moved_to_home">Μετακινήθηκε στην Αρχική οθόνη</string>

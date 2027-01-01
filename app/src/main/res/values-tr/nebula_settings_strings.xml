@@ -1343,6 +1343,7 @@
     <string name="widget_style_reset_done">Widget varsayılanlarına döndü</string>
     <string name="widget_style_reset_stack">Widget ve yığını varsayılanlara döndü</string>
     <string name="tab_short">Sekme</string>
+    <string name="tab_name">Sekme adı</string>
     <string name="move_to_tab">Sekmeye taşı</string>
     <string name="moved_to_tab">%1$s sekmesine taşındı</string>
     <string name="moved_to_home">Ana ekrana taşındı</string>
