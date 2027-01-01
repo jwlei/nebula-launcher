@@ -153,11 +153,14 @@
         <!-- Header: a single search pill, edge margins, and no
              close affordance (back and swipe-down both dismiss the sheet).
              Action buttons from the drawerActionButtons pref are appended
-             after the field at runtime. -->
+             after the field at runtime.
+             clipToPadding off: the field fills the row inside its padding,
+             which would cut its shadow to a box (#71). -->
         <LinearLayout
             android:id="@+id/drawerSearchRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_md"

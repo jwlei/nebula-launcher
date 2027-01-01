@@ -218,6 +218,15 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `the drawer's search row leaves its field's shadow whole`() {
+        // Nebula: the field fills the row inside its padding, so clipped to
+        // the padding its shadow is cut to a box (#71). clipChildren, which
+        // DrawerController.castFieldShadow sets, doesn't stop that clip.
+        val row = viewWithId("activity_launcher.xml", "drawerSearchRow")
+        assertEquals("drawerSearchRow cuts the shadow off", "false", row.androidAttr("clipToPadding"))
+    }
+
+    @Test
     fun `other apps' pin requests reach PinRequestActivity`() {
         // Nebula: Android sends each to the launcher's activity with that
         // action, and tells the app that asked it isn't supported when there
