@@ -3765,7 +3765,7 @@ class DrawerController(
     // The holder is the list's, or one of its pages'.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
         val key = (holder.bindingAdapter as? AppDrawerAdapter)?.itemKeyAt(holder.bindingAdapterPosition)
-        return key.takeIf { !drawerLocked && !adapter.headed }
+        return key.takeIf { !drawerLocked && !adapter.headed && DrawerExtras.of(viewModel.state.value.prefs).dragOrder }
     }
 
     // As a drag's drop would, one place over in the order shown.
