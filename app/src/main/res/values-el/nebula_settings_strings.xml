@@ -1496,6 +1496,7 @@
     <string name="smart_sheet_about">Επιλέξτε τις κατηγορίες εφαρμογών που θα δημιουργηθούν. Καθεμία παίρνει μόνη της τις εφαρμογές της, και όσες εγκαταστήσετε αργότερα.</string>
     <string name="smart_make_as">Δημιουργία ως</string>
     <string name="smart_as_folders_hint">Οι φάκελοι βρίσκονται στη λίστα εφαρμογών και βγάζουν τις εφαρμογές τους από αυτήν.</string>
+    <string name="smart_as_folders_all_hint">Οι φάκελοι βρίσκονται στη λίστα εφαρμογών. Οι εφαρμογές τους μένουν και στην καρτέλα «Όλες».</string>
     <string name="smart_as_tabs_hint">Οι καρτέλες βρίσκονται στη γραμμή καρτελών του συρταριού. Οι εφαρμογές τους μένουν και στην καρτέλα «Όλες».</string>
     <string name="smart_categories">Κατηγορίες εφαρμογών</string>
     <string name="discard_changes_title">Απόρριψη αλλαγών;</string>

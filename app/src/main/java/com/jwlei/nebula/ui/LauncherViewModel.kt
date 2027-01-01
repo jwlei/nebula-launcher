@@ -2077,6 +2077,9 @@ class LauncherViewModel(
     // Nebula: All stands beside tabs of the user's, and has every app (AllList).
     fun allBesideTabs(): Boolean = drawerTabBarShown() && drawerTabGroups().isNotEmpty()
 
+    // Nebula: All shows no folders, so one made there would be seen nowhere.
+    fun allHidesFolders(): Boolean = AllFolders.of(state.value.prefs, allBesideTabs()) == AllFolders.HIDDEN
+
     // Whether a new group is asked about hiding its apps from All: a folder
     // beside tabs starts with them there, and its page has the switch.
     fun keepIsAsked(type: DrawerGroupType): Boolean = type == DrawerGroupType.TAB || !allBesideTabs()
@@ -2086,9 +2089,9 @@ class LauncherViewModel(
     fun leftToFolders(): Set<String> {
         val groups = drawerGroups()
         val tabs = allBesideTabs()
-        val unseen = AllFolders.of(state.value.prefs, tabs) == AllFolders.HIDDEN
+        val unseen = allHidesFolders()
         return AllList.leftToFolders(groups, tabs) {
-            val reached = !unseen || it.type == DrawerGroupType.TAB || FolderPlaces.holding(it, groups).isNotEmpty()
+            val reached = !unseen || it.type == DrawerGroupType.TAB || FolderPlaces.onTab(it, groups)
             reached && hidesFromAll(it)
         }
     }

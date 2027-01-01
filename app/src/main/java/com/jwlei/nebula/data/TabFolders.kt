@@ -125,6 +125,13 @@ object FolderPlaces {
         return groups.filter { it.id != folder.id && key in it.members }
     }
 
+    // Whether a tab leads to the folder: one it is on, or one a folder around
+    // it is on. A loop a backup brought in leads nowhere.
+    fun onTab(folder: DrawerGroup, groups: List<DrawerGroup>, seen: Set<String> = emptySet()): Boolean =
+        folder.id !in seen && holding(folder, groups).any {
+            it.type == DrawerGroupType.TAB || onTab(it, groups, seen + folder.id)
+        }
+
     private fun parents(folder: DrawerGroup, groups: List<DrawerGroup>): List<DrawerGroup> =
         holding(folder, groups).sortedBy { it.type != DrawerGroupType.TAB }
 

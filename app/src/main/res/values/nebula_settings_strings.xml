@@ -1981,6 +1981,7 @@
     <!-- Over the choice between Folders and Tabs on that page. -->
     <string name="smart_make_as">Make them as</string>
     <string name="smart_as_folders_hint">Folders sit in the app list, and take their apps out of it.</string>
+    <string name="smart_as_folders_all_hint">Folders sit in the app list. Their apps stay in All too.</string>
     <string name="smart_as_tabs_hint">Tabs sit in the drawer\'s tab bar. Their apps stay in All too.</string>
     <!-- Over that page's list of app categories (Games, Social), each with a switch. -->
     <string name="smart_categories">App categories</string>

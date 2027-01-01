@@ -3727,7 +3727,8 @@ class DrawerController(
 
         override fun shown(): DrawerReorderDrag.TabSpot? = spot(selectedTab)
 
-        override fun listsFolders(): Boolean = selectedTab == null || selectedTab is DrawerGroup
+        override fun listsFolders(): Boolean =
+            if (selectedTab == null) !viewModel.allHidesFolders() else selectedTab is DrawerGroup
 
         override fun select(spot: DrawerReorderDrag.TabSpot) {
             binding.drawerTabs.getTabAt(spot.index)?.select()
@@ -3761,7 +3762,8 @@ class DrawerController(
     }
 
     // An app's or folder's key, while the drawer's order may be changed:
-    // under letters it isn't, since an order of its own would end them.
+    // under letters it isn't, since an order of its own would end them, nor
+    // with Custom order by dragging off.
     // The holder is the list's, or one of its pages'.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
         val key = (holder.bindingAdapter as? AppDrawerAdapter)?.itemKeyAt(holder.bindingAdapterPosition)

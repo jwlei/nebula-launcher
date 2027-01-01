@@ -1479,6 +1479,7 @@
     <string name="smart_sheet_about">選擇要建立的應用程式類別。每個類別會自動收入對應的應用程式，包括之後安裝的應用程式。</string>
     <string name="smart_make_as">建立為</string>
     <string name="smart_as_folders_hint">資料夾會顯示在應用程式清單中，其中的應用程式不會另外出現在清單中。</string>
+    <string name="smart_as_folders_all_hint">資料夾會顯示在應用程式清單中，其中的應用程式也會留在「全部」中。</string>
     <string name="smart_as_tabs_hint">分頁會顯示在抽屜的分頁列中，其中的應用程式也會留在「全部」中。</string>
     <string name="smart_categories">應用程式類別</string>
     <string name="discard_changes_title">要捨棄變更嗎？</string>

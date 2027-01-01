@@ -28,7 +28,8 @@ internal class DrawerLetterSettings(
     private val write: (List<PrefWrite<*>>) -> Unit,
     private val pickChoice: (Choice) -> Unit,
     private val text: (Int) -> String,
-    private val sp: (Int) -> String
+    private val sp: (Int) -> String,
+    private val besideTabs: () -> Boolean
 ) {
 
     constructor(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) : this(
@@ -36,7 +37,8 @@ internal class DrawerLetterSettings(
         write = { viewModel.setAll(it) },
         pickChoice = actions.pickChoice,
         text = { context.getString(it) },
-        sp = { context.getString(R.string.label_size_value, it) }
+        sp = { context.getString(R.string.label_size_value, it) },
+        besideTabs = viewModel::allBesideTabs
     )
 
     // In Order, under Sort order and its button.
@@ -80,7 +82,7 @@ internal class DrawerLetterSettings(
         R.string.folder_place,
         subtitle = {
             // All can have its own (AllFolders), which this then isn't for.
-            val own = DrawerExtras.of(it).allTab.folders != AllFolders.AS_SET
+            val own = AllFolders.of(it, besideTabs()) != AllFolders.AS_SET
             listOfNotNull(placeLabel(DrawerFolderPlace.of(it), it), R.string.folder_place_not_all.takeIf { own })
                 .joinToString(" · ", transform = text)
         },

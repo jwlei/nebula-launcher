@@ -138,7 +138,7 @@ internal class SmartGroupsPage(
         choice = chosen
 
         fun render() {
-            page.smartKindHint.setText(hintFor(chosen.kind, viewModel.state.value.prefs.drawer.drawerTabBar))
+            page.smartKindHint.setText(hintFor(chosen.kind, viewModel))
             page.smartApply.isEnabled = chosen.applies
         }
 
@@ -190,9 +190,11 @@ internal class SmartGroupsPage(
 }
 
 // What the kind does with its apps, or that tabs don't show.
-private fun hintFor(kind: SmartKind, bar: DrawerTabBar): Int = when {
+private fun hintFor(kind: SmartKind, viewModel: LauncherViewModel): Int = when {
+    // Beside tabs All lists every app (AllList).
+    kind == SmartKind.FOLDERS && viewModel.allBesideTabs() -> R.string.smart_as_folders_all_hint
     kind == SmartKind.FOLDERS -> R.string.smart_as_folders_hint
-    bar == DrawerTabBar.NONE -> R.string.tab_bar_hidden_notice
+    viewModel.state.value.prefs.drawer.drawerTabBar == DrawerTabBar.NONE -> R.string.tab_bar_hidden_notice
     else -> R.string.smart_as_tabs_hint
 }
 

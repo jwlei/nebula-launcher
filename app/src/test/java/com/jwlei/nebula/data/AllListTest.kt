@@ -49,4 +49,20 @@ class AllListTest {
         val off = left(tabs = true, alone, outer, inner, stores)
         assertEquals(setOf("hidden", "secret", TabFolders.keyOf(inner.id)), off)
     }
+
+    @Test
+    fun `a folder is on a tab through the folders around it`() {
+        val inner = folder("Inner", "chess")
+        val outer = folder("Outer", TabFolders.keyOf(inner.id))
+        val main = tab("Main", TabFolders.keyOf(outer.id))
+        assertEquals(true, FolderPlaces.onTab(inner, listOf(main, outer, inner)))
+        assertEquals(false, FolderPlaces.onTab(inner, listOf(tab("Main", "mail"), outer, inner)))
+    }
+
+    @Test
+    fun `folders holding each other are on no tab`() {
+        val one = folder("One", TabFolders.keyOf(games.id))
+        val two = games.copy(members = setOf(TabFolders.keyOf(one.id)))
+        assertEquals(false, FolderPlaces.onTab(one, listOf(one, two)))
+    }
 }

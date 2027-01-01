@@ -1,12 +1,14 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.AllTab
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.ui.AllFolders
 import com.jwlei.nebula.ui.DrawerFolderPlace
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerScrollStyle
@@ -35,12 +37,14 @@ class DrawerLetterSettingsTest {
     private val fresh = LauncherPrefs()
     private val store = MutableStateFlow(fresh)
     private var asked: Choice? = null
+    private var tabs = true
     private val rows = DrawerLetterSettings(
         prefs = { store.value },
         write = { store.value = LauncherPreferences.applied(store.value, it) },
         pickChoice = { asked = it },
         text = { "$it" },
-        sp = { "$it sp" }
+        sp = { "$it sp" },
+        besideTabs = { tabs }
     )
     private val all = rows.order() + rows.hiding() + rows.column()
 
@@ -308,5 +312,20 @@ class DrawerLetterSettingsTest {
     fun eachRowIsNestedUnderTheSwitchItNeeds() {
         assertEquals(emptyList(), orphanNests(rows.order()))
         assertEquals(listOf(0, 1), rows.hiding().map { it.nestLevel })
+    }
+
+    @Test
+    fun theFolderPlaceSaysNotAllOnlyWhereAllHasItsOwn() {
+        val hidden = LauncherPrefs(
+            drawer = DrawerPrefs(
+                drawerExtras = others.copy(allTab = AllTab(folders = AllFolders.HIDDEN)).encode()
+            )
+        )
+        val place = row(R.string.folder_place) as SettingItem.Row
+        val said = { "${R.string.folder_place_not_all}" in "${place.subtitle(hidden)}" }
+        assertTrue(said())
+        // With no tabs the drawer is that one list, which has them all.
+        tabs = false
+        assertFalse(said())
     }
 }

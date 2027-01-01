@@ -1530,6 +1530,7 @@
     <string name="smart_sheet_about">Velg appkategoriene som skal lages. Hver av dem tar inn appene sine selv, også de du installerer senere.</string>
     <string name="smart_make_as">Lag dem som</string>
     <string name="smart_as_folders_hint">Mapper ligger i applisten og tar appene sine ut av den.</string>
+    <string name="smart_as_folders_all_hint">Mapper ligger i applisten. Appene deres blir også værende i Alle.</string>
     <string name="smart_as_tabs_hint">Faner ligger i fanelinjen i skuffen. Appene deres blir også værende i Alle.</string>
     <string name="smart_categories">Appkategorier</string>
     <string name="discard_changes_title">Forkaste endringene?</string>

@@ -1512,6 +1512,7 @@
     <string name="smart_sheet_about">Elige las categorías de apps que se crearán. Cada una recoge sus apps por sí sola, también las que instales después.</string>
     <string name="smart_make_as">Crearlas como</string>
     <string name="smart_as_folders_hint">Las carpetas están en la lista de apps y sacan sus apps de ella.</string>
+    <string name="smart_as_folders_all_hint">Las carpetas están en la lista de apps. Sus apps siguen también en Todas.</string>
     <string name="smart_as_tabs_hint">Las pestañas están en la barra de pestañas del cajón. Sus apps siguen también en Todas.</string>
     <string name="smart_categories">Categorías de apps</string>
     <string name="discard_changes_title">¿Descartar los cambios?</string>

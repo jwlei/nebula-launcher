@@ -1527,6 +1527,7 @@
     <string name="smart_sheet_about">Vyberte kategorie aplikací, které se mají vytvořit. Každá si své aplikace přidá sama, i ty, které nainstalujete později.</string>
     <string name="smart_make_as">Vytvořit jako</string>
     <string name="smart_as_folders_hint">Složky jsou v seznamu aplikací a jejich aplikace z něj zmizí.</string>
+    <string name="smart_as_folders_all_hint">Složky jsou v seznamu aplikací. Jejich aplikace zůstanou i na kartě Vše.</string>
     <string name="smart_as_tabs_hint">Karty jsou na panelu karet nabídky. Jejich aplikace zůstanou i na kartě Vše.</string>
     <string name="smart_categories">Kategorie aplikací</string>
     <string name="discard_changes_title">Zahodit změny?</string>

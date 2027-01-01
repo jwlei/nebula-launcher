@@ -1480,6 +1480,7 @@
     <string name="smart_sheet_about">选择要创建的应用类别。每个类别会自动收入属于它的应用，包括你以后安装的应用。</string>
     <string name="smart_make_as">创建为</string>
     <string name="smart_as_folders_hint">文件夹位于应用列表中，其中的应用会从列表中移出。</string>
+    <string name="smart_as_folders_all_hint">文件夹位于应用列表中，其中的应用也会保留在“全部”中。</string>
     <string name="smart_as_tabs_hint">标签页位于抽屉的标签栏中，其中的应用也会保留在“全部”中。</string>
     <string name="smart_categories">应用类别</string>
     <string name="discard_changes_title">要放弃更改吗？</string>

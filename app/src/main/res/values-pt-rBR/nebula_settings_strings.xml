@@ -1512,6 +1512,7 @@
     <string name="smart_sheet_about">Escolha as categorias de apps a criar. Cada uma reúne seus apps sozinha, inclusive os que você instalar depois.</string>
     <string name="smart_make_as">Criar como</string>
     <string name="smart_as_folders_hint">As pastas ficam na lista de apps e tiram seus apps dela.</string>
+    <string name="smart_as_folders_all_hint">As pastas ficam na lista de apps. Os apps delas continuam também em Todos.</string>
     <string name="smart_as_tabs_hint">As abas ficam na barra de abas da gaveta. Os apps delas continuam também em Todos.</string>
     <string name="smart_categories">Categorias de apps</string>
     <string name="discard_changes_title">Descartar as alterações?</string>

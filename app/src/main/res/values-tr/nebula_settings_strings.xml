@@ -1496,6 +1496,7 @@
     <string name="smart_sheet_about">Oluşturulacak uygulama kategorilerini seçin. Her biri, sonradan yükledikleriniz dahil, uygulamalarını kendiliğinden alır.</string>
     <string name="smart_make_as">Şu şekilde oluştur</string>
     <string name="smart_as_folders_hint">Klasörler uygulama listesinde durur ve uygulamalarını listeden çıkarır.</string>
+    <string name="smart_as_folders_all_hint">Klasörler uygulama listesinde durur. Uygulamaları Tümü sekmesinde de kalır.</string>
     <string name="smart_as_tabs_hint">Sekmeler çekmecenin sekme çubuğunda durur. Uygulamaları Tümü sekmesinde de kalır.</string>
     <string name="smart_categories">Uygulama kategorileri</string>
     <string name="discard_changes_title">Değişiklikler silinsin mi?</string>

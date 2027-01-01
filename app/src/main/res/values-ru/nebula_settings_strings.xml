@@ -1528,6 +1528,7 @@
     <string name="smart_sheet_about">Выберите категории приложений, которые нужно создать. Каждая сама собирает свои приложения, в том числе установленные позже.</string>
     <string name="smart_make_as">Создать как</string>
     <string name="smart_as_folders_hint">Папки находятся в списке приложений и забирают из него свои приложения.</string>
+    <string name="smart_as_folders_all_hint">Папки находятся в списке приложений. Их приложения остаются и на вкладке «Все».</string>
     <string name="smart_as_tabs_hint">Вкладки находятся на панели вкладок меню. Их приложения остаются и на вкладке «Все».</string>
     <string name="smart_categories">Категории приложений</string>
     <string name="discard_changes_title">Сбросить изменения?</string>

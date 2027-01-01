@@ -1495,6 +1495,7 @@
     <string name="smart_sheet_about">Kies de app-categorieën die je wilt maken. Elke categorie neemt vanzelf de bijbehorende apps op, ook apps die je later installeert.</string>
     <string name="smart_make_as">Maken als</string>
     <string name="smart_as_folders_hint">Mappen staan in de app-lijst en halen hun apps daaruit weg.</string>
+    <string name="smart_as_folders_all_hint">Mappen staan in de app-lijst. De apps blijven ook in Alle staan.</string>
     <string name="smart_as_tabs_hint">Tabbladen staan in de tabbladbalk van de app-lade. De apps blijven ook in Alle staan.</string>
     <string name="smart_categories">App-categorieën</string>
     <string name="discard_changes_title">Wijzigingen weggooien?</string>

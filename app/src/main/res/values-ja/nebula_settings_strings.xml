@@ -1480,6 +1480,7 @@
     <string name="smart_sheet_about">作成するアプリのカテゴリを選んでください。それぞれ、後からインストールしたものも含めて、該当するアプリを自動で取り込みます。</string>
     <string name="smart_make_as">作成する形式</string>
     <string name="smart_as_folders_hint">フォルダはアプリ一覧に置かれ、中のアプリは一覧から外れます。</string>
+    <string name="smart_as_folders_all_hint">フォルダはアプリ一覧に置かれます。中のアプリは「すべて」にも残ります。</string>
     <string name="smart_as_tabs_hint">タブはドロワーのタブバーに置かれます。中のアプリは「すべて」にも残ります。</string>
     <string name="smart_categories">アプリのカテゴリ</string>
     <string name="discard_changes_title">変更を破棄しますか？</string>

@@ -1512,6 +1512,7 @@
     <string name="smart_sheet_about">Choisissez les catégories d’applis à créer. Chacune prend ses applis toute seule, y compris celles que vous installerez plus tard.</string>
     <string name="smart_make_as">Les créer en tant que</string>
     <string name="smart_as_folders_hint">Les dossiers se trouvent dans la liste des applis et en retirent leurs applis.</string>
+    <string name="smart_as_folders_all_hint">Les dossiers se trouvent dans la liste des applis. Leurs applis restent aussi dans Tout.</string>
     <string name="smart_as_tabs_hint">Les onglets se trouvent dans la barre d’onglets du tiroir. Leurs applis restent aussi dans Tout.</string>
     <string name="smart_categories">Catégories d’applis</string>
     <string name="discard_changes_title">Abandonner les modifications ?</string>

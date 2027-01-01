@@ -5535,8 +5535,11 @@ class LauncherActivity :
             }
         }
         addTabRow(menu, app, inList)
-        // Nebula: nor from New while All is hidden: no tab would show the folder.
-        if (!inList || (drawer.newTabShown && viewModel.allTabHidden())) return
+        // Nebula: nor from New while All is hidden, or All while it shows none:
+        // no tab would show the folder.
+        val unseen = drawer.groupShown == null &&
+            (viewModel.allHidesFolders() || (drawer.newTabShown && viewModel.allTabHidden()))
+        if (!inList || unseen) return
         menu.addDrawerPlace(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
             newFolder.inDrawer(drawer.groupShown, app)
         }
@@ -8096,6 +8099,7 @@ class LauncherActivity :
             val add = onOpenDrawer { showDrawerDockAddMenu(anchor) }
             fold.add(getString(R.string.add_to_dock_short), R.drawable.ic_menu_add, add, full)
         }
+        if (group == null && viewModel.allHidesFolders()) return
         fold.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder, action = onOpenDrawer {
             newFolder.inDrawer(group)
         })

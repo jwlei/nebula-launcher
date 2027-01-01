@@ -1495,6 +1495,7 @@
     <string name="smart_sheet_about">Válassza ki a létrehozandó alkalmazáskategóriákat. Mindegyik magától gyűjti be az alkalmazásait, a később telepítetteket is.</string>
     <string name="smart_make_as">Létrehozás módja</string>
     <string name="smart_as_folders_hint">A mappák az alkalmazáslistában jelennek meg, és az alkalmazásaik kikerülnek belőle.</string>
+    <string name="smart_as_folders_all_hint">A mappák az alkalmazáslistában jelennek meg. Az alkalmazásaik az Összes lapon is megmaradnak.</string>
     <string name="smart_as_tabs_hint">A lapok a fiók lapsávjában jelennek meg. Az alkalmazásaik az Összes lapon is megmaradnak.</string>
     <string name="smart_categories">Alkalmazáskategóriák</string>
     <string name="discard_changes_title">Elveti a módosításokat?</string>
