@@ -968,6 +968,7 @@ Words that stopped readers on 2026-12-30, and what they became:
 | To hide these choices, turn off the switch Show locked actions | Nebula now shows these choices. If you would rather not see them, turn off the switch Show locked actions | What the switch does before anyone touches it was never said. Three of four readers stopped here |
 | While a lock is off for a moment; keep it there for a moment | After you unlock with the padlock; keep your finger there until the home screen opens | How long is a moment? Name what starts it or ends it. Three of four readers stopped here, on 2027-01-01 |
 | The shortcut got lost before it arrived | The shortcut never showed up on the home screen | Arrived where? All four readers stopped here |
+| Reset puts back the icon's first name and look | Reset puts back the name and look the icon had before you changed anything | First of what? Three of four readers stopped here, on 2027-01-01 |
 
 What's new (`<versionCode>.txt`), in this order:
 
