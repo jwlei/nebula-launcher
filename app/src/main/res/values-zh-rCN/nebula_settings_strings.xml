@@ -1486,7 +1486,7 @@
     <string name="folder_place_letter_first">在对应字母下，位于应用之前</string>
     <string name="folder_place_letter_sorted">在对应字母下，与应用一起排序</string>
     <string name="letters_marks">字母间的图标</string>
-    <string name="letters_marks_summary">一个代表列表顶部的文件夹，一个代表末尾的私密空间</string>
+    <string name="letters_marks_summary">代表列表顶部的文件夹和新应用，以及末尾的私密空间</string>
     <string name="letter_place">字母对应的应用显示位置</string>
     <string name="letter_place_middle">列表中间</string>
     <string name="letter_place_bottom">列表底部</string>

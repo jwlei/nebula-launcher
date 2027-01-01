@@ -1520,7 +1520,7 @@
     <string name="folder_place_letter_first">En su letra, antes de sus apps</string>
     <string name="folder_place_letter_sorted">En su letra, ordenadas con sus apps</string>
     <string name="letters_marks">Iconos entre las letras</string>
-    <string name="letters_marks_summary">Uno para las carpetas al principio de la lista y otro para el espacio privado al final</string>
+    <string name="letters_marks_summary">Para las carpetas y las apps nuevas al principio de la lista y el espacio privado al final</string>
     <string name="letter_place">Dónde quedan las apps de una letra</string>
     <string name="letter_place_middle">En el centro de la lista</string>
     <string name="letter_place_bottom">Al final de la lista</string>

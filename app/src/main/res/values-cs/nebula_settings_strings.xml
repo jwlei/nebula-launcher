@@ -1536,7 +1536,7 @@
     <string name="folder_place_letter_first">U svého písmena, před jeho aplikacemi</string>
     <string name="folder_place_letter_sorted">U svého písmena, seřazené s jeho aplikacemi</string>
     <string name="letters_marks">Ikony mezi písmeny</string>
-    <string name="letters_marks_summary">Jedna pro složky na začátku seznamu, jedna pro soukromý prostor na konci</string>
+    <string name="letters_marks_summary">Pro složky a nové aplikace na začátku seznamu a soukromý prostor na konci</string>
     <string name="letter_place">Kde se zobrazí aplikace písmena</string>
     <string name="letter_place_middle">Uprostřed seznamu</string>
     <string name="letter_place_bottom">Na konci seznamu</string>

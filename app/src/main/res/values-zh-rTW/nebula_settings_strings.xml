@@ -1485,7 +1485,7 @@
     <string name="folder_place_letter_first">對應字母中，應用程式之前</string>
     <string name="folder_place_letter_sorted">對應字母中，與應用程式一起排序</string>
     <string name="letters_marks">字母間的圖示</string>
-    <string name="letters_marks_summary">一個代表清單頂端的資料夾，一個代表末端的私人空間</string>
+    <string name="letters_marks_summary">代表清單頂端的資料夾和新應用程式，以及末端的私人空間</string>
     <string name="letter_place">字母的應用程式顯示位置</string>
     <string name="letter_place_middle">清單中央</string>
     <string name="letter_place_bottom">清單底部</string>

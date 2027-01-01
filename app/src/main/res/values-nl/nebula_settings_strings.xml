@@ -1502,7 +1502,7 @@
     <string name="folder_place_letter_first">Bij hun letter, vóór de apps</string>
     <string name="folder_place_letter_sorted">Bij hun letter, gesorteerd tussen de apps</string>
     <string name="letters_marks">Iconen tussen de letters</string>
-    <string name="letters_marks_summary">Een voor de mappen bovenaan de lijst, een voor het privégedeelte aan het einde</string>
+    <string name="letters_marks_summary">Voor mappen en nieuwe apps bovenaan de lijst en het privégedeelte aan het einde</string>
     <string name="letter_place">Waar de apps van een letter terechtkomen</string>
     <string name="letter_place_middle">Midden in de lijst</string>
     <string name="letter_place_bottom">Onderaan de lijst</string>

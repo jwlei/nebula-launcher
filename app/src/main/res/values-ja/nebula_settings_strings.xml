@@ -1486,7 +1486,7 @@
     <string name="folder_place_letter_first">名前の文字の位置（アプリの前）</string>
     <string name="folder_place_letter_sorted">名前の文字の位置（アプリと一緒に並べ替え）</string>
     <string name="letters_marks">文字の列にアイコンを表示</string>
-    <string name="letters_marks_summary">一覧の先頭にあるフォルダ用と、最後にあるプライベート スペース用のアイコンです</string>
+    <string name="letters_marks_summary">一覧の先頭にあるフォルダと新着アプリ、最後にあるプライベート スペース用のアイコンです</string>
     <string name="letter_place">選んだ文字のアプリの表示位置</string>
     <string name="letter_place_middle">一覧の中央</string>
     <string name="letter_place_bottom">一覧の下部</string>

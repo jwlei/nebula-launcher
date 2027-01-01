@@ -193,6 +193,50 @@ class DrawerLetterListTest {
         assertNull(rows(paged))
     }
 
+    // Installed a day, six days and eight days ago, and one dated ahead by a clock since set back.
+    private val dated = listOf("Later" to -1L, "Maps" to 1L, "Camera" to 6L, "Chrome" to 8L)
+        .map { (name, days) -> Item(name, listOf(app(name).copy(installTime = NOW - days * DAY))) }
+
+    private fun byDate(prefs: LauncherPrefs, folders: List<Item> = emptyList()): List<String>? =
+        DrawerLetterList(prefs, NOW).rows(dated, folders, reads, 1)?.items
+            ?.map { if (it is LetterHeading) "[${it.letter}]" else (it as Item).name }
+
+    @Test
+    fun `by newest installed this week's are over the letters and not under their own`() {
+        assertEquals(
+            listOf("[NEW]", "Maps", "Camera", "[C]", "Chrome", "[L]", "Later"),
+            byDate(prefs(DrawerSort.INSTALL_DATE, DrawerFolderPlace.LETTER_SORTED))
+        )
+        assertEquals(
+            listOf("Media*", "[NEW]", "Maps", "Camera", "[C]", "Chrome", "[L]", "Later"),
+            byDate(prefs(DrawerSort.INSTALL_DATE, DrawerFolderPlace.TOP), listOf(folder("Media", "Music")))
+        )
+    }
+
+    @Test
+    fun `no other sort has new apps of their own`() {
+        listOf(DrawerSort.LAST_UPDATED, DrawerSort.MOST_USED, DrawerSort.RECENTLY_USED).forEach { sort ->
+            assertEquals(
+                listOf("[C]", "Camera", "Chrome", "[L]", "Later", "[M]", "Maps"),
+                byDate(prefs(sort, DrawerFolderPlace.LETTER_SORTED))
+            )
+        }
+    }
+
+    @Test
+    fun `new apps have a mark between the folders' and the letters`() {
+        val list = DrawerLetterList(LauncherPrefs())
+        assertEquals(
+            listOf(Section(SectionMark.FOLDERS, 0), Section(SectionMark.NEW, 1)) + sections,
+            list.marked(sections, firstFolder = 0, privateSpace = -1, new = 1)
+        )
+    }
+
+    private companion object {
+        const val DAY = 24L * 60 * 60 * 1000
+        const val NOW = 1000 * DAY
+    }
+
     @Test
     fun `a new heading size is a change to the same row`() {
         val small = LetterHeading("C", DrawerLetters.HEADING_SP)

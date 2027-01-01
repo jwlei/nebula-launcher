@@ -8,10 +8,11 @@ import com.jwlei.nebula.ui.theme.Styles
 import kotlin.math.roundToInt
 
 // Nebula: the parts of the drawer's list with an icon in the letter column
-// (DrawerLetters.marks): the folders above the apps, and the private space
-// at the end. spoken: what a screen reader calls it.
+// (DrawerLetters.marks): the folders above the apps, those just installed
+// under them (DrawerLetterList.isNew), and the private space at the end. spoken: what a screen reader calls it.
 internal enum class SectionMark(@DrawableRes val icon: Int, @StringRes val spoken: Int) {
     FOLDERS(R.drawable.ic_folder, R.string.group_folders_header),
+    NEW(R.drawable.ic_section_new, R.string.drawer_new),
     PRIVATE(R.drawable.ic_padlock, R.string.action_private_space)
 }
 
@@ -56,6 +57,11 @@ internal object FastScrollMath {
     // the first letter; a list not sorted by name has none.
     fun label(position: Int, sections: List<Section>): String? =
         (sections.lastOrNull { it.position <= position } ?: sections.firstOrNull())?.label
+
+    // Nebula: the sections with one of these items in them, by label; an item
+    // above the first section is in none.
+    fun holding(items: List<Int>, sections: List<Section>): Set<String> =
+        items.mapNotNullTo(HashSet()) { at -> sections.lastOrNull { it.position <= at }?.label }
 
     // Nebula: where a section's items end: at the next one's first, and the
     // last one's with the list, or at the private space after it, which is a

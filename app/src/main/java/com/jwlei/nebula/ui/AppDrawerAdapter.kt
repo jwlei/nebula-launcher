@@ -607,12 +607,21 @@ class AppDrawerAdapter(
         val initials = displayItems.withIndex()
             .filter { (index, _) -> index < privateStart }
             .filter { (_, item) ->
-                if (atHeadings) item is LetterHeading else item is Entry || (item is FolderEntry && !foldersFirst)
+                if (atHeadings) item is LetterHeading && item.mark == null
+                else item is Entry || (item is FolderEntry && !foldersFirst)
             }
             .map { (index, item) -> index to sectionOf(item) }
         val sections = FastScrollMath.sections(initials)
         val firstFolder = displayItems.indexOfFirst { it is FolderEntry }
-        return letterList?.marked(sections, firstFolder, privateSectionPosition()) ?: sections
+        val firstNew = displayItems.indexOfFirst { it is LetterHeading && it.mark == SectionMark.NEW }
+        return letterList?.marked(sections, firstFolder, privateSectionPosition(), firstNew) ?: sections
+    }
+
+    // Nebula: the sections, by label, that list one of these apps (by key).
+    internal fun sectionsWith(apps: Set<String>): Set<String> {
+        if (apps.isEmpty()) return emptySet()
+        val at = displayItems.indices.filter { (displayItems[it] as? Entry)?.key in apps }
+        return if (at.isEmpty()) emptySet() else FastScrollMath.holding(at, fastScrollSections())
     }
 
     private fun sectionOf(item: Any): String = when (item) {

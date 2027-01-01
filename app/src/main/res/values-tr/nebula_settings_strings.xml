@@ -1503,7 +1503,7 @@
     <string name="folder_place_letter_first">Kendi harfinde, uygulamalardan önce</string>
     <string name="folder_place_letter_sorted">Kendi harfinde, uygulamalarla birlikte sıralı</string>
     <string name="letters_marks">Harflerin arasında simgeler</string>
-    <string name="letters_marks_summary">Biri listenin başındaki klasörler, biri sondaki özel alan için</string>
+    <string name="letters_marks_summary">Listenin başındaki klasörler ve yeni uygulamalar ile sondaki özel alan için</string>
     <string name="letter_place">Harfin uygulamalarının geleceği yer</string>
     <string name="letter_place_middle">Listenin ortasında</string>
     <string name="letter_place_bottom">Listenin altında</string>

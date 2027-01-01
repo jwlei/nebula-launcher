@@ -1539,7 +1539,7 @@
     <string name="folder_place_letter_first">Ved bokstaven sin, før appene der</string>
     <string name="folder_place_letter_sorted">Ved bokstaven sin, sortert blant appene der</string>
     <string name="letters_marks">Ikoner blant bokstavene</string>
-    <string name="letters_marks_summary">Ett for mappene øverst i listen, ett for det private området nederst</string>
+    <string name="letters_marks_summary">For mapper og nye apper øverst i listen, og det private området nederst</string>
     <string name="letter_place">Hvor appene på en bokstav havner</string>
     <string name="letter_place_middle">Midt i listen</string>
     <string name="letter_place_bottom">Nederst i listen</string>

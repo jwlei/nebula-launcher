@@ -1520,7 +1520,7 @@
     <string name="folder_place_letter_first">À leur lettre, avant ses applis</string>
     <string name="folder_place_letter_sorted">À leur lettre, triés avec ses applis</string>
     <string name="letters_marks">Icônes parmi les lettres</string>
-    <string name="letters_marks_summary">Une pour les dossiers en haut de la liste, une pour l’espace privé à la fin</string>
+    <string name="letters_marks_summary">Pour les dossiers et les nouvelles applis en haut de la liste, et l’espace privé à la fin</string>
     <string name="letter_place">Où arrivent les applis d’une lettre</string>
     <string name="letter_place_middle">Au milieu de la liste</string>
     <string name="letter_place_bottom">En bas de la liste</string>

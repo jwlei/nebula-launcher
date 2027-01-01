@@ -27,7 +27,8 @@ internal class LetterHeadingHolder(context: Context) : RecyclerView.ViewHolder(L
     fun bind(heading: LetterHeading, prefs: LauncherPrefs) {
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, heading.sp.toFloat())
         val ink = Styles.resolve(text.context, prefs).of(SurfaceId.DRAWER).text
-        LetterHeadingText.wear(text, heading.letter, prefs, ink)
+        val said = heading.mark?.let { text.context.getString(it.spoken) } ?: heading.letter
+        LetterHeadingText.wear(text, said, prefs, ink)
     }
 }
 

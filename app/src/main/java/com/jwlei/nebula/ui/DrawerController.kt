@@ -2254,6 +2254,7 @@ class DrawerController(
         // Nebula: the letter column, the scroller's other style.
         binding.drawerAlphabetScroller.attach(binding.drawerRecycler)
         binding.drawerAlphabetScroller.sections = { adapter.fastScrollSections() }
+        binding.drawerAlphabetScroller.withNew = { adapter.sectionsWith(viewModel.state.value.unopened) }
         binding.drawerAlphabetScroller.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
         binding.drawerAlphabetScroller.onDragStart = { if (binding.drawerSearch.hasFocus()) hideKeyboard() }
     }
@@ -3209,6 +3210,8 @@ class DrawerController(
         if (adapter.setDisplay(drawerScale, state.prefs.drawer.drawerLabels, state.prefs)) refreshGridRows(state.prefs)
         rebuildTabs(state.prefs)
         drawTabDots(state)
+        // Nebula: the letters' dots too: an app opened lays nothing out.
+        if (binding.drawerAlphabetScroller.isShown) binding.drawerAlphabetScroller.refresh()
         // Apps pausing or turning back on greys or restores their icons
         // in the list and the recents row alike.
         val pausedChanged = state.pausedApps != lastPaused
@@ -4871,7 +4874,8 @@ class DrawerController(
         binding.drawerAlphabetScroller.setColors(
             letter = LabelStyler.parseColor(prefs.drawer.drawerAlphabetColor, resolvedDrawer.text),
             highlight = scrubber,
-            bubbleText = FastScrollMath.bubbleInk(scrubber)
+            bubbleText = FastScrollMath.bubbleInk(scrubber),
+            dot = BadgeLook.colorFor(BadgeStyle.DOTS, prefs, iconColor = null)
         )
         binding.drawerAlphabetScroller.look = AlphabetLook.of(prefs)
         // Nebula: hides until used, as the letters do.

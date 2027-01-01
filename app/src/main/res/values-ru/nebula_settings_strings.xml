@@ -1537,7 +1537,7 @@
     <string name="folder_place_letter_first">На своей букве, перед приложениями</string>
     <string name="folder_place_letter_sorted">На своей букве, вперемешку с приложениями</string>
     <string name="letters_marks">Значки среди букв</string>
-    <string name="letters_marks_summary">Один для папок вверху списка, другой для частного пространства в конце</string>
+    <string name="letters_marks_summary">Для папок и новых приложений вверху списка и частного пространства в конце</string>
     <string name="letter_place">Куда прокручивать выбранную букву</string>
     <string name="letter_place_middle">В середину списка</string>
     <string name="letter_place_bottom">В низ списка</string>

@@ -1503,7 +1503,7 @@
     <string name="folder_place_letter_first">Bei ihrem Buchstaben, vor dessen Apps</string>
     <string name="folder_place_letter_sorted">Bei ihrem Buchstaben, zwischen dessen Apps einsortiert</string>
     <string name="letters_marks">Icons zwischen den Buchstaben</string>
-    <string name="letters_marks_summary">Eines für die Ordner am Anfang der Liste, eines für das vertrauliche Profil am Ende</string>
+    <string name="letters_marks_summary">Für Ordner und neue Apps am Anfang der Liste und das vertrauliche Profil am Ende</string>
     <string name="letter_place">Wo die Apps eines Buchstabens landen</string>
     <string name="letter_place_middle">In der Mitte der Liste</string>
     <string name="letter_place_bottom">Am Ende der Liste</string>

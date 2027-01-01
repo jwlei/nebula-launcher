@@ -1985,7 +1985,7 @@
     <string name="folder_place_letter_first">At their letter, before its apps</string>
     <string name="folder_place_letter_sorted">At their letter, sorted with its apps</string>
     <string name="letters_marks">Icons among the letters</string>
-    <string name="letters_marks_summary">One for the folders at the top of the list, one for the private space at the end</string>
+    <string name="letters_marks_summary">For folders and new apps at the top of the list, and the private space at the end</string>
     <!-- Where in the list a letter picked beside it lands: Top, Center or Bottom. -->
     <string name="letter_place">Where a letter\'s apps land</string>
     <!-- Its values, after At the top of the list (folder_place_top). -->

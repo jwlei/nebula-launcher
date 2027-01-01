@@ -6,7 +6,8 @@ import com.jwlei.nebula.data.LauncherPrefs
 
 // Nebula: a letter over what is under it in the drawer's list. sp: its text's
 // size, kept with it so that another size is a change to the row.
-internal data class LetterHeading(val letter: String, val sp: Int) {
+// mark: what it stands over in place of a letter's items; letter is then its name.
+internal data class LetterHeading(val letter: String, val sp: Int, val mark: SectionMark? = null) {
     val key: String get() = "letter/$letter"
 }
 
@@ -15,7 +16,11 @@ internal data class LetterHeading(val letter: String, val sp: Int) {
 // the drawer's sort. AppDrawerAdapter lists what this gives it.
 // ranking: every app the drawer has, in its sort: read only to place the
 // folders in a sort by use or date.
-internal class DrawerLetterList(prefs: LauncherPrefs, ranking: () -> List<LaunchableApp> = { emptyList() }) {
+internal class DrawerLetterList(
+    prefs: LauncherPrefs,
+    private val now: Long = System.currentTimeMillis(),
+    ranking: () -> List<LaunchableApp> = { emptyList() }
+) {
 
     private val letters = DrawerLetters.of(prefs)
     private val place = DrawerFolderPlace.of(prefs)
@@ -44,13 +49,25 @@ internal class DrawerLetterList(prefs: LauncherPrefs, ranking: () -> List<Launch
         val leading = place == DrawerFolderPlace.LETTER_FIRST && !sort.ranks && folders.isNotEmpty()
         if (!headed && !leading) return null
         val (above, among) = folders.partition { place == DrawerFolderPlace.TOP }
-        val groups = underLetters(apps, among, reads, columns)
+        val (new, lettered) = apps.partition { headed && isNew(reads.apps(it)) }
+        val groups = underLetters(lettered, among, reads, columns)
         return Rows(
-            above + groups.flatMap { (letter, group) ->
+            above + underNew(new) + groups.flatMap { (letter, group) ->
                 if (headed) listOf(LetterHeading(letter, letters.headingSp)) + group.items else group.items
             },
             groups.mapNotNull { (_, group) -> group.restAt?.takeIf { letters.line }?.let(group.items::get) }.toSet()
         )
+    }
+
+    // Newest installed puts this week's installs over every letter, as the
+    // search window's New / Updated has them first: under its letter each, the
+    // newest were all over the list.
+    private fun isNew(apps: List<LaunchableApp>): Boolean =
+        sort == DrawerSort.INSTALL_DATE && apps.any { now - it.installTime in 0..SearchAppTabs.NEW_WINDOW_MS }
+
+    private fun underNew(items: List<Any>): List<Any> {
+        if (items.isEmpty()) return items
+        return listOf(LetterHeading(SectionMark.NEW.name, letters.headingSp, SectionMark.NEW)) + items
     }
 
     private fun <T : Any> underLetters(
@@ -87,12 +104,14 @@ internal class DrawerLetterList(prefs: LauncherPrefs, ranking: () -> List<Launch
     }
 
     // The letter column's sections, with those that have an icon: the folders
-    // above every letter, and the private space at the end. firstFolder and
-    // privateSpace: where in the list they start, -1 for nowhere.
+    // above every letter, the new apps, and the private space at the end.
+    // firstFolder, privateSpace and new: where in the list they start, -1 for
+    // nowhere.
     fun marked(
         sections: List<FastScrollMath.Section>,
         firstFolder: Int,
-        privateSpace: Int
+        privateSpace: Int,
+        new: Int = -1
     ): List<FastScrollMath.Section> {
         if (!letters.marks) return sections
         // An order dragged by hand can have apps above the folders.
@@ -100,6 +119,7 @@ internal class DrawerLetterList(prefs: LauncherPrefs, ranking: () -> List<Launch
         val onTop = place == DrawerFolderPlace.TOP && firstFolder in 0 until firstLetter
         return buildList {
             if (onTop) add(FastScrollMath.Section(SectionMark.FOLDERS, firstFolder))
+            if (new >= 0) add(FastScrollMath.Section(SectionMark.NEW, new))
             addAll(sections)
             if (privateSpace >= 0) add(FastScrollMath.Section(SectionMark.PRIVATE, privateSpace))
         }

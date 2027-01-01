@@ -1503,7 +1503,7 @@
     <string name="folder_place_letter_first">Στο γράμμα τους, πριν από τις εφαρμογές του</string>
     <string name="folder_place_letter_sorted">Στο γράμμα τους, ταξινομημένοι με τις εφαρμογές του</string>
     <string name="letters_marks">Εικονίδια ανάμεσα στα γράμματα</string>
-    <string name="letters_marks_summary">Ένα για τους φακέλους στην αρχή της λίστας, ένα για τον ιδιωτικό χώρο στο τέλος</string>
+    <string name="letters_marks_summary">Για τους φακέλους και τις νέες εφαρμογές στην αρχή της λίστας και τον ιδιωτικό χώρο στο τέλος</string>
     <string name="letter_place">Πού εμφανίζονται οι εφαρμογές ενός γράμματος</string>
     <string name="letter_place_middle">Στη μέση της λίστας</string>
     <string name="letter_place_bottom">Στο τέλος της λίστας</string>

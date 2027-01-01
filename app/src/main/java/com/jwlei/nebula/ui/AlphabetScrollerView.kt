@@ -41,6 +41,12 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // The list's letter sections (AppDrawerAdapter.fastScrollSections).
     internal var sections: () -> List<FastScrollMath.Section> = { emptyList() }
 
+    // Nebula: the sections, by label, with an app not opened since it was
+    // installed: each has a dot, as the app and its tab do (TabDots).
+    internal var withNew: () -> Set<String> = { emptySet() }
+    private var dotted: Set<String> = emptySet()
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
     // A touch on the column begins: the list moves without a drag of its
     // own, so its owner hears of it here (the keyboard goes).
     internal var onDragStart: () -> Unit = {}
@@ -162,7 +168,8 @@ class AlphabetScrollerView @JvmOverloads constructor(
         if (isVisible && list != null) refresh()
     }
 
-    fun setColors(letter: Int, highlight: Int, bubbleText: Int) {
+    fun setColors(letter: Int, highlight: Int, bubbleText: Int, dot: Int = highlight) {
+        dotPaint.color = dot
         letterPaint.color = letter
         highlightPaint.color = highlight
         bubblePaint.color = highlight
@@ -172,6 +179,11 @@ class AlphabetScrollerView @JvmOverloads constructor(
 
     // Takes in the list's letters, when they have changed.
     fun refresh() {
+        val new = withNew()
+        if (new != dotted) {
+            dotted = new
+            invalidate()
+        }
         val now = sections()
         if (now == sectionList && letters.isNotEmpty()) return
         sectionList = now
@@ -253,7 +265,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
             paint.textSize = size * (1f + rise * WAVE_GROWTH)
             paint.alpha = alpha
             val x = centreX + toward * rise * waveShift
-            drawPlace(canvas, index, x, top + step * (index + HALF), paint)
+            val y = top + step * (index + HALF)
+            drawPlace(canvas, index, x, y, paint)
+            if (letters[index] in dotted) drawDot(canvas, x, y, paint)
         }
         if (look.bubble && lit >= 0 && swell > 0f) {
             // The letter in a circle out beside the finger, kept on the column.
@@ -264,6 +278,15 @@ class AlphabetScrollerView @JvmOverloads constructor(
             canvas.drawCircle(x, y, bubbleRadius, bubblePaint)
             drawPlace(canvas, lit, x, y, bubbleTextPaint)
         }
+    }
+
+    // At the letter's top right, and as large as it: never off the view, in a
+    // strip too narrow for it.
+    private fun drawDot(canvas: Canvas, x: Float, y: Float, letter: Paint) {
+        val radius = letter.textSize * DOT_OF_TEXT
+        dotPaint.alpha = letter.alpha
+        val right = (x + letter.textSize * DOT_ASIDE).coerceAtMost(width - radius)
+        canvas.drawCircle(right, y - letter.textSize * DOT_ABOVE, radius, dotPaint)
     }
 
     // The letter or the icon at `index`, centred on x and y.
@@ -430,8 +453,11 @@ class AlphabetScrollerView @JvmOverloads constructor(
         return true
     }
 
-    private fun spokenAt(index: Int): String? =
-        marks.getOrNull(index)?.let { context.getString(it.spoken) } ?: letters.getOrNull(index)
+    private fun spokenAt(index: Int): String? {
+        val label = letters.getOrNull(index) ?: return null
+        val name = marks[index]?.let { context.getString(it.spoken) } ?: label
+        return resources.withNew(name, label in dotted)
+    }
 
     // Explore by touch finds the column on its strip; off it, a finger is on
     // the list under the rest of the view.
@@ -482,6 +508,11 @@ class AlphabetScrollerView @JvmOverloads constructor(
         // A letter's height as a share of its slot, so a short column's
         // letters don't touch.
         const val TEXT_OF_STEP = 0.8f
+        // A new app's dot: its radius, and its centre's place from the
+        // letter's, as shares of the letter's size.
+        const val DOT_OF_TEXT = 0.16f
+        const val DOT_ASIDE = 0.55f
+        const val DOT_ABOVE = 0.35f
         // How much bigger the letter under the finger grows.
         const val WAVE_GROWTH = 1.2f
         const val OPAQUE = 255

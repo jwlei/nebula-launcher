@@ -1502,7 +1502,7 @@
     <string name="folder_place_letter_first">A betűjüknél, az alkalmazások előtt</string>
     <string name="folder_place_letter_sorted">A betűjüknél, az alkalmazásokkal együtt rendezve</string>
     <string name="letters_marks">Ikonok a betűk között</string>
-    <string name="letters_marks_summary">Egy a lista tetején lévő mappákhoz, egy a végén lévő privát területhez</string>
+    <string name="letters_marks_summary">A lista tetején lévő mappákhoz és új alkalmazásokhoz, valamint a végén lévő privát területhez</string>
     <string name="letter_place">Kiválasztott betű alkalmazásainak helye</string>
     <string name="letter_place_middle">A lista közepén</string>
     <string name="letter_place_bottom">A lista alján</string>

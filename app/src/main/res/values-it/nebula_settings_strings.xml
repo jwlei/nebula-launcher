@@ -1520,7 +1520,7 @@
     <string name="folder_place_letter_first">Sotto la loro lettera, prima delle app</string>
     <string name="folder_place_letter_sorted">Sotto la loro lettera, ordinate con le app</string>
     <string name="letters_marks">Icone tra le lettere</string>
-    <string name="letters_marks_summary">Una per le cartelle in cima all’elenco, una per lo spazio privato alla fine</string>
+    <string name="letters_marks_summary">Per le cartelle e le nuove app in cima all’elenco e per lo spazio privato alla fine</string>
     <string name="letter_place">Dove si fermano le app di una lettera</string>
     <string name="letter_place_middle">Al centro dell’elenco</string>
     <string name="letter_place_bottom">In fondo all’elenco</string>

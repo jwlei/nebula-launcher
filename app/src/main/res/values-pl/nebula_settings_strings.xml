@@ -1537,7 +1537,7 @@
     <string name="folder_place_letter_first">Przy swojej literze, przed aplikacjami</string>
     <string name="folder_place_letter_sorted">Przy swojej literze, posortowane z aplikacjami</string>
     <string name="letters_marks">Ikony wśród liter</string>
-    <string name="letters_marks_summary">Jedna dla folderów na początku listy, druga dla przestrzeni prywatnej na końcu</string>
+    <string name="letters_marks_summary">Dla folderów i nowych aplikacji na początku listy oraz przestrzeni prywatnej na końcu</string>
     <string name="letter_place">Gdzie pojawiają się aplikacje na daną literę</string>
     <string name="letter_place_middle">Na środku listy</string>
     <string name="letter_place_bottom">Na dole listy</string>

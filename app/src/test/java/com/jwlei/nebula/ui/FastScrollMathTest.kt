@@ -142,4 +142,12 @@ class FastScrollMathTest {
         assertEquals(-1, result[0])
         assertEquals(250, result[1])
     }
+
+    @Test
+    fun `a section holds the items from its start to the next one's`() {
+        val sections = listOf(Section(SectionMark.NEW, 1), Section("A", 4), Section("M", 9))
+        assertEquals(setOf("NEW", "A"), FastScrollMath.holding(listOf(2, 3, 8), sections))
+        assertEquals(setOf("M"), FastScrollMath.holding(listOf(0, 30), sections))
+        assertEquals(emptySet<String>(), FastScrollMath.holding(listOf(2), emptyList()))
+    }
 }
