@@ -26,6 +26,15 @@ internal class PreviewMenuHint {
     var animates = false
         private set
 
+    // Show locked actions was changed just now: the menu is shown as it is while
+    // locked, until settle.
+    var locked = false
+        private set
+
+    fun settle() {
+        locked = false
+    }
+
     // prefs: what the preview is to draw now, null for another page's.
     fun follow(prefs: LauncherPrefs?) {
         val before = last
@@ -37,16 +46,19 @@ internal class PreviewMenuHint {
             before == null || prefs == null -> {
                 shown = false
                 animates = false
+                locked = false
             }
             before != prefs -> {
                 shown = MenuHintLook.of(before) != MenuHintLook.of(prefs)
                 animates = changedRow == R.string.menu_animation
+                locked = changedRow == R.string.popup_locked_rows
             }
         }
     }
 
     private companion object {
         val looks = listOf<Pair<Int, (LauncherPrefs) -> Any>>(
+            R.string.popup_locked_rows to { it.menu.lockedLook },
             R.string.menu_hint to { DrawerExtras.of(it).menuScrollHint },
             R.string.menu_hint_look to { DrawerExtras.of(it).menuHintLook },
             R.string.menu_animation to { DrawerExtras.of(it).menuAnimation },

@@ -52,7 +52,9 @@ internal fun relockIfPending(viewModel: LauncherViewModel) {
 // the lock again on its way, and would be refused a second time before that.
 internal fun LauncherViewModel.onceUnlocked(locked: (LauncherPrefs) -> Boolean, then: () -> Unit) {
     viewModelScope.launch {
-        withTimeoutOrNull(UNLOCK_WAIT_MS) { state.first { !locked(it.prefs) } } ?: return@launch
+        withTimeoutOrNull(UNLOCK_WAIT_MS) {
+            state.first { !OneLock.refuses(it.prefs, locked(it.prefs)) }
+        } ?: return@launch
         then()
     }
 }

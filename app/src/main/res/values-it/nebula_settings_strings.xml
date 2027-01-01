@@ -477,7 +477,7 @@
     <string name="preview_enlarge">Ingrandisci l’anteprima</string>
     <string name="preview_make_smaller">Rimpicciolisci l’anteprima</string>
     <string name="preview_auto_collapse">Comprimi le anteprime allo scorrimento</string>
-    <string name="preview_fold_hint">Le anteprime si comprimono quando scorri. Puoi disattivarlo in “Lingua e app”.</string>
+    <string name="preview_fold_hint">Le anteprime si comprimono quando scorri. Puoi disattivarlo in “Impostazioni dell’app”.</string>
     <string name="preview_auto_collapse_summary">Quando scorri una pagina, la sua anteprima si riduce a una striscia. Se la riapri, resta aperta.</string>
     <string name="drawer_dock">Dock del cassetto</string>
     <string name="drawer_dock_icon_scale">Dimensione delle icone</string>
@@ -511,7 +511,7 @@
     <string name="section_home_summary">Griglia, widget, barra di ricerca e sfondo</string>
     <string name="section_drawer_summary">Layout, barra di ricerca, schede, cartelle e dock</string>
     <string name="section_search_summary">Cosa trova la ricerca, motore web e barre di ricerca</string>
-    <string name="launcher_settings">Lingua e app</string>
+    <string name="launcher_settings">Impostazioni dell’app</string>
     <string name="section_launcher_subtitle">Lingua, launcher predefinito, riavvio, comportamento e aspetto delle impostazioni</string>
     <string name="group_app_behavior">Comportamento dell’app</string>
     <string name="undo_offer">Mostra “Annulla” dopo la rimozione</string>
@@ -522,8 +522,16 @@
     <string name="hold_to_reset_summary">Tieni premuta un\'impostazione per riportarla al valore predefinito. Per 4 secondi appare un pulsante “Annulla”.</string>
     <string name="hold_to_reset_keywords">pressione prolungata, tenere premuto, predefinito, ripristina</string>
     <string name="group_locks">Blocchi</string>
-    <string name="lock_buttons_on_top">Pulsanti di blocco in cima alle Impostazioni</string>
-    <string name="lock_buttons_on_top_summary">Blocca Home e Blocca cassetto. Se è disattivata, sono in cima a Lingua e app.</string>
+    <string name="lock_buttons_hide">Nascondi i pulsanti di blocco in cima alle Impostazioni</string>
+    <string name="lock_buttons_hide_summary">Si spostano in cima a questa pagina</string>
+    <string name="one_lock">Un solo blocco per Home e cassetto</string>
+    <string name="one_lock_summary">Si bloccano, sbloccano e ribloccano insieme</string>
+    <string name="lock_both">Blocca Home e cassetto</string>
+    <string name="unlock_both">Sblocca Home e cassetto</string>
+    <string name="both_locked">Home e cassetto sono bloccati</string>
+    <string name="both_unlocked">Home e cassetto sono sbloccati</string>
+    <string name="both_unlocked_until_launch">Home e cassetto sbloccati finché non esci da Nebula o spegni lo schermo</string>
+    <string name="relock_both_summary">Dopo averli sbloccati dalla schermata Home o dal cassetto, entrambi si bloccano di nuovo quando esci da Nebula o si spegne lo schermo</string>
     <string name="group_hold">Tocco prolungato</string>
     <string name="hold_menu">Tocco per i menu</string>
     <string name="hold_menu_android">Come Android</string>
@@ -724,12 +732,11 @@
     <string name="locked_look_padlock">Lucchetto</string>
     <string name="locked_look_dim">Attenuate</string>
     <string name="locked_look_both">Attenuate con lucchetto</string>
-    <string name="locked_look_unmarked">Senza segno</string>
+    <string name="locked_look_unmarked">Nessuna modifica</string>
     <string name="locked_look_hidden">Nascoste</string>
     <string name="padlock_place">Posizione del lucchetto</string>
-    <string name="padlock_in_place">Al posto del menu</string>
+    <string name="padlock_in_place">Dove hai premuto</string>
     <string name="lock_pad_hold">Tieni premuto per sbloccare</string>
-    <string name="lock_pad_relock">Riblocca quando esci da Nebula</string>
     <string name="popup_items_drawer_bars">Schede e barra di ricerca del cassetto</string>
     <string name="popup_row_notifications">Notifiche</string>
     <string name="popup_row_share">Condividi app</string>
@@ -774,6 +781,8 @@
     <string name="fit_large_icons_summary">Le icone dei pacchetti, e quelle vecchio stile mostrate come sono, non superano la larghezza delle altre</string>
     <string name="redraw_icons">Ridisegna tutte le icone</string>
     <string name="redraw_icons_summary">Se le icone hanno un aspetto sbagliato o dopo un aggiornamento del pacchetto di icone</string>
+    <string name="icons_fixes">Icone che non si vedono bene</string>
+    <string name="icons_fixes_summary">Icone vecchie e grandi, ridisegna, reimposta quelle personalizzate</string>
     <string name="redraw_icons_done">Tutte le icone vengono ridisegnate</string>
     <string name="drawer_swipe_vibrate">Vibra all’apertura del cassetto</string>
     <string name="gestures_vibrate">Vibra con i gesti</string>
@@ -1053,7 +1062,7 @@
     <string name="lock_drawer_order">Blocca cassetto</string>
     <string name="lock_drawer_order_summary">App, cartelle, schede e dock del cassetto restano al loro posto</string>
     <string name="lock_home_done">Icone e widget restano al loro posto</string>
-    <string name="lock_done_hold">%1$s. Tieni premuto il pulsante per impostare il nuovo blocco</string>
+    <string name="lock_hold_hint">Tieni premuto: blocco automatico</string>
     <string name="unlock_home_done">Icone e widget si possono spostare</string>
     <string name="unlock_drawer_done">App, cartelle e schede si possono spostare nel cassetto</string>
     <string name="drawer_locked_toast">Il cassetto è bloccato</string>
@@ -1523,7 +1532,7 @@
     <string name="was_folder_behind_dim">Scurisci dietro la cartella</string>
     <string name="was_folder_behind_blur">Sfoca dietro la cartella</string>
     <string name="was_folder_own_styles_reset">Reimposta tutte come nella pagina Cartelle, Stile personalizzato</string>
-    <string name="was_launcher_settings">Impostazioni del launcher</string>
+    <string name="was_launcher_settings">Impostazioni del launcher, Lingua e app</string>
     <string name="was_backup_folder">Copia in una cartella</string>
     <string name="was_screen_wide_restart">Da aperto: ricomincia</string>
     <string name="was_screen_landscape_restart">In orizzontale: ricomincia</string>
@@ -1706,6 +1715,7 @@
     <string name="your_widgets_none">Ancora nessun widget. Tieni premuto un punto vuoto della schermata Home e tocca “Widget e scorciatoie”.</string>
     <string name="labels_own_on">Con etichette proprie: %1$s</string>
     <string name="on_each_page">In ogni pagina</string>
+    <string name="on_each_page_summary">Etichette e dimensione icone, pagina per pagina</string>
     <string name="page_labels_here">Etichette come qui</string>
     <string name="page_labels_own">Etichette personalizzate</string>
     <string name="page_labels_off">Etichette disattivate</string>

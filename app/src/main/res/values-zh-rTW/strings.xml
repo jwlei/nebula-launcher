@@ -902,7 +902,7 @@
     <string name="needs_drawer_search_bar">需要在「抽屜搜尋列」頁面開啟抽屜搜尋列</string>
     <string name="needs_swipe_up_drawer">需要在「手勢」頁面將「向上滑動」設為「開啟應用程式抽屜」</string>
     <string name="needs_dock">需要在「Dock」頁面開啟「顯示 Dock」</string>
-    <string name="needs_badges">需要在「圖示與名稱」頁面開啟「通知標記」</string>
+    <string name="needs_badges">需要在「圖示與名稱」開啟「通知標記」</string>
     <string name="needs_two_line_labels">這個頁面已開啟「單行名稱」</string>
     <string name="needs_phone_animations">手機設定中已關閉動畫</string>
     <string name="infinite_scroll_summary">滑過最後一頁即可回到第一頁；向左／向右滑動手勢會停用</string>

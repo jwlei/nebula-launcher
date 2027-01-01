@@ -42,7 +42,7 @@ class DrawerDockRows(
         menu, DrawerDock.folderKey(group.id), R.string.drawer_dock_move, R.string.drawer_dock_move_back, fold
     )
 
-    private fun guarded(action: () -> Unit) = DrawerLock.guarded(context, viewModel) { action() }
+    private fun guarded(action: () -> Unit) = DrawerLock.guarded(context, viewModel, action = action)
 
     private fun row(menu: NebulaPopupMenu, key: String, add: Int, remove: Int, fold: NebulaPopupMenu.Fold?) {
         val extras = DrawerExtras.of(viewModel.state.value.prefs)

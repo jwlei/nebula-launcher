@@ -68,7 +68,7 @@ class EverydayPhrasesTest {
         "open notifications" to R.string.gesture_swipe_down,
         "black theme" to R.string.theme_mode,
         "notification dots" to R.string.badges,
-        "badges" to R.string.badges,
+        "badges" to R.string.group_badges,
         "change app icon" to R.string.how_app,
         "rename an app" to R.string.how_app,
         "themed icons" to R.string.themed_icons,

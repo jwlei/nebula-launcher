@@ -17,11 +17,9 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.IconShape
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
-import com.jwlei.nebula.data.OwnSettings
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.SearchWindowMode
-import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
@@ -31,8 +29,6 @@ import com.jwlei.nebula.data.withIndex
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.data.withSearch
 import kotlin.math.roundToInt
-import com.jwlei.nebula.ui.BadgePosition
-import com.jwlei.nebula.ui.BadgeStyle
 import com.jwlei.nebula.ui.DockBgStyle
 import androidx.annotation.StringRes
 import com.jwlei.nebula.gesture.Gesture
@@ -183,7 +179,7 @@ object SettingsCatalogue {
         val restartScreen: (com.jwlei.nebula.modes.ScreenKind) -> Unit = {},
         val quickStart: () -> Unit = {},
         val restartLauncher: () -> Unit = {},
-        // Nebula: Language and app's rows (LauncherSettingsPage).
+        // Nebula: App settings' rows (LauncherSettingsPage).
         val pickLanguage: () -> Unit = {},
         val openDefaultLauncher: () -> Unit = {},
         val resetPermissionAsks: () -> Unit = {},
@@ -470,7 +466,6 @@ object SettingsCatalogue {
     private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.search.searchWeb }
 
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feed.feedEnabled }
-    private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { !OffSwitch.INDICATOR.isOn(it) }
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.screen.hideStatusBar }
     // Nebula: the Home button's action in the style on the home screen.
@@ -583,6 +578,7 @@ object SettingsCatalogue {
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
+        val badges = BadgesPage(context, viewModel, actions, rows)
         val menuItems = MenuItemsPage(context, viewModel, actions.onMenuNotifications)
         val searchBars = SearchBarRooms(context, rows)
         val sizes = BarSizeRows(context, viewModel)
@@ -786,7 +782,7 @@ object SettingsCatalogue {
                 editMode.link(actions),
                 // Nebula (K1): the layout's lock, as edit mode's button and
                 // the main list's Lock home have it, and its relock.
-                LockRows.home(viewModel),
+                LockRows.home(context, viewModel),
                 LockRows.relock(viewModel, Lock.HOME, actions.showRelock),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
@@ -1167,7 +1163,7 @@ object SettingsCatalogue {
                     // Nebula: a page swipe that goes on to the next tab wins.
                     .blockedWhen(tabRows.noPageLoop),
                 // Nebula (K1): as the main list's Lock drawer.
-                LockRows.drawer(viewModel).leadingCard(),
+                LockRows.drawer(context, viewModel).leadingCard(),
                 LockRows.relock(viewModel, Lock.DRAWER, actions.showRelock),
                 SettingItem.Header(R.string.group_drawer_opening),
                 seeAlso.row(animations.drawerOpening(), R.string.group_animations),
@@ -1795,6 +1791,7 @@ object SettingsCatalogue {
             R.string.settings_section_icons,
             listOf(
                 SettingItem.Preview(PreviewKind.ICONS),
+                badges.link(),
                 // What applies to every icon wherever it is: what it is drawn
                 // from first (a pack, a shape), its size, which every place
                 // follows unless given its own (B1), then how it is finished.
@@ -1882,43 +1879,11 @@ object SettingsCatalogue {
                     onClick = actions.showPlacedIcons
                 ).describedBy(R.string.placed_icons_summary),
                 // Nebula: and one app's alone, which is not set in Settings.
-                HowToRow.row(context, HowToRow.HowTo.APP),
-                OldStyleIcons.row(viewModel, rows),
-                OldStyleIcons.fit(viewModel),
-                // Bulk undo for per-app and per-folder icon picks.
-                SettingItem.Row(
-                    R.string.reset_custom_icons,
-                    subtitle = { _ ->
-                        val count = viewModel.customIcons()
-                        if (count.total == 0) {
-                            context.getString(R.string.reset_custom_icons_none)
-                        } else {
-                            // Nebula: joined as the language joins a list (ListWords).
-                            listOfNotNull(
-                                // The drawer's and those given to home screen copies.
-                                (count.apps + count.placedApps).takeIf { it > 0 }?.let {
-                                    context.resources.getQuantityString(R.plurals.custom_icon_apps, it, it)
-                                },
-                                count.folders.takeIf { it > 0 }?.let {
-                                    context.resources.getQuantityString(R.plurals.custom_icon_folders, it, it)
-                                },
-                                count.shortcuts.takeIf { it > 0 }?.let {
-                                    context.resources.getQuantityString(R.plurals.custom_icon_shortcuts, it, it)
-                                }
-                            ).let { com.jwlei.nebula.ui.ListWords.join(context, it) }
-                        }
-                    },
-                    onClick = actions.resetCustomIcons,
-                    // Nebula: it runs on the tap (after a question), so no chevron.
-                    look = SettingItem.RowLook(end = 0)
-                ),
-                // Nebula: what to try when an icon looks wrong. It runs on the tap too.
-                SettingItem.Row(
-                    R.string.redraw_icons,
-                    subtitle = { context.getString(R.string.redraw_icons_summary) },
-                    onClick = actions.clearIconCache,
-                    look = SettingItem.RowLook(end = 0)
-                ).describedBy(R.string.redraw_icons_summary),
+                HowToRow.row(context, HowToRow.HowTo.APP)
+            ) + SettingsFold.of(
+                R.string.icons_fixes, summary = { context.getString(R.string.icons_fixes_summary) },
+                rows = iconFixes(context, viewModel, actions, rows)
+            ) + listOf(
                 // Nebula: the default labels, for every place without its own.
                 SettingItem.Header(R.string.group_label_rows),
                 SettingItem.Slider(
@@ -1980,116 +1945,10 @@ object SettingsCatalogue {
                 )
                 // Nebula: where the labels are turned on or off, and which pages go
                 // by the rows above.
-            ) + EachPageRows(context, actions).rows() + listOf(
-                SettingItem.Header(R.string.group_badges),
-                SettingItem.Toggle(
-                    R.string.badges,
-                    get = { it.badge.badges },
-                    set = { enabled ->
-                        viewModel.set(Pref.badges, enabled)
-                        if (enabled) actions.onBadgesEnabled()
-                    }
-                ),
-                rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badge.badges }.nested(),
-                rows.choice(
-                    R.string.badge_style, listOf(BadgeStyle.DYNAMIC, BadgeStyle.DOTS, BadgeStyle.NUMERIC),
-                    { BadgeStyle.effective(it) }, { EnumLabels.of(it) }
-                ) { style ->
-                    viewModel.set(Pref.badgeStyle, style.name)
-                }.waitsOn(R.string.badges, badgesOff).nested(),
-                // Nebula: kept in DrawerExtras, as LauncherPrefs has no room.
-                SettingItem.Toggle(
-                    R.string.badge_pops,
-                    get = { com.jwlei.nebula.data.DrawerExtras.of(it).badgePops },
-                    set = { on -> viewModel.editDrawerExtras { copy(badgePops = on) } },
-                    subtitle = R.string.badge_pops_summary
-                ).waitsOn(R.string.badges, badgesOff)
-                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) }.nested(),
-                SettingItem.Row(
-                    R.string.badged_apps,
-                    // An empty store means every app.
-                    subtitle = { prefs ->
-                        val count = prefs.badge.badgeApps.size
-                        if (count == 0) {
-                            context.getString(R.string.badged_apps_all)
-                        } else {
-                            context.resources.getQuantityString(R.plurals.custom_icon_apps, count, count)
-                        }
-                    },
-                    onClick = actions.editBadgedApps
-                ).resettable(
-                    RowReset.of({ it.badge.badgeApps }) { viewModel.set(Pref.badgeApps, it) }
-                ).waitsOn(R.string.badges, badgesOff).nested(),
-                rows.color(
-                    R.string.badge_color, { it.badge.badgeColor },
-                    // Unset, Dots take the app icon's color.
-                    subtitle = { prefs ->
-                        if (prefs.badge.badgeColor.isBlank() && BadgeStyle.effective(prefs) == BadgeStyle.DOTS) {
-                            context.getString(R.string.badge_color_icon)
-                        } else {
-                            colorLabel(
-                                context, prefs.badge.badgeColor, com.jwlei.nebula.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
-                            )
-                        }
-                    },
-                    default = com.jwlei.nebula.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
-                ) { viewModel.set(Pref.badgeColor, it) }.hiddenWhen {
-                    dependsOn(R.string.badge_style, BadgeStyle.effective(it) == BadgeStyle.DYNAMIC)
-                }.waitsOn(R.string.badges, badgesOff).nested(),
-                // The number's own look, laid out under the style.
-                rows.color(
-                    R.string.badge_number_color, { it.badge.badgeTextColor }
-                ) { viewModel.set(Pref.badgeTextColor, it) }.hiddenWhen {
-                    dependsOn(R.string.badge_style, BadgeStyle.effective(it) != BadgeStyle.NUMERIC)
-                }.waitsOn(R.string.badges, badgesOff).nested(),
-                SettingItem.Slider(
-                    R.string.badge_corner,
-                    min = 0, max = com.jwlei.nebula.data.BadgeLimits.CORNER_ROUND,
-                    get = { it.badge.badgeCornerRadius },
-                    set = { viewModel.set(Pref.badgeCornerRadius, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { prefs, value -> prefs.withBadge { copy(badgeCornerRadius = value) } }
-                ).hiddenWhen {
-                    dependsOn(R.string.badge_style, BadgeStyle.effective(it) != BadgeStyle.NUMERIC)
-                }.waitsOn(R.string.badges, badgesOff).nested(),
-                SettingItem.Toggle(
-                    R.string.badge_outline_named,
-                    get = { it.badge.badgeOutline },
-                    set = { viewModel.set(Pref.badgeOutline, it) }
-                ).waitsOn(R.string.badges, badgesOff).nested(),
-                rows.choice(
-                    R.string.badge_position, BadgePosition.entries,
-                    { it.badge.badgePosition }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.badgePosition, it) }.waitsOn(R.string.badges, badgesOff).nested(),
-                SettingItem.Toggle(
-                    R.string.badge_on_corner,
-                    get = { it.badge.badgeOnCorner },
-                    set = { viewModel.set(Pref.badgeOnCorner, it) },
-                    subtitle = R.string.badge_on_corner_summary
-                ).waitsOn(R.string.badges, badgesOff).nested(),
-                SettingItem.Slider(
-                    R.string.badge_size,
-                    min = 60, max = 160,
-                    get = { (it.badge.badgeScale * 100f).roundToInt() },
-                    set = { viewModel.set(Pref.badgeScale, it / 100f) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.withBadge { copy(badgeScale = v / 100f) } }
-                ).waitsOn(R.string.badges, badgesOff).nested(),
-                // Test notification badge: a badge to look at without
-                // waiting for a message.
-                SettingItem.Row(
-                    R.string.badge_test,
-                    // Nebula: the test badges one app's icon, which Badged apps
-                    // may leave out: it says so, or badges look broken.
-                    subtitle = { prefs ->
-                        val settings = OwnSettings.key(context, viewModel.appCatalog().ownSerial)
-                        val badged = com.jwlei.nebula.ui.BadgedApps.shows(prefs.badge.badgeApps, settings)
-                        context.getString(if (badged) R.string.badge_test_summary else R.string.badge_test_not_badged)
-                    },
-                    onClick = actions.postTestBadge
-                ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff)
-            ) + NewAppDotRows.all(viewModel, rows)
+            ) + EachPageRows(context, actions).rows()
         ),
+        // Nebula: opened from Icons and labels.
+        badges.section(),
         // Nebula: the popup menu's look and behaviour on one page (P2), in
         // the main list; Theme's Popup menu row opens it too.
         SettingsSection(
@@ -2103,7 +1962,7 @@ object SettingsCatalogue {
                 rows.needsNotificationAccess(R.string.popup_needs_access_summary) {
                     com.jwlei.nebula.ui.PopupMenus.of(it).notifies
                 },
-                seeAlso.row(LockRows.shown(viewModel, rows), R.string.launcher_settings),
+                LockRows.shown(viewModel, rows),
                 SettingItem.Header(R.string.group_appearance)
             ) + template.whose(SurfaceId.POPUP) + template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
                 SettingItem.Toggle(
@@ -2634,6 +2493,49 @@ object SettingsCatalogue {
         return label ?: context.getString(R.string.card_untitled)
     }
 }
+
+// Nebula: what is for some icons alone, or for when one looks wrong: a fold of
+// Icons and labels.
+private fun iconFixes(
+    context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions, rows: SettingsCatalogue.Rows
+): List<SettingItem> = listOf(
+    OldStyleIcons.row(viewModel, rows),
+    OldStyleIcons.fit(viewModel),
+    // Bulk undo for per-app and per-folder icon picks.
+    SettingItem.Row(
+        R.string.reset_custom_icons,
+        subtitle = { _ ->
+            val count = viewModel.customIcons()
+            if (count.total == 0) {
+                context.getString(R.string.reset_custom_icons_none)
+            } else {
+                // Nebula: joined as the language joins a list (ListWords).
+                listOfNotNull(
+                    // The drawer's and those given to home screen copies.
+                    (count.apps + count.placedApps).takeIf { it > 0 }?.let {
+                        context.resources.getQuantityString(R.plurals.custom_icon_apps, it, it)
+                    },
+                    count.folders.takeIf { it > 0 }?.let {
+                        context.resources.getQuantityString(R.plurals.custom_icon_folders, it, it)
+                    },
+                    count.shortcuts.takeIf { it > 0 }?.let {
+                        context.resources.getQuantityString(R.plurals.custom_icon_shortcuts, it, it)
+                    }
+                ).let { com.jwlei.nebula.ui.ListWords.join(context, it) }
+            }
+        },
+        onClick = actions.resetCustomIcons,
+        // Nebula: it runs on the tap (after a question), so no chevron.
+        look = SettingItem.RowLook(end = 0)
+    ),
+    // Nebula: what to try when an icon looks wrong. It runs on the tap too.
+    SettingItem.Row(
+        R.string.redraw_icons,
+        subtitle = { context.getString(R.string.redraw_icons_summary) },
+        onClick = actions.clearIconCache,
+        look = SettingItem.RowLook(end = 0)
+    ).describedBy(R.string.redraw_icons_summary)
+)
 
 // What brings back a row its page hides, for the settings search's hint
 // (SettingItem.hiddenWhen, #133): the setting, which way it needs to go, and

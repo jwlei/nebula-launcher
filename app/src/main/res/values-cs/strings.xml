@@ -952,7 +952,7 @@
     <string name="needs_drawer_search_bar">Vyžaduje vyhledávací pole nabídky na stránce Vyhledávací pole nabídky</string>
     <string name="needs_swipe_up_drawer">Vyžaduje, aby gesto Přejetí nahoru na stránce Gesta otevíralo nabídku aplikací</string>
     <string name="needs_dock">Vyžaduje dok na stránce Dok</string>
-    <string name="needs_badges">Vyžaduje odznaky oznámení na stránce Ikony a popisky</string>
+    <string name="needs_badges">Vyžaduje odznaky oznámení v části Ikony a popisky</string>
     <string name="needs_two_line_labels">Na této stránce jsou zapnuté Jednořádkové popisky</string>
     <string name="needs_phone_animations">V nastavení telefonu jsou vypnuté animace</string>
     <string name="infinite_scroll_summary">Přejetím za poslední stránku přejdete na první; vypne gesta přejetí doleva a doprava</string>

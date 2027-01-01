@@ -11,25 +11,18 @@ import kotlinx.serialization.Serializable
 // (DesktopLock.guarded, DrawerLock.guarded). Blocked, its row is marked as the
 // setting says (LockedLook) and run brings up the padlock that unlocks and
 // goes on (LockPad), unless it says to hide the row.
-class LockableAction(val hidden: Boolean, val locked: Boolean, val run: (Asked) -> Unit)
-
-// What was asked for when a lock stood in the way: its name, which the padlock
-// shows, and where, for a padlock in the menu's place.
-class Asked(val title: CharSequence, val anchor: View? = null, val touchX: Float? = null)
+class LockableAction(val hidden: Boolean, val locked: Boolean, val run: () -> Unit)
 
 // An action or a fold's row that a lock blocks.
 internal fun NebulaPopupMenu.markLocked(action: View) =
     LockedMark.on(action, lockedLook, LockedLook.strength(textColor, surfaceColor), textColor)
-
-// What was asked for by a row, and where its menu stood.
-private fun NebulaPopupMenu.askedFor(label: CharSequence) = Asked(label, shownFrom, shownAtX)
 
 // Its row, left out while it is hidden.
 fun NebulaPopupMenu.addRow(
     label: CharSequence, @DrawableRes icon: Int, action: LockableAction, place: MenuPlace = MenuPlace.ACTION
 ) {
     if (action.hidden) return
-    val row = addRow(label, icon, place) { action.run(askedFor(label)) }
+    val row = addRow(label, icon, place, onClick = action.run)
     if (action.locked) markLocked(row)
 }
 
@@ -37,7 +30,7 @@ fun NebulaPopupMenu.addRow(
 fun NebulaPopupMenu.Fold.add(
     label: CharSequence, @DrawableRes icon: Int, action: LockableAction, full: CharSequence = label
 ) {
-    if (!action.hidden) add(label, icon, full, action.locked) { action.run(menu.askedFor(full)) }
+    if (!action.hidden) add(label, icon, full, action.locked, action.run)
 }
 
 // How a menu shows what a lock blocks: marked, as any other row, or not at all.

@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Point
 import android.graphics.PointF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -9,6 +10,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
@@ -235,6 +237,9 @@ class NebulaPopupMenu(
     // before any row is added.
     var actionIcons: Boolean = false
 
+    // Nebula: hears the touches in it, which the home screen's window doesn't.
+    var onTouch: ((MotionEvent) -> Unit)? = null
+
     // Nebula: whether it lists its app's notifications, set where it opens.
     var notifies: Boolean = false
 
@@ -354,12 +359,7 @@ class NebulaPopupMenu(
     // long-press gesture, and a touch-modal window would take over the still
     // -down stream - killing the lazy drag start that move-to-drag
     // depends on. makeModal() upgrades the window once the finger lifts.
-    private val popup = PopupWindow(
-        shadowRoom,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        false
-    ).apply {
+    private val popup: PopupWindow = HeardWindow(shadowRoom) { onTouch?.invoke(it) }.apply {
         setBackgroundDrawable(ColorDrawable(0))
         isOutsideTouchable = true
         // Lets the window extend past the screen edge so the menu can sit
@@ -519,12 +519,6 @@ class NebulaPopupMenu(
 
     private var placed: Placement? = null
 
-    // Shown whole in the middle of the screen where the anchor leaves it too
-    // little room, rather than scrolling beside it.
-    var wholeOrCentred = false
-
-    private fun needsMiddle(height: Int, room: Int) = wholeOrCentred && height > room
-
     // The rows that open others under them (Add to, More shortcuts).
     private val folds = MenuFolds(subTextColor, speed, scroller, opensUp = { placed?.above == true }, ::refit)
 
@@ -635,12 +629,6 @@ class NebulaPopupMenu(
 
     // Nebula: how it marks the rows a lock blocks, set before any is added.
     var lockedLook: LockedLook = LockedLook.PADLOCK
-
-    // Nebula: what the menu opened from, kept once it has closed (askedFor).
-    internal var shownFrom: View? = null
-        private set
-    internal var shownAtX: Float? = null
-        private set
 
     // Nebula: a view of its own in place of rows (LockPad).
     fun addPanel(panel: View) {
@@ -921,8 +909,6 @@ class NebulaPopupMenu(
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
-        shownFrom = anchor
-        shownAtX = touchX
         balanceActionStrips()
         arrange()
 
@@ -978,7 +964,6 @@ class NebulaPopupMenu(
         // taller (MenuSide). Over the anchor only when neither side has room
         // for it: no arrow then.
         val slot = MenuSide.of(span, usable, measuredHeight, gap, context.dp(MIN_SIDE_DP))
-        if (needsMiddle(measuredHeight, slot.room)) return showCentred(window)
         val above = slot.above
         val tip = inset?.takeUnless { slot.covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
         bubble?.point(up = !above, tip)
@@ -1005,6 +990,16 @@ class NebulaPopupMenu(
         bubble?.point(up = true, null)
         val (width, at) = centredIn(over, popup.contentView, gutterPx)
         return open(over, width, PointF(width / 2f, at.height / 2f), at)
+    }
+
+    // Nebula: with a part of its panel where the finger pressed (press, in the
+    // window), as near as the screen's edges let it, and no arrow.
+    fun showUnder(press: Point, part: View, over: View): NebulaPopupMenu {
+        over.hideKeyboardForWindow()
+        arrange()
+        bubble?.point(up = true, null)
+        val (width, at) = pressedIn(over, popup.contentView, gutterPx, press, part)
+        return open(over, width, at.within(press, width), at)
     }
 
     private fun widest(wide: Boolean, window: Int, bars: androidx.core.graphics.Insets): Int =

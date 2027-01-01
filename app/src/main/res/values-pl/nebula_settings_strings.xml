@@ -480,7 +480,7 @@
     <string name="preview_enlarge">Powiększ podgląd</string>
     <string name="preview_make_smaller">Zmniejsz podgląd</string>
     <string name="preview_auto_collapse">Zwijaj podglądy podczas przewijania</string>
-    <string name="preview_fold_hint">Podglądy zwijają się podczas przewijania. Możesz to wyłączyć na stronie „Język i aplikacja”.</string>
+    <string name="preview_fold_hint">Podglądy zwijają się podczas przewijania. Możesz to wyłączyć na stronie „Ustawienia aplikacji”.</string>
     <string name="preview_auto_collapse_summary">Przewijanie strony zwija jej podgląd do paska. Gdy go rozwiniesz, pozostanie otwarty.</string>
     <string name="drawer_dock">Dock w menu aplikacji</string>
     <string name="drawer_dock_icon_scale">Rozmiar ikon</string>
@@ -515,7 +515,7 @@
     <string name="section_home_summary">Siatka, widżety, pasek wyszukiwania i tapeta</string>
     <string name="section_drawer_summary">Układ, pasek wyszukiwania, zakładki, foldery i dock</string>
     <string name="section_search_summary">Wyniki, wyszukiwarka internetowa i paski wyszukiwania</string>
-    <string name="launcher_settings">Język i aplikacja</string>
+    <string name="launcher_settings">Ustawienia aplikacji</string>
     <string name="section_launcher_subtitle">Język, domyślny launcher, restart, zachowanie i wygląd ustawień</string>
     <string name="group_app_behavior">Zachowanie aplikacji</string>
     <string name="undo_offer">Pokazuj „Cofnij” po usunięciu</string>
@@ -526,8 +526,16 @@
     <string name="hold_to_reset_summary">Przytrzymaj ustawienie, aby przywrócić jego wartość domyślną. Przez 4 sekundy widać przycisk „Cofnij”.</string>
     <string name="hold_to_reset_keywords">długie naciśnięcie, przytrzymanie, domyślne, przywróć</string>
     <string name="group_locks">Blokady</string>
-    <string name="lock_buttons_on_top">Przyciski blokady na górze ustawień</string>
-    <string name="lock_buttons_on_top_summary">„Zablokuj pulpit” i „Zablokuj menu aplikacji”. Po wyłączeniu są na górze strony „Język i aplikacja”.</string>
+    <string name="lock_buttons_hide">Ukryj przyciski blokady na górze ustawień</string>
+    <string name="lock_buttons_hide_summary">Przechodzą na górę tej strony</string>
+    <string name="one_lock">Jedna blokada pulpitu i menu aplikacji</string>
+    <string name="one_lock_summary">Blokuj, odblokowuj i blokuj ponownie razem</string>
+    <string name="lock_both">Zablokuj pulpit i menu aplikacji</string>
+    <string name="unlock_both">Odblokuj pulpit i menu aplikacji</string>
+    <string name="both_locked">Pulpit i menu aplikacji są zablokowane</string>
+    <string name="both_unlocked">Pulpit i menu aplikacji są odblokowane</string>
+    <string name="both_unlocked_until_launch">Pulpit i menu aplikacji odblokowane do wyjścia z Nebuli lub wyłączenia ekranu</string>
+    <string name="relock_both_summary">Po odblokowaniu z ekranu głównego lub menu aplikacji obie blokady wrócą, gdy wyjdziesz z Nebuli lub ekran się wyłączy</string>
     <string name="group_hold">Przytrzymanie</string>
     <string name="hold_menu">Przytrzymanie: menu</string>
     <string name="hold_menu_android">Jak w Androidzie</string>
@@ -729,12 +737,11 @@
     <string name="locked_look_padlock">Kłódka</string>
     <string name="locked_look_dim">Przyciemnione</string>
     <string name="locked_look_both">Przyciemnione z kłódką</string>
-    <string name="locked_look_unmarked">Bez oznaczenia</string>
+    <string name="locked_look_unmarked">Bez zmian</string>
     <string name="locked_look_hidden">Ukryte</string>
     <string name="padlock_place">Pozycja kłódki</string>
-    <string name="padlock_in_place">W miejscu menu</string>
+    <string name="padlock_in_place">W miejscu naciśnięcia</string>
     <string name="lock_pad_hold">Przytrzymaj, aby odblokować</string>
-    <string name="lock_pad_relock">Zablokuj ponownie po wyjściu z Nebuli</string>
     <string name="popup_items_drawer_bars">Zakładki i pasek wyszukiwania menu aplikacji</string>
     <string name="popup_row_notifications">Powiadomienia</string>
     <string name="popup_row_share">Udostępnij aplikację</string>
@@ -780,6 +787,8 @@
     <string name="fit_large_icons_summary">Grafiki z paczki ikon i niezmienione ikony w starym stylu nie będą szersze niż inne ikony</string>
     <string name="redraw_icons">Narysuj ponownie wszystkie ikony</string>
     <string name="redraw_icons_summary">Gdy ikony wyglądają źle lub po aktualizacji paczki ikon</string>
+    <string name="icons_fixes">Ikony, które źle wyglądają</string>
+    <string name="icons_fixes_summary">Stare i duże ikony, rysowanie od nowa, reset niestandardowych ikon</string>
     <string name="redraw_icons_done">Trwa ponowne rysowanie wszystkich ikon</string>
     <string name="drawer_swipe_vibrate">Wibruj przy otwieraniu menu aplikacji</string>
     <string name="gestures_vibrate">Wibruj przy gestach</string>
@@ -1062,7 +1071,7 @@
     <string name="lock_drawer_order">Zablokuj menu aplikacji</string>
     <string name="lock_drawer_order_summary">Aplikacje, foldery, zakładki i dock w menu pozostają na miejscu</string>
     <string name="lock_home_done">Ikony i widżety pozostają na miejscu</string>
-    <string name="lock_done_hold">%1$s. Przytrzymaj przycisk, aby ustawić ponowne blokowanie</string>
+    <string name="lock_hold_hint">Przytrzymaj, by ustawić autoblokadę</string>
     <string name="unlock_home_done">Ikony i widżety można przenosić</string>
     <string name="unlock_drawer_done">Aplikacje, foldery i zakładki można przenosić w menu aplikacji</string>
     <string name="drawer_locked_toast">Menu aplikacji jest zablokowane</string>
@@ -1540,7 +1549,7 @@
     <string name="was_folder_behind_dim">Przyciemnienie za folderem</string>
     <string name="was_folder_behind_blur">Rozmycie za folderem</string>
     <string name="was_folder_own_styles_reset">Resetuj wszystkie do strony Foldery, Własny styl</string>
-    <string name="was_launcher_settings">Ustawienia launchera</string>
+    <string name="was_launcher_settings">Ustawienia launchera, Język i aplikacja</string>
     <string name="was_backup_folder">Kopiuj do folderu</string>
     <string name="was_screen_wide_restart">Po rozłożeniu: zacznij od nowa</string>
     <string name="was_screen_landscape_restart">W poziomie: zacznij od nowa</string>
@@ -1728,6 +1737,7 @@
     <string name="your_widgets_none">Nie ma jeszcze widżetów. Przytrzymaj puste miejsce na ekranie głównym i dotknij „Widżety i skróty”.</string>
     <string name="labels_own_on">Własne etykiety ma: %1$s</string>
     <string name="on_each_page">Na każdej stronie</string>
+    <string name="on_each_page_summary">Etykiety i rozmiar ikon na każdej stronie</string>
     <string name="page_labels_here">Etykiety jak tutaj</string>
     <string name="page_labels_own">Własne etykiety</string>
     <string name="page_labels_off">Etykiety wyłączone</string>

@@ -473,7 +473,7 @@
     <string name="preview_enlarge">Voorbeeld vergroten</string>
     <string name="preview_make_smaller">Voorbeeld verkleinen</string>
     <string name="preview_auto_collapse">Voorbeelden inklappen bij scrollen</string>
-    <string name="preview_fold_hint">Voorbeelden klappen in als je scrolt. Je kunt dat uitzetten bij Taal en app.</string>
+    <string name="preview_fold_hint">Voorbeelden klappen in als je scrolt. Je kunt dat uitzetten bij App-instellingen.</string>
     <string name="preview_auto_collapse_summary">Als je op een pagina scrolt, klapt het voorbeeld in tot een strook. Klap je het weer uit, dan blijft het open.</string>
     <string name="drawer_dock">Dock in de app-lade</string>
     <string name="drawer_dock_icon_scale">Icoongrootte</string>
@@ -506,7 +506,7 @@
     <string name="section_home_summary">Raster, widgets, zoekbalk en achtergrond</string>
     <string name="section_drawer_summary">Indeling, zoekbalk, tabbladen, mappen en dock</string>
     <string name="section_search_summary">Wat zoeken vindt, zoekmachine en zoekbalken</string>
-    <string name="launcher_settings">Taal en app</string>
+    <string name="launcher_settings">App-instellingen</string>
     <string name="section_launcher_subtitle">Taal, standaardlauncher, opnieuw starten, gedrag en look van Instellingen</string>
     <string name="group_app_behavior">Gedrag van de app</string>
     <string name="undo_offer">Ongedaan maken tonen na weghalen</string>
@@ -517,8 +517,16 @@
     <string name="hold_to_reset_summary">Houd een instelling ingedrukt om deze terug te zetten op de standaard. 4 seconden lang verschijnt een knop Ongedaan maken.</string>
     <string name="hold_to_reset_keywords">lang drukken, lang indrukken, standaard, herstellen</string>
     <string name="group_locks">Vergrendelingen</string>
-    <string name="lock_buttons_on_top">Vergrendelknoppen bovenaan Instellingen</string>
-    <string name="lock_buttons_on_top_summary">Startscherm vergrendelen en Lade vergrendelen. Als dit uitstaat, staan ze bovenaan Taal en app.</string>
+    <string name="lock_buttons_hide">Vergrendelknoppen bovenaan Instellingen verbergen</string>
+    <string name="lock_buttons_hide_summary">Ze komen bovenaan deze pagina te staan</string>
+    <string name="one_lock">Eén slot voor startscherm en lade</string>
+    <string name="one_lock_summary">Samen vergrendelen, ontgrendelen en opnieuw vergrendelen</string>
+    <string name="lock_both">Startscherm en lade vergrendelen</string>
+    <string name="unlock_both">Startscherm en lade ontgrendelen</string>
+    <string name="both_locked">Startscherm en lade zijn vergrendeld</string>
+    <string name="both_unlocked">Startscherm en lade zijn ontgrendeld</string>
+    <string name="both_unlocked_until_launch">Startscherm en lade ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
+    <string name="relock_both_summary">Nadat je ze vanaf het startscherm of de lade hebt ontgrendeld, worden beide weer vergrendeld als je Nebula verlaat of het scherm uitgaat</string>
     <string name="group_hold">Ingedrukt houden</string>
     <string name="hold_menu">Vasthouden voor menu\'s</string>
     <string name="hold_menu_android">Zoals Android</string>
@@ -718,12 +726,11 @@
     <string name="locked_look_padlock">Hangslot</string>
     <string name="locked_look_dim">Gedimd</string>
     <string name="locked_look_both">Gedimd met hangslot</string>
-    <string name="locked_look_unmarked">Niet gemarkeerd</string>
+    <string name="locked_look_unmarked">Geen verandering</string>
     <string name="locked_look_hidden">Verborgen</string>
     <string name="padlock_place">Positie van hangslot</string>
-    <string name="padlock_in_place">Op de plek van het menu</string>
+    <string name="padlock_in_place">Waar je drukte</string>
     <string name="lock_pad_hold">Houd vast om te ontgrendelen</string>
-    <string name="lock_pad_relock">Weer vergrendelen als je Nebula verlaat</string>
     <string name="popup_items_drawer_bars">Tabbladen en zoekbalk van de app-lade</string>
     <string name="popup_row_notifications">Meldingen</string>
     <string name="popup_row_share">App delen</string>
@@ -767,6 +774,8 @@
     <string name="fit_large_icons_summary">Iconen uit icoonpakketten, en iconen in oude stijl die ongewijzigd worden getoond, niet breder dan de andere iconen</string>
     <string name="redraw_icons">Alle iconen opnieuw tekenen</string>
     <string name="redraw_icons_summary">Als iconen er verkeerd uitzien, of nadat het icoonpakket is bijgewerkt</string>
+    <string name="icons_fixes">Iconen die er verkeerd uitzien</string>
+    <string name="icons_fixes_summary">Oude en grote iconen, opnieuw tekenen, aangepaste iconen resetten</string>
     <string name="redraw_icons_done">Alle iconen worden opnieuw getekend</string>
     <string name="drawer_swipe_vibrate">Trillen als de app-lade opent</string>
     <string name="gestures_vibrate">Trillen bij gebaren</string>
@@ -1043,7 +1052,7 @@
     <string name="lock_drawer_order">Lade vergrendelen</string>
     <string name="lock_drawer_order_summary">Apps, mappen, tabbladen en het dock in de app-lade blijven op hun plek</string>
     <string name="lock_home_done">Iconen en widgets blijven op hun plek</string>
-    <string name="lock_done_hold">%1$s. Houd de knop ingedrukt om opnieuw vergrendelen in te stellen</string>
+    <string name="lock_hold_hint">Houd ingedrukt voor auto-vergrendelen</string>
     <string name="unlock_home_done">Iconen en widgets kunnen worden verplaatst</string>
     <string name="unlock_drawer_done">Apps, mappen en tabbladen kunnen in de lade worden verplaatst</string>
     <string name="drawer_locked_toast">Lade is vergrendeld</string>
@@ -1505,7 +1514,7 @@
     <string name="was_folder_behind_dim">Donkerder achter de map</string>
     <string name="was_folder_behind_blur">Vervaging achter de map</string>
     <string name="was_folder_own_styles_reset">Alles terugzetten naar de pagina Mappen, Eigen stijl</string>
-    <string name="was_launcher_settings">Launcherinstellingen</string>
+    <string name="was_launcher_settings">Launcherinstellingen, Taal en app</string>
     <string name="was_backup_folder">Naar een map kopiëren</string>
     <string name="was_screen_wide_restart">Uitgeklapt: opnieuw beginnen</string>
     <string name="was_screen_landscape_restart">Liggend: opnieuw beginnen</string>
@@ -1683,6 +1692,7 @@
     <string name="your_widgets_none">Nog geen widgets. Houd een lege plek op het startscherm ingedrukt en tik op Widgets &amp; snelkoppelingen.</string>
     <string name="labels_own_on">Heeft eigen labels: %1$s</string>
     <string name="on_each_page">Op elke pagina</string>
+    <string name="on_each_page_summary">Labels en icoongrootte per pagina</string>
     <string name="page_labels_here">Labels zoals hier ingesteld</string>
     <string name="page_labels_own">Eigen labels</string>
     <string name="page_labels_off">Labels uit</string>

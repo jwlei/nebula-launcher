@@ -66,9 +66,10 @@ internal class MarkFade(private val host: View, private val onShown: (Float) -> 
         shown = 0f
     }
 
-    private companion object {
+    companion object {
         // How long it stays once let go, before it fades: long enough to
-        // look up from the slider at what it did.
+        // look up from the slider at what it did. The menu's preview shows its
+        // locked rows as long (PreviewMenuHint.locked).
         const val HOLD_MS = 1600L
     }
 }

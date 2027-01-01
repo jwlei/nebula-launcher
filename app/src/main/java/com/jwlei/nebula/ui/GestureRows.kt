@@ -2,7 +2,6 @@ package com.jwlei.nebula.ui
 
 import android.graphics.drawable.Drawable
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.GesturePick
@@ -42,7 +41,7 @@ class GestureRows(
             val (row, _) = rowOf(gesture)
             row.visibility = shown
             row.setOnClickListener {
-                lock?.ask(row, titleOf(row)) { edit(gesture) } ?: edit(gesture)
+                lock?.ask(row) { edit(gesture) } ?: edit(gesture)
             }
         }
         render()
@@ -55,10 +54,6 @@ class GestureRows(
         render()
         onPicked()
     }
-
-    // "Swipe up", for the padlock to name.
-    private fun titleOf(row: View): CharSequence =
-        ((row as? ViewGroup)?.getChildAt(0) as? TextView)?.text ?: ""
 
     fun changes(): Map<IconGesture, GesturePick> = draft.changes()
 

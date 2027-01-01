@@ -479,7 +479,7 @@
     <string name="preview_enlarge">Zvětšit náhled</string>
     <string name="preview_make_smaller">Zmenšit náhled</string>
     <string name="preview_auto_collapse">Sbalovat náhledy při posouvání</string>
-    <string name="preview_fold_hint">Náhledy se při posouvání sbalují. Vypnete to na stránce Jazyk a aplikace.</string>
+    <string name="preview_fold_hint">Náhledy se při posouvání sbalují. Vypnete to na stránce Nastavení aplikace.</string>
     <string name="preview_auto_collapse_summary">Posouváním stránky se její náhled sbalí do proužku. Když ho znovu otevřete, zůstane otevřený.</string>
     <string name="drawer_dock">Dok nabídky</string>
     <string name="drawer_dock_icon_scale">Velikost ikon</string>
@@ -514,7 +514,7 @@
     <string name="section_home_summary">Mřížka, widgety, vyhledávací pole a tapeta</string>
     <string name="section_drawer_summary">Rozvržení, vyhledávací pole, karty, složky a dok</string>
     <string name="section_search_summary">Co vyhledávání najde, internetový vyhledávač a vyhledávací pole</string>
-    <string name="launcher_settings">Jazyk a aplikace</string>
+    <string name="launcher_settings">Nastavení aplikace</string>
     <string name="section_launcher_subtitle">Jazyk, výchozí launcher, restart, chování a vzhled Nastavení</string>
     <string name="group_app_behavior">Chování aplikace</string>
     <string name="undo_offer">Zobrazit Zpět po odebrání</string>
@@ -525,8 +525,16 @@
     <string name="hold_to_reset_summary">Podržením vrátíte nastavení na výchozí hodnotu. Na 4 sekundy se zobrazí tlačítko Zpět.</string>
     <string name="hold_to_reset_keywords">dlouhý stisk, dlouhé stisknutí, podržet, výchozí, resetovat</string>
     <string name="group_locks">Zámky</string>
-    <string name="lock_buttons_on_top">Tlačítka zámku nahoře v Nastavení</string>
-    <string name="lock_buttons_on_top_summary">Uzamknout plochu a Uzamknout nabídku. Po vypnutí jsou místo toho nahoře na stránce Jazyk a aplikace.</string>
+    <string name="lock_buttons_hide">Skrýt tlačítka zámku nahoře v Nastavení</string>
+    <string name="lock_buttons_hide_summary">Přesunou se na začátek této stránky</string>
+    <string name="one_lock">Jeden zámek pro plochu i nabídku</string>
+    <string name="one_lock_summary">Zamykat, odemykat a znovu zamykat společně</string>
+    <string name="lock_both">Uzamknout plochu a nabídku</string>
+    <string name="unlock_both">Odemknout plochu a nabídku</string>
+    <string name="both_locked">Plocha a nabídka jsou uzamčeny</string>
+    <string name="both_unlocked">Plocha a nabídka jsou odemčeny</string>
+    <string name="both_unlocked_until_launch">Plocha a nabídka zůstanou odemčené, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
+    <string name="relock_both_summary">Když je odemknete na ploše nebo v nabídce, obě se znovu uzamknou po opuštění Nebuly nebo vypnutí obrazovky</string>
     <string name="group_hold">Podržení prstu</string>
     <string name="hold_menu">Podržení pro nabídky</string>
     <string name="hold_menu_android">Jako v Androidu</string>
@@ -728,12 +736,11 @@
     <string name="locked_look_padlock">Zámek</string>
     <string name="locked_look_dim">Ztlumené</string>
     <string name="locked_look_both">Ztlumené se zámkem</string>
-    <string name="locked_look_unmarked">Bez označení</string>
+    <string name="locked_look_unmarked">Beze změny</string>
     <string name="locked_look_hidden">Skryté</string>
     <string name="padlock_place">Pozice zámku</string>
-    <string name="padlock_in_place">Na místě nabídky</string>
+    <string name="padlock_in_place">Kde jste stiskli</string>
     <string name="lock_pad_hold">Podržením odemknete</string>
-    <string name="lock_pad_relock">Po opuštění Nebuly znovu zamknout</string>
     <string name="popup_items_drawer_bars">Karty a vyhledávací pole nabídky aplikací</string>
     <string name="popup_row_notifications">Oznámení</string>
     <string name="popup_row_share">Sdílet aplikaci</string>
@@ -779,6 +786,8 @@
     <string name="fit_large_icons_summary">Ikony z balíčku a ikony starého stylu zobrazené v původní podobě nebudou širší než ostatní ikony</string>
     <string name="redraw_icons">Překreslit všechny ikony</string>
     <string name="redraw_icons_summary">Když ikony nevypadají správně nebo po aktualizaci balíčku ikon</string>
+    <string name="icons_fixes">Ikony, které vypadají špatně</string>
+    <string name="icons_fixes_summary">Staré a velké ikony, překreslení, obnovení vlastních ikon</string>
     <string name="redraw_icons_done">Všechny ikony se znovu vykreslují</string>
     <string name="drawer_swipe_vibrate">Zavibrovat při otevírání nabídky aplikací</string>
     <string name="gestures_vibrate">Vibrovat při gestech</string>
@@ -1061,7 +1070,7 @@
     <string name="lock_drawer_order">Uzamknout nabídku</string>
     <string name="lock_drawer_order_summary">Aplikace, složky, karty a dok nabídky zůstanou na místě</string>
     <string name="lock_home_done">Ikony a widgety zůstanou na místě</string>
-    <string name="lock_done_hold">%1$s. Podržením tlačítka nastavíte opětovné uzamčení</string>
+    <string name="lock_hold_hint">Podržením nastavíte automatický zámek</string>
     <string name="unlock_home_done">Ikony a widgety lze přesouvat</string>
     <string name="unlock_drawer_done">Aplikace, složky a karty lze v nabídce přesouvat</string>
     <string name="drawer_locked_toast">Nabídka je uzamčena</string>
@@ -1539,7 +1548,7 @@
     <string name="was_folder_behind_dim">Ztmavit za složkou</string>
     <string name="was_folder_behind_blur">Rozostřit za složkou</string>
     <string name="was_folder_own_styles_reset">Obnovit vše podle stránky Složky, Vlastní styl</string>
-    <string name="was_launcher_settings">Nastavení launcheru</string>
+    <string name="was_launcher_settings">Nastavení launcheru, Jazyk a aplikace</string>
     <string name="was_backup_folder">Kopírovat do složky</string>
     <string name="was_screen_wide_restart">Po rozložení: začít znovu</string>
     <string name="was_screen_landscape_restart">Na šířku: začít znovu</string>
@@ -1727,6 +1736,7 @@
     <string name="your_widgets_none">Zatím žádné widgety. Podržte prázdné místo na ploše a klepněte na Widgety a zástupci.</string>
     <string name="labels_own_on">Vlastní popisky má: %1$s</string>
     <string name="on_each_page">Na každé stránce</string>
+    <string name="on_each_page_summary">Popisky a velikost ikon po stránkách</string>
     <string name="page_labels_here">Popisky podle nastavení zde</string>
     <string name="page_labels_own">Vlastní popisky</string>
     <string name="page_labels_off">Popisky vypnuté</string>

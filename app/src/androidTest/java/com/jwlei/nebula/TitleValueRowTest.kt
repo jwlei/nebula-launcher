@@ -20,6 +20,7 @@ import com.jwlei.nebula.databinding.ItemSettingSliderBinding
 import com.jwlei.nebula.databinding.ItemSettingToggleBinding
 import com.jwlei.nebula.databinding.SheetAppEditBinding
 import com.jwlei.nebula.ui.TitleValueRow
+import com.jwlei.nebula.ui.settings.LockSign
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -98,7 +99,9 @@ class TitleValueRowTest {
             val locks = ItemSettingLockButtonsBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
             listOf(locks.lockHome to R.string.lock_home, locks.lockDrawer to R.string.lock_drawer).forEach { (lock, text) ->
                 lock.setText(text)
-                lock.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock_open, 0, 0, 0)
+                lock.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    LockSign.of(lock, locked = false, relocks = true), null, null, null
+                )
             }
             layOut(context, locks.root, NARROW_DP - 2 * GUTTER_DP)
             listOf(locks.lockHome, locks.lockDrawer).filter { it.lineCount > 1 }.forEach {

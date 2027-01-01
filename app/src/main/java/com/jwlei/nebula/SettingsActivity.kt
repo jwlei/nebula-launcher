@@ -1164,7 +1164,8 @@ class SettingsActivity : AppCompatActivity() {
         R.string.widgets_page to R.string.settings_section_home,
         com.jwlei.nebula.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page,
         com.jwlei.nebula.ui.settings.EditModePage.TITLE to R.string.settings_section_home,
-        com.jwlei.nebula.ui.settings.MenuItemsPage.TITLE to R.string.group_popup
+        com.jwlei.nebula.ui.settings.MenuItemsPage.TITLE to R.string.group_popup,
+        com.jwlei.nebula.ui.settings.BadgesPage.TITLE to R.string.settings_section_icons
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1501,7 +1502,7 @@ class SettingsActivity : AppCompatActivity() {
             add(lockButtons)
             add(blurWarning())
             // Nebula: only while another launcher is the default; it is
-            // always in Language and app.
+            // always in App settings.
             add(
                 SettingItem.SectionLink(
                     R.string.default_launcher,

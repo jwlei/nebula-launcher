@@ -1,8 +1,6 @@
 package com.jwlei.nebula.ui
 
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.text.SpannableStringBuilder
 import android.text.style.UnderlineSpan
 import androidx.core.view.isVisible
@@ -22,36 +20,40 @@ class EditLockedPanel(
     // Closes edit mode.
     private val leave: () -> Unit
 ) {
-    private val hold = PadlockHold(
-        overlay.editLockedPadlock, { Animations.enabled(viewModel.state.value.prefs) }
-    ) {
-        if (isOpen()) {
-            DesktopLock.unlock(viewModel)
-            onUnlocked()
-            overlay.root.announceForAccessibility(overlay.root.context.getString(R.string.desktop_unlocked_toast))
-        }
-    }
+    // Whether it has a place among the controls: not while it fades out.
+    var stands = false
+        private set
 
     init {
+        val padlock = overlay.editLockedPadlock
+        padlock.speed = { Animations.factor(viewModel.state.value.prefs) }
+        padlock.onOpened = {
+            if (isOpen()) {
+                DesktopLock.unlock(viewModel)
+                onUnlocked()
+                padlock.announceForAccessibility(padlock.context.getString(R.string.desktop_unlocked_toast))
+            } else {
+                padlock.reset()
+            }
+        }
         overlay.editLockedRelock.setOnClickListener { if (isOpen()) openRelockSetting() }
     }
 
     fun show(locked: Boolean, accent: Int) {
-        overlay.editLockedPanel.isVisible = locked
-        if (!locked) return
-        val ink = PressScale.contrast(accent)
-        hold.reset()
-        hold.ink(ink)
-        overlay.editLockedPadlock.setColorFilter(ink)
-        overlay.editLockedPadlock.background = LayerDrawable(
-            arrayOf(
-                GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(accent)
-                },
-                PressScale.ripple(ink, overlay.root.dp(ROUND_DP))
-            )
-        )
+        val panel = overlay.editLockedPanel
+        val stood = stands
+        stands = locked
+        if (!locked) {
+            // The padlock is seen open as it goes.
+            val fadeMs = if (stood) Animations.duration(viewModel.state.value.prefs, Motion.SHORT_MS) else 0L
+            return panel.fade(0f, fadeMs) { panel.isVisible = stands }
+        }
+        if (!stood) {
+            overlay.editLockedPadlock.reset()
+            panel.fade(1f, 0L)
+            panel.isVisible = true
+        }
+        overlay.editLockedPadlock.wear(plate = accent, ink = PressScale.contrast(accent))
         overlay.editLockedRelock.text = relockLine(viewModel.state.value.prefs.home.desktopAutoRelock)
     }
 
@@ -71,9 +73,5 @@ class EditLockedPanel(
         val said = if (relocks) R.string.desktop_auto_relock_on else R.string.desktop_auto_relock_stays
         return SpannableStringBuilder(context.getString(said)).append(" · ")
             .append(context.getString(R.string.group_folder_icon_change), UnderlineSpan(), 0)
-    }
-
-    private companion object {
-        const val ROUND_DP = 30f
     }
 }

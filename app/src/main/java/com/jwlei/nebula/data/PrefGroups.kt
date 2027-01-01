@@ -475,7 +475,7 @@ data class BadgePrefs(
     // Nebula: the dot on an app not opened since it was installed, and how
     // long it stays (NewApps.dotted). No notification, so not under badges.
     val newAppDot: Boolean = true,
-    val newAppDotFades: NewAppDot = NewAppDot.DAY
+    val newAppDotFades: NewAppDot = NewAppDot.NEVER
 )
 
 // Widgets on the home screen.
@@ -702,12 +702,15 @@ data class LabsPrefs(
     val labsBigGrid: Boolean = false
 )
 
-// Language and app: how Settings itself works.
+// App settings: how Settings itself works, and the two locks.
 @Serializable
 data class AppPrefs(
     // Lock home and Lock drawer (ui/settings/LockButtons) first on Settings'
-    // main list; off, first on the Language and app page instead.
+    // main list; off, first on the App settings page instead.
     val lockButtonsOnTop: Boolean = true,
+    // Lock home and Lock drawer are one lock, with one Relock automatically
+    // (ui/OneLock).
+    val oneLock: Boolean = false,
     // A hold on a row of Settings puts it back to its default
     // (ui/settings/HoldToReset).
     val holdToReset: Boolean = false

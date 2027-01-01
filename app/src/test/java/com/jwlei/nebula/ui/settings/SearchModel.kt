@@ -76,8 +76,8 @@ internal object SearchModel {
         toggle(R.string.hold_to_reset, R.string.hold_to_reset_summary)
             .searchableBy(R.string.hold_to_reset_keywords),
         label(R.string.group_locks),
-        toggle(R.string.lock_buttons_on_top, R.string.lock_buttons_on_top_summary),
-        row(R.string.popup_locked_rows),
+        toggle(R.string.one_lock, R.string.one_lock_summary),
+        toggle(R.string.lock_buttons_hide, R.string.lock_buttons_hide_summary),
         row(R.string.padlock_place),
         label(R.string.group_hold),
         row(R.string.hold_menu).searchableBy(R.string.hold_keywords),
@@ -492,6 +492,7 @@ internal object SearchModel {
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
 
     private val icons: List<SettingItem> = listOf(
+        link(R.string.group_badges),
         label(R.string.group_icons),
         row(R.string.icon_pack),
         row(R.string.icon_shape),
@@ -506,10 +507,11 @@ internal object SearchModel {
             .searchableBy(R.string.icon_swipe_indicator_keywords),
         row(R.string.placed_icons).describedBy(R.string.placed_icons_summary),
         howTo(HowToRow.HowTo.APP),
-        row(R.string.old_style_icons),
-        toggle(R.string.fit_large_icons, R.string.fit_large_icons_summary),
-        row(R.string.reset_custom_icons),
-        row(R.string.redraw_icons).describedBy(R.string.redraw_icons_summary),
+        row(R.string.icons_fixes),
+        row(R.string.old_style_icons).nested(),
+        toggle(R.string.fit_large_icons, R.string.fit_large_icons_summary).nested(),
+        row(R.string.reset_custom_icons).nested(),
+        row(R.string.redraw_icons).describedBy(R.string.redraw_icons_summary).nested(),
         label(R.string.group_label_rows),
         row(R.string.label_size),
         row(R.string.label_font),
@@ -517,28 +519,32 @@ internal object SearchModel {
         toggle(R.string.label_shadow),
         row(R.string.label_shadow_color).nested(),
         toggle(R.string.label_single_line),
-        row(R.string.reset_hidden_labels),
-        label(R.string.group_badges),
+        row(R.string.reset_hidden_labels)
+    )
+
+    private val badges: List<SettingItem> = listOf(
         toggle(R.string.badges),
-        row(R.string.badge_style).waitsOn(R.string.badges, badgesOff).nested(),
-        toggle(R.string.badge_pops, R.string.badge_pops_summary).waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badged_apps).waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badge_color).waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badge_number_color).waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badge_corner).waitsOn(R.string.badges, badgesOff).nested(),
-        toggle(R.string.badge_outline_named).waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badge_position).waitsOn(R.string.badges, badgesOff).nested(),
-        toggle(R.string.badge_on_corner, R.string.badge_on_corner_summary)
-            .waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badge_size).waitsOn(R.string.badges, badgesOff).nested(),
+        row(R.string.badged_apps).waitsOn(R.string.badges, badgesOff),
         row(R.string.badge_test).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
         toggle(R.string.new_app_dot, R.string.new_app_dot_summary),
-        row(R.string.new_app_dot_fades).waitsOn(R.string.new_app_dot) { !it.badge.newAppDot }.nested()
+        row(R.string.new_app_dot_fades).waitsOn(R.string.new_app_dot) { !it.badge.newAppDot }.nested(),
+        label(R.string.group_appearance),
+        row(R.string.badge_style).waitsOn(R.string.badges, badgesOff),
+        row(R.string.badge_color).waitsOn(R.string.badges, badgesOff),
+        row(R.string.badge_number_color).waitsOn(R.string.badges, badgesOff),
+        row(R.string.badge_corner).waitsOn(R.string.badges, badgesOff),
+        toggle(R.string.badge_outline_named).waitsOn(R.string.badges, badgesOff),
+        row(R.string.badge_size).waitsOn(R.string.badges, badgesOff),
+        toggle(R.string.badge_pops, R.string.badge_pops_summary).waitsOn(R.string.badges, badgesOff),
+        label(R.string.group_layout),
+        row(R.string.badge_position).waitsOn(R.string.badges, badgesOff),
+        toggle(R.string.badge_on_corner, R.string.badge_on_corner_summary).waitsOn(R.string.badges, badgesOff)
     )
 
     private val popup: List<SettingItem> = listOf(
         label(R.string.group_menu_items),
         row(R.string.popup_menu_rows),
+        row(R.string.popup_locked_rows),
         label(R.string.group_appearance),
         colors(SurfaceId.POPUP),
         toggle(R.string.popup_action_icons, R.string.popup_action_icons_summary),
@@ -644,6 +650,7 @@ internal object SearchModel {
         R.string.settings_section_feed to feed,
         R.string.settings_section_folders to folders,
         R.string.settings_section_icons to icons,
+        R.string.group_badges to badges,
         R.string.group_popup to popup,
         R.string.popup_menu_rows to menuItems,
         R.string.gestures to gestures,

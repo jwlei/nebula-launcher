@@ -477,7 +477,7 @@
     <string name="preview_enlarge">Ampliar a prévia</string>
     <string name="preview_make_smaller">Diminuir a prévia</string>
     <string name="preview_auto_collapse">Recolher prévias ao rolar</string>
-    <string name="preview_fold_hint">As prévias se recolhem quando você rola a página. Desative isso em Idioma e app.</string>
+    <string name="preview_fold_hint">As prévias se recolhem quando você rola a página. Desative isso em Configurações do app.</string>
     <string name="preview_auto_collapse_summary">Ao rolar uma página, a prévia dela se recolhe em uma faixa. Se você a abrir de novo, ela continua aberta.</string>
     <string name="drawer_dock">Dock da gaveta</string>
     <string name="drawer_dock_icon_scale">Tamanho dos ícones</string>
@@ -511,7 +511,7 @@
     <string name="section_home_summary">Grade, widgets, barra de pesquisa e papel de parede</string>
     <string name="section_drawer_summary">Layout, barra de pesquisa, abas, pastas e dock</string>
     <string name="section_search_summary">O que a pesquisa encontra, mecanismo da Web e barras de pesquisa</string>
-    <string name="launcher_settings">Idioma e app</string>
+    <string name="launcher_settings">Configurações do app</string>
     <string name="section_launcher_subtitle">Idioma, launcher padrão, reinício, comportamento e visual das configurações</string>
     <string name="group_app_behavior">Comportamento do app</string>
     <string name="undo_offer">Mostrar Desfazer após remover</string>
@@ -522,8 +522,16 @@
     <string name="hold_to_reset_summary">Mantenha uma configuração pressionada para que ela volte ao padrão. Um botão Desfazer aparece por 4 segundos.</string>
     <string name="hold_to_reset_keywords">toque longo, manter pressionado, padrão, restaurar</string>
     <string name="group_locks">Bloqueios</string>
-    <string name="lock_buttons_on_top">Botões de bloqueio no topo das Configurações</string>
-    <string name="lock_buttons_on_top_summary">Bloquear tela inicial e Bloquear gaveta. Quando desativado, eles ficam no topo de Idioma e app.</string>
+    <string name="lock_buttons_hide">Ocultar botões de bloqueio no topo das Configurações</string>
+    <string name="lock_buttons_hide_summary">Eles vão para o topo desta página</string>
+    <string name="one_lock">Um só bloqueio para tela inicial e gaveta</string>
+    <string name="one_lock_summary">Bloquear, desbloquear e bloquear de novo juntas</string>
+    <string name="lock_both">Bloquear tela inicial e gaveta</string>
+    <string name="unlock_both">Desbloquear tela inicial e gaveta</string>
+    <string name="both_locked">A tela inicial e a gaveta estão bloqueadas</string>
+    <string name="both_unlocked">A tela inicial e a gaveta estão desbloqueadas</string>
+    <string name="both_unlocked_until_launch">Tela inicial e gaveta desbloqueadas até você sair do Nebula ou desligar a tela</string>
+    <string name="relock_both_summary">Depois de desbloqueá-las na tela inicial ou na gaveta, o bloqueio das duas volta quando você sai do Nebula ou a tela se apaga</string>
     <string name="group_hold">Tocar e segurar</string>
     <string name="hold_menu">Segurar para abrir menus</string>
     <string name="hold_menu_android">Igual ao Android</string>
@@ -724,12 +732,11 @@
     <string name="locked_look_padlock">Cadeado</string>
     <string name="locked_look_dim">Esmaecidas</string>
     <string name="locked_look_both">Esmaecidas com cadeado</string>
-    <string name="locked_look_unmarked">Sem marcação</string>
+    <string name="locked_look_unmarked">Sem alteração</string>
     <string name="locked_look_hidden">Ocultas</string>
     <string name="padlock_place">Posição do cadeado</string>
-    <string name="padlock_in_place">No lugar do menu</string>
+    <string name="padlock_in_place">Onde você tocou</string>
     <string name="lock_pad_hold">Segure para desbloquear</string>
-    <string name="lock_pad_relock">Bloquear de novo ao sair do Nebula</string>
     <string name="popup_items_drawer_bars">Abas e barra de pesquisa da gaveta</string>
     <string name="popup_row_notifications">Notificações</string>
     <string name="popup_row_share">Compartilhar app</string>
@@ -774,6 +781,8 @@
     <string name="fit_large_icons_summary">Ícones de pacotes e ícones no estilo antigo mostrados como são, não mais largos que os outros</string>
     <string name="redraw_icons">Redesenhar todos os ícones</string>
     <string name="redraw_icons_summary">Se os ícones estiverem errados ou depois de atualizar o pacote de ícones</string>
+    <string name="icons_fixes">Ícones com aparência errada</string>
+    <string name="icons_fixes_summary">Ícones antigos e grandes, redesenhar, redefinir os personalizados</string>
     <string name="redraw_icons_done">Desenhando todos os ícones de novo</string>
     <string name="drawer_swipe_vibrate">Vibrar ao abrir a gaveta</string>
     <string name="gestures_vibrate">Vibrar com gestos</string>
@@ -1053,7 +1062,7 @@
     <string name="lock_drawer_order">Bloquear gaveta</string>
     <string name="lock_drawer_order_summary">Apps, pastas, abas e o dock da gaveta ficam no lugar</string>
     <string name="lock_home_done">Os ícones e widgets ficam no lugar</string>
-    <string name="lock_done_hold">%1$s. Mantenha o botão pressionado para definir o novo bloqueio</string>
+    <string name="lock_hold_hint">Segure: bloqueio automático</string>
     <string name="unlock_home_done">Os ícones e widgets podem ser movidos</string>
     <string name="unlock_drawer_done">Apps, pastas e abas podem ser movidos na gaveta</string>
     <string name="drawer_locked_toast">A gaveta está bloqueada</string>
@@ -1523,7 +1532,7 @@
     <string name="was_folder_behind_dim">Escurecer atrás da pasta</string>
     <string name="was_folder_behind_blur">Desfocar atrás da pasta</string>
     <string name="was_folder_own_styles_reset">Redefinir todas para a página Pastas, Estilo próprio</string>
-    <string name="was_launcher_settings">Configurações do launcher</string>
+    <string name="was_launcher_settings">Configurações do launcher, Idioma e app</string>
     <string name="was_backup_folder">Copiar para uma pasta</string>
     <string name="was_screen_wide_restart">Aberto: começar de novo</string>
     <string name="was_screen_landscape_restart">Paisagem: começar de novo</string>
@@ -1706,6 +1715,7 @@
     <string name="your_widgets_none">Ainda não há widgets. Mantenha um espaço vazio da tela inicial pressionado e toque em “Widgets e atalhos”.</string>
     <string name="labels_own_on">Com rótulos próprios: %1$s</string>
     <string name="on_each_page">Em cada página</string>
+    <string name="on_each_page_summary">Rótulos e tamanho dos ícones, página por página</string>
     <string name="page_labels_here">Rótulos como aqui</string>
     <string name="page_labels_own">Rótulos personalizados</string>
     <string name="page_labels_off">Rótulos desativados</string>

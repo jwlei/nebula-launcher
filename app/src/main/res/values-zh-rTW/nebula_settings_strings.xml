@@ -470,7 +470,7 @@
     <string name="preview_enlarge">放大預覽</string>
     <string name="preview_make_smaller">縮小預覽</string>
     <string name="preview_auto_collapse">捲動時收合預覽</string>
-    <string name="preview_fold_hint">捲動時會收合預覽。可在「語言與應用程式」中關閉。</string>
+    <string name="preview_fold_hint">捲動時會收合預覽。可在「應用程式設定」中關閉。</string>
     <string name="preview_auto_collapse_summary">捲動頁面時，預覽會收合成窄條。再次展開後就會保持開啟。</string>
     <string name="drawer_dock">抽屜 Dock</string>
     <string name="drawer_dock_icon_scale">圖示大小</string>
@@ -502,7 +502,7 @@
     <string name="section_home_summary">網格、小工具、搜尋列和桌布</string>
     <string name="section_drawer_summary">版面配置、搜尋列、分頁、資料夾和 Dock</string>
     <string name="section_search_summary">搜尋範圍、網頁搜尋引擎和搜尋列</string>
-    <string name="launcher_settings">語言與應用程式</string>
+    <string name="launcher_settings">應用程式設定</string>
     <string name="section_launcher_subtitle">語言、預設啟動器、重新啟動、行為和設定的外觀</string>
     <string name="group_app_behavior">應用程式行為</string>
     <string name="undo_offer">移除後顯示「復原」</string>
@@ -513,8 +513,16 @@
     <string name="hold_to_reset_summary">長按某個設定項目即可恢復為預設值。「復原」按鈕會顯示 4 秒。</string>
     <string name="hold_to_reset_keywords">按住, 長按, 預設, 還原</string>
     <string name="group_locks">鎖定</string>
-    <string name="lock_buttons_on_top">在「設定」頂端顯示鎖定按鈕</string>
-    <string name="lock_buttons_on_top_summary">「鎖定主畫面」和「鎖定抽屜」。關閉時，它們會改為顯示在「語言與應用程式」頂端。</string>
+    <string name="lock_buttons_hide">隱藏「設定」頂端的鎖定按鈕</string>
+    <string name="lock_buttons_hide_summary">它們會移到本頁頂端</string>
+    <string name="one_lock">主畫面和抽屜共用一個鎖</string>
+    <string name="one_lock_summary">一起鎖定、解鎖和重新鎖定</string>
+    <string name="lock_both">鎖定主畫面和抽屜</string>
+    <string name="unlock_both">解鎖主畫面和抽屜</string>
+    <string name="both_locked">主畫面和抽屜已鎖定</string>
+    <string name="both_unlocked">主畫面和抽屜已解鎖</string>
+    <string name="both_unlocked_until_launch">主畫面和抽屜已解鎖，直到你離開 Nebula 或關閉螢幕</string>
+    <string name="relock_both_summary">在主畫面或抽屜中解鎖後，只要離開 Nebula 或螢幕關閉，兩者都會再次鎖定</string>
     <string name="group_hold">長按</string>
     <string name="hold_menu">開啟選單的長按時間</string>
     <string name="hold_menu_android">與 Android 相同</string>
@@ -713,12 +721,11 @@
     <string name="locked_look_padlock">掛鎖</string>
     <string name="locked_look_dim">淡化</string>
     <string name="locked_look_both">淡化並加掛鎖</string>
-    <string name="locked_look_unmarked">不標記</string>
+    <string name="locked_look_unmarked">無變化</string>
     <string name="locked_look_hidden">隱藏</string>
     <string name="padlock_place">掛鎖位置</string>
-    <string name="padlock_in_place">選單原本的位置</string>
+    <string name="padlock_in_place">按下的位置</string>
     <string name="lock_pad_hold">長按解鎖</string>
-    <string name="lock_pad_relock">離開 Nebula 後重新鎖定</string>
     <string name="popup_items_drawer_bars">抽屜分頁和搜尋列</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_share">分享應用程式</string>
@@ -761,6 +768,8 @@
     <string name="fit_large_icons_summary">讓圖示包的圖示和以原樣顯示的舊式圖示，不會比其他圖示寬</string>
     <string name="redraw_icons">重新繪製所有圖示</string>
     <string name="redraw_icons_summary">適合在圖示顯示異常或圖示包更新後使用</string>
+    <string name="icons_fixes">顯示異常的圖示</string>
+    <string name="icons_fixes_summary">舊式圖示、過大的圖示、重新繪製、重設自訂圖示</string>
     <string name="redraw_icons_done">正在重新繪製所有圖示</string>
     <string name="drawer_swipe_vibrate">抽屜開啟時震動</string>
     <string name="gestures_vibrate">手勢震動</string>
@@ -1034,7 +1043,7 @@
     <string name="lock_drawer_order">鎖定抽屜</string>
     <string name="lock_drawer_order_summary">應用程式、資料夾、分頁和抽屜 Dock 會固定不動</string>
     <string name="lock_home_done">圖示和小工具已固定不動</string>
-    <string name="lock_done_hold">%1$s。長按按鈕即可設定重新鎖定</string>
+    <string name="lock_hold_hint">長按可設定自動重新鎖定</string>
     <string name="unlock_home_done">圖示和小工具可以移動</string>
     <string name="unlock_drawer_done">抽屜中的應用程式、資料夾和分頁可以移動</string>
     <string name="drawer_locked_toast">抽屜已鎖定</string>
@@ -1488,7 +1497,7 @@
     <string name="was_folder_behind_dim">將資料夾後方變暗</string>
     <string name="was_folder_behind_blur">將資料夾後方模糊化</string>
     <string name="was_folder_own_styles_reset">全部重設為資料夾頁面的設定, 自訂樣式</string>
-    <string name="was_launcher_settings">啟動器設定</string>
+    <string name="was_launcher_settings">啟動器設定、語言與應用程式</string>
     <string name="was_backup_folder">複製到資料夾</string>
     <string name="was_screen_wide_restart">展開時：重新開始</string>
     <string name="was_screen_landscape_restart">橫向：重新開始</string>
@@ -1661,6 +1670,7 @@
     <string name="your_widgets_none">還沒有小工具。長按主畫面的空白處，然後輕觸「小工具與捷徑」。</string>
     <string name="labels_own_on">使用專屬名稱樣式：%1$s</string>
     <string name="on_each_page">各頁面的設定</string>
+    <string name="on_each_page_summary">各頁面的名稱和圖示大小</string>
     <string name="page_labels_here">名稱依這裡的設定</string>
     <string name="page_labels_own">自訂名稱樣式</string>
     <string name="page_labels_off">名稱已關閉</string>

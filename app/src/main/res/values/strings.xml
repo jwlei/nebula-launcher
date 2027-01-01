@@ -1036,7 +1036,7 @@
     <string name="needs_drawer_search_bar">Needs the drawer search bar, on the Drawer search bar page</string>
     <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, on the Gestures page</string>
     <string name="needs_dock">Needs the dock, on the Dock page</string>
-    <string name="needs_badges">Needs notification badges, on the Icons and labels page</string>
+    <string name="needs_badges">Needs notification badges, under Icons and labels</string>
     <string name="needs_phone_animations">Animations are off in your phone\'s settings</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>

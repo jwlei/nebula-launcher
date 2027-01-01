@@ -822,7 +822,7 @@
     <string name="needs_drawer_search_bar">Kapcsolja be a fiók keresősávját a Fiók keresősávja oldalon</string>
     <string name="needs_swipe_up_drawer">Állítsa be a felfelé húzást az alkalmazásfiók megnyitására a Kézmozdulatok oldalon</string>
     <string name="needs_dock">Kapcsolja be a dokkolót a Dokkoló oldalon</string>
-    <string name="needs_badges">Kapcsolja be az értesítési jelvényeket az Ikonok és feliratok oldalon</string>
+    <string name="needs_badges">Kapcsolja be az értesítési jelvényeket az Ikonok és feliratok alatt</string>
     <string name="needs_two_line_labels">Az Egysoros feliratok be van kapcsolva ennél az oldalnál</string>
     <string name="needs_phone_animations">Az animációk ki vannak kapcsolva a telefon beállításaiban</string>
     <string name="infinite_scroll_summary">Az utolsó oldal után az elsőre léphet. Kikapcsolja a balra és jobbra húzás kézmozdulatait</string>

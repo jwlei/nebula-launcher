@@ -121,11 +121,13 @@ class SearchWordsTest {
         ),
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.label_size, R.string.label_font, R.string.label_color,
-            R.string.icon_shape, R.string.placed_icons, R.string.themed_icons, R.string.badges,
-            R.string.badge_number_color,
-            R.string.badge_pops, R.string.badge_outline_named, R.string.new_app_dot,
+            R.string.icon_shape, R.string.placed_icons, R.string.themed_icons,
             R.string.redraw_icons, R.string.icon_pack,
             R.string.how_app
+        ),
+        R.string.group_badges to listOf(
+            R.string.badges, R.string.badge_number_color, R.string.badge_pops, R.string.badge_outline_named,
+            R.string.new_app_dot
         ),
         R.string.group_popup to listOf(
             R.string.popup_menu_rows, R.string.popup_arrow, R.string.menu_hint, R.string.menu_hint_look,

@@ -18,13 +18,15 @@ internal class PreviewMenuPick {
         fresh = emptySet()
     }
 
-    // rows: how many there is room for.
-    fun few(shown: Shown, rows: Int = ROWS): Shown {
+    // rows: how many there is room for. locked: the ones a lock blocks come first.
+    fun few(shown: Shown, rows: Int = ROWS, locked: Boolean = false): Shown {
         val before = last
         if (before != null && before != shown) fresh = shown.rows.toSet() - before.rows.toSet()
         last = shown
         val room = rows - listOf(shown.notification, shown.shortcut).count { it }
-        val picked = shown.rows.sortedByDescending { it in fresh }.take(room)
+        val picked = shown.rows.sortedByDescending {
+            if (locked) it in PreviewMenuRows.blocked else it in fresh
+        }.take(room)
         return shown.copy(rows = shown.rows.filter { it in picked })
     }
 

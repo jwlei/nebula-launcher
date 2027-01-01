@@ -18,28 +18,31 @@ object DesktopLock {
     private val relock = Relock()
 
     // True, with the padlock that unlocks (LockPad), when the layout is locked.
-    // asked: what was refused, for the padlock to name. then: the same to do,
-    // which it goes on to once held (#64); null for a drag, whose finger is
-    // gone by then.
+    // then: what was refused, which it goes on to once held (#64); null for a
+    // drag, whose finger is gone by then. from: what asked, in a sheet's own
+    // window, which the padlock then comes up over.
     fun refused(
-        context: Context, viewModel: LauncherViewModel, asked: Asked? = null, then: (() -> Unit)? = null
+        context: Context, viewModel: LauncherViewModel, from: View? = null, then: (() -> Unit)? = null
     ): Boolean {
         val prefs = viewModel.state.value.prefs
         if (!prefs.home.desktopLocked) return false
-        LockPad(R.string.desktop_locked_toast, asked, prefs.home.desktopAutoRelock) { relocks ->
+        val said = if (OneLock.on(prefs)) R.string.both_locked else R.string.desktop_locked_toast
+        LockPad(said, prefs.home.desktopAutoRelock) { relocks ->
             unlockFor(context, viewModel, relocks, then)
-        }.show(context, prefs)
+        }.show(context, prefs, from)
         return true
     }
 
     // A menu row's action. Long-press menu items decides what a menu has, and
     // a locked row brings up the padlock when it is tapped; with Show locked
     // actions on Hidden it is left out while locked.
-    fun guarded(context: Context, viewModel: LauncherViewModel, action: (Asked) -> Unit): LockableAction {
+    fun guarded(
+        context: Context, viewModel: LauncherViewModel, from: View? = null, action: () -> Unit
+    ): LockableAction {
         val prefs = viewModel.state.value.prefs
         val locked = prefs.home.desktopLocked
-        return LockableAction(hidden = locked && prefs.menu.lockedLook == LockedLook.HIDDEN, locked) { asked ->
-            if (!refused(context, viewModel, asked) { action(asked) }) action(asked)
+        return LockableAction(hidden = locked && prefs.menu.lockedLook == LockedLook.HIDDEN, locked) {
+            if (!refused(context, viewModel, from, action)) action()
         }
     }
 
@@ -48,7 +51,13 @@ object DesktopLock {
     private fun unlockFor(context: Context, viewModel: LauncherViewModel, relocks: Boolean, then: (() -> Unit)?) {
         unlock(viewModel, relocks)
         if (then != null) return viewModel.onceUnlocked({ it.home.desktopLocked }, then)
-        val said = if (relocks) R.string.desktop_unlocked_until_launch else R.string.desktop_unlocked_toast
+        val both = OneLock.on(viewModel.state.value.prefs)
+        val said = when {
+            both && relocks -> R.string.both_unlocked_until_launch
+            both -> R.string.both_unlocked
+            relocks -> R.string.desktop_unlocked_until_launch
+            else -> R.string.desktop_unlocked_toast
+        }
         PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
     }
 
@@ -57,10 +66,8 @@ object DesktopLock {
 
     // Unlocks for a change made now. relocks: whether it locks again as Nebula
     // is left; null for what Relock automatically says by then.
-    fun unlock(viewModel: LauncherViewModel, relocks: Boolean? = null) {
-        viewModel.set(Pref.desktopLocked, false)
-        relock.unlocked(relocks)
-    }
+    fun unlock(viewModel: LauncherViewModel, relocks: Boolean? = null) =
+        OneLock.put(viewModel, home = true, locked = false) { unlocked(relocks) }
 
     // Written whatever the state says: right after an unlock it says locked still.
     fun relockIfPending(viewModel: LauncherViewModel) {
@@ -69,8 +76,12 @@ object DesktopLock {
 
     // Lock home set by hand, in Settings or in edit mode: that is the
     // layout's state from now on, with nothing pending to undo it.
-    fun setByHand(viewModel: LauncherViewModel, locked: Boolean) {
-        relock.setByHand()
+    fun setByHand(viewModel: LauncherViewModel, locked: Boolean) =
+        OneLock.put(viewModel, home = true, locked) { setByHand() }
+
+    // This lock alone (OneLock).
+    internal fun put(viewModel: LauncherViewModel, locked: Boolean, how: Relock.() -> Unit) {
+        relock.how()
         viewModel.set(Pref.desktopLocked, locked)
     }
 

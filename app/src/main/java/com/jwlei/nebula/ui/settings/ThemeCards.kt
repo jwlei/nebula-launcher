@@ -19,7 +19,7 @@ import com.jwlei.nebula.ui.theme.SurfaceId
 // shows the colour icon: the surfaces under it take its colours unless they
 // have their own. They follow the launcher's colours; the home screen's tint
 // belongs to no kind, and closes the page on a card of its own (others).
-// Settings' own look is in Language and app.
+// Settings' own look is in App settings.
 class ThemeCards(
     private val context: Context,
     private val viewModel: LauncherViewModel,

@@ -97,6 +97,9 @@ object ChoiceMenu {
         swatches: List<Int?>? = null,
         // An icon per option, for a menu of actions; null for none.
         icons: List<MenuIcon>? = null,
+        // Nebula: the options are switches (MenuSwitch), on where selected:
+        // a tap turns one and leaves the menu open.
+        switches: Boolean = false,
         onPick: (Int) -> Unit
     ) {
         val context = anchor.context
@@ -180,10 +183,7 @@ object ChoiceMenu {
         labels.forEachIndexed { index, label ->
             val swatch = swatches?.let { Swatch(it.getOrNull(index)) }
             val option = Option(label, index == selected, swatch, icons?.get(index))
-            content.addView(row(context, surface, option, density) {
-                popup.dismiss()
-                onPick(index)
-            })
+            content.addView(optionView(popup, surface, option, switches) { onPick(index) })
         }
 
         // Placed by absolute window position rather than as a drop-down: the
@@ -227,10 +227,13 @@ object ChoiceMenu {
         // clipped - so a tap on the value at the far end still opens beside it.
         val cardLeft = if (alignToAnchorEnd) location[0] + anchor.width - cardWidth else touchX.toInt()
         val clampedLeft = cardLeft.coerceIn(edge, maxOf(edge, window.width - cardWidth - edge))
-        val cardTop = slot.top(cardHeight)
-        // Out of what opened it: the touch, or the row's end, where its
-        // chevron is.
-        val originX = if (alignToAnchorEnd) (location[0] + anchor.width).toFloat() else touchX
+        val below = slot.top(cardHeight) >= span.last
+        // Nebula: a switch's menu has a point to the button it is for.
+        val cardTop = slot.top(cardHeight) + MenuPointer.room(context, shown = switches, below)
+        val originX = originX(anchor, touchX, atEnd = alignToAnchorEnd, atMiddle = switches)
+        if (switches) {
+            MenuPointer.add(shadowRoom, surface.surface or OPAQUE, originX - clampedLeft, cardHeight, up = below)
+        }
         MenuMotion.show(
             popup,
             pivotX = pad + (originX - clampedLeft).coerceIn(0f, cardWidth.toFloat()),
@@ -247,6 +250,18 @@ object ChoiceMenu {
                 val target = content.getChildAt(selected) ?: return@post
                 card.scrollTo(0, maxOf(0, target.top - cardHeight / 2 + target.height / 2))
             }
+        }
+    }
+
+    // An option that closes the menu, or one that is a switch and doesn't.
+    private fun optionView(
+        popup: PopupWindow, surface: ResolvedSurface, option: Option, switches: Boolean, onPick: () -> Unit
+    ): View {
+        val context = popup.contentView.context
+        if (switches) return MenuSwitch.row(context, surface.text, option.label, option.checked, onPick)
+        return row(context, surface, option, context.resources.displayMetrics.density) {
+            popup.dismiss()
+            onPick()
         }
     }
 
@@ -437,5 +452,16 @@ object ChoiceMenu {
         val drawable = typed.getDrawable(0)
         typed.recycle()
         return drawable
+    }
+}
+
+// Where along the window a menu grows from: what opened it, which is the
+// touch, the row's end, where its chevron is, or the middle of a button.
+private fun originX(anchor: View, touchX: Float, atEnd: Boolean, atMiddle: Boolean): Float {
+    val left = IntArray(2).also(anchor::getLocationInWindow).first()
+    return when {
+        atMiddle -> left + anchor.width / 2f
+        atEnd -> (left + anchor.width).toFloat()
+        else -> touchX
     }
 }

@@ -117,7 +117,8 @@ internal class PagePreviewTiles(
             layoutParams = LinearLayout.LayoutParams(across, ViewGroup.LayoutParams.WRAP_CONTENT)
             addView(chip(context, page, home).apply { if (current) fill(accent) })
             addView(Space(context), LinearLayout.LayoutParams(0, 0, 1f))
-            if (actions.isNotEmpty()) addView(more(page, actions))
+            // Each of them changes the pages, so there is no menu with none to show.
+            if (actions.isNotEmpty() && !(host.locked && host.hidesLocked)) addView(more(page, actions))
         }
 
     private fun TextView.fill(color: Int) {

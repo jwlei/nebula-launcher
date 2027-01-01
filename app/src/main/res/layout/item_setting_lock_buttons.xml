@@ -1,23 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: lock or unlock the home screen's layout and the drawer's order,
-     the first row of Settings' main list (LockButtons). Not aligned by
+     the first row of Settings' main list (LockButtons), with a small line
+     under them for what a hold does. Not aligned by
      their text's baseline: a name on two lines would push its pill down
      past the other one. Both are as tall as the taller of the two. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:baselineAligned="false"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingHorizontal="@dimen/settings_gutter"
     android:paddingBottom="@dimen/space_sm">
 
-    <TextView
-        android:id="@+id/lockHome"
-        style="@style/SettingsLockButton"
-        android:layout_marginEnd="@dimen/space_xs" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:divider="@drawable/gap_lock_buttons"
+        android:orientation="horizontal"
+        android:showDividers="middle">
+
+        <TextView
+            android:id="@+id/lockHome"
+            style="@style/SettingsLockButton" />
+
+        <TextView
+            android:id="@+id/lockDrawer"
+            style="@style/SettingsLockButton" />
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/lockDrawer"
-        style="@style/SettingsLockButton"
-        android:layout_marginStart="@dimen/space_xs" />
+        android:id="@+id/lockHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/space_sm"
+        android:drawablePadding="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:text="@string/lock_hold_hint"
+        android:textColor="@color/settingsTextSecondary"
+        android:textSize="@dimen/text_caption"
+        app:drawableStartCompat="@drawable/ic_relock"
+        app:drawableTint="@color/settingsTextSecondary" />
 </LinearLayout>

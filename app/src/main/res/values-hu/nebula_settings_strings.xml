@@ -473,7 +473,7 @@
     <string name="preview_enlarge">Előnézet nagyítása</string>
     <string name="preview_make_smaller">Előnézet kicsinyítése</string>
     <string name="preview_auto_collapse">Előnézetek összecsukása görgetéskor</string>
-    <string name="preview_fold_hint">Az előnézetek görgetéskor összecsukódnak. Ezt a Nyelv és alkalmazás oldalon kapcsolhatja ki.</string>
+    <string name="preview_fold_hint">Az előnézetek görgetéskor összecsukódnak. Ezt a Alkalmazásbeállítások oldalon kapcsolhatja ki.</string>
     <string name="preview_auto_collapse_summary">Az oldal görgetésekor az előnézet egy sávvá csukódik össze. Ha újra megnyitja, nyitva marad.</string>
     <string name="drawer_dock">Fiók dokkolója</string>
     <string name="drawer_dock_icon_scale">Ikonméret</string>
@@ -506,7 +506,7 @@
     <string name="section_home_summary">Rács, modulok, keresősáv és háttérkép</string>
     <string name="section_drawer_summary">Elrendezés, keresősáv, lapok, mappák és dokkoló</string>
     <string name="section_search_summary">Mit talál a keresés, webes kereső és keresősávok</string>
-    <string name="launcher_settings">Nyelv és alkalmazás</string>
+    <string name="launcher_settings">Alkalmazásbeállítások</string>
     <string name="section_launcher_subtitle">Nyelv, alapértelmezett indító, újraindítás, viselkedés és a Beállítások megjelenése</string>
     <string name="group_app_behavior">Alkalmazás viselkedése</string>
     <string name="undo_offer">Visszavonás felajánlása eltávolítás után</string>
@@ -517,8 +517,16 @@
     <string name="hold_to_reset_summary">Nyomjon meg hosszan egy beállítást, hogy visszaálljon az alapértékére. 4 másodpercre megjelenik a Visszavonás gomb.</string>
     <string name="hold_to_reset_keywords">hosszan nyomás, nyomva tartás, alapértelmezett, reset</string>
     <string name="group_locks">Zárolások</string>
-    <string name="lock_buttons_on_top">Zárolási gombok a Beállítások tetején</string>
-    <string name="lock_buttons_on_top_summary">Kezdőlap zárolása és Fiók zárolása. Kikapcsolva a Nyelv és alkalmazás oldal tetején vannak.</string>
+    <string name="lock_buttons_hide">Zárolási gombok elrejtése a Beállítások tetejéről</string>
+    <string name="lock_buttons_hide_summary">Ennek az oldalnak a tetejére kerülnek</string>
+    <string name="one_lock">Közös zár a kezdőlaphoz és a fiókhoz</string>
+    <string name="one_lock_summary">Együtt zárolhatók, oldhatók fel és zárolódnak újra</string>
+    <string name="lock_both">Kezdőlap és fiók zárolása</string>
+    <string name="unlock_both">Kezdőlap és fiók feloldása</string>
+    <string name="both_locked">A kezdőlap és a fiók zárolva van</string>
+    <string name="both_unlocked">A kezdőlap és a fiók fel van oldva</string>
+    <string name="both_unlocked_until_launch">A kezdőlap és a fiók a Nebula elhagyásáig vagy a képernyő kikapcsolásáig feloldva marad</string>
+    <string name="relock_both_summary">Ha a kezdőképernyőről vagy a fiókból oldja fel őket, mindkettő újra zárolódik a Nebula elhagyásakor vagy a képernyő kikapcsolásakor</string>
     <string name="group_hold">Nyomva tartás</string>
     <string name="hold_menu">Nyomva tartás menühöz</string>
     <string name="hold_menu_android">Mint az Androidon</string>
@@ -718,12 +726,11 @@
     <string name="locked_look_padlock">Lakat</string>
     <string name="locked_look_dim">Halványítva</string>
     <string name="locked_look_both">Halványítva, lakattal</string>
-    <string name="locked_look_unmarked">Jelölés nélkül</string>
+    <string name="locked_look_unmarked">Nincs változás</string>
     <string name="locked_look_hidden">Rejtve</string>
     <string name="padlock_place">Lakat helye</string>
-    <string name="padlock_in_place">A menü helyén</string>
+    <string name="padlock_in_place">Ahol megnyomta</string>
     <string name="lock_pad_hold">Tartsa nyomva a feloldáshoz</string>
-    <string name="lock_pad_relock">Újrazárolás a Nebula elhagyásakor</string>
     <string name="popup_items_drawer_bars">Az alkalmazásfiók lapjai és keresősávja</string>
     <string name="popup_row_notifications">Értesítések</string>
     <string name="popup_row_share">Alkalmazás megosztása</string>
@@ -767,6 +774,8 @@
     <string name="fit_large_icons_summary">Az ikoncsomagok képei és a változatlanul megjelenített régi típusú ikonok nem lesznek szélesebbek a többi ikonnál</string>
     <string name="redraw_icons">Összes ikon újrarajzolása</string>
     <string name="redraw_icons_summary">Ha az ikonok hibásan jelennek meg, vagy az ikoncsomag frissítése után</string>
+    <string name="icons_fixes">Rosszul megjelenő ikonok</string>
+    <string name="icons_fixes_summary">Régi és nagy ikonok, újrarajzolás, egyéni ikonok visszaállítása</string>
     <string name="redraw_icons_done">Az összes ikon újrarajzolása folyamatban</string>
     <string name="drawer_swipe_vibrate">Rezgés a fiók megnyitásakor</string>
     <string name="gestures_vibrate">Rezgés kézmozdulatoknál</string>
@@ -1043,7 +1052,7 @@
     <string name="lock_drawer_order">Fiók zárolása</string>
     <string name="lock_drawer_order_summary">Az alkalmazások, a mappák, a lapok és a fiók dokkolója a helyükön maradnak</string>
     <string name="lock_home_done">Az ikonok és a modulok a helyükön maradnak</string>
-    <string name="lock_done_hold">%1$s. Az újrazárolás beállításához tartsa lenyomva a gombot</string>
+    <string name="lock_hold_hint">Nyomva tartva: automatikus zárolás</string>
     <string name="unlock_home_done">Az ikonok és a modulok áthelyezhetők</string>
     <string name="unlock_drawer_done">Az alkalmazások, a mappák és a lapok áthelyezhetők a fiókban</string>
     <string name="drawer_locked_toast">A fiók zárolva van</string>
@@ -1505,7 +1514,7 @@
     <string name="was_folder_behind_dim">Sötétítés a mappa mögött</string>
     <string name="was_folder_behind_blur">Elmosás a mappa mögött</string>
     <string name="was_folder_own_styles_reset">Összes visszaállítása a Mappák oldal szerint, Egyéni stílus</string>
-    <string name="was_launcher_settings">Az indító beállításai</string>
+    <string name="was_launcher_settings">Az indító beállításai, Nyelv és alkalmazás</string>
     <string name="was_backup_folder">Másolás mappába</string>
     <string name="was_screen_wide_restart">Kihajtva: újrakezdés</string>
     <string name="was_screen_landscape_restart">Fekvő: újrakezdés</string>
@@ -1683,6 +1692,7 @@
     <string name="your_widgets_none">Még nincsenek modulok. Nyomjon meg hosszan egy üres helyet a kezdőképernyőn, és koppintson a Modulok és parancsikonok gombra.</string>
     <string name="labels_own_on">Saját feliratai vannak: %1$s</string>
     <string name="on_each_page">Az egyes oldalakon</string>
+    <string name="on_each_page_summary">Feliratok és ikonméret oldalanként</string>
     <string name="page_labels_here">Feliratok az itteni beállítás szerint</string>
     <string name="page_labels_own">Egyéni feliratok</string>
     <string name="page_labels_off">Feliratok kikapcsolva</string>

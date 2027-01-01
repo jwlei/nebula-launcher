@@ -80,13 +80,6 @@ class SettingsSearchHooksTest {
     }
 
     @Test
-    fun theHoldHintComesWithALockUntilTheMenuWasOpened() {
-        assertTrue(LockHoldHint.due(locked = true, learned = false))
-        assertFalse(LockHoldHint.due(locked = false, learned = false))
-        assertFalse(LockHoldHint.due(locked = true, learned = true))
-    }
-
-    @Test
     fun eachSameLookAsRowHasATitleOfItsOwn() {
         val surfaces = listOf(
             SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.DRAWER_DOCK, SurfaceId.FOLDER, SurfaceId.POPUP,

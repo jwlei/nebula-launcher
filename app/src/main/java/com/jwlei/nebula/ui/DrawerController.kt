@@ -3616,8 +3616,7 @@ class DrawerController(
             !listsPlainly() -> null
             drawerLocked -> DrawerHomeDrag(root, home) {
                 // Once the drag has ended, which closes the menus.
-                val name = anchor.contentDescription ?: (anchor as? android.widget.TextView)?.text
-                root.post { refuseMove(anchor, name) }
+                root.post(::refuseMove)
             }
                 .takeIf { home.open && goesHome(anchor, rows.area) }
             // Nebula: a pinned app moves among the top rows' pins. First: in
@@ -3739,8 +3738,8 @@ class DrawerController(
         isExpanded && binding.drawerSearch.text.isNullOrBlank() && !indexShowing
 
     // The padlock, for what was pulled in a locked drawer.
-    private fun refuseMove(at: View, name: CharSequence?) {
-        DrawerLock.refused(context, viewModel, Asked(LockPad.moving(context, name), at))
+    private fun refuseMove() {
+        DrawerLock.refused(context, viewModel)
     }
 
     private val drawerLocked: Boolean get() = DrawerLock.on(viewModel.state.value.prefs)

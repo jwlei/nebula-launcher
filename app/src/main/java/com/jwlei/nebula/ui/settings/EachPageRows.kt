@@ -9,7 +9,7 @@ import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.IndexApps
 import kotlin.math.roundToInt
 
-// Nebula: on Icons and labels, the pages whose labels and icons those rows
+// Nebula: a fold on Icons and labels: the pages whose labels and icons those rows
 // are about: whether each shows labels, whether they go by the rows here, and
 // an icon size of its own. A tap leads to the page's switch for its labels,
 // which stays the one place to turn them on or off.
@@ -25,7 +25,11 @@ internal class EachPageRows(private val context: Context, private val actions: S
         val size: (LauncherPrefs) -> Int?
     )
 
-    fun rows(): List<SettingItem> = listOf(SettingItem.Header(R.string.on_each_page)) + PAGES.map { page ->
+    fun rows(): List<SettingItem> = SettingsFold.of(
+        R.string.on_each_page, summary = { context.getString(R.string.on_each_page_summary) }, rows = links()
+    )
+
+    private fun links(): List<SettingItem> = PAGES.map { page ->
         SettingItem.SectionLink(
             page.title, icon = page.icon,
             subtitle = { prefs ->

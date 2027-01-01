@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.data.withMenu
 import com.jwlei.nebula.ui.MenuAnimation
+import com.jwlei.nebula.ui.LockedLook
 import com.jwlei.nebula.ui.MenuHintLook
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,6 +61,31 @@ class PreviewMenuHintTest {
             .withBadge { copy(badges = !rows.badge.badges) }
             .withMenu { copy(popupActionIcons = true) }))
         assertFalse(animates(null))
+    }
+
+    @Test
+    fun theLockedRowsShowFromTheirSettingsChangeUntilTheySettle() {
+        val dimmed = prefs.withMenu { copy(lockedLook = LockedLook.DIM) }
+        val preview = PreviewMenuHint()
+        fun locked(next: LauncherPrefs?) = preview.also { it.follow(next) }.locked
+        assertFalse(locked(prefs))
+        assertTrue(locked(dimmed))
+        // Drawn again as it is, and then after the wait.
+        assertTrue(locked(dimmed))
+        preview.settle()
+        assertFalse(locked(dimmed))
+        // Another row's change ends it too.
+        assertTrue(locked(prefs))
+        assertFalse(locked(prefs.withMenu { copy(popupActionIcons = true) }))
+    }
+
+    @Test
+    fun hiddenLeavesTheLockedRowsOutAndTheOthersHaveOneToShow() {
+        val (remove, edit) = PreviewMenuRows.Row.REMOVE to PreviewMenuRows.Row.EDIT
+        fun shown(vararg rows: PreviewMenuRows.Row) = PreviewMenuRows.Shown(false, rows.toList(), shortcut = false)
+        assertEquals(shown(edit), PreviewMenuRows.locked(shown(remove, edit), hidden = true))
+        assertEquals(shown(remove, edit), PreviewMenuRows.locked(shown(remove, edit), hidden = false))
+        assertEquals(shown(remove, edit), PreviewMenuRows.locked(shown(edit), hidden = false))
     }
 
     @Test

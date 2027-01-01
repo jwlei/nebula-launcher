@@ -30,7 +30,7 @@ class DrawerGroupsPick(
         val lock = SheetLock.drawer(context, viewModel)
         lock.markValue(binding.drawerGroupsRow, binding.drawerGroupsValue)
         binding.drawerGroupsRow.setOnClickListener { row ->
-            lock.ask(row, context.getString(R.string.drawer_tabs_folders)) {
+            lock.ask(row) {
                 showTicks { pending ->
                     pending.copyInto(ticks)
                     render(binding)

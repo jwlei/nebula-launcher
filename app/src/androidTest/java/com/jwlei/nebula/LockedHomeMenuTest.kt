@@ -124,8 +124,6 @@ class LockedHomeMenuTest {
         listOf(R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
             pick(row, find(By.descContains("Locked folder")))
             find(By.text(context.getString(R.string.desktop_locked_toast)))
-            // What it will go on to.
-            find(By.text(context.getString(row)))
             device.pressBack()
             assertTrue("Back left it up", device.wait(Until.gone(padlock()), WAIT_MS))
             assertTrue("Back unlocked", desktopLocked())
@@ -177,7 +175,7 @@ class LockedHomeMenuTest {
     fun theTickDecidesWhetherItLocksAgain() {
         runBlocking { graph.preferences.set(Pref.desktopAutoRelock, true) }
         pick(R.string.sort, find(By.descContains("Locked folder")))
-        val tick = find(By.text(context.getString(R.string.lock_pad_relock)))
+        val tick = find(By.text(context.getString(R.string.desktop_auto_relock)))
         assertTrue("it starts as Relock automatically", tick.isChecked)
         tick.click()
         openPadlock()
@@ -195,7 +193,6 @@ class LockedHomeMenuTest {
         val to = Point(device.displayWidth / 2, device.displayHeight / 2)
         device.swipe(Array(HOLD_STEPS / 4) { from } + to, DRAG_STEPS)
         find(padlock())
-        find(By.text(context.getString(R.string.edit_order_drag, "Locked folder")))
         assertFalse("the menu stayed", device.hasObject(By.text(context.getString(R.string.select_apps))))
         openPadlock()
         waitFor { !desktopLocked() }
@@ -234,10 +231,10 @@ class LockedHomeMenuTest {
         runBlocking { graph.preferences.set(Pref.lockedLook, LockedLook.HIDDEN) }
         waitFor { runBlocking { graph.preferences.snapshot() }.menu.lockedLook == LockedLook.HIDDEN }
         pick(R.string.edit, find(By.descContains("Locked folder")))
-        find(By.text(context.getString(R.string.swipe_down_title))).click()
+        find(By.text(context.getString(R.string.swipe_up_title))).click()
         openPadlock()
         waitFor { !desktopLocked() }
-        find(By.text(context.getString(R.string.set_swipe_down_action)))
+        find(By.text(context.getString(R.string.set_swipe_up_action)))
     }
 
     // Its app's own screen covers Nebula, which is then left: the lock waits

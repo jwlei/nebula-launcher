@@ -474,7 +474,7 @@
     <string name="preview_enlarge">Önizlemeyi büyüt</string>
     <string name="preview_make_smaller">Önizlemeyi küçült</string>
     <string name="preview_auto_collapse">Kaydırınca önizlemeleri kapat</string>
-    <string name="preview_fold_hint">Kaydırdığınızda önizlemeler kapanır. Bunu Dil ve uygulama sayfasından kapatabilirsiniz.</string>
+    <string name="preview_fold_hint">Kaydırdığınızda önizlemeler kapanır. Bunu Uygulama ayarları sayfasından kapatabilirsiniz.</string>
     <string name="preview_auto_collapse_summary">Bir sayfayı kaydırınca önizlemesi ince bir şeride küçülür. Yeniden açarsanız açık kalır.</string>
     <string name="drawer_dock">Çekmece dock\'u</string>
     <string name="drawer_dock_icon_scale">Simge boyutu</string>
@@ -507,7 +507,7 @@
     <string name="section_home_summary">Izgara, widget\'lar, arama çubuğu ve duvar kağıdı</string>
     <string name="section_drawer_summary">Düzen, arama çubuğu, sekmeler, klasörler ve dock</string>
     <string name="section_search_summary">Arama sonuçları, web arama motoru ve arama çubukları</string>
-    <string name="launcher_settings">Dil ve uygulama</string>
+    <string name="launcher_settings">Uygulama ayarları</string>
     <string name="section_launcher_subtitle">Dil, varsayılan başlatıcı, yeniden başlatma, davranış ve Ayarların görünümü</string>
     <string name="group_app_behavior">Uygulama davranışı</string>
     <string name="undo_offer">Kaldırdıktan sonra Geri al\'ı göster</string>
@@ -518,8 +518,16 @@
     <string name="hold_to_reset_summary">Bir ayarı varsayılanına döndürmek için basılı tutun. 4 saniye boyunca Geri al düğmesi görünür.</string>
     <string name="hold_to_reset_keywords">uzun basma, basılı tutma, varsayılan, geri yükle</string>
     <string name="group_locks">Kilitler</string>
-    <string name="lock_buttons_on_top">Kilit düğmeleri Ayarlar\'ın en üstünde</string>
-    <string name="lock_buttons_on_top_summary">Ana ekranı kilitle ve Çekmeceyi kilitle. Kapalıyken Dil ve uygulama sayfasının en üstünde dururlar.</string>
+    <string name="lock_buttons_hide">Ayarlar\'ın üstündeki kilit düğmelerini gizle</string>
+    <string name="lock_buttons_hide_summary">Bu sayfanın en üstüne taşınırlar</string>
+    <string name="one_lock">Ana ekran ve çekmece için tek kilit</string>
+    <string name="one_lock_summary">Birlikte kilitlenir, açılır ve yeniden kilitlenir</string>
+    <string name="lock_both">Ana ekranı ve çekmeceyi kilitle</string>
+    <string name="unlock_both">Ana ekran ve çekmece kilidini aç</string>
+    <string name="both_locked">Ana ekran ve çekmece kilitli</string>
+    <string name="both_unlocked">Ana ekranın ve çekmecenin kilidi açık</string>
+    <string name="both_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar ana ekranın ve çekmecenin kilidi açık</string>
+    <string name="relock_both_summary">Kilitlerini ana ekrandan veya çekmeceden açtıktan sonra, Nebula\'dan çıktığınızda veya ekran kapandığında ikisi de yeniden kilitlenir</string>
     <string name="group_hold">Dokunup basılı tutma</string>
     <string name="hold_menu">Menü için basılı tutma</string>
     <string name="hold_menu_android">Android ile aynı</string>
@@ -719,12 +727,11 @@
     <string name="locked_look_padlock">Asma kilit</string>
     <string name="locked_look_dim">Soluk</string>
     <string name="locked_look_both">Soluk ve asma kilitli</string>
-    <string name="locked_look_unmarked">İşaretsiz</string>
+    <string name="locked_look_unmarked">Değişiklik yok</string>
     <string name="locked_look_hidden">Gizli</string>
     <string name="padlock_place">Asma kilit konumu</string>
-    <string name="padlock_in_place">Menünün yerinde</string>
+    <string name="padlock_in_place">Bastığınız yerde</string>
     <string name="lock_pad_hold">Açmak için basılı tutun</string>
-    <string name="lock_pad_relock">Nebula\'dan çıkınca yeniden kilitle</string>
     <string name="popup_items_drawer_bars">Çekmece sekmeleri ve arama çubuğu</string>
     <string name="popup_row_notifications">Bildirimler</string>
     <string name="popup_row_share">Uygulamayı paylaş</string>
@@ -768,6 +775,8 @@
     <string name="fit_large_icons_summary">Simge paketi görselleri ve olduğu gibi gösterilen eski tip simgeler, diğer simgelerden geniş olmaz</string>
     <string name="redraw_icons">Tüm simgeleri yeniden çiz</string>
     <string name="redraw_icons_summary">Simgeler yanlış görünüyorsa veya simge paketi güncellendikten sonra</string>
+    <string name="icons_fixes">Yanlış görünen simgeler</string>
+    <string name="icons_fixes_summary">Eski tip ve büyük simgeler, yeniden çizme, özel simgeleri sıfırlama</string>
     <string name="redraw_icons_done">Tüm simgeler yeniden çiziliyor</string>
     <string name="drawer_swipe_vibrate">Çekmece açılırken titret</string>
     <string name="gestures_vibrate">Hareketlerde titret</string>
@@ -1044,7 +1053,7 @@
     <string name="lock_drawer_order">Çekmeceyi kilitle</string>
     <string name="lock_drawer_order_summary">Uygulamalar, klasörler, sekmeler ve çekmece dock\'u yerinde kalır</string>
     <string name="lock_home_done">Simgeler ve widget\'lar yerinde kalır</string>
-    <string name="lock_done_hold">%1$s. Yeniden kilitlemeyi ayarlamak için düğmeyi basılı tutun</string>
+    <string name="lock_hold_hint">Otomatik kilit için basılı tutun</string>
     <string name="unlock_home_done">Simgeler ve widget\'lar taşınabilir</string>
     <string name="unlock_drawer_done">Uygulamalar, klasörler ve sekmeler çekmecede taşınabilir</string>
     <string name="drawer_locked_toast">Çekmece kilitli</string>
@@ -1506,7 +1515,7 @@
     <string name="was_folder_behind_dim">Klasörün arkasını karart</string>
     <string name="was_folder_behind_blur">Klasörün arkasını bulanıklaştır</string>
     <string name="was_folder_own_styles_reset">Tümünü Klasörler sayfasına sıfırla, Özel stil</string>
-    <string name="was_launcher_settings">Başlatıcı ayarları</string>
+    <string name="was_launcher_settings">Başlatıcı ayarları, Dil ve uygulama</string>
     <string name="was_backup_folder">Klasöre kopyala</string>
     <string name="was_screen_wide_restart">Katlanır açıkken: baştan başla</string>
     <string name="was_screen_landscape_restart">Yatay: baştan başla</string>
@@ -1684,6 +1693,7 @@
     <string name="your_widgets_none">Henüz widget yok. Ana ekranda boş bir yeri basılı tutup “Widget\'lar &amp; kısayollar” seçeneğine dokunun.</string>
     <string name="labels_own_on">Kendi etiketleri var: %1$s</string>
     <string name="on_each_page">Her sayfada</string>
+    <string name="on_each_page_summary">Sayfa sayfa etiketler ve simge boyutu</string>
     <string name="page_labels_here">Etiketler buradaki gibi</string>
     <string name="page_labels_own">Özel etiketler</string>
     <string name="page_labels_off">Etiketler kapalı</string>

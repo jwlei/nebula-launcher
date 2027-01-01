@@ -319,6 +319,9 @@ class LiveDragController(
     // will ever follow (arm).
     private val fingersIn = HashSet<android.widget.PopupWindow?>()
     private var pendingDrag: Pair<View, DragPayload>? = null
+    // Nebula: where a finger last went down, for the padlock to come up under it.
+    internal val lastPress = LastPress()
+
     // A long-press on a locked layout that would have picked the item up: the
     // first move off it says why nothing follows the finger. NaN when none.
     private var lockedProbeX = Float.NaN
@@ -437,6 +440,7 @@ class LiveDragController(
     // the window their finger went down in, and only its events move them
     // on. True when the event was taken.
     fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean {
+        lastPress.note(ev)
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> fingersIn.add(window)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> fingersIn.remove(window)
@@ -906,26 +910,12 @@ class LiveDragController(
         if (moved) {
             activeItemPopup?.dismiss()
             activeItemPopup = null
-            lockedArm?.let { (anchor, payload) ->
-                DesktopLock.refused(context, viewModel, Asked(moveLabel(payload), shownView(anchor, payload)))
-            }
+            if (lockedArm != null) DesktopLock.refused(context, viewModel)
         }
         if (moved || ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
             lockedProbeX = Float.NaN
             lockedProbeY = Float.NaN
         }
-    }
-
-    private fun moveLabel(payload: DragPayload): String {
-        val name = when (payload) {
-            is DragPayload.ExistingItem -> viewModel.state.value.model.items.firstOrNull { it.id == payload.itemId }
-                ?.let { viewModel.overrideFor(it)?.customLabel ?: it.label }
-            is DragPayload.DrawerApp -> payload.app.label
-            is DragPayload.DrawerShortcut -> payload.label
-            is DragPayload.DrawerFolder -> payload.name
-            is DragPayload.NewWidget, is DragPayload.NewShortcut -> null
-        }
-        return LockPad.moving(context, name)
     }
 
     // A widget long-pressed in the add sheet: arm it like an item, with the

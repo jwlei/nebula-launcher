@@ -477,7 +477,7 @@
     <string name="preview_enlarge">Agrandir l’aperçu</string>
     <string name="preview_make_smaller">Réduire l’aperçu</string>
     <string name="preview_auto_collapse">Replier les aperçus au défilement</string>
-    <string name="preview_fold_hint">Les aperçus se replient quand vous faites défiler. Désactivez cela dans Langue et appli.</string>
+    <string name="preview_fold_hint">Les aperçus se replient quand vous faites défiler. Désactivez cela dans Paramètres de l’appli.</string>
     <string name="preview_auto_collapse_summary">Faire défiler une page replie son aperçu en une bande. Rouvrez-le et il reste ouvert.</string>
     <string name="drawer_dock">Dock du tiroir</string>
     <string name="drawer_dock_icon_scale">Taille des icônes</string>
@@ -511,7 +511,7 @@
     <string name="section_home_summary">Grille, widgets, barre de recherche et fond d’écran</string>
     <string name="section_drawer_summary">Disposition, barre de recherche, onglets, dossiers et dock</string>
     <string name="section_search_summary">Ce que trouve la recherche, moteur web et barres de recherche</string>
-    <string name="launcher_settings">Langue et appli</string>
+    <string name="launcher_settings">Paramètres de l’appli</string>
     <string name="section_launcher_subtitle">Langue, lanceur par défaut, redémarrage, comportement et apparence des paramètres</string>
     <string name="group_app_behavior">Comportement de l’appli</string>
     <string name="undo_offer">Proposer Annuler après une suppression</string>
@@ -522,8 +522,16 @@
     <string name="hold_to_reset_summary">Appuyez longuement sur un paramètre pour le remettre à sa valeur par défaut. Un bouton Annuler s’affiche pendant 4 secondes.</string>
     <string name="hold_to_reset_keywords">maintenir, appuyer longuement, par défaut, rétablir</string>
     <string name="group_locks">Verrouillages</string>
-    <string name="lock_buttons_on_top">Boutons de verrouillage en haut des paramètres</string>
-    <string name="lock_buttons_on_top_summary">Verrouiller l’accueil et Verrouiller le tiroir. Si désactivé, ils sont en haut de Langue et appli.</string>
+    <string name="lock_buttons_hide">Masquer les boutons de verrouillage en haut des paramètres</string>
+    <string name="lock_buttons_hide_summary">Ils passent en haut de cette page</string>
+    <string name="one_lock">Un seul verrou pour l’accueil et le tiroir</string>
+    <string name="one_lock_summary">Les verrouiller, déverrouiller et reverrouiller ensemble</string>
+    <string name="lock_both">Verrouiller l’accueil et le tiroir</string>
+    <string name="unlock_both">Déverrouiller l’accueil et le tiroir</string>
+    <string name="both_locked">L’accueil et le tiroir sont verrouillés</string>
+    <string name="both_unlocked">L’accueil et le tiroir sont déverrouillés</string>
+    <string name="both_unlocked_until_launch">Accueil et tiroir déverrouillés jusqu’à la sortie de Nebula ou l’extinction de l’écran</string>
+    <string name="relock_both_summary">Après leur déverrouillage depuis l’écran d’accueil ou le tiroir, les deux se reverrouillent quand vous quittez Nebula ou que l’écran s’éteint</string>
     <string name="group_hold">Appui prolongé</string>
     <string name="hold_menu">Appui pour les menus</string>
     <string name="hold_menu_android">Comme Android</string>
@@ -724,12 +732,11 @@
     <string name="locked_look_padlock">Cadenas</string>
     <string name="locked_look_dim">Estompées</string>
     <string name="locked_look_both">Estompées avec cadenas</string>
-    <string name="locked_look_unmarked">Sans repère</string>
+    <string name="locked_look_unmarked">Aucun changement</string>
     <string name="locked_look_hidden">Masquées</string>
     <string name="padlock_place">Position du cadenas</string>
-    <string name="padlock_in_place">À la place du menu</string>
+    <string name="padlock_in_place">Là où vous avez appuyé</string>
     <string name="lock_pad_hold">Maintenez pour déverrouiller</string>
-    <string name="lock_pad_relock">Reverrouiller en quittant Nebula</string>
     <string name="popup_items_drawer_bars">Onglets et barre de recherche du tiroir</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="popup_row_share">Partager l’appli</string>
@@ -774,6 +781,8 @@
     <string name="fit_large_icons_summary">Les images du pack d’icônes et les icônes à l’ancien format affichées telles quelles, pas plus larges que les autres icônes</string>
     <string name="redraw_icons">Redessiner toutes les icônes</string>
     <string name="redraw_icons_summary">Si des icônes s’affichent mal, ou après une mise à jour du pack d’icônes</string>
+    <string name="icons_fixes">Icônes mal affichées</string>
+    <string name="icons_fixes_summary">Icônes anciennes et grandes, redessiner, réinitialiser les icônes personnalisées</string>
     <string name="redraw_icons_done">Toutes les icônes sont redessinées</string>
     <string name="drawer_swipe_vibrate">Vibrer à l’ouverture du tiroir</string>
     <string name="gestures_vibrate">Vibrer lors des gestes</string>
@@ -1053,7 +1062,7 @@
     <string name="lock_drawer_order">Verrouiller le tiroir</string>
     <string name="lock_drawer_order_summary">Les applis, les dossiers, les onglets et le dock du tiroir restent en place</string>
     <string name="lock_home_done">Les icônes et widgets restent en place</string>
-    <string name="lock_done_hold">%1$s. Maintenez le bouton pour régler le reverrouillage</string>
+    <string name="lock_hold_hint">Appui long : reverrouillage auto</string>
     <string name="unlock_home_done">Les icônes et widgets peuvent être déplacés</string>
     <string name="unlock_drawer_done">Les applis, dossiers et onglets peuvent être déplacés dans le tiroir</string>
     <string name="drawer_locked_toast">Le tiroir est verrouillé</string>
@@ -1523,7 +1532,7 @@
     <string name="was_folder_behind_dim">Assombrir derrière le dossier</string>
     <string name="was_folder_behind_blur">Flouter derrière le dossier</string>
     <string name="was_folder_own_styles_reset">Tout réinitialiser selon la page Dossiers, Style personnalisé</string>
-    <string name="was_launcher_settings">Paramètres du lanceur</string>
+    <string name="was_launcher_settings">Paramètres du lanceur, Langue et appli</string>
     <string name="was_backup_folder">Copier dans un dossier</string>
     <string name="was_screen_wide_restart">Déplié : recommencer</string>
     <string name="was_screen_landscape_restart">Paysage : recommencer</string>
@@ -1706,6 +1715,7 @@
     <string name="your_widgets_none">Aucun widget pour l’instant. Appuyez longuement sur un emplacement vide de l’écran d’accueil et touchez « Widgets et raccourcis ».</string>
     <string name="labels_own_on">Avec leurs propres libellés : %1$s</string>
     <string name="on_each_page">Sur chaque page</string>
+    <string name="on_each_page_summary">Libellés et taille des icônes, page par page</string>
     <string name="page_labels_here">Libellés comme ici</string>
     <string name="page_labels_own">Libellés personnalisés</string>
     <string name="page_labels_off">Libellés désactivés</string>

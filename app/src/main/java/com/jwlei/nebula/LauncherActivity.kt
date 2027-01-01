@@ -15,7 +15,6 @@ import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.modes.LauncherModes
 import com.jwlei.nebula.modes.BarPieceSync.Step
 import com.jwlei.nebula.modes.homePiece
-import com.jwlei.nebula.ui.Asked
 import com.jwlei.nebula.ui.add
 import com.jwlei.nebula.ui.addRow
 import com.jwlei.nebula.ui.outlinedDialog
@@ -459,8 +458,7 @@ class LauncherActivity :
                     .firstOrNull { it.id == itemId }?.takeIf { it.takesFinePositioning }
                 override fun showPage(page: Int) = landOnPage(page)
                 override fun open(item: LauncherItem, view: View) {
-                    val asked = Asked(getString(R.string.fine_position), view)
-                    if (DesktopLock.refused(this@LauncherActivity, viewModel, asked) { open(item, view) }) return
+                    if (DesktopLock.refused(this@LauncherActivity, viewModel) { open(item, view) }) return
                     finePositioning.show(item, view)
                 }
             }
@@ -732,8 +730,8 @@ class LauncherActivity :
 
             override fun announce(text: CharSequence) = binding.root.announceForAccessibility(text)
 
-            override fun onceUnlocked(what: Int, then: () -> Unit) {
-                if (!refusedHome(what, then = then)) then()
+            override fun onceUnlocked(then: () -> Unit) {
+                if (!refusedHome(then)) then()
             }
 
             override fun quickActions(itemId: String): List<IconAction> =
@@ -1237,13 +1235,13 @@ class LauncherActivity :
             }
             // Lock home refuses here as it does in edit mode.
             override fun addPage() {
-                if (refusedHome(R.string.add_page) { addPage() }) return
+                if (refusedHome { addPage() }) return
                 if (pageMoveTaps.underWay) return
                 viewModel.addPage()
                 refreshPreviewsSoon()
             }
             override fun removePage(page: Int) {
-                if (refusedHome(R.string.previews_remove_page) { removePage(page) }) return
+                if (refusedHome { removePage(page) }) return
                 val count = workspaceAdapter.realPageCount
                 if (pageMoveTaps.underWay || !pageRemoval.tryStart(count)) return
                 // Nebula: the page in view stays in view, as in edit mode.
@@ -1257,19 +1255,21 @@ class LauncherActivity :
                 refreshPreviewsSoon()
             }
             override val locked get() = viewModel.state.value.prefs.home.desktopLocked
-            override val refusesDrag = { refusedHome(R.string.move) }
+            override val hidesLocked
+                get() = viewModel.state.value.prefs.menu.lockedLook == com.jwlei.nebula.ui.LockedLook.HIDDEN
+            override val refusesDrag = { refusedHome() }
             override val home = DesktopPreviewsOverlay.Home(
                 { listOf(binding.dockBar, binding.desktopSearchBar, binding.desktopSearchWidget) },
                 windowBlur.source(), ::popupSurface, privateSpaceCard.host::showMenu
             )
             override fun movePage(from: Int, to: Int, dragged: Boolean) {
-                if (refusedHome(R.string.move) { movePage(from, to, dragged) }) return
+                if (refusedHome { movePage(from, to, dragged) }) return
                 val count = workspaceAdapter.realPageCount
                 if (pageRemoval.busy(count)) return
                 pageMoveTaps.moveFor(from, to, count, dragged)?.let { (page, place) -> movePreviewedPage(page, place) }
             }
             override fun setDefaultPage(page: Int) {
-                if (refusedHome(R.string.previews_make_home) { setDefaultPage(page) }) return
+                if (refusedHome { setDefaultPage(page) }) return
                 if (page == defaultPage() || pageMoveTaps.underWay) return
                 viewModel.setDefaultPage(page)
                 refreshPreviewsSoon()
@@ -2170,6 +2170,7 @@ class LauncherActivity :
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (::drag.isInitialized) drag.lastPress.note(ev)
         // A press's icon claims its swipes left and right anew (claimHomeSwipe).
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) iconSideways = emptySet()
         if (holdOrGuardTouch(ev)) return true
@@ -5176,13 +5177,13 @@ class LauncherActivity :
     private fun showSearchBarMenu(anchor: View) {
         val menu = newItemPopup()
         drag.activeItemPopup = menu
-        menu.addRow(getString(R.string.search_bar_replace), R.drawable.ic_menu_resize) {
+        menu.addRow(getString(R.string.search_bar_replace), R.drawable.ic_menu_resize, action = onOpenHome {
             widgets.showSearchWidgetPicker()
-        }
+        })
         if (viewModel.state.value.prefs.search.searchBarWidgetId != 0) {
-            menu.addRow(getString(R.string.search_bar_restore), R.drawable.ic_menu_remove) {
+            menu.addRow(getString(R.string.search_bar_restore), R.drawable.ic_menu_remove, action = onOpenHome {
                 widgets.restoreBuiltInSearchBar()
-            }
+            })
         }
         // Nebula: onto this page as a piece, moved, resized and nudged as a
         // widget is (BarPiece); its fixed place is kept for the way back. Not
@@ -5371,6 +5372,7 @@ class LauncherActivity :
             style = viewModel.state.value.prefs.menu.popupStyle,
             groupShortcuts = tiles && viewModel.state.value.prefs.menu.popupGroupShortcuts
         )
+        menu.onTouch = drag.lastPress::note
         menu.notifies = PopupExtraRow.NOTIFICATIONS in rows
         menu.actionIcons = forItem && viewModel.state.value.prefs.menu.popupActionIcons
         menu.lockedLook = viewModel.state.value.prefs.menu.lockedLook
@@ -5571,41 +5573,40 @@ class LauncherActivity :
 
     // Nebula: a row's action that changes the home screen, or the drawer:
     // locked, it brings up the padlock first (DesktopLock.guarded).
-    private fun onOpenHome(action: () -> Unit) = DesktopLock.guarded(this, viewModel) { action() }
+    private fun onOpenHome(action: () -> Unit) = DesktopLock.guarded(this, viewModel, action = action)
 
-    private fun onOpenDrawer(action: () -> Unit) = DrawerLock.guarded(this, viewModel) { action() }
+    private fun onOpenDrawer(action: () -> Unit) = DrawerLock.guarded(this, viewModel, action = action)
 
     // Nebula: for what leaves the home screen for the drawer: either lock keeps it.
     private fun onOpenBoth(action: () -> Unit): com.jwlei.nebula.ui.LockableAction {
         val drawer = onOpenDrawer(action)
-        val home = DesktopLock.guarded(this, viewModel, drawer.run)
+        val home = DesktopLock.guarded(this, viewModel, action = drawer.run)
         return com.jwlei.nebula.ui.LockableAction(home.hidden || drawer.hidden, home.locked || drawer.locked, home.run)
     }
 
     // Nebula: the same for what no menu row asks for: whether a lock refuses it,
-    // with the padlock up over what it was asked at, or in the middle.
-    private fun refusedHome(
-        @androidx.annotation.StringRes what: Int, at: View? = null, then: (() -> Unit)? = null
-    ) = DesktopLock.refused(this, viewModel, Asked(getString(what), at), then)
+    // with the padlock up.
+    private fun refusedHome(then: (() -> Unit)? = null) = DesktopLock.refused(this, viewModel, then = then)
 
-    private fun refusedDrawer(
-        @androidx.annotation.StringRes what: Int, at: View? = null, then: (() -> Unit)? = null
-    ) = DrawerLock.refused(this, viewModel, Asked(getString(what), at), then)
+    private fun refusedDrawer(then: () -> Unit) = DrawerLock.refused(this, viewModel, then = then)
 
-    // Nebula: the padlock over the home screen, the drawer or an open folder
-    // (LockPad), one of the launcher's menus.
-    override fun showLockPad(asked: Asked?, fill: (NebulaPopupMenu) -> Unit) {
+    override fun notePress(event: MotionEvent) = drag.lastPress.note(event)
+
+    // Nebula: the padlock over the home screen, the drawer, an open folder or a
+    // sheet (LockPad), one of the launcher's menus.
+    override fun showLockPad(
+        from: View?, card: (NebulaPopupMenu) -> com.jwlei.nebula.ui.LockCard
+    ) {
+        // Asked for in a sheet, over the sheet.
+        val over = from?.rootView?.takeIf { it.isAttachedToWindow && it.isApplicationWindow } ?: binding.root
+        val inPlace = viewModel.state.value.prefs.menu.padlockPlace == com.jwlei.nebula.ui.PadlockPlace.IN_PLACE
+        // Nothing was pressed for a screen reader's or a keyboard's.
+        val press = if (inPlace) drag.lastPress.point() else null
         drag.activeItemPopup?.dismiss()
         val menu = newItemPopup(tiles = false)
-        // Its tick is the last line, and must not be out of sight.
-        menu.wholeOrCentred = true
-        fill(menu)
-        val inPlace = viewModel.state.value.prefs.menu.padlockPlace == com.jwlei.nebula.ui.PadlockPlace.IN_PLACE
-        // Over what was asked for, unless that has gone meanwhile.
-        val at = asked?.anchor?.takeIf { inPlace && it.isAttachedToWindow && it.isShown }
-        // Asked for in a sheet, over the sheet.
-        val sheet = asked?.anchor?.rootView?.takeIf { it.isAttachedToWindow && it.isApplicationWindow }
-        if (at == null) menu.showCentred(sheet ?: binding.root) else menu.show(at, asked.touchX)
+        val pad = card(menu)
+        menu.addPanel(pad)
+        if (press == null) menu.showCentred(over) else pad.showUnder(press, menu, over)
         drag.activeItemPopup = menu
         menu.makeModal()
         menu.dimBehind(LockPad.DIM)
@@ -5819,7 +5820,7 @@ class LauncherActivity :
     // Nebula: a shortcut taken out of the drawer's list, with an Undo. A locked
     // drawer keeps it until its padlock is held.
     private fun removeDrawerShortcut(app: LaunchableApp, source: android.widget.PopupWindow? = null) {
-        if (refusedDrawer(R.string.remove) { removeDrawerShortcut(app, source) }) return
+        if (refusedDrawer { removeDrawerShortcut(app, source) }) return
         source?.dismissForAction()
         val back = com.jwlei.nebula.ui.DrawerShortcutEdits.remove(viewModel, app) ?: return
         if (com.jwlei.nebula.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
@@ -5882,7 +5883,7 @@ class LauncherActivity :
     // The drawer menu's Add to Home: the app goes to the first free cell
     // from the page in view, and the drawer closes onto it.
     private fun addDrawerAppToHome(app: LaunchableApp, source: android.widget.PopupWindow?) {
-        if (refusedHome(R.string.add_to_home) { addDrawerAppToHome(app, source) }) return
+        if (refusedHome { addDrawerAppToHome(app, source) }) return
         placeTapped(viewModel.state.value.currentPage) { spot ->
             viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
             source?.dismissForAction()
@@ -6649,7 +6650,7 @@ class LauncherActivity :
         onUndo: ((com.jwlei.nebula.data.LauncherModel) -> Unit)?
     ) {
         val again = { removeItemWithUndo(item, window, onUndo) }
-        if (refusedHome(R.string.remove, then = again)) return
+        if (refusedHome(again)) return
         val widget = item.itemType == ItemType.WIDGET
         if (widget) widgets.onWidgetItemRemoved(item)
         // Capture before removal: the exact item plus everything in it (the
@@ -7131,7 +7132,7 @@ class LauncherActivity :
         applied: (com.jwlei.nebula.data.LauncherModel) -> Unit
     ) {
         val again = { removeFolderMember(folder, member, barHost, applied) }
-        if (refusedHome(R.string.remove, then = again)) return
+        if (refusedHome(again)) return
         val before = viewModel.state.value.model
         // The folder's last app takes the folder with it, and one of
         // two leaves the other in its place (#345).
@@ -7202,7 +7203,7 @@ class LauncherActivity :
 
     // Nebula: Move item, which a locked home screen's padlock stands before.
     private fun homeMove(move: () -> Unit) = IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
-        if (!refusedHome(R.string.a11y_move_item, then = move)) move()
+        if (!refusedHome(move)) move()
     }
 
     // Move item on an app in an open folder (#607): its places to pick
@@ -8108,7 +8109,7 @@ class LauncherActivity :
             })
             // Its rows are all under the drawer's lock, whatever the home screen's is.
             if (!menu.hasRows) {
-                refusedDrawer(R.string.drawer_dock_remove, view) { takeOff(key) }
+                refusedDrawer { takeOff(key) }
                 return menu
             }
             drag.activeItemPopup = menu
@@ -8195,7 +8196,7 @@ class LauncherActivity :
     // Nebula: what can go on the drawer dock besides an app or folder from
     // its menu: a shortcut (the app picker's), or a widget one row tall.
     private fun showDrawerDockAddMenu(anchor: View) {
-        if (refusedDrawer(R.string.drawer_dock_add_app, anchor) { showDrawerDockAddMenu(anchor) }) return
+        if (refusedDrawer { showDrawerDockAddMenu(anchor) }) return
         val tab = drawer.dockTab
         val columns = drawer.dockColumns()
         val menu = newItemPopup()
@@ -8246,7 +8247,7 @@ class LauncherActivity :
     }
 
     private fun showDrawerGroupChecklist(group: DrawerGroup, name: String? = null) {
-        if (refusedDrawer(R.string.select_apps) { showDrawerGroupChecklist(group, name) }) return
+        if (refusedDrawer { showDrawerGroupChecklist(group, name) }) return
         // A folder on the personal list offers no work apps while they have
         // their own tab.
         val personalOnly = group.type == com.jwlei.nebula.data.DrawerGroupType.FOLDER && viewModel.workTabActive()
@@ -8366,11 +8367,17 @@ class LauncherActivity :
     // Nebula: the open padlocks, on the home screen's pages and in the drawer
     // (OpenPadlock). Both put their lock on at once, as its button in Settings does.
     private val homePadlock by lazy {
-        com.jwlei.nebula.ui.OpenPadlock(binding.homePadlock.root) { DesktopLock.setByHand(viewModel, locked = true) }
+        com.jwlei.nebula.ui.OpenPadlock(binding.homePadlock.root, ::motion) {
+            DesktopLock.setByHand(viewModel, locked = true)
+        }
     }
     private val drawerPadlock by lazy {
-        com.jwlei.nebula.ui.OpenPadlock(binding.drawerPadlock.root) { DrawerLock.setByHand(viewModel, locked = true) }
+        com.jwlei.nebula.ui.OpenPadlock(binding.drawerPadlock.root, ::motion) {
+            DrawerLock.setByHand(viewModel, locked = true)
+        }
     }
+
+    private fun motion(): Float = Animations.factor(viewModel.state.value.prefs)
 
     private fun showOpenPadlocks() {
         if (!::binding.isInitialized) return
@@ -8968,7 +8975,7 @@ class LauncherActivity :
     // A long-press on a page in edit mode: the rest of the stream moves the
     // page, so the pager and the canvas let it go.
     private fun startPageDrag() {
-        if (refusedHome(R.string.move) || !pageDrag.start()) return
+        if (refusedHome() || !pageDrag.start()) return
         letGoOfPage()
     }
 
@@ -9027,7 +9034,7 @@ class LauncherActivity :
     private fun requestEditAddPage(then: (() -> Unit)?, stay: Boolean = false) {
         val page = workspaceAdapter.realPageCount
         if (pendingEditAddPage != null || page >= LauncherRepository.MAX_PAGES ||
-            refusedHome(R.string.add_page) { requestEditAddPage(then, stay) }
+            refusedHome { requestEditAddPage(then, stay) }
         ) {
             return
         }

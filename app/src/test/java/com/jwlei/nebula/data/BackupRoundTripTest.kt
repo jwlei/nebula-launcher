@@ -251,6 +251,7 @@ class BackupRoundTripTest {
         ),
         app = AppPrefs(
             lockButtonsOnTop = false,
+            oneLock = true,
             holdToReset = true
         )
     )

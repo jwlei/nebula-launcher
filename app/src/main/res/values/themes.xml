@@ -617,8 +617,6 @@
         <item name="android:background">@drawable/bg_settings_pill</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:gravity">center</item>
-        <item name="android:drawablePadding">@dimen/space_sm</item>
-        <item name="android:drawableTint">@color/settingsText</item>
         <item name="android:paddingHorizontal">@dimen/space_sm</item>
         <!-- Two, as "Unlock app drawer" and its Norwegian don't fit half a narrow phone. -->
         <item name="android:maxLines">2</item>

@@ -480,7 +480,7 @@
     <string name="preview_enlarge">Увеличить предпросмотр</string>
     <string name="preview_make_smaller">Уменьшить предпросмотр</string>
     <string name="preview_auto_collapse">Сворачивать предпросмотр при прокрутке</string>
-    <string name="preview_fold_hint">Предпросмотр сворачивается при прокрутке. Это можно отключить на странице «Язык и приложение».</string>
+    <string name="preview_fold_hint">Предпросмотр сворачивается при прокрутке. Это можно отключить на странице «Настройки приложения».</string>
     <string name="preview_auto_collapse_summary">При прокрутке страницы предпросмотр сворачивается в полоску. Если развернуть его снова, он останется открытым.</string>
     <string name="drawer_dock">Док-панель меню</string>
     <string name="drawer_dock_icon_scale">Размер иконок</string>
@@ -515,7 +515,7 @@
     <string name="section_home_summary">Сетка, виджеты, строка поиска и обои</string>
     <string name="section_drawer_summary">Макет, строка поиска, вкладки, папки и док-панель</string>
     <string name="section_search_summary">Что находит поиск, поисковая система и строки поиска</string>
-    <string name="launcher_settings">Язык и приложение</string>
+    <string name="launcher_settings">Настройки приложения</string>
     <string name="section_launcher_subtitle">Язык, лаунчер по умолчанию, перезапуск, поведение и вид настроек</string>
     <string name="group_app_behavior">Поведение приложения</string>
     <string name="undo_offer">Показывать «Отменить» после удаления</string>
@@ -526,8 +526,16 @@
     <string name="hold_to_reset_summary">Удерживайте настройку, чтобы вернуть её к значению по умолчанию. На 4 секунды появится кнопка «Отменить».</string>
     <string name="hold_to_reset_keywords">долгое нажатие, удерживать, по умолчанию, восстановить</string>
     <string name="group_locks">Закрепление</string>
-    <string name="lock_buttons_on_top">Кнопки закрепления вверху настроек</string>
-    <string name="lock_buttons_on_top_summary">«Закрепить макет» и «Закрепить меню». Если отключить, они будут вверху страницы «Язык и приложение».</string>
+    <string name="lock_buttons_hide">Скрыть кнопки закрепления вверху настроек</string>
+    <string name="lock_buttons_hide_summary">Они переместятся в начало этой страницы</string>
+    <string name="one_lock">Общее закрепление экрана и меню</string>
+    <string name="one_lock_summary">Закреплять и откреплять их вместе</string>
+    <string name="lock_both">Закрепить экран и меню</string>
+    <string name="unlock_both">Открепить экран и меню</string>
+    <string name="both_locked">Главный экран и меню закреплены</string>
+    <string name="both_unlocked">Главный экран и меню откреплены</string>
+    <string name="both_unlocked_until_launch">Главный экран и меню откреплены, пока вы не выйдете из Nebula или не выключите экран</string>
+    <string name="relock_both_summary">Если открепить их на главном экране или в меню, закрепление обоих вернётся, когда вы выйдете из Nebula или экран выключится</string>
     <string name="group_hold">Удержание</string>
     <string name="hold_menu">Удержание для меню</string>
     <string name="hold_menu_android">Как в Android</string>
@@ -729,12 +737,11 @@
     <string name="locked_look_padlock">Замок</string>
     <string name="locked_look_dim">Приглушённые</string>
     <string name="locked_look_both">Приглушённые с замком</string>
-    <string name="locked_look_unmarked">Без пометки</string>
+    <string name="locked_look_unmarked">Без изменений</string>
     <string name="locked_look_hidden">Скрытые</string>
     <string name="padlock_place">Положение замка</string>
-    <string name="padlock_in_place">На месте меню</string>
+    <string name="padlock_in_place">Где вы нажали</string>
     <string name="lock_pad_hold">Удерживайте, чтобы открепить</string>
-    <string name="lock_pad_relock">Закреплять снова при выходе из Nebula</string>
     <string name="popup_items_drawer_bars">Вкладки и строка поиска меню приложений</string>
     <string name="popup_row_notifications">Уведомления</string>
     <string name="popup_row_share">Поделиться приложением</string>
@@ -780,6 +787,8 @@
     <string name="fit_large_icons_summary">Иконки из наборов и иконки старого образца в исходном виде не будут шире остальных</string>
     <string name="redraw_icons">Перерисовать все иконки</string>
     <string name="redraw_icons_summary">Если иконки выглядят неправильно или набор иконок обновился</string>
+    <string name="icons_fixes">Иконки, которые выглядят неправильно</string>
+    <string name="icons_fixes_summary">Старые и крупные иконки, перерисовка, сброс своих иконок</string>
     <string name="redraw_icons_done">Иконки рисуются заново</string>
     <string name="drawer_swipe_vibrate">Вибрация при открытии меню приложений</string>
     <string name="gestures_vibrate">Вибрация при жестах</string>
@@ -1062,7 +1071,7 @@
     <string name="lock_drawer_order">Закрепить меню</string>
     <string name="lock_drawer_order_summary">Приложения, папки, вкладки и док-панель меню остаются на своих местах</string>
     <string name="lock_home_done">Иконки и виджеты остаются на месте</string>
-    <string name="lock_done_hold">%1$s. Удерживайте кнопку, чтобы настроить повторное закрепление</string>
+    <string name="lock_hold_hint">Удерживайте: автозакрепление</string>
     <string name="unlock_home_done">Иконки и виджеты можно перемещать</string>
     <string name="unlock_drawer_done">Приложения, папки и вкладки в меню можно перемещать</string>
     <string name="drawer_locked_toast">Меню закреплено</string>
@@ -1540,7 +1549,7 @@
     <string name="was_folder_behind_dim">Затемнение за папкой</string>
     <string name="was_folder_behind_blur">Размытие за папкой</string>
     <string name="was_folder_own_styles_reset">Сбросить все к странице «Папки», Свой стиль</string>
-    <string name="was_launcher_settings">Настройки лаунчера</string>
+    <string name="was_launcher_settings">Настройки лаунчера, Язык и приложение</string>
     <string name="was_backup_folder">Копировать в папку</string>
     <string name="was_screen_wide_restart">В разложенном виде: начать заново</string>
     <string name="was_screen_landscape_restart">Альбомная: начать заново</string>
@@ -1728,6 +1737,7 @@
     <string name="your_widgets_none">Виджетов пока нет. Удерживайте пустое место на главном экране и нажмите «Виджеты и ярлыки».</string>
     <string name="labels_own_on">Свои подписи: %1$s</string>
     <string name="on_each_page">На каждой странице</string>
+    <string name="on_each_page_summary">Подписи и размер иконок по страницам</string>
     <string name="page_labels_here">Подписи как здесь</string>
     <string name="page_labels_own">Свои подписи</string>
     <string name="page_labels_off">Подписи выключены</string>

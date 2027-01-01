@@ -474,7 +474,7 @@
     <string name="preview_enlarge">Vorschau vergrößern</string>
     <string name="preview_make_smaller">Vorschau verkleinern</string>
     <string name="preview_auto_collapse">Vorschauen beim Scrollen einklappen</string>
-    <string name="preview_fold_hint">Vorschauen klappen beim Scrollen ein. Ausschalten kannst du das unter „Sprache und App“.</string>
+    <string name="preview_fold_hint">Vorschauen klappen beim Scrollen ein. Ausschalten kannst du das unter „App-Einstellungen“.</string>
     <string name="preview_auto_collapse_summary">Beim Scrollen einer Seite klappt ihre Vorschau zu einem Streifen ein. Klappst du sie wieder aus, bleibt sie offen.</string>
     <string name="drawer_dock">Drawer-Dock</string>
     <string name="drawer_dock_icon_scale">Icon-Größe</string>
@@ -507,7 +507,7 @@
     <string name="section_home_summary">Raster, Widgets, Suchleiste und Hintergrundbild</string>
     <string name="section_drawer_summary">Layout, Suchleiste, Tabs, Ordner und Dock</string>
     <string name="section_search_summary">Was die Suche findet, Web-Suchmaschine und Suchleisten</string>
-    <string name="launcher_settings">Sprache und App</string>
+    <string name="launcher_settings">App-Einstellungen</string>
     <string name="section_launcher_subtitle">Sprache, Standard-Launcher, Neustart, Verhalten und Aussehen der Einstellungen</string>
     <string name="group_app_behavior">Verhalten der App</string>
     <string name="undo_offer">„Rückgängig“ nach dem Entfernen anzeigen</string>
@@ -518,8 +518,16 @@
     <string name="hold_to_reset_summary">Halte eine Einstellung gedrückt, um sie auf ihren Standard zurückzusetzen. 4 Sekunden lang erscheint die Schaltfläche „Rückgängig“.</string>
     <string name="hold_to_reset_keywords">lange drücken, langes Drücken, gedrückt halten, Standard, wiederherstellen</string>
     <string name="group_locks">Sperren</string>
-    <string name="lock_buttons_on_top">Sperrtasten oben in den Einstellungen</string>
-    <string name="lock_buttons_on_top_summary">„Home sperren“ und „Drawer sperren“. Wenn aus, stehen sie stattdessen oben in „Sprache und App“.</string>
+    <string name="lock_buttons_hide">Sperrtasten oben in den Einstellungen ausblenden</string>
+    <string name="lock_buttons_hide_summary">Sie stehen dann oben auf dieser Seite</string>
+    <string name="one_lock">Eine Sperre für Home und Drawer</string>
+    <string name="one_lock_summary">Gemeinsam sperren, entsperren und erneut sperren</string>
+    <string name="lock_both">Home und Drawer sperren</string>
+    <string name="unlock_both">Home und Drawer entsperren</string>
+    <string name="both_locked">Home und Drawer sind gesperrt</string>
+    <string name="both_unlocked">Home und Drawer sind entsperrt</string>
+    <string name="both_unlocked_until_launch">Home und Drawer entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
+    <string name="relock_both_summary">Nach dem Entsperren auf dem Startbildschirm oder im Drawer werden beide wieder gesperrt, sobald du Nebula verlässt oder der Bildschirm ausgeht</string>
     <string name="group_hold">Gedrückt halten</string>
     <string name="hold_menu">Halten für Menüs</string>
     <string name="hold_menu_android">Wie Android</string>
@@ -719,12 +727,11 @@
     <string name="locked_look_padlock">Schloss</string>
     <string name="locked_look_dim">Abgeblendet</string>
     <string name="locked_look_both">Abgeblendet mit Schloss</string>
-    <string name="locked_look_unmarked">Nicht markiert</string>
+    <string name="locked_look_unmarked">Keine Änderung</string>
     <string name="locked_look_hidden">Ausgeblendet</string>
     <string name="padlock_place">Schloss-Position</string>
-    <string name="padlock_in_place">Anstelle des Menüs</string>
+    <string name="padlock_in_place">Wo du gedrückt hast</string>
     <string name="lock_pad_hold">Zum Entsperren halten</string>
-    <string name="lock_pad_relock">Beim Verlassen von Nebula wieder sperren</string>
     <string name="popup_items_drawer_bars">Tabs und Suchleiste des App-Drawers</string>
     <string name="popup_row_notifications">Benachrichtigungen</string>
     <string name="popup_row_share">App teilen</string>
@@ -768,6 +775,8 @@
     <string name="fit_large_icons_summary">Icons aus Paketen und unveränderte Icons im alten Stil werden nicht breiter als die anderen</string>
     <string name="redraw_icons">Alle Icons neu zeichnen</string>
     <string name="redraw_icons_summary">Wenn Icons falsch aussehen oder das Icon-Paket aktualisiert wurde</string>
+    <string name="icons_fixes">Icons, die falsch aussehen</string>
+    <string name="icons_fixes_summary">Alte und große Icons, neu zeichnen, eigene Icons zurücksetzen</string>
     <string name="redraw_icons_done">Alle Icons werden neu gezeichnet</string>
     <string name="drawer_swipe_vibrate">Beim Öffnen des Drawers vibrieren</string>
     <string name="gestures_vibrate">Bei Gesten vibrieren</string>
@@ -1044,7 +1053,7 @@
     <string name="lock_drawer_order">Drawer sperren</string>
     <string name="lock_drawer_order_summary">Apps, Ordner, Tabs und das Drawer-Dock bleiben an ihrem Platz</string>
     <string name="lock_home_done">Icons und Widgets bleiben an ihrem Platz</string>
-    <string name="lock_done_hold">%1$s. Halte die Taste gedrückt, um das erneute Sperren einzustellen</string>
+    <string name="lock_hold_hint">Gedrückt halten für erneutes Sperren</string>
     <string name="unlock_home_done">Icons und Widgets lassen sich verschieben</string>
     <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im Drawer verschieben</string>
     <string name="drawer_locked_toast">Der Drawer ist gesperrt</string>
@@ -1506,7 +1515,7 @@
     <string name="was_folder_behind_dim">Hinter dem Ordner abdunkeln</string>
     <string name="was_folder_behind_blur">Unschärfe hinter dem Ordner</string>
     <string name="was_folder_own_styles_reset">Alle auf die Seite „Ordner“ zurücksetzen, Eigener Stil</string>
-    <string name="was_launcher_settings">Launcher-Einstellungen</string>
+    <string name="was_launcher_settings">Launcher-Einstellungen, Sprache und App</string>
     <string name="was_backup_folder">In einen Ordner kopieren</string>
     <string name="was_screen_wide_restart">Aufgeklappt: neu anfangen</string>
     <string name="was_screen_landscape_restart">Querformat: neu anfangen</string>
@@ -1684,6 +1693,7 @@
     <string name="your_widgets_none">Noch keine Widgets. Halte eine leere Stelle auf dem Startbildschirm gedrückt und tippe auf „Widgets &amp; Verknüpfungen“.</string>
     <string name="labels_own_on">Mit eigenen Beschriftungen: %1$s</string>
     <string name="on_each_page">Auf jeder Seite</string>
+    <string name="on_each_page_summary">Beschriftungen und Icon-Größe je Seite</string>
     <string name="page_labels_here">Beschriftungen wie hier</string>
     <string name="page_labels_own">Eigene Beschriftungen</string>
     <string name="page_labels_off">Beschriftungen aus</string>

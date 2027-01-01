@@ -128,7 +128,7 @@ internal class TopRowCells(
         val at = shown.indexOf(key)
         if (at < 0) return emptyList()
         fun move(id: Int, label: Int, to: Int) = IconAction(id, label) {
-            DrawerLock.guarded(host.context, viewModel) { pin(key, to) }.run(Asked(host.context.getString(label), host))
+            DrawerLock.guarded(host.context, viewModel) { pin(key, to) }.run()
         }
         return listOfNotNull(
             move(R.id.a11y_move_earlier, R.string.a11y_move_earlier, at - 1).takeIf { at > 0 },

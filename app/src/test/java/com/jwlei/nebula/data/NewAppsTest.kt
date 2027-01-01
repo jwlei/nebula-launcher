@@ -91,7 +91,7 @@ class NewAppsTest {
     fun aLongerTimeBringsBackTheDotOfAnAppStillUnopened() {
         val later = NewAppDot.DAY.ms + 5
         val marks = NewApps.marked(setOf("0/a/Main=5"), listOf(app("b", later)), now = later)
-        assertEquals(setOf("0/b/Main"), NewApps.dotted(marks, BadgePrefs(), now = later))
+        assertEquals(setOf("0/b/Main"), NewApps.dotted(marks, BadgePrefs(newAppDotFades = NewAppDot.DAY), now = later))
         val week = BadgePrefs(newAppDotFades = NewAppDot.WEEK)
         assertEquals(setOf("0/a/Main", "0/b/Main"), NewApps.dotted(marks, week, now = later))
     }

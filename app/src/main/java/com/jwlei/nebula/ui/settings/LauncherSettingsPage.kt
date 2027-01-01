@@ -39,11 +39,19 @@ object LauncherSettingsPage {
             // has no row of its own that OldNames could give it to.
             listOf(SettingItem.Preview(PreviewKind.SETTINGS), LockButtons(viewModel, onMainList = false)) +
                 (app(context, actions) + behavior(context, viewModel) +
-                    LockRows.group(viewModel, SettingsCatalogue.Rows(context, viewModel, actions)) +
+                    locks(context, viewModel, actions) +
                     HoldRows(context, viewModel, actions).all() +
                     look(context, viewModel, actions))
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
+
+    private fun locks(
+        context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions
+    ): List<SettingItem> {
+        val rows = SettingsCatalogue.Rows(context, viewModel, actions)
+        val shown = SeeAlso(context, actions).row(LockRows.shown(viewModel, rows), R.string.group_popup)
+        return LockRows.group(viewModel, rows, shown)
+    }
 
     // Nebula: a row of the main list's Customize card.
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =

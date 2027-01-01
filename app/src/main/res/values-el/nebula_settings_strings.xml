@@ -474,7 +474,7 @@
     <string name="preview_enlarge">Μεγέθυνση προεπισκόπησης</string>
     <string name="preview_make_smaller">Σμίκρυνση προεπισκόπησης</string>
     <string name="preview_auto_collapse">Σύμπτυξη προεπισκοπήσεων κατά την κύλιση</string>
-    <string name="preview_fold_hint">Οι προεπισκοπήσεις συμπτύσσονται όταν κάνετε κύλιση. Απενεργοποιήστε το στο Γλώσσα και εφαρμογή.</string>
+    <string name="preview_fold_hint">Οι προεπισκοπήσεις συμπτύσσονται όταν κάνετε κύλιση. Απενεργοποιήστε το στο Ρυθμίσεις εφαρμογής.</string>
     <string name="preview_auto_collapse_summary">Με την κύλιση μιας σελίδας, η προεπισκόπησή της συμπτύσσεται σε λωρίδα. Αν την ανοίξετε ξανά, μένει ανοιχτή.</string>
     <string name="drawer_dock">Dock συρταριού</string>
     <string name="drawer_dock_icon_scale">Μέγεθος εικονιδίων</string>
@@ -507,7 +507,7 @@
     <string name="section_home_summary">Πλέγμα, γραφικά στοιχεία, γραμμή αναζήτησης και ταπετσαρία</string>
     <string name="section_drawer_summary">Διάταξη, γραμμή αναζήτησης, καρτέλες, φάκελοι και Dock</string>
     <string name="section_search_summary">Τι βρίσκει η αναζήτηση, μηχανή ιστού και γραμμές αναζήτησης</string>
-    <string name="launcher_settings">Γλώσσα και εφαρμογή</string>
+    <string name="launcher_settings">Ρυθμίσεις εφαρμογής</string>
     <string name="section_launcher_subtitle">Γλώσσα, προεπιλεγμένη εφαρμογή εκκίνησης, επανεκκίνηση, συμπεριφορά και Εμφάνιση ρυθμίσεων</string>
     <string name="group_app_behavior">Συμπεριφορά εφαρμογής</string>
     <string name="undo_offer">Εμφάνιση Αναίρεσης μετά την αφαίρεση</string>
@@ -518,8 +518,16 @@
     <string name="hold_to_reset_summary">Κρατήστε πατημένη μια ρύθμιση για να επιστρέψει στην προεπιλογή της. Ένα κουμπί Αναίρεση εμφανίζεται για 4 δευτερόλεπτα.</string>
     <string name="hold_to_reset_keywords">παρατεταμένο πάτημα, κρατήστε πατημένο, προεπιλογή</string>
     <string name="group_locks">Κλειδώματα</string>
-    <string name="lock_buttons_on_top">Κουμπιά κλειδώματος στην κορυφή των Ρυθμίσεων</string>
-    <string name="lock_buttons_on_top_summary">Κλείδωμα Αρχικής και Κλείδωμα συρταριού. Όταν είναι ανενεργό, βρίσκονται στην κορυφή της σελίδας Γλώσσα και εφαρμογή.</string>
+    <string name="lock_buttons_hide">Απόκρυψη κουμπιών κλειδώματος από την κορυφή των Ρυθμίσεων</string>
+    <string name="lock_buttons_hide_summary">Μεταφέρονται στην κορυφή αυτής της σελίδας</string>
+    <string name="one_lock">Ένα κλείδωμα για Αρχική και συρτάρι</string>
+    <string name="one_lock_summary">Κλείδωμα, ξεκλείδωμα και εκ νέου κλείδωμα μαζί</string>
+    <string name="lock_both">Κλείδωμα Αρχικής και συρταριού</string>
+    <string name="unlock_both">Ξεκλείδωμα Αρχικής και συρταριού</string>
+    <string name="both_locked">Η Αρχική και το συρτάρι είναι κλειδωμένα</string>
+    <string name="both_unlocked">Η Αρχική και το συρτάρι είναι ξεκλείδωτα</string>
+    <string name="both_unlocked_until_launch">Η Αρχική και το συρτάρι ξεκλειδώθηκαν μέχρι να φύγετε από το Nebula ή να σβήσει η οθόνη</string>
+    <string name="relock_both_summary">Αφού τα ξεκλειδώσετε από την αρχική οθόνη ή το συρτάρι, κλειδώνουν και τα δύο ξανά όταν φύγετε από το Nebula ή σβήσει η οθόνη</string>
     <string name="group_hold">Παρατεταμένο άγγιγμα</string>
     <string name="hold_menu">Κράτημα για μενού</string>
     <string name="hold_menu_android">Όπως το Android</string>
@@ -719,12 +727,11 @@
     <string name="locked_look_padlock">Λουκέτο</string>
     <string name="locked_look_dim">Αχνές</string>
     <string name="locked_look_both">Αχνές με λουκέτο</string>
-    <string name="locked_look_unmarked">Χωρίς σήμανση</string>
+    <string name="locked_look_unmarked">Καμία αλλαγή</string>
     <string name="locked_look_hidden">Κρυφές</string>
     <string name="padlock_place">Θέση λουκέτου</string>
-    <string name="padlock_in_place">Στη θέση του μενού</string>
+    <string name="padlock_in_place">Εκεί που πατήσατε</string>
     <string name="lock_pad_hold">Κρατήστε για ξεκλείδωμα</string>
-    <string name="lock_pad_relock">Κλείδωμα ξανά όταν φύγετε από το Nebula</string>
     <string name="popup_items_drawer_bars">Καρτέλες και γραμμή αναζήτησης του συρταριού</string>
     <string name="popup_row_notifications">Ειδοποιήσεις</string>
     <string name="popup_row_share">Κοινοποίηση εφαρμογής</string>
@@ -768,6 +775,8 @@
     <string name="fit_large_icons_summary">Εικονίδια πακέτων, και εικονίδια παλιού τύπου που εμφανίζονται ως έχουν, όχι πιο πλατιά από τα υπόλοιπα</string>
     <string name="redraw_icons">Επανασχεδίαση όλων των εικονιδίων</string>
     <string name="redraw_icons_summary">Αν τα εικονίδια φαίνονται λάθος ή μετά από ενημέρωση του πακέτου εικονιδίων</string>
+    <string name="icons_fixes">Εικονίδια με λάθος εμφάνιση</string>
+    <string name="icons_fixes_summary">Παλιά και μεγάλα εικονίδια, επανασχεδίαση, επαναφορά προσαρμοσμένων</string>
     <string name="redraw_icons_done">Επανασχεδίαση όλων των εικονιδίων σε εξέλιξη</string>
     <string name="drawer_swipe_vibrate">Δόνηση καθώς ανοίγει το συρτάρι</string>
     <string name="gestures_vibrate">Δόνηση στις χειρονομίες</string>
@@ -1044,7 +1053,7 @@
     <string name="lock_drawer_order">Κλείδωμα συρταριού</string>
     <string name="lock_drawer_order_summary">Οι εφαρμογές, οι φάκελοι, οι καρτέλες και το Dock συρταριού μένουν στη θέση τους</string>
     <string name="lock_home_done">Τα εικονίδια και τα γραφικά στοιχεία μένουν στη θέση τους</string>
-    <string name="lock_done_hold">%1$s. Κρατήστε πατημένο το κουμπί για να ορίσετε το εκ νέου κλείδωμα</string>
+    <string name="lock_hold_hint">Κρατήστε για αυτόματο κλείδωμα</string>
     <string name="unlock_home_done">Τα εικονίδια και τα γραφικά στοιχεία μπορούν να μετακινηθούν</string>
     <string name="unlock_drawer_done">Οι εφαρμογές, οι φάκελοι και οι καρτέλες μπορούν να μετακινηθούν στο συρτάρι</string>
     <string name="drawer_locked_toast">Το συρτάρι είναι κλειδωμένο</string>
@@ -1506,7 +1515,7 @@
     <string name="was_folder_behind_dim">Σκίαση πίσω από τον φάκελο</string>
     <string name="was_folder_behind_blur">Θόλωμα πίσω από τον φάκελο</string>
     <string name="was_folder_own_styles_reset">Επαναφορά όλων στη σελίδα Φάκελοι, Προσαρμοσμένο στυλ</string>
-    <string name="was_launcher_settings">Ρυθμίσεις εφαρμογής εκκίνησης</string>
+    <string name="was_launcher_settings">Ρυθμίσεις εφαρμογής εκκίνησης, Γλώσσα και εφαρμογή</string>
     <string name="was_backup_folder">Αντιγραφή σε φάκελο</string>
     <string name="was_screen_wide_restart">Ξεδιπλωμένη: από την αρχή</string>
     <string name="was_screen_landscape_restart">Οριζόντια: από την αρχή</string>
@@ -1684,6 +1693,7 @@
     <string name="your_widgets_none">Δεν υπάρχουν ακόμη γραφικά στοιχεία. Κρατήστε πατημένο ένα κενό σημείο στην αρχική οθόνη και πατήστε «Γραφικά &amp; συντομεύσεις».</string>
     <string name="labels_own_on">Έχει δικές του ετικέτες: %1$s</string>
     <string name="on_each_page">Σε κάθε σελίδα</string>
+    <string name="on_each_page_summary">Ετικέτες και μέγεθος εικονιδίων ανά σελίδα</string>
     <string name="page_labels_here">Ετικέτες όπως εδώ</string>
     <string name="page_labels_own">Προσαρμοσμένες ετικέτες</string>
     <string name="page_labels_off">Ετικέτες ανενεργές</string>

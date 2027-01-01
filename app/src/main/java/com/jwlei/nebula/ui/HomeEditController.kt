@@ -96,14 +96,13 @@ class HomeEditController(
     val scrollsPages: Boolean get() = Animations.scrollPages(viewModel.state.value.prefs)
 
     private val taps = object : EditControls.Taps {
-        private fun refused(what: Int, then: () -> Unit): Boolean =
-            DesktopLock.refused(activity, viewModel, Asked(activity.getString(what)), then)
+        private fun refused(then: () -> Unit): Boolean = DesktopLock.refused(activity, viewModel, then = then)
 
         override fun done() = exit()
 
         override fun home(button: View) {
             // The slot isn't a page to make home.
-            if (host.onAddPage() || refused(R.string.edit_home_page) { home(button) }) return
+            if (host.onAddPage() || refused { home(button) }) return
             val page = host.currentPage()
             host.setDefaultPage(page)
             button.announceForAccessibility(activity.getString(R.string.edit_home_page_set))
@@ -113,14 +112,14 @@ class HomeEditController(
         }
 
         override fun removePage() {
-            if (refused(R.string.remove_page) { removePage() }) return
+            if (refused { removePage() }) return
             if (!host.onAddPage() && host.pageCount() > 1) host.removeCurrentPage()
         }
 
         override fun addPage() = host.addPage()
 
         override fun widgets() {
-            if (!refused(R.string.widgets_row) { sheet.open() }) sheet.open()
+            if (!refused { sheet.open() }) sheet.open()
         }
 
         override fun wallpapers() {

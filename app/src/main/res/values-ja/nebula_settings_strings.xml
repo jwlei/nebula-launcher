@@ -471,7 +471,7 @@
     <string name="preview_enlarge">プレビューを拡大</string>
     <string name="preview_make_smaller">プレビューを縮小</string>
     <string name="preview_auto_collapse">スクロール時にプレビューをたたむ</string>
-    <string name="preview_fold_hint">スクロールするとプレビューがたたまれます。「言語とアプリ」でオフにできます。</string>
+    <string name="preview_fold_hint">スクロールするとプレビューがたたまれます。「アプリの設定」でオフにできます。</string>
     <string name="preview_auto_collapse_summary">ページをスクロールすると、プレビューが細い帯にたたまれます。もう一度開くと、開いたままになります。</string>
     <string name="drawer_dock">ドロワーのドック</string>
     <string name="drawer_dock_icon_scale">アイコンサイズ</string>
@@ -503,7 +503,7 @@
     <string name="section_home_summary">グリッド、ウィジェット、検索バー、壁紙</string>
     <string name="section_drawer_summary">レイアウト、検索バー、タブ、フォルダ、ドック</string>
     <string name="section_search_summary">検索対象、ウェブ検索エンジン、検索バー</string>
-    <string name="launcher_settings">言語とアプリ</string>
+    <string name="launcher_settings">アプリの設定</string>
     <string name="section_launcher_subtitle">言語、デフォルトのランチャー、再起動、動作、設定画面の外観</string>
     <string name="group_app_behavior">アプリの動作</string>
     <string name="undo_offer">削除後に「元に戻す」を表示</string>
@@ -514,8 +514,16 @@
     <string name="hold_to_reset_summary">設定を長押しするとデフォルトに戻ります。「元に戻す」ボタンを4秒間表示します。</string>
     <string name="hold_to_reset_keywords">ロングタップ, 長押し, デフォルト, 初期値</string>
     <string name="group_locks">ロック</string>
-    <string name="lock_buttons_on_top">ロックボタンを設定の一番上に表示</string>
-    <string name="lock_buttons_on_top_summary">「ホームをロック」と「ドロワーをロック」のボタンです。オフにすると、「言語とアプリ」の一番上に表示します。</string>
+    <string name="lock_buttons_hide">設定の一番上のロックボタンを隠す</string>
+    <string name="lock_buttons_hide_summary">このページの一番上に移動します</string>
+    <string name="one_lock">ホームとドロワーを1つのロックにする</string>
+    <string name="one_lock_summary">ロック、解除、再ロックをまとめて行います</string>
+    <string name="lock_both">ホームとドロワーをロック</string>
+    <string name="unlock_both">ホームとドロワーのロックを解除</string>
+    <string name="both_locked">ホームとドロワーはロックされています</string>
+    <string name="both_unlocked">ホームとドロワーのロックを解除しました</string>
+    <string name="both_unlocked_until_launch">Nebulaを離れるか画面をオフにするまで、ホームとドロワーのロックを解除しました</string>
+    <string name="relock_both_summary">ホーム画面またはドロワーでロックを解除しても、Nebulaを離れるか画面がオフになると両方とも再びロックされます</string>
     <string name="group_hold">長押し</string>
     <string name="hold_menu">メニューを開く長押し</string>
     <string name="hold_menu_android">Android と同じ</string>
@@ -714,12 +722,11 @@
     <string name="locked_look_padlock">南京錠</string>
     <string name="locked_look_dim">薄く表示</string>
     <string name="locked_look_both">薄く表示と南京錠</string>
-    <string name="locked_look_unmarked">印なし</string>
+    <string name="locked_look_unmarked">変更なし</string>
     <string name="locked_look_hidden">非表示</string>
     <string name="padlock_place">南京錠の位置</string>
-    <string name="padlock_in_place">メニューがあった場所</string>
+    <string name="padlock_in_place">押した場所</string>
     <string name="lock_pad_hold">長押しでロック解除</string>
-    <string name="lock_pad_relock">Nebulaを離れたら再びロック</string>
     <string name="popup_items_drawer_bars">ドロワーのタブと検索バー</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_share">アプリを共有</string>
@@ -762,6 +769,8 @@
     <string name="fit_large_icons_summary">アイコンパックの画像と、そのまま表示する旧形式のアイコンを、他のアイコンの幅に収めます</string>
     <string name="redraw_icons">すべてのアイコンを再描画</string>
     <string name="redraw_icons_summary">アイコンの表示がおかしいときや、アイコンパックの更新後に使います</string>
+    <string name="icons_fixes">表示がおかしいアイコン</string>
+    <string name="icons_fixes_summary">旧形式や大きなアイコン、再描画、カスタムアイコンのリセット</string>
     <string name="redraw_icons_done">すべてのアイコンを再描画しています</string>
     <string name="drawer_swipe_vibrate">ドロワーが開くときに振動</string>
     <string name="gestures_vibrate">ジェスチャーで振動</string>
@@ -1035,7 +1044,7 @@
     <string name="lock_drawer_order">ドロワーをロック</string>
     <string name="lock_drawer_order_summary">アプリ、フォルダ、タブ、ドロワーのドックが動かなくなります</string>
     <string name="lock_home_done">アイコンとウィジェットの位置を固定しました</string>
-    <string name="lock_done_hold">%1$s。ボタンを長押しすると再ロックを設定できます</string>
+    <string name="lock_hold_hint">長押しで自動再ロックを設定</string>
     <string name="unlock_home_done">アイコンとウィジェットを移動できます</string>
     <string name="unlock_drawer_done">ドロワーでアプリ、フォルダ、タブを移動できます</string>
     <string name="drawer_locked_toast">ドロワーはロックされています</string>
@@ -1489,7 +1498,7 @@
     <string name="was_folder_behind_dim">フォルダの背後を暗くする</string>
     <string name="was_folder_behind_blur">フォルダの背後をぼかす</string>
     <string name="was_folder_own_styles_reset">すべてを「フォルダ」ページに合わせてリセット, カスタムスタイル</string>
-    <string name="was_launcher_settings">ランチャーの設定</string>
+    <string name="was_launcher_settings">ランチャーの設定、言語とアプリ</string>
     <string name="was_backup_folder">フォルダにコピー</string>
     <string name="was_screen_wide_restart">開いた画面: 最初からやり直す</string>
     <string name="was_screen_landscape_restart">横向き: 最初からやり直す</string>
@@ -1662,6 +1671,7 @@
     <string name="your_widgets_none">ウィジェットはまだありません。ホーム画面の空いている場所を長押しして「ウィジェット/ショートカット」をタップしてください。</string>
     <string name="labels_own_on">ラベルを個別に設定: %1$s</string>
     <string name="on_each_page">各ページ</string>
+    <string name="on_each_page_summary">ページごとのラベルとアイコンサイズ</string>
     <string name="page_labels_here">ラベルはここの設定どおり</string>
     <string name="page_labels_own">カスタムラベル</string>
     <string name="page_labels_off">ラベルなし</string>

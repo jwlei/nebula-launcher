@@ -164,7 +164,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         top = topHeight(room),
         row = room.dp(ROW_DP),
         actions = bar.root.heightAt(room.controlWidth(EditArrange.ACTIONS_DP)),
-        panel = if (overlay.editLockedPanel.isVisible) overlay.editLockedPanel.heightAt(panelWidth) else 0
+        panel = if (panel.stands) overlay.editLockedPanel.heightAt(panelWidth) else 0
     )
 
     companion object {

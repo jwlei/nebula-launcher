@@ -5,8 +5,8 @@ import com.jwlei.nebula.data.NewAppDot
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.LauncherViewModel
 
-// Nebula: Dot on new apps and how long it stays, last under Badges on Icons and
-// labels. Not under Notification badges: the dot is there with those off too.
+// Nebula: Dot on new apps and how long it stays, on the Badges page.
+// Not under Notification badges: the dot is there with those off too.
 // The tab bar's page leads here (SeeAlso), as a tab has the dot as well.
 internal object NewAppDotRows {
 

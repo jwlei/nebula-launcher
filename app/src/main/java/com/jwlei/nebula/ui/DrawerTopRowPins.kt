@@ -107,7 +107,7 @@ class TopRowMenu(
         }
     }
 
-    private fun guarded(action: () -> Unit) = DrawerLock.guarded(host.context, viewModel) { action() }
+    private fun guarded(action: () -> Unit) = DrawerLock.guarded(host.context, viewModel, action = action)
 
     private fun pinsAnywhere(): Boolean = PopupExtraRow.FAVORITES_ROW in
         PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
@@ -118,20 +118,16 @@ class TopRowMenu(
     private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(drawer.rowTab)
 
     private fun setPinned(app: LaunchableApp, on: Boolean) {
-        val asked = if (on) R.string.top_row_pin else R.string.top_row_unpin
-        if (refused(host, viewModel, asked) { setPinned(app, on) }) return
+        if (DrawerLock.refused(host.context, viewModel) { setPinned(app, on) }) return
         val key = TopRowPins.keyOf(app)
         viewModel.editTopRow(drawer.rowTab) { if (on) withPin(key) else withoutPin(key) }
     }
 
     companion object {
-        private fun refused(host: View, viewModel: LauncherViewModel, what: Int, then: () -> Unit): Boolean =
-            DrawerLock.refused(host.context, viewModel, Asked(host.context.getString(what)), then)
-
         // Out of the apps that fill the row, with the way back in a bar; later,
         // it is Settings' Don't suggest in the favorites row.
         private fun dontSuggest(host: View, viewModel: LauncherViewModel, app: LaunchableApp) {
-            if (refused(host, viewModel, R.string.top_row_dont_suggest) { dontSuggest(host, viewModel, app) }) return
+            if (DrawerLock.refused(host.context, viewModel) { dontSuggest(host, viewModel, app) }) return
             val key = TopRowPins.keyOf(app)
             viewModel.editTopRow { withExcluded(key, true) }
             val said = host.context.getString(R.string.top_row_not_suggested, app.label)
@@ -152,7 +148,7 @@ class TopRowMenu(
             listOf(
                 IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) {
                     val pin = { viewModel.editTopRow(tab) { withPin(TopRowPins.keyOf(app)) } }
-                    if (!refused(host, viewModel, R.string.top_row_pin, pin)) pin()
+                    if (!DrawerLock.refused(host.context, viewModel, then = pin)) pin()
                 },
                 IconAction(R.id.a11y_top_row_dont_suggest, R.string.top_row_dont_suggest) {
                     dontSuggest(host, viewModel, app)

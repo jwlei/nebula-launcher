@@ -454,6 +454,7 @@ object Pref {
     val dropTargets = bool("drop_targets")
     val undoRemove = bool("undo_remove")
     val lockButtonsOnTop = bool("lock_buttons_on_top")
+    val oneLock = bool("one_lock")
     val holdToReset = bool("hold_to_reset")
     val disableAnimations = bool("disable_animations")
     val animationSpeed = choice("animation_speed", AnimationSpeed.entries)

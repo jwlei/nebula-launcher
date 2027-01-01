@@ -36,8 +36,7 @@ class ItemMoveActions(private val host: Host) {
         fun resizeDocked(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit)
         fun announce(text: CharSequence)
         // Runs then, on a locked desktop once its padlock is held (DesktopLock).
-        // what: the action's name, for the padlock to say.
-        fun onceUnlocked(what: Int, then: () -> Unit)
+        fun onceUnlocked(then: () -> Unit)
         // The item's everyday menu rows (IconActionPlan), Move item first.
         fun quickActions(itemId: String): List<IconAction>
     }
@@ -66,7 +65,7 @@ class ItemMoveActions(private val host: Host) {
                     val message = if (placed) R.string.a11y_resized else R.string.a11y_no_room
                     this@ItemMoveActions.host.announce(host.context.getString(message))
                 }
-                this@ItemMoveActions.host.onceUnlocked(change.label) {
+                this@ItemMoveActions.host.onceUnlocked {
                     val docked = change.dockSpan
                     if (docked != null) {
                         this@ItemMoveActions.host.resizeDocked(itemId, docked.first, docked.second, said)
@@ -132,7 +131,7 @@ class ItemMoveActions(private val host: Host) {
     private fun actions(context: Context, itemId: String): List<IconAction> =
         host.quickActions(itemId) + offered(itemId).map { move ->
             val (id, label) = ACTIONS.getValue(move)
-            IconAction(id, label) { host.onceUnlocked(label) { perform(context, itemId, move) } }
+            IconAction(id, label) { host.onceUnlocked { perform(context, itemId, move) } }
         }
 
     private fun grid(state: LauncherUiState) = AccessibleMoves.Grid(

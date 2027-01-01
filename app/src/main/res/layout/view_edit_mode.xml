@@ -166,6 +166,8 @@
             android:id="@+id/editLockedContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/space_md"
             android:paddingVertical="@dimen/space_ms">
@@ -174,17 +176,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:baselineAligned="false"
+                android:clipChildren="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
+                <!-- Nebula: 60dp to look at; the rest is room for its glow,
+                     which reaches into the space round it. -->
+                <com.jwlei.nebula.ui.PadlockButton
                     android:id="@+id/editLockedPadlock"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:contentDescription="@string/desktop_unlock"
-                    android:padding="18dp"
-                    android:src="@drawable/ic_padlock"
-                    app:tint="@android:color/white" />
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_margin="-8dp"
+                    android:contentDescription="@string/desktop_unlock" />
 
                 <LinearLayout
                     android:layout_width="0dp"

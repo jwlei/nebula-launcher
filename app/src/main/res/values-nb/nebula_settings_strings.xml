@@ -494,7 +494,7 @@
     <string name="preview_enlarge">Forstørr forhåndsvisningen</string>
     <string name="preview_make_smaller">Gjør forhåndsvisningen mindre</string>
     <string name="preview_auto_collapse">Fold sammen forhåndsvisninger ved rulling</string>
-    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Språk og app.</string>
+    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Appinnstillinger.</string>
     <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe. Åpner du den igjen, blir den stående åpen.</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
@@ -521,7 +521,7 @@
     <string name="section_home_summary">Rutenett, moduler, søkefelt og bakgrunn</string>
     <string name="section_drawer_summary">Oppsett, søkefelt, faner, mapper og dokk</string>
     <string name="section_search_summary">Hva søket finner, søkemotor og søkefelt</string>
-    <string name="launcher_settings">Språk og app</string>
+    <string name="launcher_settings">Appinnstillinger</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>
@@ -699,12 +699,11 @@
     <string name="locked_look_padlock">Hengelås</string>
     <string name="locked_look_dim">Nedtonet</string>
     <string name="locked_look_both">Nedtonet med hengelås</string>
-    <string name="locked_look_unmarked">Uten merke</string>
+    <string name="locked_look_unmarked">Ingen endring</string>
     <string name="locked_look_hidden">Skjult</string>
     <string name="padlock_place">Plassering av hengelåsen</string>
-    <string name="padlock_in_place">Der menyen var</string>
+    <string name="padlock_in_place">Der du trykket</string>
     <string name="lock_pad_hold">Hold for å låse opp</string>
-    <string name="lock_pad_relock">Lås igjen når du går ut av Nebula</string>
     <string name="popup_items_drawer_bars">Faner og søkefelt i appskuffen</string>
     <string name="popup_row_notifications">Varsler</string>
     <string name="popup_row_share">Del appen</string>
@@ -751,6 +750,8 @@
     <string name="fit_large_icons_summary">Ikoner fra ikonpakker, og ikoner fra eldre apper vist som de er, blir ikke bredere enn de andre ikonene</string>
     <string name="redraw_icons">Tegn alle ikoner på nytt</string>
     <string name="redraw_icons_summary">Hvis ikoner ser feil ut, eller etter at ikonpakken er oppdatert</string>
+    <string name="icons_fixes">Ikoner som ser feil ut</string>
+    <string name="icons_fixes_summary">Ikoner fra eldre apper, store ikoner, tegn på nytt, tilbakestill egne</string>
     <string name="redraw_icons_done">Tegner alle ikoner på nytt</string>
     <string name="drawer_swipe_vibrate">Vibrer når skuffen åpnes</string>
     <string name="gestures_vibrate">Vibrer ved bevegelser</string>
@@ -1022,7 +1023,7 @@
     <string name="lock_drawer_order_summary">Apper, mapper, faner og skuffedokken blir der de er</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Ikoner og moduler blir der de er</string>
-    <string name="lock_done_hold">%1$s. Hold på knappen for å stille inn ny låsing</string>
+    <string name="lock_hold_hint">Hold inne for automatisk ny låsing</string>
     <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
     <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i skuffen</string>
     <string name="drawer_locked_toast">Skuffen er låst</string>
@@ -1075,8 +1076,16 @@
     <string name="hold_to_reset">Hold for å tilbakestille</string>
     <string name="hold_to_reset_summary">Hold på en innstilling for å sette den tilbake til standard. En Angre-knapp vises i 4 sekunder.</string>
     <string name="hold_to_reset_keywords">langt trykk, trykk og hold, standard, gjenopprett, nullstill</string>
-    <string name="lock_buttons_on_top">Låseknapper øverst i Innstillinger</string>
-    <string name="lock_buttons_on_top_summary">Lås Hjem og Lås skuffen. Når valget er av, står de øverst i Språk og app i stedet.</string>
+    <string name="lock_buttons_hide">Skjul låseknappene øverst i Innstillinger</string>
+    <string name="lock_buttons_hide_summary">De flyttes til toppen av denne siden</string>
+    <string name="one_lock">Én lås for startskjerm og skuff</string>
+    <string name="one_lock_summary">Lås, lås opp og lås igjen samlet</string>
+    <string name="lock_both">Lås startskjerm og skuff</string>
+    <string name="unlock_both">Lås opp startskjerm og skuff</string>
+    <string name="both_locked">Startskjermen og skuffen er låst</string>
+    <string name="both_unlocked">Startskjermen og skuffen er låst opp</string>
+    <string name="both_unlocked_until_launch">Startskjermen og skuffen er låst opp til du går ut av Nebula eller slår av skjermen</string>
+    <string name="relock_both_summary">Når du har låst dem opp fra startskjermen eller skuffen, låses begge igjen når du går ut av Nebula eller skjermen slås av</string>
     <string name="group_hold">Trykk og hold</string>
     <string name="hold_menu">Hold for å åpne menyer</string>
     <string name="hold_menu_android">Som i Android</string>
@@ -1546,7 +1555,7 @@
     <string name="was_folder_behind_dim">Gjør mørkere bak mappen</string>
     <string name="was_folder_behind_blur">Uskarphet bak mappen</string>
     <string name="was_folder_own_styles_reset">Tilbakestill alle til Mapper-siden, Egendefinert stil</string>
-    <string name="was_launcher_settings">Innstillinger for Nebula</string>
+    <string name="was_launcher_settings">Innstillinger for Nebula, Språk og app</string>
     <string name="was_backup_folder">Kopier til en mappe</string>
     <string name="was_screen_wide_restart">Brettet ut: start på nytt</string>
     <string name="was_screen_landscape_restart">Liggende: start på nytt</string>
@@ -1763,6 +1772,7 @@
     <!-- Icons and labels: the pages with Custom labels on, whose labels these settings do not change. As icon_size_own_on. -->
     <string name="labels_own_on">Har egne etiketter: %1$s</string>
     <string name="on_each_page">På hver side</string>
+    <string name="on_each_page_summary">Etiketter og ikonstørrelse, side for side</string>
     <string name="page_labels_here">Etiketter som valgt her</string>
     <string name="page_labels_own">Egendefinerte etiketter</string>
     <string name="page_labels_off">Etiketter av</string>

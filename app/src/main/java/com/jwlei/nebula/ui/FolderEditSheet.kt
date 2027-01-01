@@ -200,7 +200,7 @@ object FolderEditSheet {
         binding.swipeToOpenSwitch.isChecked = on
         lock?.markSwitch(binding.swipeToOpenRow, binding.swipeToOpenSwitch, binding.swipeUpValue.currentTextColor)
         binding.swipeToOpenRow.setOnClickListener { row ->
-            lock?.ask(row, context.getString(R.string.swipe_to_open_folder)) { binding.swipeToOpenSwitch.toggle() }
+            lock?.ask(row) { binding.swipeToOpenSwitch.toggle() }
                 ?: binding.swipeToOpenSwitch.toggle()
         }
         binding.swipeToOpenSwitch.setOnCheckedChangeListener { _, checked ->

@@ -39,7 +39,7 @@ class NeededRowTest {
     @Test
     fun aReasonComesBeforeARowWaitedOn() {
         val both = row().blockedWhen { R.string.needs_badges }.waitsOn(R.string.dock_enabled) { true }
-        assertEquals(NeededRow(R.string.badges, R.string.settings_section_icons), NeededRow.of(both, prefs))
+        assertEquals(NeededRow(R.string.badges, BadgesPage.TITLE), NeededRow.of(both, prefs))
         val waits = row().waitsOn(R.string.dock_enabled) { true }
         assertEquals(NeededRow(R.string.dock_enabled), NeededRow.of(waits, prefs))
         assertNull(NeededRow.of(row(), prefs))

@@ -28,10 +28,9 @@ class TabReorder(
     private val indicatorColor: () -> Int,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
-    // Nebula: Lock drawer is on: a tab pulled away stays, and onRefused hears
-    // which, by its name.
+    // Nebula: Lock drawer is on: a tab pulled away stays, and onRefused hears.
     private val locked: () -> Boolean = { false },
-    private val onRefused: (View, CharSequence?) -> Unit = { _, _ -> },
+    private val onRefused: () -> Unit = {},
     // The group tabs' ids in their new order, All's (AllTab.ID) among them
     // unless it is hidden.
     private val onMoved: (List<String>) -> Unit
@@ -147,11 +146,11 @@ class TabReorder(
     private fun start(view: View) {
         closeMenu?.invoke()
         closeMenu = null
-        val movable = movableTabs()
         if (locked()) {
             armedView = null
-            return onRefused(view, movable.firstOrNull { it.view === view }?.text)
+            return onRefused()
         }
+        val movable = movableTabs()
         movableViews = movable.map { it.view }
         ids = movable.mapNotNull { TabReorderMath.idOf(it.tag) }
         from = movableViews.indexOf(view)

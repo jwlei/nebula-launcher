@@ -16,5 +16,5 @@ enum class NewAppDot(val ms: Long) {
     WEEK(WEEK_MS),
     NEVER(Long.MAX_VALUE);
 
-    object Names : SettingEnumSerializer<NewAppDot>("NewAppDot", entries, DAY)
+    object Names : SettingEnumSerializer<NewAppDot>("NewAppDot", entries, NEVER)
 }

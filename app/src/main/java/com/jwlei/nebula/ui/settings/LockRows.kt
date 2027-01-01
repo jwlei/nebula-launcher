@@ -1,12 +1,15 @@
 package com.jwlei.nebula.ui.settings
 
+import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.LockedLook
+import com.jwlei.nebula.ui.OneLock
 import com.jwlei.nebula.ui.PadlockPlace
 import com.jwlei.nebula.ui.editDrawerExtras
 
@@ -16,12 +19,16 @@ import com.jwlei.nebula.ui.editDrawerExtras
 // (LockButtons) stay as shortcuts to the same locks.
 internal object LockRows {
 
-    fun home(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+    fun home(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.lock_home_layout,
         get = { it.home.desktopLocked },
         set = { DesktopLock.setByHand(viewModel, it) },
-        subtitle = R.string.lock_home_layout_summary
-    )
+        subtitleText = { about(context, it, R.string.lock_home_layout_summary) }
+    ).describedBy(R.string.lock_home_layout_summary)
+
+    // While they are one lock each says so, as the other goes with it.
+    private fun about(context: Context, prefs: LauncherPrefs, own: Int): CharSequence =
+        context.getString(if (OneLock.on(prefs)) R.string.one_lock else own)
 
     // Its place is the menu of the lock's button, which open brings up: search
     // and Changed settings list it, the page doesn't.
@@ -32,11 +39,20 @@ internal object LockRows {
         subtitle = lock.summary
     ).nested(level = 0, partOf = lock.row).keptAt { open(lock) }
 
-    // Language and app's Locks: what both locks share.
-    fun group(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): List<SettingItem> = listOf(
+    // App settings' Locks: what both locks share. shown: the link to Show
+    // locked actions, on the long-press menu's page (shown).
+    fun group(
+        viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows, shown: SettingItem
+    ): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_locks),
+        SettingItem.Toggle(
+            R.string.one_lock,
+            get = OneLock::on,
+            set = { OneLock.set(viewModel, it) },
+            subtitle = R.string.one_lock_summary
+        ),
         LockButtons.place(viewModel),
-        shown(viewModel, rows),
+        shown,
         rows.choice(
             R.string.padlock_place, PadlockPlace.entries, { it.menu.padlockPlace }, { EnumLabels.of(it) },
             onPick = { viewModel.set(Pref.padlockPlace, it) }
@@ -44,14 +60,10 @@ internal object LockRows {
     )
 
     // How the menus show what the locks block, or that they leave it out
-    // (LockableAction). The long-press menu's page leads here too (SeeAlso).
+    // (LockableAction). On the long-press menu's page, whose preview shows it;
+    // App settings' Locks leads there (SeeAlso).
     fun shown(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem = rows.choice(
         R.string.popup_locked_rows, LockedLook.entries, { it.menu.lockedLook }, { EnumLabels.of(it) },
-        // The menu it is about, which Language and app doesn't say.
-        subtitle = { prefs ->
-            val menu = rows.context.getString(R.string.group_popup)
-            "${rows.context.getString(EnumLabels.of(prefs.menu.lockedLook))} · $menu"
-        },
         onPick = { viewModel.set(Pref.lockedLook, it) }
     )
 
@@ -63,10 +75,10 @@ internal object LockRows {
         subtitle = R.string.show_blank_icons_summary
     )
 
-    fun drawer(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+    fun drawer(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.lock_drawer_order,
         get = { DrawerExtras.of(it).locked },
         set = { on -> DrawerLock.setByHand(viewModel, on) },
-        subtitle = R.string.lock_drawer_order_summary
-    )
+        subtitleText = { about(context, it, R.string.lock_drawer_order_summary) }
+    ).describedBy(R.string.lock_drawer_order_summary)
 }

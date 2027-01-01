@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import android.content.Context
+import android.view.View
 import android.widget.Toast
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
@@ -18,23 +19,26 @@ internal object DrawerLock {
 
     fun on(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).locked
 
-    // True, with the padlock, when the drawer is locked. asked, then: as DesktopLock's.
+    // True, with the padlock, when the drawer is locked. then: as DesktopLock's.
     fun refused(
-        context: Context, viewModel: LauncherViewModel, asked: Asked? = null, then: (() -> Unit)? = null
+        context: Context, viewModel: LauncherViewModel, from: View? = null, then: (() -> Unit)? = null
     ): Boolean {
         val prefs = viewModel.state.value.prefs
         if (!on(prefs)) return false
-        LockPad(R.string.drawer_locked_toast, asked, DrawerExtras.of(prefs).relock) { relocks ->
+        val said = if (OneLock.on(prefs)) R.string.both_locked else R.string.drawer_locked_toast
+        LockPad(said, DrawerExtras.of(prefs).relock) { relocks ->
             unlock(context, viewModel, relocks, then)
-        }.show(context, prefs)
+        }.show(context, prefs, from)
         return true
     }
 
     // A menu row's action, as DesktopLock's.
-    fun guarded(context: Context, viewModel: LauncherViewModel, action: (Asked) -> Unit): LockableAction {
+    fun guarded(
+        context: Context, viewModel: LauncherViewModel, from: View? = null, action: () -> Unit
+    ): LockableAction {
         val prefs = viewModel.state.value.prefs
-        return LockableAction(hidden = on(prefs) && prefs.menu.lockedLook == LockedLook.HIDDEN, on(prefs)) { asked ->
-            if (!refused(context, viewModel, asked) { action(asked) }) action(asked)
+        return LockableAction(hidden = on(prefs) && prefs.menu.lockedLook == LockedLook.HIDDEN, on(prefs)) {
+            if (!refused(context, viewModel, from, action)) action()
         }
     }
 
@@ -45,14 +49,18 @@ internal object DrawerLock {
     // says what a tap will do, and does it.
     fun addRow(menu: NebulaPopupMenu, context: Context, viewModel: LauncherViewModel) {
         if (PopupExtraRow.DRAWER_LOCK !in PopupMenus.of(viewModel.state.value.prefs).drawer) return
+        val both = OneLock.on(viewModel.state.value.prefs)
         if (on(viewModel.state.value.prefs)) {
-            menu.addRow(context.getString(R.string.unlock_drawer), R.drawable.ic_lock_open) {
+            val unlock = if (both) R.string.unlock_both else R.string.unlock_drawer
+            menu.addRow(context.getString(unlock), R.drawable.ic_lock_open) {
                 unlock(context, viewModel, DrawerExtras.of(viewModel.state.value.prefs).relock)
             }
         } else {
-            menu.addRow(context.getString(R.string.lock_drawer), R.drawable.ic_padlock) {
+            val lock = if (both) R.string.lock_both else R.string.lock_drawer
+            menu.addRow(context.getString(lock), R.drawable.ic_padlock) {
                 setByHand(viewModel, locked = true)
-                PillToast.makeText(context, R.string.drawer_locked_toast, Toast.LENGTH_SHORT).show()
+                val said = if (both) R.string.both_locked else R.string.drawer_locked_toast
+                PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -62,10 +70,15 @@ internal object DrawerLock {
     private fun unlock(
         context: Context, viewModel: LauncherViewModel, relocks: Boolean, then: (() -> Unit)? = null
     ) {
-        viewModel.editDrawerExtras { copy(locked = false) }
-        relock.unlocked(relocks)
+        OneLock.put(viewModel, home = false, locked = false) { unlocked(relocks) }
         if (then != null) return viewModel.onceUnlocked(::on, then)
-        val said = if (relocks) R.string.drawer_unlocked_until_launch else R.string.unlock_drawer_done
+        val both = OneLock.on(viewModel.state.value.prefs)
+        val said = when {
+            both && relocks -> R.string.both_unlocked_until_launch
+            both -> R.string.both_unlocked
+            relocks -> R.string.drawer_unlocked_until_launch
+            else -> R.string.unlock_drawer_done
+        }
         PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
     }
 
@@ -75,8 +88,12 @@ internal object DrawerLock {
     }
 
     // Set in Settings, or locked from the drawer: nothing pending undoes it.
-    fun setByHand(viewModel: LauncherViewModel, locked: Boolean) {
-        relock.setByHand()
+    fun setByHand(viewModel: LauncherViewModel, locked: Boolean) =
+        OneLock.put(viewModel, home = false, locked) { setByHand() }
+
+    // This lock alone (OneLock).
+    fun put(viewModel: LauncherViewModel, locked: Boolean, how: Relock.() -> Unit) {
+        relock.how()
         viewModel.editDrawerExtras { copy(locked = locked) }
     }
 

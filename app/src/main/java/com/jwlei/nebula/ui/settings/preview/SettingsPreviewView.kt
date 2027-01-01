@@ -25,6 +25,7 @@ import com.jwlei.nebula.ui.BadgeLook
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerTabSet
 import com.jwlei.nebula.ui.DrawerTabSlot
+import com.jwlei.nebula.ui.markLocked
 import com.jwlei.nebula.ui.newApps
 import com.jwlei.nebula.ui.topRowApps
 import com.jwlei.nebula.ui.FolderIconDrawable
@@ -272,6 +273,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var popupMenu: com.jwlei.nebula.ui.NebulaPopupMenu? = null
     // Nebula: whether that menu is a short one, for its scroll hint to show.
     private val menuHint = PreviewMenuHint()
+
+    // Back to the menu as it is unlocked, a while after Show locked actions changed.
+    private val menuUnlocked = Runnable {
+        menuHint.settle()
+        bound?.takeIf { kind == PreviewKind.ICON_ROW && isAttachedToWindow }
+            ?.let { (prefs, viewModel) -> bind(PreviewKind.ICON_ROW, prefs, viewModel) }
+    }
     // Nebula: the few rows it has at rest, how many are left out of them,
     // and what holds it to the room.
     private val menuPick = PreviewMenuPick()
@@ -354,6 +362,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // prefs: what the menu is to draw, null for another page's preview.
     private fun followMenu(prefs: LauncherPrefs?) {
         menuHint.follow(prefs)
+        removeCallbacks(menuUnlocked)
+        if (menuHint.locked) postDelayed(menuUnlocked, MarkFade.HOLD_MS)
         if (prefs == null) return menuPick.leave()
         menuSpeed.follow(
             menuHint.animates, com.jwlei.nebula.ui.Animations.enabled(prefs), PreviewSpeed.of(context, prefs)
@@ -1683,6 +1693,20 @@ class SettingsPreviewView @JvmOverloads constructor(
         return icons
     }
 
+    // Nebula: the menu's rows, or those it has while locked (PreviewMenuHint).
+    private fun menuRows(prefs: LauncherPrefs): PreviewMenuRows.Shown {
+        val rows = PreviewMenuRows.of(
+            prefs.menu.popupItemsHome,
+            notifications = com.jwlei.nebula.ui.PopupExtraRow.NOTIFICATIONS in
+                com.jwlei.nebula.ui.PopupMenus.of(prefs).home
+        )
+        if (!menuHint.locked) return rows
+        return PreviewMenuRows.locked(rows, prefs.menu.lockedLook == com.jwlei.nebula.ui.LockedLook.HIDDEN)
+    }
+
+    // Nebula: the ones it marks.
+    private fun lockedRows(): Set<PreviewMenuRows.Row> = if (menuHint.locked) PreviewMenuRows.blocked else emptySet()
+
     // The long-press menu as the popup settings build it, with the rows a
     // home app's menu has (PreviewMenuRows); inert.
     private fun popupPreview(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>): View {
@@ -1703,13 +1727,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.hint = com.jwlei.nebula.ui.MenuHintLook.of(prefs)
         menu.entrance.look = com.jwlei.nebula.ui.MenuAnimation.of(prefs)
         popupMenu = menu
-        val all = PreviewMenuRows.of(
-            prefs.menu.popupItemsHome,
-            notifications = com.jwlei.nebula.ui.PopupExtraRow.NOTIFICATIONS in
-                com.jwlei.nebula.ui.PopupMenus.of(prefs).home
-        )
+        menu.lockedLook = prefs.menu.lockedLook
+        val all = menuRows(prefs)
         // One less under the speed pill, which takes about a row's room.
-        val few = menuPick.few(all, if (menuSpeed.offersNormal) PreviewMenuPick.ROWS - 1 else PreviewMenuPick.ROWS)
+        val room = if (menuSpeed.offersNormal) PreviewMenuPick.ROWS - 1 else PreviewMenuPick.ROWS
+        val few = menuPick.few(all, room, menuHint.locked)
         val shown = if (showsAll) all else few
         menuLeftOut = all.rows.size - shown.rows.size
         if (shown.notification) {
@@ -1724,7 +1746,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                     PreviewMenuRows.addTo.forEach { add(context.getString(it), R.drawable.ic_menu_add) {} }
                 }
             } else {
-                menu.addRow(context.getString(row.label), row.icon, row.place) {}
+                val action = menu.addRow(context.getString(row.label), row.icon, row.place) {}
+                if (row in lockedRows()) menu.markLocked(action)
             }
         }
         if (shown.shortcut) {

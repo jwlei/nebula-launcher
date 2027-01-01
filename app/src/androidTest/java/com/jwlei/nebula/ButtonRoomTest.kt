@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.ui.SheetButtonRow
+import com.jwlei.nebula.ui.settings.LockSign
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -113,7 +114,9 @@ class ButtonRoomTest {
                 isVisible = true
                 (parent as View).isVisible = true
                 if (place.kind == LOCK) {
-                    setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock_open, 0, 0, 0)
+                    setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        LockSign.of(this, locked = false, relocks = true), null, null, null
+                    )
                 }
             }
         }

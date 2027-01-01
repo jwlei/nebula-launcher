@@ -3,6 +3,8 @@ package com.jwlei.nebula.ui.settings
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
@@ -12,19 +14,22 @@ import com.jwlei.nebula.databinding.ItemSettingLockButtonsBinding
 import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.OneLock
 import com.jwlei.nebula.ui.PillToast
 
-// Nebula: the two buttons at the top of Settings' main list, or of Language
-// and app for who never locks (AppPrefs.lockButtonsOnTop): the home
+// Nebula: the two buttons at the top of Settings' main list, or of App
+// settings for who never locks (AppPrefs.lockButtonsOnTop): the home
 // screen's layout locked (desktopLocked, as its long-press has it) and the
 // drawer locked (DrawerExtras.locked, DrawerLock), each saying what a tap
-// will do. A hold opens the lock's Relock automatically (Lock.openMenu).
+// will do; a single one while they are one lock (OneLock). A hold opens the
+// lock's Relock automatically (Lock.openMenu), as the line under them says, and
+// its padlock has the relock sign while that is on.
 // The list's first row, so they scroll away with it. Like AboutBanner it
 // stands outside the cards, untitled, so search and group labels pass it
 // by.
 class LockButtons(
     private val viewModel: LauncherViewModel,
-    // Whether this pair is the main list's, or Language and app's.
+    // Whether this pair is the main list's, or App settings'.
     private val onMainList: Boolean
 ) : SettingItem() {
     override val title: Int = 0
@@ -50,8 +55,13 @@ class LockButtons(
         private var said: Toast? = null
 
         fun bind(item: LockButtons, prefs: LauncherPrefs) {
+            val one = OneLock.on(prefs)
             binding.lockHome.setOnClickListener {
-                say(item.toggleHome(), R.string.lock_home_done, R.string.unlock_home_done)
+                if (one) {
+                    say(item.toggleHome(), R.string.both_locked, R.string.both_unlocked)
+                } else {
+                    say(item.toggleHome(), R.string.lock_home_done, R.string.unlock_home_done)
+                }
             }
             binding.lockDrawer.setOnClickListener {
                 say(item.toggleDrawer(), R.string.lock_drawer_order_summary, R.string.unlock_drawer_done)
@@ -60,11 +70,17 @@ class LockButtons(
                 val menu = SettingItem.Hold(R.string.desktop_auto_relock) { openMenu(item, lock) }
                 HoldRow.bind(buttonOf(lock), menu, onHeld = {})
             }
-            show(binding.lockHome, prefs.home.desktopLocked, R.string.unlock_home, R.string.lock_home)
-            show(binding.lockDrawer, DrawerExtras.of(prefs).locked, R.string.unlock_drawer, R.string.lock_drawer)
+            binding.lockDrawer.isVisible = !one
+            val home = if (prefs.home.desktopLocked) R.string.unlock_home else R.string.lock_home
+            val both = if (prefs.home.desktopLocked) R.string.unlock_both else R.string.lock_both
+            val drawer = if (DrawerExtras.of(prefs).locked) R.string.unlock_drawer else R.string.lock_drawer
+            show(binding.lockHome, if (one) both else home, prefs.home.desktopLocked, Lock.HOME.relocks(prefs))
+            show(binding.lockDrawer, drawer, DrawerExtras.of(prefs).locked, Lock.DRAWER.relocks(prefs))
         }
 
-        fun openMenu(item: LockButtons, lock: Lock) = lock.openMenu(buttonOf(lock), item.viewModel)
+        // The drawer's is gone while they are one.
+        fun openMenu(item: LockButtons, lock: Lock) =
+            lock.openMenu(buttonOf(lock).takeIf { it.isVisible } ?: binding.lockHome, item.viewModel)
 
         private fun buttonOf(lock: Lock): TextView = when (lock) {
             Lock.HOME -> binding.lockHome
@@ -73,18 +89,18 @@ class LockButtons(
 
         private fun say(locked: Boolean, lock: Int, unlock: Int) {
             val context = binding.root.context
-            val hint = LockHoldHint.due(context, locked)
-            val done = context.getString(if (locked) lock else unlock)
-            val text = if (hint) context.getString(R.string.lock_done_hold, done) else done
             said?.cancel()
-            said = PillToast.makeText(context, text, if (hint) Toast.LENGTH_LONG else Toast.LENGTH_SHORT)
-                .also { it.show() }
+            said = PillToast.makeText(context, if (locked) lock else unlock, Toast.LENGTH_SHORT).also { it.show() }
         }
 
-        private fun show(button: TextView, locked: Boolean, unlock: Int, lock: Int) {
-            button.setText(if (locked) unlock else lock)
+        private fun show(button: TextView, name: Int, locked: Boolean, relocks: Boolean) {
+            button.setText(name)
             button.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                if (locked) R.drawable.ic_menu_lock else R.drawable.ic_lock_open, 0, 0, 0
+                LockSign.of(button, locked, relocks), null, null, null
+            )
+            val state = button.context.getString(if (relocks) R.string.mode_on else R.string.mode_off)
+            ViewCompat.setStateDescription(
+                button, "${button.context.getString(R.string.desktop_auto_relock)}: $state"
             )
         }
     }
@@ -95,12 +111,13 @@ class LockButtons(
         fun pageIn(prefs: LauncherPrefs): Int =
             if (prefs.app.lockButtonsOnTop) PageTrail.ROOT else R.string.launcher_settings
 
-        // Which of the two pages has them.
+        // Which of the two pages has them. Stored the other way round, as it
+        // was asked first.
         fun place(viewModel: LauncherViewModel): SettingItem = Toggle(
-            R.string.lock_buttons_on_top,
-            get = { it.app.lockButtonsOnTop },
-            set = { viewModel.set(Pref.lockButtonsOnTop, it) },
-            subtitle = R.string.lock_buttons_on_top_summary
+            R.string.lock_buttons_hide,
+            get = { !it.app.lockButtonsOnTop },
+            set = { viewModel.set(Pref.lockButtonsOnTop, !it) },
+            subtitle = R.string.lock_buttons_hide_summary
         )
     }
 }

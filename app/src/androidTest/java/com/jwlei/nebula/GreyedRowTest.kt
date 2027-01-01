@@ -49,7 +49,7 @@ class GreyedRowTest {
             scenario.onActivity { it.tap(R.string.folder_badges) }
 
             assertNotNull(row(R.string.badges))
-            scenario.onActivity { it.assertPage(R.string.settings_section_icons) }
+            scenario.onActivity { it.assertPage(R.string.group_badges) }
 
             device.pressBack()
             assertNotNull(row(R.string.folder_badges))

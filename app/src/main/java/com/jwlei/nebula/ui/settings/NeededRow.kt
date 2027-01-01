@@ -33,7 +33,7 @@ data class NeededRow(
         fun forReason(@StringRes reason: Int): NeededRow? = PLACES[reason]
 
         private val PLACES: Map<Int, NeededRow> = mapOf(
-            R.string.needs_badges to NeededRow(R.string.badges, R.string.settings_section_icons),
+            R.string.needs_badges to NeededRow(R.string.badges, BadgesPage.TITLE),
             R.string.old_style_icons_all_themed to
                 NeededRow(R.string.themed_icons_all, R.string.settings_section_icons),
             R.string.needs_animations_off to NeededRow(R.string.disable_animations, R.string.group_animations),

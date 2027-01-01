@@ -139,9 +139,10 @@ class LockedAppsCard(
             menu.addRow(activity.getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
                 AppLock.authenticate(activity) { AppLock.setLocked(viewModel, setOf(key), locked = false) }
             }
-            menu.addRow(activity.getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+            val toHome = DesktopLock.guarded(activity, viewModel) {
                 AppLock.authenticate(activity) { addToHome(app) }
             }
+            menu.addRow(activity.getString(R.string.add_to_home), R.drawable.ic_menu_add, toHome)
             menu.addRow(activity.getString(R.string.app_info), R.drawable.ic_menu_info) {
                 AppLock.authenticate(activity) {
                     viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)

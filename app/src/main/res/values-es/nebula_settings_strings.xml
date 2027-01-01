@@ -477,7 +477,7 @@
     <string name="preview_enlarge">Ampliar la vista previa</string>
     <string name="preview_make_smaller">Reducir la vista previa</string>
     <string name="preview_auto_collapse">Plegar las vistas previas al desplazarse</string>
-    <string name="preview_fold_hint">Las vistas previas se pliegan al desplazarte. Puedes desactivarlo en Idioma y app.</string>
+    <string name="preview_fold_hint">Las vistas previas se pliegan al desplazarte. Puedes desactivarlo en Ajustes de la app.</string>
     <string name="preview_auto_collapse_summary">Al desplazarte por una página, su vista previa se pliega en una franja. Si la vuelves a abrir, se queda abierta.</string>
     <string name="drawer_dock">Dock del cajón</string>
     <string name="drawer_dock_icon_scale">Tamaño de los iconos</string>
@@ -511,7 +511,7 @@
     <string name="section_home_summary">Cuadrícula, widgets, barra de búsqueda y fondo de pantalla</string>
     <string name="section_drawer_summary">Diseño, barra de búsqueda, pestañas, carpetas y dock</string>
     <string name="section_search_summary">Qué encuentra la búsqueda, motor web y barras de búsqueda</string>
-    <string name="launcher_settings">Idioma y app</string>
+    <string name="launcher_settings">Ajustes de la app</string>
     <string name="section_launcher_subtitle">Idioma, launcher predeterminado, reinicio, comportamiento y aspecto de los ajustes</string>
     <string name="group_app_behavior">Comportamiento de la app</string>
     <string name="undo_offer">Mostrar Deshacer al quitar algo</string>
@@ -522,8 +522,16 @@
     <string name="hold_to_reset_summary">Mantén pulsado un ajuste para devolverlo a su valor predeterminado. Aparece un botón Deshacer durante 4 segundos.</string>
     <string name="hold_to_reset_keywords">pulsación larga, mantener presionado, predeterminado, restaurar</string>
     <string name="group_locks">Bloqueos</string>
-    <string name="lock_buttons_on_top">Botones de bloqueo al principio de Ajustes</string>
-    <string name="lock_buttons_on_top_summary">Bloquear inicio y Bloquear cajón. Si se desactiva, están al principio de Idioma y app.</string>
+    <string name="lock_buttons_hide">Ocultar los botones de bloqueo al principio de Ajustes</string>
+    <string name="lock_buttons_hide_summary">Pasan al principio de esta página</string>
+    <string name="one_lock">Un solo bloqueo para inicio y cajón</string>
+    <string name="one_lock_summary">Se bloquean, desbloquean y vuelven a bloquear juntos</string>
+    <string name="lock_both">Bloquear inicio y cajón</string>
+    <string name="unlock_both">Desbloquear inicio y cajón</string>
+    <string name="both_locked">Inicio y cajón están bloqueados</string>
+    <string name="both_unlocked">Inicio y cajón están desbloqueados</string>
+    <string name="both_unlocked_until_launch">Inicio y cajón desbloqueados hasta que salgas de Nebula o apagues la pantalla</string>
+    <string name="relock_both_summary">Tras desbloquearlos desde la pantalla de inicio o el cajón, ambos se bloquean de nuevo cuando sales de Nebula o se apaga la pantalla</string>
     <string name="group_hold">Mantener pulsado</string>
     <string name="hold_menu">Pulsación para menús</string>
     <string name="hold_menu_android">Como en Android</string>
@@ -724,12 +732,11 @@
     <string name="locked_look_padlock">Candado</string>
     <string name="locked_look_dim">Atenuadas</string>
     <string name="locked_look_both">Atenuadas y con candado</string>
-    <string name="locked_look_unmarked">Sin marcar</string>
+    <string name="locked_look_unmarked">Sin cambios</string>
     <string name="locked_look_hidden">Ocultas</string>
     <string name="padlock_place">Posición del candado</string>
-    <string name="padlock_in_place">En el lugar del menú</string>
+    <string name="padlock_in_place">Donde has pulsado</string>
     <string name="lock_pad_hold">Mantén para desbloquear</string>
-    <string name="lock_pad_relock">Volver a bloquear al salir de Nebula</string>
     <string name="popup_items_drawer_bars">Pestañas y barra de búsqueda del cajón</string>
     <string name="popup_row_notifications">Notificaciones</string>
     <string name="popup_row_share">Compartir app</string>
@@ -774,6 +781,8 @@
     <string name="fit_large_icons_summary">Los iconos del paquete, y los antiguos que se muestran tal cual, no serán más anchos que los demás</string>
     <string name="redraw_icons">Volver a dibujar todos los iconos</string>
     <string name="redraw_icons_summary">Si los iconos no se ven bien o tras actualizar el paquete de iconos</string>
+    <string name="icons_fixes">Iconos que se ven mal</string>
+    <string name="icons_fixes_summary">Iconos antiguos y grandes, volver a dibujar, restablecer los personalizados</string>
     <string name="redraw_icons_done">Dibujando de nuevo todos los iconos</string>
     <string name="drawer_swipe_vibrate">Vibrar al abrirse el cajón</string>
     <string name="gestures_vibrate">Vibrar con los gestos</string>
@@ -1053,7 +1062,7 @@
     <string name="lock_drawer_order">Bloquear cajón</string>
     <string name="lock_drawer_order_summary">Las apps, las carpetas, las pestañas y el dock del cajón no se mueven de su sitio</string>
     <string name="lock_home_done">Los iconos y widgets no se mueven</string>
-    <string name="lock_done_hold">%1$s. Mantén pulsado el botón para ajustar el nuevo bloqueo</string>
+    <string name="lock_hold_hint">Mantén pulsado: bloqueo automático</string>
     <string name="unlock_home_done">Los iconos y widgets se pueden mover</string>
     <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón</string>
     <string name="drawer_locked_toast">El cajón está bloqueado</string>
@@ -1523,7 +1532,7 @@
     <string name="was_folder_behind_dim">Oscurecer detrás de la carpeta</string>
     <string name="was_folder_behind_blur">Desenfocar detrás de la carpeta</string>
     <string name="was_folder_own_styles_reset">Restablecer todo a la página Carpetas, Estilo propio</string>
-    <string name="was_launcher_settings">Ajustes del launcher</string>
+    <string name="was_launcher_settings">Ajustes del launcher, Idioma y app</string>
     <string name="was_backup_folder">Copiar en una carpeta</string>
     <string name="was_screen_wide_restart">Desplegado: empezar de nuevo</string>
     <string name="was_screen_landscape_restart">Horizontal: empezar de nuevo</string>
@@ -1706,6 +1715,7 @@
     <string name="your_widgets_none">Aún no hay widgets. Mantén pulsado un hueco vacío de la pantalla de inicio y toca «Widgets y accesos».</string>
     <string name="labels_own_on">Con sus propias etiquetas: %1$s</string>
     <string name="on_each_page">En cada página</string>
+    <string name="on_each_page_summary">Etiquetas y tamaño de iconos, página a página</string>
     <string name="page_labels_here">Etiquetas como aquí</string>
     <string name="page_labels_own">Etiquetas personalizadas</string>
     <string name="page_labels_off">Sin etiquetas</string>

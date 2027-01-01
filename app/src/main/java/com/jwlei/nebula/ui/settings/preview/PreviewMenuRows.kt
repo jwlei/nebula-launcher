@@ -31,6 +31,17 @@ internal object PreviewMenuRows {
 
     data class Shown(val notification: Boolean, val rows: List<Row>, val shortcut: Boolean)
 
+    // What Lock home blocks.
+    val blocked = setOf(Row.REMOVE, Row.WIDGETS, Row.RESIZE)
+
+    // The rows while locked: left out with Show locked actions on Hidden, else
+    // with Remove for one to see it on, had Menu rows left all of them out.
+    fun locked(shown: Shown, hidden: Boolean): Shown = when {
+        hidden -> shown.copy(rows = shown.rows - blocked)
+        shown.rows.any { it in blocked } -> shown
+        else -> shown.copy(rows = listOf(Row.REMOVE) + shown.rows)
+    }
+
     // What is folded under Add to.
     val addTo = listOf(R.string.existing_folder, R.string.new_folder_group)
 

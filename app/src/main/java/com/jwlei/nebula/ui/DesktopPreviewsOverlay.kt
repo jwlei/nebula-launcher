@@ -75,6 +75,9 @@ class DesktopPreviewsOverlay(
         fun setDefaultPage(page: Int)
         // Nebula: Lock home is on. refusesDrag: and its padlock is up.
         val locked: Boolean
+
+        // Show locked actions on Hidden.
+        val hidesLocked: Boolean
         val refusesDrag: () -> Boolean
         val home: Home
     }

@@ -21,7 +21,7 @@ internal class SheetLock private constructor(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val on: (LauncherPrefs) -> Boolean,
-    private val guarded: (action: () -> Unit) -> LockableAction
+    private val guarded: (row: View, action: () -> Unit) -> LockableAction
 ) {
     private val marks = mutableListOf<(locked: Boolean) -> Unit>()
 
@@ -31,13 +31,14 @@ internal class SheetLock private constructor(
         mark(on(viewModel.state.value.prefs))
     }
 
-    fun ask(row: View, what: CharSequence, action: () -> Unit) = guarded {
+    fun ask(row: View, action: () -> Unit) = guarded(row) {
         marks.forEach { it(false) }
         action()
-    }.run(Asked(what, row))
+    }.run()
 
     // A row with a value: the padlock stands in for its arrow.
     fun markValue(row: View, value: TextView) {
+        LockPad.hear(row)
         val arrow = value.compoundDrawablesRelative[END]
         val padlock = AppCompatResources.getDrawable(context, R.drawable.ic_padlock)?.mutate()?.apply {
             setTint(value.currentTextColor)
@@ -54,6 +55,7 @@ internal class SheetLock private constructor(
     // A row with a switch: the padlock stands before it, and the switch leaves
     // its taps to the row.
     fun markSwitch(row: LinearLayout, switch: SwitchCompat, ink: Int) {
+        LockPad.hear(row)
         val padlock = ImageView(row.context).apply {
             setImageResource(R.drawable.ic_padlock)
             imageTintList = ColorStateList.valueOf(ink)
@@ -78,13 +80,13 @@ internal class SheetLock private constructor(
     companion object {
         // context: the launcher, which has the padlock's menu (LockPad.Host).
         fun home(context: Context, viewModel: LauncherViewModel) =
-            SheetLock(context, viewModel, { it.home.desktopLocked }) { action ->
-                DesktopLock.guarded(context, viewModel) { action() }
+            SheetLock(context, viewModel, { it.home.desktopLocked }) { row, action ->
+                DesktopLock.guarded(context, viewModel, row, action)
             }
 
         fun drawer(context: Context, viewModel: LauncherViewModel) =
-            SheetLock(context, viewModel, DrawerLock::on) { action ->
-                DrawerLock.guarded(context, viewModel) { action() }
+            SheetLock(context, viewModel, DrawerLock::on) { row, action ->
+                DrawerLock.guarded(context, viewModel, row, action)
             }
 
         private const val END = 2
