@@ -19,6 +19,7 @@ internal object DrawerLock {
     fun on(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).locked
 
     // True, with the padlock, when the drawer is locked. then: as DesktopLock's.
+    // from: what asked, in a sheet's own window, which the padlock then comes up over.
     fun refused(
         context: Context, viewModel: LauncherViewModel, from: View? = null, then: (() -> Unit)? = null
     ): Boolean {

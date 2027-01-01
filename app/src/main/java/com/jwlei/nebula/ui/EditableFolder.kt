@@ -68,9 +68,7 @@ internal interface EditableFolder {
         val target: (IconGesture) -> String?,
         val onEdit: (IconGesture, onPicked: (String?, String?) -> Unit) -> Unit,
         // Swipe to open folder; null for none (a launcher action).
-        val toOpen: ToOpen?,
-        // The lock they wait for; null for none.
-        val lock: SheetLock? = null
+        val toOpen: ToOpen?
     )
 
     class ToOpen(

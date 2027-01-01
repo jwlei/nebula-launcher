@@ -6667,7 +6667,6 @@ class LauncherActivity :
         // Nebula: its preview stands where the item does, a shortcut's too.
         AppEditSheet.place = com.jwlei.nebula.ui.EditPreviewLook.Place.of(item)
         AppEditSheet.tile = com.jwlei.nebula.ui.TileBackgroundRow.of(item, viewModel)
-        AppEditSheet.underHomeLock = true
         AppEditSheet.saveGestures = { picks -> saveIconGestures(item.id, picks) }
         AppEditSheet.show(
             this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed,

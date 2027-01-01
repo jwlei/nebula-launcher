@@ -67,10 +67,6 @@ object AppEditSheet {
     // that can have one. One-shot, as place is.
     var tile: TileBackgroundRow? = null
 
-    // Nebula: whether the next sheet's gestures wait for Lock home (SheetLock),
-    // as a home screen item's do. One-shot, as place is.
-    var underHomeLock = false
-
     private fun takeTile(): TileBackgroundRow? = tile.also { tile = null }
 
     private fun takeSaveGestures(): (Map<IconGesture, GesturePick>) -> Unit {
@@ -142,7 +138,7 @@ object AppEditSheet {
         if (swipeLabels != null && onEditSwipe != null) {
             showGestures(
                 GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }, draft
-            ) { SheetLock.home(context, viewModel) }
+            )
         }
         if (shortcut == null && app != null) {
             DrawerGroupsPick.forSheet(context, viewModel, app, fromDrawer, binding)
@@ -172,17 +168,12 @@ object AppEditSheet {
             val undo = draft.reset(plain)
             UndoBar.make(binding.root, context.getString(R.string.edit_reset_done), onUndo = undo).show()
         }
-        LockPad.hear(binding.resetButton)
-        binding.resetButton.setOnClickListener { button ->
-            draft.gestures?.onceOpen(button, ::reset) ?: reset()
-        }
+        binding.resetButton.setOnClickListener { reset() }
         dialog.show()
     }
 
-    private fun showGestures(rows: GestureRows, draft: AppEditDraft, homeLock: () -> SheetLock) {
+    private fun showGestures(rows: GestureRows, draft: AppEditDraft) {
         rows.onPicked = draft::refresh
-        rows.lock = if (underHomeLock) homeLock() else null
-        underHomeLock = false
         rows.show(true)
         draft.gestures = rows
     }

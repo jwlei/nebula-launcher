@@ -193,17 +193,11 @@ object FolderEditSheet {
             context.getString(R.string.action_open_this_folder)
                 .takeIf { gesture == IconGesture.UP && toOpen?.opens?.invoke(on) == true }
         }
-        val lock = swipes?.lock
-        gestures.lock = lock
         gestures.show(swipes != null)
         binding.swipeToOpenRow.visibility = if (toOpen != null) View.VISIBLE else View.GONE
         if (toOpen == null) return
         binding.swipeToOpenSwitch.isChecked = on
-        lock?.markSwitch(binding.swipeToOpenRow, binding.swipeToOpenSwitch, binding.swipeUpValue.currentTextColor)
-        binding.swipeToOpenRow.setOnClickListener { row ->
-            lock?.ask(row) { binding.swipeToOpenSwitch.toggle() }
-                ?: binding.swipeToOpenSwitch.toggle()
-        }
+        binding.swipeToOpenRow.setOnClickListener { binding.swipeToOpenSwitch.toggle() }
         binding.swipeToOpenSwitch.setOnCheckedChangeListener { _, checked ->
             on = checked
             toOpen.set(checked)

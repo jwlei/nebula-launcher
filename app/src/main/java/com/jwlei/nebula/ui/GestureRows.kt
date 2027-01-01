@@ -30,9 +30,6 @@ class GestureRows(
     // up), and whether it can be picked then; checked on every render.
     var override: (IconGesture) -> String? = { null }
 
-    // Nebula: Lock home, for an icon on the home screen (SheetLock). Set before show.
-    internal var lock: SheetLock? = null
-
     fun show(visible: Boolean) {
         val shown = if (visible) View.VISIBLE else View.GONE
         binding.gestureLabel.visibility = shown
@@ -40,26 +37,15 @@ class GestureRows(
         IconGesture.entries.forEach { gesture ->
             val (row, _) = rowOf(gesture)
             row.visibility = shown
-            row.setOnClickListener {
-                lock?.ask(row) { edit(gesture) } ?: edit(gesture)
-            }
+            row.setOnClickListener { edit(gesture) }
         }
         render()
-        if (!visible) return
-        IconGesture.entries.map(::rowOf).forEach { (row, value) -> lock?.markValue(row, value) }
     }
 
     private fun edit(gesture: IconGesture) = onEdit(gesture) { picked, target ->
         draft[gesture] = GesturePick(target, picked)
         render()
         onPicked()
-    }
-
-    // For Reset, which clears the gestures too: with any set, it waits for the
-    // lock as their rows do. from: the button.
-    fun onceOpen(from: View, action: () -> Unit) {
-        val asks = lock.takeIf { IconGesture.entries.any { draft[it] != GesturePick.NONE } }
-        asks?.ask(from, action) ?: action()
     }
 
     fun take(): Map<IconGesture, GesturePick> = draft.take()

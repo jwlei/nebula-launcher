@@ -27,7 +27,7 @@ class DrawerGroupsPick(
         binding.drawerCard.visibility = View.VISIBLE
         binding.drawerGroupsRow.visibility = View.VISIBLE
         render(binding)
-        val lock = SheetLock.drawer(context, viewModel)
+        val lock = SheetLock(context, viewModel)
         lock.markValue(binding.drawerGroupsRow, binding.drawerGroupsValue)
         binding.drawerGroupsRow.setOnClickListener { row ->
             lock.ask(row) {

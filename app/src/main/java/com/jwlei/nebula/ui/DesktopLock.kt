@@ -19,17 +19,16 @@ object DesktopLock {
 
     // True, with the padlock that unlocks (LockPad), when the layout is locked.
     // then: what was refused, which it goes on to once held (#64); null for a
-    // drag, whose finger is gone by then. from: what asked, in a sheet's own
-    // window, which the padlock then comes up over.
+    // drag, whose finger is gone by then.
     fun refused(
-        context: Context, viewModel: LauncherViewModel, from: View? = null, then: (() -> Unit)? = null
+        context: Context, viewModel: LauncherViewModel, then: (() -> Unit)? = null
     ): Boolean {
         val prefs = viewModel.state.value.prefs
         if (!prefs.home.desktopLocked) return false
         val said = if (OneLock.on(prefs)) R.string.both_locked else R.string.desktop_locked_toast
         LockPad(said, prefs.home.desktopAutoRelock) { relocks ->
             unlockFor(context, viewModel, relocks, then)
-        }.show(context, prefs, from)
+        }.show(context, prefs)
         return true
     }
 
@@ -37,12 +36,12 @@ object DesktopLock {
     // a locked row brings up the padlock when it is tapped; with Show locked
     // actions on Hidden it is left out while locked.
     fun guarded(
-        context: Context, viewModel: LauncherViewModel, from: View? = null, action: () -> Unit
+        context: Context, viewModel: LauncherViewModel, action: () -> Unit
     ): LockableAction {
         val prefs = viewModel.state.value.prefs
         val locked = prefs.home.desktopLocked
         return LockableAction(hidden = locked && prefs.menu.lockedLook == LockedLook.HIDDEN, locked) {
-            if (!refused(context, viewModel, from, action)) action()
+            if (!refused(context, viewModel, action)) action()
         }
     }
 

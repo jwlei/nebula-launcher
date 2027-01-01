@@ -224,17 +224,16 @@ class LockedHomeMenuTest {
         }
     }
 
-    // Hidden is about the menus: an Edit sheet keeps its gestures, and the
-    // padlock shows over the sheet (#66).
+    // The lock keeps where things are, not what they do: an Edit sheet's
+    // gestures are there and change without unlocking.
     @Test
-    fun editKeepsTheGesturesAndUnlocksOnTheWayToOne() {
+    fun editChangesAGestureWithTheLockOn() {
         runBlocking { graph.preferences.set(Pref.lockedLook, LockedLook.HIDDEN) }
         waitFor { runBlocking { graph.preferences.snapshot() }.menu.lockedLook == LockedLook.HIDDEN }
         pick(R.string.edit, find(By.descContains("Locked folder")))
         find(By.text(context.getString(R.string.swipe_up_title))).click()
-        openPadlock()
-        waitFor { !desktopLocked() }
         find(By.text(context.getString(R.string.set_swipe_up_action)))
+        assertTrue("it unlocked", desktopLocked())
     }
 
     // Its app's own screen covers Nebula, which is then left: the lock waits

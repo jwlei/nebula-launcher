@@ -59,16 +59,15 @@ internal class PlacedFolder(
 
     override val swipeToOpen: Boolean get() = live()?.swipeToOpen ?: item.swipeToOpen
 
-    // On a locked desktop the name and icon stay editable, and these wait for
-    // the unlock, as in an app's Edit.
+    // Lock home keeps where things are, not what they do, so these stay
+    // editable on a locked desktop, as the name and icon do.
     override val swipes: EditableFolder.Swipes
         get() = EditableFolder.Swipes(
             label = { live()?.gestureLabel(it) },
             target = { live()?.gestureTarget(it) },
             onEdit = onEditSwipe,
             toOpen = EditableFolder.ToOpen(opens = { it }) { viewModel.setFolderSwipeToOpen(item.id, it) }
-                .takeIf { isFolder },
-            lock = SheetLock.home(context, viewModel)
+                .takeIf { isFolder }
         )
 
     override fun named(typed: String): String = FolderEdits.placedName(item, typed)
