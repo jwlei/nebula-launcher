@@ -152,6 +152,7 @@ import com.jwlei.nebula.ui.HomeOrientation
 import com.jwlei.nebula.ui.WallpaperScrollMode
 import com.jwlei.nebula.ui.MenuPlace
 import com.jwlei.nebula.ui.NebulaPopupMenu
+import com.jwlei.nebula.ui.isApplicationWindow
 import com.jwlei.nebula.ui.snapToHalfCell
 import com.jwlei.nebula.ui.BadgeDiff
 import com.jwlei.nebula.ui.BadgeStyle
@@ -730,6 +731,10 @@ class LauncherActivity :
                 viewModel.resizeDockWidget(itemId, spanX, spanY, done)
 
             override fun announce(text: CharSequence) = binding.root.announceForAccessibility(text)
+
+            override fun onceUnlocked(what: Int, then: () -> Unit) {
+                if (!refusedHome(what, then = then)) then()
+            }
 
             override fun quickActions(itemId: String): List<IconAction> =
                 viewModel.state.value.model.items.firstOrNull { it.id == itemId }?.let(::homeItemActions).orEmpty()
@@ -5598,7 +5603,9 @@ class LauncherActivity :
         val inPlace = viewModel.state.value.prefs.menu.padlockPlace == com.jwlei.nebula.ui.PadlockPlace.IN_PLACE
         // Over what was asked for, unless that has gone meanwhile.
         val at = asked?.anchor?.takeIf { inPlace && it.isAttachedToWindow && it.isShown }
-        if (at == null) menu.showCentred(binding.root) else menu.show(at, asked.touchX)
+        // Asked for in a sheet, over the sheet.
+        val sheet = asked?.anchor?.rootView?.takeIf { it.isAttachedToWindow && it.isApplicationWindow }
+        if (at == null) menu.showCentred(sheet ?: binding.root) else menu.show(at, asked.touchX)
         drag.activeItemPopup = menu
         menu.makeModal()
         menu.dimBehind(LockPad.DIM)
@@ -6409,7 +6416,7 @@ class LauncherActivity :
                 // and swipes - and like an app's, it keeps the name and icon
                 // on a locked desktop.
                 menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                    editItem(item, allowSwipe = !locked)
+                    editItem(item)
                 }
                 addFolderStyleRow(menu, com.jwlei.nebula.ui.settings.FolderTarget.Placed(item.id))
                 addExportPngRow(menu, anchor, item.label)
@@ -6504,7 +6511,7 @@ class LauncherActivity :
                     addAppInfoRow(menu, homeExtras(), pkg, item.className, item.userSerial)
                 }
                 menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                    showItemEditSheet(item, allowSwipe = !locked)
+                    showItemEditSheet(item)
                 }
                 item.toLaunchableApp()?.let { app ->
                     addHomeExtraRows(menu, app)
@@ -6569,7 +6576,7 @@ class LauncherActivity :
 
     // Edit for a placed workspace item: the app-level fields (label, icon)
     // plus per-item swipe gestures, so the popup menu stays minimal.
-    private fun showItemEditSheet(item: LauncherItem, allowSwipe: Boolean) {
+    private fun showItemEditSheet(item: LauncherItem) {
         // A launcher action has a name and an icon of its own, as a folder has.
         if (com.jwlei.nebula.gesture.ActionShortcut.decode(item.intentUri) != null) {
             com.jwlei.nebula.ui.FolderEditSheet.show(
@@ -6577,11 +6584,11 @@ class LauncherActivity :
                 onEditSwipe = { gesture, onPicked -> editGestureNow(item, gesture, onPicked) }
             )
         } else {
-            showAppEditSheet(item, allowSwipe)
+            showAppEditSheet(item)
         }
     }
 
-    private fun showAppEditSheet(item: LauncherItem, allowSwipe: Boolean) {
+    private fun showAppEditSheet(item: LauncherItem) {
         val app = item.toLaunchableApp()
         // Anything but an app icon edits its own name, label and icon, not
         // its app's.
@@ -6603,10 +6610,7 @@ class LauncherActivity :
         // Nebula: its preview stands where the item does, a shortcut's too.
         AppEditSheet.place = com.jwlei.nebula.ui.EditPreviewLook.Place.of(item)
         AppEditSheet.tile = com.jwlei.nebula.ui.TileBackgroundRow.of(item, viewModel)
-        if (!allowSwipe) {
-            AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed)
-            return
-        }
+        AppEditSheet.underHomeLock = true
         AppEditSheet.saveGestures = { picks -> saveIconGestures(item.id, picks) }
         AppEditSheet.show(
             this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed,
@@ -7155,10 +7159,9 @@ class LauncherActivity :
         remove: () -> Unit,
         closeFolder: () -> Unit
     ): List<IconAction> {
-        val locked = desktopLocked
         val app = member.toLaunchableApp()
         val kinds = com.jwlei.nebula.ui.IconActionPlan.placed(
-            member.itemType, locked, moves = move != null, hasAppInfo = member.packageName != null,
+            member.itemType, moves = move != null, hasAppInfo = member.packageName != null,
             uninstallable = uninstallable(member)
         )
         return kinds.mapNotNull { kind ->
@@ -7173,7 +7176,7 @@ class LauncherActivity :
                 }
                 ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) {
                     closeFolder()
-                    editItem(member, allowSwipe = !locked)
+                    editItem(member)
                 }
                 ActionKind.ADD_TO_HOME -> null
             }
@@ -7197,6 +7200,11 @@ class LauncherActivity :
             getString(if (item.itemType == ItemType.WIDGET) R.string.widget else R.string.folder)
         }
 
+    // Nebula: Move item, which a locked home screen's padlock stands before.
+    private fun homeMove(move: () -> Unit) = IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
+        if (!refusedHome(R.string.a11y_move_item, then = move)) move()
+    }
+
     // Move item on an app in an open folder (#607): its places to pick
     // from, and the order then kept as a drag inside the card keeps it.
     private fun folderMoveAction(
@@ -7208,8 +7216,8 @@ class LauncherActivity :
         val content = popup?.contentView as? ViewGroup
         val grid = content?.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.folderGrid)
         val members = adapter.members
-        if (content == null || grid == null || desktopLocked) return null
-        return IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
+        if (content == null || grid == null) return null
+        return homeMove {
             val from = members.indexOfFirst { it.id == member.id }
             com.jwlei.nebula.ui.FolderMoveMode.start(content, grid, shownLabel(member), from) { index ->
                 val now = adapter.members
@@ -7227,7 +7235,6 @@ class LauncherActivity :
     // it offers them, Move item opening MoveItemMode, and the drawer's
     // Uninstall for an app that can be.
     private fun homeItemActions(item: LauncherItem): List<IconAction> {
-        val locked = desktopLocked
         // Nebula: a stack's App info is the shown widget's, and one of
         // Nebula's own pieces has none (widgetAppOf), as in its menu.
         val shown = if (item.itemType == ItemType.WIDGET) {
@@ -7237,13 +7244,13 @@ class LauncherActivity :
         }
         val infoOf = appInfoOf(shown)
         val kinds = com.jwlei.nebula.ui.IconActionPlan.placed(
-            item.itemType, locked,
+            item.itemType,
             moves = item.container == ContainerType.WORKSPACE || item.container == ContainerType.DOCK,
             hasAppInfo = infoOf != null, uninstallable = uninstallable(item)
         )
         return kinds.mapNotNull { kind ->
             when (kind) {
-                ActionKind.MOVE_ITEM -> IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
+                ActionKind.MOVE_ITEM -> homeMove {
                     // Nebula: its spots are on the dock's upper rows too.
                     // Held once it is under way: a start that comes to
                     // nothing has no end to let the dock go.
@@ -7259,7 +7266,7 @@ class LauncherActivity :
                         openAppInfo(pkg, cls, shown.userSerial)
                     }
                 }
-                ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editItem(item, allowSwipe = !locked) }
+                ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editItem(item) }
                 ActionKind.ADD_TO_HOME -> null
             }
         } + IconAction(R.id.a11y_edit_home, R.string.a11y_edit_home) { editMode.enter() }
@@ -7303,7 +7310,7 @@ class LauncherActivity :
             // The folder closes first: as a focusable window it
             // would keep the keyboard from the sheet's name field.
             closeFolder()
-            editItem(member, allowSwipe = !locked)
+            editItem(member)
         }
         addMoveToHomeRow(menu, folder, member, barHost, applied)
         member.toLaunchableApp()?.let { app ->
@@ -7324,14 +7331,14 @@ class LauncherActivity :
 
     // A home icon's Edit row: a folder's sheet, on home or inside a folder
     // (#369), or an app's or shortcut's.
-    private fun editItem(member: LauncherItem, allowSwipe: Boolean) {
+    private fun editItem(member: LauncherItem) {
         if (member.itemType == ItemType.FOLDER) {
             FolderEditSheet.show(
                 this, lifecycleScope, viewModel, member, ::pickPhoto,
                 onEditSwipe = { gesture, onPicked -> editGestureNow(member, gesture, onPicked) }
             )
         } else {
-            showItemEditSheet(member, allowSwipe)
+            showItemEditSheet(member)
         }
     }
 

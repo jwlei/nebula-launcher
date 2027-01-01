@@ -28,3 +28,15 @@ internal fun centredIn(over: View, menu: View, pad: Int): Pair<Int, Placement> {
     val (left, top) = bars.left + (across - width) / 2 to bars.top + (down - height) / 2
     return width to Placement(left, top, height, above = false, maxHeight = height + pad * 2)
 }
+
+// The launcher's own window or a sheet's, not a card's, which is a panel in one.
+internal val View.isApplicationWindow: Boolean
+    get() = (layoutParams as? android.view.WindowManager.LayoutParams)?.type in
+        android.view.WindowManager.LayoutParams.FIRST_APPLICATION_WINDOW..
+        android.view.WindowManager.LayoutParams.LAST_APPLICATION_WINDOW
+
+// The window a menu for the anchor opens in: the sheet it is in, which the
+// launcher's own would put the menu under, or else the launcher's.
+internal fun applicationWindow(context: android.content.Context, anchor: View): View =
+    anchor.rootView.takeIf { it.isApplicationWindow }
+        ?: (context as? android.app.Activity)?.window?.decorView ?: anchor

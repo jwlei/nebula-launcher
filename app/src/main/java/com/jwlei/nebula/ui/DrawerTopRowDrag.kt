@@ -121,16 +121,18 @@ internal class TopRowCells(
         if (isPinned(TopRowPins.keyOf(app))) emptyList() else TopRowMenu.suggestedActions(host, viewModel, app, tab())
 
     // A pinned app's Move earlier and Move later, for a screen reader; none
-    // at an end, nor while the drawer is locked.
-    fun moveActions(app: LaunchableApp): List<IconAction> {
+    // at an end. In a locked drawer they bring up the padlock.
+    fun moveActions(host: View, app: LaunchableApp): List<IconAction> {
         val key = TopRowPins.keyOf(app)
         val shown = shownPins()
         val at = shown.indexOf(key)
-        if (at < 0 || DrawerExtras.of(viewModel.state.value.prefs).locked) return emptyList()
+        if (at < 0) return emptyList()
+        fun move(id: Int, label: Int, to: Int) = IconAction(id, label) {
+            DrawerLock.guarded(host.context, viewModel) { pin(key, to) }.run(Asked(host.context.getString(label), host))
+        }
         return listOfNotNull(
-            IconAction(R.id.a11y_move_earlier, R.string.a11y_move_earlier) { pin(key, at - 1) }.takeIf { at > 0 },
-            IconAction(R.id.a11y_move_later, R.string.a11y_move_later) { pin(key, at + 1) }
-                .takeIf { at < shown.lastIndex }
+            move(R.id.a11y_move_earlier, R.string.a11y_move_earlier, at - 1).takeIf { at > 0 },
+            move(R.id.a11y_move_later, R.string.a11y_move_later, at + 1).takeIf { at < shown.lastIndex }
         )
     }
 }

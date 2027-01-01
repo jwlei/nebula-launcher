@@ -4264,7 +4264,8 @@ class DrawerController(
                 hideLabel = app.hideLabel
                 actions = {
                     // Pin is among the app's own too, while its menu has it.
-                    (appActions(app) + topRowCells.suggestedActions(binding.root, app) + topRowCells.moveActions(app))
+                    (appActions(app) + topRowCells.suggestedActions(binding.root, app) +
+                        topRowCells.moveActions(binding.root, app))
                         .distinctBy { it.id }
                 }
             }

@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import android.graphics.drawable.Drawable
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.GesturePick
@@ -30,6 +31,9 @@ class GestureRows(
     // up), and whether it can be picked then; checked on every render.
     var override: (IconGesture) -> String? = { null }
 
+    // Nebula: Lock home, for an icon on the home screen (SheetLock). Set before show.
+    internal var lock: SheetLock? = null
+
     fun show(visible: Boolean) {
         val shown = if (visible) View.VISIBLE else View.GONE
         // Nebula: a line between what the icon is and what it does.
@@ -38,15 +42,23 @@ class GestureRows(
             val (row, _) = rowOf(gesture)
             row.visibility = shown
             row.setOnClickListener {
-                onEdit(gesture) { picked, target ->
-                    draft[gesture] = GesturePick(target, picked)
-                    render()
-                    onPicked()
-                }
+                lock?.ask(row, titleOf(row)) { edit(gesture) } ?: edit(gesture)
             }
         }
         render()
+        if (!visible) return
+        IconGesture.entries.map(::rowOf).forEach { (row, value) -> lock?.markValue(row, value) }
     }
+
+    private fun edit(gesture: IconGesture) = onEdit(gesture) { picked, target ->
+        draft[gesture] = GesturePick(target, picked)
+        render()
+        onPicked()
+    }
+
+    // "Swipe up", for the padlock to name.
+    private fun titleOf(row: View): CharSequence =
+        ((row as? ViewGroup)?.getChildAt(0) as? TextView)?.text ?: ""
 
     fun changes(): Map<IconGesture, GesturePick> = draft.changes()
 

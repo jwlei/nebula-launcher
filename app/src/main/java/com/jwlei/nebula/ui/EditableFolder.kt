@@ -41,7 +41,7 @@ internal interface EditableFolder {
     // Swipe to open folder as it is stored, for the icon it is drawn with.
     val swipeToOpen: Boolean
 
-    // Its swipes and double tap; null where they are not shown.
+    // Its swipes and double tap; null where it has none.
     val swipes: Swipes?
 
     // The name it will have for one typed, and the one it shows for that.
@@ -67,7 +67,9 @@ internal interface EditableFolder {
         val target: (IconGesture) -> String?,
         val onEdit: (IconGesture, onPicked: (String?, String?) -> Unit) -> Unit,
         // Swipe to open folder; null for none (a launcher action).
-        val toOpen: ToOpen?
+        val toOpen: ToOpen?,
+        // The lock they wait for; null for none.
+        val lock: SheetLock? = null
     )
 
     class ToOpen(

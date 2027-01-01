@@ -15,11 +15,10 @@ class IconActionPlanTest {
 
     private fun placed(
         type: ItemType = ItemType.APP,
-        locked: Boolean = false,
         moves: Boolean = true,
         hasAppInfo: Boolean = true,
         uninstallable: Boolean = true
-    ) = IconActionPlan.placed(type, locked, moves, hasAppInfo, uninstallable)
+    ) = IconActionPlan.placed(type, moves, hasAppInfo, uninstallable)
 
     @Test
     fun `a home app leads with Move item and Remove, then Uninstall, App info and Edit`() {
@@ -44,12 +43,6 @@ class IconActionPlanTest {
     @Test
     fun `a widget moves like an icon and keeps Remove and App info`() {
         assertEquals(listOf(MOVE_ITEM, REMOVE, APP_INFO), placed(type = ItemType.WIDGET))
-        assertEquals(listOf(REMOVE, APP_INFO), placed(type = ItemType.WIDGET, locked = true))
-    }
-
-    @Test
-    fun `on a locked desktop nothing moves, Remove stays to say why it can't, and Uninstall works`() {
-        assertEquals(listOf(REMOVE, UNINSTALL, APP_INFO, EDIT), placed(locked = true))
     }
 
     @Test

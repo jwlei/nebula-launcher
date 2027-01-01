@@ -1023,7 +1023,7 @@ class NebulaPopupMenu(
         // panel whose parent is another panel (BadTokenException on a member
         // long-press). The card fills the window, so its coordinates are the
         // window's too.
-        val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
+        val appWindow = applicationWindow(context, anchor)
         // Nebula: before the menu is up, so the picture is without it.
         com.jwlei.nebula.ui.backdrop.BehindSurface.blurInto(slabs(), anchor, context as? android.app.Activity)
         // Under a screen reader the menu is a window to move into at once,

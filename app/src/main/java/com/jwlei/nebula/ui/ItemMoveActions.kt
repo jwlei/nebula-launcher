@@ -35,6 +35,9 @@ class ItemMoveActions(private val host: Host) {
         // Nebula: a docked widget's new size, in the dock's cells (DockSpans).
         fun resizeDocked(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit)
         fun announce(text: CharSequence)
+        // Runs then, on a locked desktop once its padlock is held (DesktopLock).
+        // what: the action's name, for the padlock to say.
+        fun onceUnlocked(what: Int, then: () -> Unit)
         // The item's everyday menu rows (IconActionPlan), Move item first.
         fun quickActions(itemId: String): List<IconAction>
     }
@@ -63,11 +66,13 @@ class ItemMoveActions(private val host: Host) {
                     val message = if (placed) R.string.a11y_resized else R.string.a11y_no_room
                     this@ItemMoveActions.host.announce(host.context.getString(message))
                 }
-                val docked = change.dockSpan
-                if (docked != null) {
-                    this@ItemMoveActions.host.resizeDocked(itemId, docked.first, docked.second, said)
-                } else {
-                    this@ItemMoveActions.host.placeWidget(itemId, change.rect, said)
+                this@ItemMoveActions.host.onceUnlocked(change.label) {
+                    val docked = change.dockSpan
+                    if (docked != null) {
+                        this@ItemMoveActions.host.resizeDocked(itemId, docked.first, docked.second, said)
+                    } else {
+                        this@ItemMoveActions.host.placeWidget(itemId, change.rect, said)
+                    }
                 }
                 return true
             }
@@ -94,7 +99,7 @@ class ItemMoveActions(private val host: Host) {
 
     private fun widgetChanges(itemId: String): List<WidgetChange> {
         val state = host.state()
-        val item = movable(state, itemId)
+        val item = itemOf(state, itemId)
         return when (item?.container) {
             ContainerType.DOCK -> dockChanges(state, item)
             ContainerType.WORKSPACE -> pageChanges(state, item)
@@ -120,15 +125,14 @@ class ItemMoveActions(private val host: Host) {
         )
     }
 
-    // Nothing while the desktop is locked: it refuses a drag, and so these.
-    private fun movable(state: LauncherUiState, itemId: String): LauncherItem? =
-        state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.home.desktopLocked }
+    private fun itemOf(state: LauncherUiState, itemId: String): LauncherItem? =
+        state.model.items.firstOrNull { it.id == itemId }
 
     // Nebula: the host's everyday rows, then the moves of its own.
     private fun actions(context: Context, itemId: String): List<IconAction> =
         host.quickActions(itemId) + offered(itemId).map { move ->
             val (id, label) = ACTIONS.getValue(move)
-            IconAction(id, label) { perform(context, itemId, move) }
+            IconAction(id, label) { host.onceUnlocked(label) { perform(context, itemId, move) } }
         }
 
     private fun grid(state: LauncherUiState) = AccessibleMoves.Grid(
@@ -143,14 +147,14 @@ class ItemMoveActions(private val host: Host) {
     // only a dock icon's along the dock and a widget's to another page.
     private fun offered(itemId: String): List<Move> {
         val state = host.state()
-        val item = movable(state, itemId) ?: return emptyList()
+        val item = itemOf(state, itemId) ?: return emptyList()
         val kept = if (item.itemType == ItemType.WIDGET) WIDGET_MOVES else DOCK_MOVES
         return AccessibleMoves.offered(state.model, item, grid(state)).filter { it in kept }
     }
 
     private fun perform(context: Context, itemId: String, move: Move) {
         val state = host.state()
-        val item = movable(state, itemId) ?: return
+        val item = itemOf(state, itemId) ?: return
         val target = AccessibleMoves.target(state.model, item, move, grid(state), state.currentPage)
         // Said first: a move to another dock page then says that page.
         host.announce(context.getString(if (target == null) R.string.a11y_no_room else R.string.a11y_moved))

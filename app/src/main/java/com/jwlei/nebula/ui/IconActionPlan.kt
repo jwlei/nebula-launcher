@@ -13,17 +13,15 @@ object IconActionPlan {
 
     // A home, dock or folder icon, or a widget. moves: Move item is offered
     // for it; hasAppInfo: it names an app to show the info of; removable: an
-    // app that didn't come with the phone. Nothing moves on a locked desktop;
-    // Remove is there and says why it can't, as its row does (DesktopLock).
-    // Uninstall is the drawer's too, which the lock leaves alone.
+    // app that didn't come with the phone. All of them are there on a locked
+    // desktop too: what it blocks brings up the padlock (DesktopLock).
     fun placed(
         type: ItemType,
-        locked: Boolean,
         moves: Boolean,
         hasAppInfo: Boolean,
         uninstallable: Boolean
     ): List<Kind> = listOfNotNull(
-        Kind.MOVE_ITEM.takeIf { moves && !locked },
+        Kind.MOVE_ITEM.takeIf { moves },
         Kind.REMOVE,
         Kind.UNINSTALL.takeIf { uninstallable && type == ItemType.APP },
         Kind.APP_INFO.takeIf { hasAppInfo && type != ItemType.FOLDER },

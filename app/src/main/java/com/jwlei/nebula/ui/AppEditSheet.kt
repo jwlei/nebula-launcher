@@ -65,6 +65,10 @@ object AppEditSheet {
     // that can have one. One-shot, as place is.
     var tile: TileBackgroundRow? = null
 
+    // Nebula: whether the next sheet's gestures wait for Lock home (SheetLock),
+    // as a home screen item's do. One-shot, as place is.
+    var underHomeLock = false
+
     private fun takeTile(): TileBackgroundRow? = tile.also { tile = null }
 
     private fun takeSaveGestures(): (Map<IconGesture, GesturePick>) -> Unit {
@@ -138,10 +142,9 @@ object AppEditSheet {
         bindIconRow(scope, viewModel, draft, pickPhoto, app)
 
         if (swipeLabels != null && onEditSwipe != null) {
-            val rows = GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }
-            rows.onPicked = draft::refresh
-            rows.show(true)
-            draft.gestures = rows
+            showGestures(
+                GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }, draft
+            ) { SheetLock.home(context, viewModel) }
         }
         val saveRest = { saveGestures(draft.gestures?.changes().orEmpty()).also { tile?.commit() } }
 
@@ -177,6 +180,14 @@ object AppEditSheet {
         }
 
         dialog.show()
+    }
+
+    private fun showGestures(rows: GestureRows, draft: AppEditDraft, homeLock: () -> SheetLock) {
+        rows.onPicked = draft::refresh
+        rows.lock = if (underHomeLock) homeLock() else null
+        underHomeLock = false
+        rows.show(true)
+        draft.gestures = rows
     }
 
     // The preview names the item, so the sheet has no title of its own;
