@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import android.content.Context
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlin.math.roundToInt
 
@@ -18,7 +19,7 @@ object DrawerColumns {
     // landscape scaling may reach.
     const val MIN_CELL_DP = 72f
     const val WIDE_CELL_DP = 96f
-    const val MAX_COLUMNS = 12
+    const val MAX_COLUMNS = GridLimits.DRAWER_COLUMNS_BIG
     const val MIN_AUTO_COLUMNS = 3
 
     // The room the columns share: widthPx, the grid's width without the
@@ -46,6 +47,9 @@ object DrawerColumns {
         }
     }
 
+    // The most that landscape scales to: a wide screen has room for more.
+    fun most(wide: Boolean): Int = if (wide) GridLimits.DRAWER_COLUMNS_WIDE else MAX_COLUMNS
+
     // The icon size asked for: the grid is laid out against it.
     fun iconScale(prefs: LauncherPrefs): Float =
         if (prefs.drawer.drawerMatchDesktop) prefs.icons.iconScale else prefs.drawer.drawerIconScale
@@ -63,8 +67,8 @@ object DrawerColumns {
             !window.landscape -> set
             else -> {
                 val cell = (window.portraitWidthPx.coerceAtLeast(1).toFloat() / set).coerceAtLeast(1f)
-                // Never below the columns asked for, even past MAX_COLUMNS.
-                (window.widthPx / cell).roundToInt().coerceIn(set, maxOf(set, MAX_COLUMNS))
+                // Never below the columns asked for, even past the most.
+                (window.widthPx / cell).roundToInt().coerceIn(set, maxOf(set, most(window.wide)))
             }
         }
     }

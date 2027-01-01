@@ -137,11 +137,13 @@ data class IndexApps(
         // The columns for a list `width` wide, as the drawer counts its own:
         // Auto from the width a cell needs, a set number as it is, and in
         // landscape (portraitWidth given) as many more as keep a cell's size.
-        fun columns(set: Int, width: Int, minCell: Int, portraitWidth: Int? = null): Int = when {
+        fun columns(
+            set: Int, width: Int, minCell: Int, portraitWidth: Int? = null, most: Int = DrawerColumns.MAX_COLUMNS
+        ): Int = when {
             set <= 0 -> (width / minCell.coerceAtLeast(1)).coerceAtLeast(DrawerColumns.MIN_AUTO_COLUMNS)
             portraitWidth == null -> set
             else -> (width * set / portraitWidth.coerceAtLeast(1).toFloat()).roundToInt()
-                .coerceIn(set, maxOf(set, GridLimits.DRAWER_COLUMNS_BIG))
+                .coerceIn(set, maxOf(set, most))
         }
     }
 }

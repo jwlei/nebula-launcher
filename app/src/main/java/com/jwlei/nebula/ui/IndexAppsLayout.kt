@@ -63,7 +63,7 @@ internal class IndexAppsLayout(private val list: RecyclerView, private val adapt
             val portrait = minOf(metrics.widthPixels, metrics.heightPixels).takeIf { isLandscape(context) }
             return IndexApps.columns(
                 look.drawer.drawerColumns, width, (cell * look.drawer.drawerIconScale.coerceAtLeast(1f)).toInt(),
-                portrait
+                portrait, DrawerColumns.most(wide)
             )
         }
 

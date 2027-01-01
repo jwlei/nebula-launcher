@@ -163,4 +163,11 @@ class IndexAppsTest {
         assertEquals(8, IndexApps.columns(set = 4, width = 2160, minCell = 216, portraitWidth = 1080))
         assertEquals(12, IndexApps.columns(set = 8, width = 2160, minCell = 216, portraitWidth = 1080))
     }
+
+    @Test
+    fun `a wide screen on its side goes past twelve`() {
+        val most = DrawerColumns.most(wide = true)
+        assertEquals(16, IndexApps.columns(set = 8, width = 2160, minCell = 108, portraitWidth = 1080, most = most))
+        assertEquals(12, IndexApps.columns(set = 8, width = 2160, minCell = 108, portraitWidth = 1080))
+    }
 }
