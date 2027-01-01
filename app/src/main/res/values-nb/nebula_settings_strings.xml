@@ -1563,6 +1563,8 @@
     <string name="folder_place_bottom">Nederst i listen</string>
     <string name="all_folders_as_set">Som valgt for appskuffen</string>
     <string name="all_folders_hidden">Skjult</string>
+    <string name="all_hide_folder_apps">Skjul apper som ligger i mapper</string>
+    <string name="all_hide_folder_apps_about">Hver mappe kan stilles inn annerledes på sin egen side</string>
     <string name="folder_place_not_all">unntatt i Alle</string>
     <!-- Why Group by letter is greyed. -->
     <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>

@@ -220,6 +220,7 @@ AllTab.iconName String? = null
 AllTab.iconBase64 String? = null
 AllTab.iconRaw Boolean = false
 AllTab.folders AllFolders = "AS_SET"
+AllTab.hidesFolderApps Boolean = false
 
 FolderBehindBeside.drawer Int? = null
 FolderBehindBeside.homeWas Int = 0

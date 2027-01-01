@@ -1510,6 +1510,8 @@
     <string name="folder_place_bottom">列表底部</string>
     <string name="all_folders_as_set">按抽屉的设置</string>
     <string name="all_folders_hidden">隐藏</string>
+    <string name="all_hide_folder_apps">隐藏文件夹中的应用</string>
+    <string name="all_hide_folder_apps_about">每个文件夹都可在各自的页面中单独设置</string>
     <string name="folder_place_not_all">“全部”除外</string>
     <string name="needs_sort_not_custom">排序方式为“自定义”时不可用</string>
     <string name="was_lock_home_layout">锁定主屏幕布局, 锁定布局</string>

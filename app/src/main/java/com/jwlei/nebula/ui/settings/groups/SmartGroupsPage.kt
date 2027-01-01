@@ -18,6 +18,7 @@ import com.jwlei.nebula.databinding.ItemSmartCategoryBinding
 import com.jwlei.nebula.databinding.PageSmartGroupsBinding
 import com.jwlei.nebula.ui.DrawerTabBar
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.allHidesFolderApps
 import com.jwlei.nebula.ui.destructive
 import com.jwlei.nebula.ui.dialogColors
 import com.jwlei.nebula.ui.dp
@@ -191,8 +192,9 @@ internal class SmartGroupsPage(
 
 // What the kind does with its apps, or that tabs don't show.
 private fun hintFor(kind: SmartKind, viewModel: LauncherViewModel): Int = when {
-    // Beside tabs All lists every app (AllList).
-    kind == SmartKind.FOLDERS && viewModel.allBesideTabs() -> R.string.smart_as_folders_all_hint
+    // Beside tabs All has their apps too, unless it hides them (AllList).
+    kind == SmartKind.FOLDERS && viewModel.allBesideTabs() && !viewModel.allHidesFolderApps() ->
+        R.string.smart_as_folders_all_hint
     kind == SmartKind.FOLDERS -> R.string.smart_as_folders_hint
     viewModel.state.value.prefs.drawer.drawerTabBar == DrawerTabBar.NONE -> R.string.tab_bar_hidden_notice
     else -> R.string.smart_as_tabs_hint

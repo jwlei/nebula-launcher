@@ -12,12 +12,13 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PickSheet
 import com.jwlei.nebula.ui.PickerLook
 import com.jwlei.nebula.ui.setAllFolders
+import com.jwlei.nebula.ui.setAllHidesFolderApps
 import com.jwlei.nebula.ui.setAllTabName
 import com.jwlei.nebula.ui.settings.EnumLabels
 import com.jwlei.nebula.ui.settings.NeededRow
 
 // Nebula: the All tab's own page: its tab icon and name, where its list has
-// the folders and whether the bar leaves it out. A page beside GroupEditPage
+// the folders, whether it has the apps in them, and whether the bar leaves it out. A page beside GroupEditPage
 // and not a case of it, which is written around one DrawerGroup: All is none
 // (AllTab), so its page picks no apps, has no type to change and deletes
 // nothing.
@@ -53,7 +54,7 @@ internal class AllTabPage(
 
     private fun leaveOutGroupParts() = listOf(
         binding.groupAppsHeader, binding.groupAppsCard,
-        binding.groupHideInAll.root, binding.groupHideInTab.root,
+        binding.groupHideInTab.root,
         binding.groupLookLabel, binding.groupLookCard, binding.groupEndCard
     ).forEach { it.isVisible = false }
 
@@ -62,6 +63,9 @@ internal class AllTabPage(
         binding.groupPlaceTitle.setText(R.string.folder_place)
         binding.groupPlaceButton.setOnClickListener { pickFolders() }
         binding.groupResetOrder.setOnClickListener { askResetOrder(null) }
+        wireToggle(binding.groupHideInAll, R.string.all_hide_folder_apps, R.string.all_hide_folder_apps_about) {
+            viewModel.setAllHidesFolderApps(it)
+        }
         wireToggle(binding.groupHideAll, R.string.drawer_hide_all_tab, R.string.drawer_hide_all_tab_about) {
             viewModel.set(Pref.drawerHideAllTab, it)
         }
@@ -74,6 +78,11 @@ internal class AllTabPage(
         if (!typing()) typedName = name
         binding.showIcon(icons.allTab(all), R.string.group_tab_icon, glyph = true)
         bindFolders(prefs)
+        // Without tabs beside it, All is the one list, and a folder's own
+        // switch says it.
+        binding.groupHideInAll.root.isVisible =
+            viewModel.allBesideTabs() && viewModel.drawerFolderGroups().isNotEmpty()
+        binding.groupHideInAll.settingSwitch.isChecked = all.hidesFolderApps
         binding.groupResetOrder.isVisible = viewModel.hasDrawerOrder(null)
         // As on the Tab bar page: it means nothing until there is a tab to
         // show instead of All.

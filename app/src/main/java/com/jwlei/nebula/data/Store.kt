@@ -19,7 +19,8 @@ val Context.nebulaStore by preferencesDataStore(
             // Nebula: first, so the others see today's names.
             RenamedClasses.Migration { it[StoreKeys.renameToFinish] = true },
             BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration,
-            FolderBehindMove.Migration, EvenRowsMove.Migration, DockPaddingMove.Migration
+            FolderBehindMove.Migration, EvenRowsMove.Migration, DockPaddingMove.Migration,
+            FolderAppsMove.Migration
         )
     },
     corruptionHandler = ReplaceFileCorruptionHandler { failure ->

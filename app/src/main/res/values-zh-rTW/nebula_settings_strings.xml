@@ -1509,6 +1509,8 @@
     <string name="folder_place_bottom">清單底部</string>
     <string name="all_folders_as_set">依抽屜的設定</string>
     <string name="all_folders_hidden">隱藏</string>
+    <string name="all_hide_folder_apps">隱藏資料夾中的應用程式</string>
+    <string name="all_hide_folder_apps_about">每個資料夾都可在各自的頁面中另行設定</string>
     <string name="folder_place_not_all">「全部」除外</string>
     <string name="needs_sort_not_custom">排序方式為「自訂」時無法使用</string>
     <string name="was_lock_home_layout">鎖定主畫面版面配置, 鎖定版面配置</string>

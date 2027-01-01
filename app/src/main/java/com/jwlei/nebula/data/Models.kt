@@ -290,9 +290,10 @@ data class DrawerGroup(
     val hideLabel: Boolean = false,
     // Keys in manual order after a drag. Unranked members follow in drawer order.
     val memberOrder: List<String> = emptyList(),
-    // Nebula: where a folder's apps show beside the folder itself: in All, unless
-    // hidden there, and in the tabs it is on only if asked for. Never read on a tab.
-    val hideInAll: Boolean = false,
+    // Nebula: where a folder's apps show beside the folder itself: in All as All
+    // has it (AllTab.hidesFolderApps) while null, and in the tabs it is on only
+    // if asked for. Never read on a tab.
+    val hideInAll: Boolean? = null,
     val looseInTab: Boolean = false
 ) {
     // As LauncherItem.shownLabel.
@@ -326,7 +327,9 @@ data class DrawerGroup(
     // its id, so groups stored before ids keep the identity tabs hold them by.
     // "hide" follows the id. An optional manual order uses the same keys
     // as membership, dropping removed members on any group edit. Last, a
-    // folder's two choices of where its apps show: "hide" and "loose".
+    // folder's two choices of where its apps show: "hide", "show" or "all" (as
+    // All has it), and "loose". Every folder says the first, so one without it
+    // is from before All had a switch (FolderAppsMove).
     fun encode(): String {
         val base = "$name|${members.joinToString(",")}|$order|${type.name}|${if (smart) SMART_MARKER else ""}"
         val keep = when (keepInMain) {
@@ -349,8 +352,13 @@ data class DrawerGroup(
     }
 
     private fun places(): String {
-        if (!hideInAll && !looseInTab) return ""
-        return "|${if (hideInAll) HIDE_MARKER else ""}|${if (looseInTab) LOOSE_MARKER else ""}"
+        val inAll = when (hideInAll) {
+            true -> HIDE_MARKER
+            false -> SHOW_MARKER
+            null -> if (type == DrawerGroupType.FOLDER) AS_ALL_MARKER else ""
+        }
+        if (inAll.isEmpty() && !looseInTab) return ""
+        return "|$inAll|${if (looseInTab) LOOSE_MARKER else ""}"
     }
 
     companion object {
@@ -370,6 +378,8 @@ data class DrawerGroup(
         private const val RAW_MARKER = "raw"
         private const val LOOSE_MARKER = "loose"
         private const val HIDE_MARKER = "hide"
+        private const val SHOW_MARKER = "show"
+        private const val AS_ALL_MARKER = "all"
         private const val ID_PREFIX = "#"
 
         // A fresh id: "#" and 12 random hex digits, never a ',' or
@@ -378,6 +388,9 @@ data class DrawerGroup(
             ID_PREFIX + java.util.UUID.randomUUID().toString().replace("-", "").take(ID_LENGTH)
 
         private const val ID_LENGTH = 12
+
+        // Whether a stored group says if its apps are in All (encode).
+        fun saysInAll(raw: String): Boolean = !raw.split('|').getOrNull(HIDE_IN_ALL_FIELD).isNullOrEmpty()
 
         fun decode(raw: String): DrawerGroup? {
             val parts = raw.split('|')
@@ -404,7 +417,11 @@ data class DrawerGroup(
                 hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER,
                 memberOrder = parts.getOrNull(MEMBER_ORDER_FIELD)?.split(',')
                     ?.filter { it in members }?.distinct().orEmpty(),
-                hideInAll = parts.getOrNull(HIDE_IN_ALL_FIELD) == HIDE_MARKER,
+                hideInAll = when (parts.getOrNull(HIDE_IN_ALL_FIELD)) {
+                    HIDE_MARKER -> true
+                    SHOW_MARKER -> false
+                    else -> null
+                },
                 looseInTab = parts.getOrNull(LOOSE_IN_TAB_FIELD) == LOOSE_MARKER
             )
         }

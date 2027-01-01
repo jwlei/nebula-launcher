@@ -1526,6 +1526,8 @@
     <string name="folder_place_bottom">Στο τέλος της λίστας</string>
     <string name="all_folders_as_set">Όπως έχει οριστεί για το συρτάρι</string>
     <string name="all_folders_hidden">Κρυφοί</string>
+    <string name="all_hide_folder_apps">Απόκρυψη εφαρμογών που είναι σε φακέλους</string>
+    <string name="all_hide_folder_apps_about">Κάθε φάκελος μπορεί να ρυθμιστεί διαφορετικά στη σελίδα του</string>
     <string name="folder_place_not_all">εκτός από την καρτέλα «Όλες»</string>
     <string name="needs_sort_not_custom">Όχι όσο η σειρά ταξινόμησης είναι Προσαρμοσμένη</string>
     <string name="was_lock_home_layout">Κλείδωμα διάταξης αρχικής οθόνης, Κλείδωμα αρχικής οθόνης, Κλείδωμα διάταξης</string>

@@ -1542,6 +1542,8 @@
     <string name="folder_place_bottom">No fim da lista</string>
     <string name="all_folders_as_set">Como definido para a gaveta</string>
     <string name="all_folders_hidden">Ocultas</string>
+    <string name="all_hide_folder_apps">Ocultar apps que estão em pastas</string>
+    <string name="all_hide_folder_apps_about">Cada pasta pode ser ajustada de outra forma na própria página</string>
     <string name="folder_place_not_all">exceto em Todos</string>
     <string name="needs_sort_not_custom">Não funciona enquanto a ordem dos apps é Personalizada</string>
     <string name="was_lock_home_layout">Bloquear layout da tela inicial, Bloquear layout</string>

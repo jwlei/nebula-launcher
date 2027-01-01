@@ -22,7 +22,11 @@ data class AllTab(
     val iconBase64: String? = null,
     val iconRaw: Boolean = false,
     // Where its list has the folders (ui/AllFolders).
-    val folders: com.jwlei.nebula.ui.AllFolders = com.jwlei.nebula.ui.AllFolders.AS_SET
+    val folders: com.jwlei.nebula.ui.AllFolders = com.jwlei.nebula.ui.AllFolders.AS_SET,
+    // Beside tabs: the apps in folders are left out of its list, but for the
+    // folders set otherwise (DrawerGroup.hideInAll). On for a drawer from
+    // before there was a choice (FolderAppsMove).
+    val hidesFolderApps: Boolean = false
 ) {
     val hasCustomIcon: Boolean get() = iconName != null || !iconBase64.isNullOrEmpty()
 

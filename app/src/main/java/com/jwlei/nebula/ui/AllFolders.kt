@@ -36,3 +36,10 @@ enum class AllFolders {
 // Nebula: stores where All has its folders.
 internal fun LauncherViewModel.setAllFolders(folders: AllFolders) =
     editDrawerExtras { copy(allTab = allTab.copy(folders = folders)) }
+
+// Nebula: All's switch for the apps in folders (AllTab.hidesFolderApps).
+internal fun LauncherViewModel.allHidesFolderApps(): Boolean =
+    DrawerExtras.of(state.value.prefs).allTab.hidesFolderApps
+
+internal fun LauncherViewModel.setAllHidesFolderApps(hide: Boolean) =
+    editDrawerExtras { copy(allTab = allTab.copy(hidesFolderApps = hide)) }

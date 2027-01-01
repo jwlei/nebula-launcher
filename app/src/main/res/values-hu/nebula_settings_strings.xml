@@ -1525,6 +1525,8 @@
     <string name="folder_place_bottom">A lista alján</string>
     <string name="all_folders_as_set">A fiók beállítása szerint</string>
     <string name="all_folders_hidden">Rejtve</string>
+    <string name="all_hide_folder_apps">Mappákban lévő alkalmazások elrejtése</string>
+    <string name="all_hide_folder_apps_about">Minden mappa másként is beállítható a saját oldalán</string>
     <string name="folder_place_not_all">kivéve az Összes lapon</string>
     <string name="needs_sort_not_custom">Nem használható, amíg a rendezési sorrend Egyéni</string>
     <string name="was_lock_home_layout">Kezdőképernyő elrendezésének zárolása, Elrendezés zárolása</string>

@@ -66,7 +66,7 @@ class SubPageLinks(
         GroupListBuilder(context, viewModel).summary() ?: context.getString(R.string.option_none)
     }.findsInside(
         R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
-        R.string.group_hide_in_all, R.string.group_shown_in
+        R.string.group_hide_in_all, R.string.all_hide_folder_apps, R.string.group_shown_in
     )
 
     // The Feed's bar has no page of its own: its row on the Feed page. Off

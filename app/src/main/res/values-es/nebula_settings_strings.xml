@@ -1542,6 +1542,8 @@
     <string name="folder_place_bottom">Al final de la lista</string>
     <string name="all_folders_as_set">Como en el resto del cajón</string>
     <string name="all_folders_hidden">Ocultas</string>
+    <string name="all_hide_folder_apps">Ocultar las apps que están en carpetas</string>
+    <string name="all_hide_folder_apps_about">Cada carpeta se puede ajustar de otra forma en su página</string>
     <string name="folder_place_not_all">excepto en Todas</string>
     <string name="needs_sort_not_custom">No disponible mientras el orden sea Personalizado</string>
     <string name="was_lock_home_layout">Bloquear el diseño de la pantalla de inicio, Bloquear el diseño</string>

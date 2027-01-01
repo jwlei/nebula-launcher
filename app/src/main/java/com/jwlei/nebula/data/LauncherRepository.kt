@@ -1504,8 +1504,11 @@ class LauncherRepository(private val context: Context) {
         // A folder's shade and blur, an amount for each place (FolderBehindMove).
         // Even row spacing, Icons and labels' with a page's own over it (EvenRowsMove).
         // The dock background's padding, one with its icons' (DockPaddingMove).
-        val prefs = DockPaddingMove.carried(
-            EvenRowsMove.carried(FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+        // Whether All has the apps in folders (FolderAppsMove).
+        val prefs = FolderAppsMove.carried(
+            DockPaddingMove.carried(
+                EvenRowsMove.carried(FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+            )
         )
         val carried = retired.copy(prefs = prefs)
         // Nebula: before anything is looked up here by its profile.

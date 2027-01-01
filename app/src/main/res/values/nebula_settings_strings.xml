@@ -2020,6 +2020,9 @@
     <!-- Where the All list has its folders, on its page; folder_place_not_all is after the drawer's own place for them while All has another. -->
     <string name="all_folders_as_set">As set for the drawer</string>
     <string name="all_folders_hidden">Hidden</string>
+    <!-- The switch under it on All's page: the apps in folders are left out of the All list; and the line under the switch. -->
+    <string name="all_hide_folder_apps">Hide apps that are in folders</string>
+    <string name="all_hide_folder_apps_about">Each folder can be set otherwise on its own page</string>
     <string name="folder_place_not_all">except in All</string>
     <!-- Why Group by letter is greyed. -->
     <string name="needs_sort_not_custom">Not while the sort order is Custom</string>

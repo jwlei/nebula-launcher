@@ -1542,6 +1542,8 @@
     <string name="folder_place_bottom">En bas de la liste</string>
     <string name="all_folders_as_set">Comme réglé pour le tiroir</string>
     <string name="all_folders_hidden">Masqués</string>
+    <string name="all_hide_folder_apps">Masquer les applis des dossiers</string>
+    <string name="all_hide_folder_apps_about">Chaque dossier peut être réglé autrement sur sa page</string>
     <string name="folder_place_not_all">sauf dans Tout</string>
     <string name="needs_sort_not_custom">Pas quand l’ordre de tri est Personnalisé</string>
     <string name="was_lock_home_layout">Verrouiller la disposition de l’écran d’accueil, Verrouiller la disposition</string>

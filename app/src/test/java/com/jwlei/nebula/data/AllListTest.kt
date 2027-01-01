@@ -14,8 +14,8 @@ class AllListTest {
     private fun tab(name: String, vararg members: String, keep: Boolean = true) =
         DrawerGroup(name, members.toSet(), type = DrawerGroupType.TAB, keepInMain = keep)
 
-    private fun left(tabs: Boolean, vararg groups: DrawerGroup) =
-        AllList.leftToFolders(groups.toList(), tabs) { AllList.hides(it, tabs) }
+    private fun left(tabs: Boolean, vararg groups: DrawerGroup, byAll: Boolean = false) =
+        AllList.leftToFolders(groups.toList(), tabs) { AllList.hides(it, tabs, byAll) }
 
     @Test
     fun `beside tabs All has every app, in a folder on a tab or on All itself`() {
@@ -29,6 +29,16 @@ class AllListTest {
         val main = tab("Main", "mail", TabFolders.keyOf(outer.id))
         val off = left(tabs = true, main, outer, games, stores)
         assertEquals(setOf("hidden", "chess", TabFolders.keyOf(games.id)), off)
+    }
+
+    @Test
+    fun `All's switch leaves out the apps in folders, but for a folder set otherwise`() {
+        val main = tab("Main", "mail", TabFolders.keyOf(stores.id))
+        assertEquals(setOf("play", "droidify", "chess"), left(tabs = true, main, stores, games, byAll = true))
+        val shown = games.copy(hideInAll = false)
+        assertEquals(setOf("play", "droidify"), left(tabs = true, main, stores, shown, byAll = true))
+        // It is about folders: a tab's own apps stay, and with no tabs it says nothing.
+        assertEquals(setOf("chess"), left(tabs = false, stores.copy(keepInMain = true), games, byAll = true))
     }
 
     @Test

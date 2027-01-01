@@ -116,7 +116,7 @@ class DrawerGroupCodecTest {
     fun groupWithoutKeepSegmentHasNoChoice() {
         assertNull(DrawerGroup.decode("Games|0/com.a/com.a.Main|1|FOLDER|smart")!!.keepInMain)
         val unchosen = DrawerGroup("Tools", emptySet(), 2, DrawerGroupType.FOLDER)
-        assertEquals("Tools||2|FOLDER|", unchosen.encode())
+        assertEquals("Tools||2|FOLDER|||||||Tools|||all|", unchosen.encode())
     }
 
     @Test
@@ -130,10 +130,10 @@ class DrawerGroupCodecTest {
     }
 
     @Test
-    fun noIconKeepsTheOldFormat() {
+    fun noIconLeavesItsSegmentsEmpty() {
         val group = DrawerGroup("A", setOf("k"), 1, DrawerGroupType.FOLDER)
-        assertEquals("A|k|1|FOLDER|", group.encode())
-        assertEquals("A|k|1|FOLDER||keep", group.copy(keepInMain = true).encode())
+        assertEquals("A|k|1|FOLDER|||||||A|||all|", group.encode())
+        assertEquals("A|k|1|FOLDER||keep|||||A|||all|", group.copy(keepInMain = true).encode())
     }
 
     @Test
@@ -145,7 +145,7 @@ class DrawerGroupCodecTest {
     @Test
     fun anIdOtherThanTheNameComesLastAndRoundTrips() {
         val group = DrawerGroup("A", setOf("k"), 1, DrawerGroupType.FOLDER, id = "#0a1b2c3d4e5f")
-        assertEquals("A|k|1|FOLDER|||||||#0a1b2c3d4e5f", group.encode())
+        assertEquals("A|k|1|FOLDER|||||||#0a1b2c3d4e5f|||all|", group.encode())
         assertEquals(group, DrawerGroup.decode(group.encode()))
         val icon = group.copy(keepInMain = false, iconBase64 = "aGk+/w==", iconRaw = true)
         assertEquals(icon, DrawerGroup.decode(icon.encode()))
@@ -188,21 +188,22 @@ class DrawerGroupCodecTest {
     @Test
     fun roundTripsWhereAFoldersAppsShow() {
         val folder = DrawerGroup("Games", setOf("a", "b"), type = DrawerGroupType.FOLDER, memberOrder = listOf("b"))
-        listOf(folder.copy(hideInAll = true), folder.copy(looseInTab = true, hideLabel = true)).forEach {
+        val loose = folder.copy(looseInTab = true, hideLabel = true)
+        listOf(folder, folder.copy(hideInAll = true), folder.copy(hideInAll = false), loose).forEach {
             assertEquals(it, DrawerGroup.decode(it.encode()))
         }
         // Keep in main was never picked for most folders: it says nothing of these.
         val old = DrawerGroup.decode("Games|a|1|FOLDER||move")!!
-        assertFalse(old.hideInAll)
+        assertNull(old.hideInAll)
         assertFalse(old.looseInTab)
     }
 
     @Test
-    fun aGroupWithoutAHiddenLabelIsStoredAsBefore() {
+    fun aGroupWithoutAHiddenLabelLeavesItsSegmentEmpty() {
         val group = DrawerGroup(
             "Games", setOf("0/com.a/com.a.Main"), type = DrawerGroupType.FOLDER, id = "#0123456789ab"
         )
-        assertTrue(group.encode().endsWith("|#0123456789ab"))
+        assertTrue(group.encode().endsWith("|#0123456789ab|||all|"))
         assertFalse(DrawerGroup.decode(group.encode())!!.hideLabel)
     }
 }

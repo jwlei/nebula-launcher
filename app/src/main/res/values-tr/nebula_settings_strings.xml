@@ -1526,6 +1526,8 @@
     <string name="folder_place_bottom">Listenin sonunda</string>
     <string name="all_folders_as_set">Çekmece için ayarlandığı gibi</string>
     <string name="all_folders_hidden">Gizli</string>
+    <string name="all_hide_folder_apps">Klasörlerdeki uygulamaları gizle</string>
+    <string name="all_hide_folder_apps_about">Her klasör kendi sayfasında farklı ayarlanabilir</string>
     <string name="folder_place_not_all">Tümü hariç</string>
     <string name="needs_sort_not_custom">Sıralama düzeni Özel iken kullanılamaz</string>
     <string name="was_lock_home_layout">Ana ekran düzenini kilitle, Düzeni kilitle</string>

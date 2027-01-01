@@ -1525,6 +1525,8 @@
     <string name="folder_place_bottom">Onderaan de lijst</string>
     <string name="all_folders_as_set">Zoals ingesteld voor de app-lade</string>
     <string name="all_folders_hidden">Verborgen</string>
+    <string name="all_hide_folder_apps">Apps in mappen verbergen</string>
+    <string name="all_hide_folder_apps_about">Elke map kan op de eigen pagina anders worden ingesteld</string>
     <string name="folder_place_not_all">behalve in Alle</string>
     <string name="needs_sort_not_custom">Niet zolang de sorteervolgorde op Aangepast staat</string>
     <string name="was_lock_home_layout">Indeling van startscherm vergrendelen, Indeling vergrendelen</string>

@@ -2055,10 +2055,10 @@ class LauncherViewModel(
     // Whether a group's apps leave the All/Personal list: the group's own
     // Keep apps in main app tab choice, else a folder's apps leave and a
     // tab's stay (the old Isolate tabs switch was carried in, RetiredPrefs).
-    fun leavesMainList(group: DrawerGroup): Boolean = AllList.hides(group, tabs = false)
+    fun leavesMainList(group: DrawerGroup): Boolean = AllList.hides(group, tabs = false, byAll = false)
 
     // Nebula: the group's Hide its apps from All, as it counts now (AllList).
-    fun hidesFromAll(group: DrawerGroup): Boolean = AllList.hides(group, allBesideTabs())
+    fun hidesFromAll(group: DrawerGroup): Boolean = AllList.hides(group, allBesideTabs(), allHidesFolderApps())
 
     // Nebula: whether a tab the folder is on hides its apps from All already.
     fun hiddenByItsTab(folder: DrawerGroup): Boolean =
@@ -2074,14 +2074,14 @@ class LauncherViewModel(
             .flatMapTo(mutableSetOf()) { it.members }
     }
 
-    // Nebula: All stands beside tabs of the user's, and has every app (AllList).
+    // Nebula: All stands beside tabs of the user's (AllList).
     fun allBesideTabs(): Boolean = drawerTabBarShown() && drawerTabGroups().isNotEmpty()
 
     // Nebula: All shows no folders, so one made there would be seen nowhere.
     fun allHidesFolders(): Boolean = AllFolders.of(state.value.prefs, allBesideTabs()) == AllFolders.HIDDEN
 
     // Whether a new group is asked about hiding its apps from All: a folder
-    // beside tabs starts with them there, and its page has the switch.
+    // beside tabs starts as All has it, and its page has the switch.
     fun keepIsAsked(type: DrawerGroupType): Boolean = type == DrawerGroupType.TAB || !allBesideTabs()
 
     // The apps the main list has in its folders alone. With All's folders
@@ -2166,12 +2166,16 @@ class LauncherViewModel(
 
     // Like any edit, it makes a smart folder the user's: regenerating the
     // smart ones would otherwise put the folder back without the choice.
+    // Nebula: a folder set as All has it goes by All again.
     fun setHidesFromAll(group: DrawerGroup, hide: Boolean) {
         val asFolder = group.type == DrawerGroupType.FOLDER && allBesideTabs()
         editGroup(group.id) {
-            if (asFolder) it.copy(hideInAll = hide, smart = false) else it.copy(keepInMain = !hide, smart = false)
+            if (asFolder) it.copy(hideInAll = unlessAsAll(hide), smart = false)
+            else it.copy(keepInMain = !hide, smart = false)
         }
     }
+
+    private fun unlessAsAll(hide: Boolean): Boolean? = hide.takeIf { it != allHidesFolderApps() }
 
     // Nebula: a folder's apps beside it too in the tabs it is on, or in it alone.
     fun setLooseInTab(folder: DrawerGroup, loose: Boolean) {
@@ -2188,7 +2192,8 @@ class LauncherViewModel(
     private fun retyped(group: DrawerGroup, type: DrawerGroupType): DrawerGroup {
         val hides = hidesFromAll(group)
         return group.copy(
-            type = type, smart = false, keepInMain = !hides, hideInAll = hides,
+            type = type, smart = false, keepInMain = !hides,
+            hideInAll = if (type == DrawerGroupType.FOLDER) unlessAsAll(hides) else null,
             // A tab always shows its name.
             hideLabel = group.hideLabel && type == DrawerGroupType.FOLDER
         )

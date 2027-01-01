@@ -1510,6 +1510,8 @@
     <string name="folder_place_bottom">一覧の最後</string>
     <string name="all_folders_as_set">ドロワーの設定に従う</string>
     <string name="all_folders_hidden">非表示</string>
+    <string name="all_hide_folder_apps">フォルダ内のアプリを表示しない</string>
+    <string name="all_hide_folder_apps_about">フォルダごとに、それぞれのページで変更できます</string>
     <string name="folder_place_not_all">「すべて」を除く</string>
     <string name="needs_sort_not_custom">並び順が「カスタム」の間は使用できません</string>
     <string name="was_lock_home_layout">ホーム画面のレイアウトをロック, レイアウトをロック</string>

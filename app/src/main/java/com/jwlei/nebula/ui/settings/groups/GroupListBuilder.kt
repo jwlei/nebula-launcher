@@ -14,6 +14,7 @@ import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerTabSet
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.allHidesFolderApps
 import com.jwlei.nebula.ui.settings.DefaultTabPick
 import com.jwlei.nebula.ui.settings.TabBarPage
 
@@ -74,9 +75,15 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
             group = group,
             members = apps.filter { viewModel.hiddenKey(it) in group.members },
             folders = folders,
-            kept = viewModel.keepIsAsked(group.type) && !viewModel.hidesFromAll(group),
+            kept = keptInAll(group),
             isDefault = isDefault
         )
+
+    // Said of a group whose apps All has too, where that is not so of every folder.
+    private fun keptInAll(group: DrawerGroup): Boolean {
+        val worthSaying = viewModel.keepIsAsked(group.type) || viewModel.allHidesFolderApps()
+        return worthSaying && !viewModel.hidesFromAll(group) && !viewModel.hiddenByItsTab(group)
+    }
 
     internal companion object {
         // Nebula: the tab the drawer opens on, once there is one to pick.

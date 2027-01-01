@@ -1557,6 +1557,8 @@
     <string name="folder_place_bottom">Na konci seznamu</string>
     <string name="all_folders_as_set">Podle nastavení nabídky aplikací</string>
     <string name="all_folders_hidden">Skryté</string>
+    <string name="all_hide_folder_apps">Skrýt aplikace, které jsou ve složkách</string>
+    <string name="all_hide_folder_apps_about">Každou složku lze na její stránce nastavit jinak</string>
     <string name="folder_place_not_all">kromě karty Vše</string>
     <string name="needs_sort_not_custom">Nelze, když je pořadí řazení Vlastní</string>
     <string name="was_lock_home_layout">Uzamknout rozvržení plochy, Uzamknout rozvržení</string>

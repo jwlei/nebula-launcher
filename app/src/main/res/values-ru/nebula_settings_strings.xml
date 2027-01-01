@@ -1558,6 +1558,8 @@
     <string name="folder_place_bottom">Внизу списка</string>
     <string name="all_folders_as_set">Как задано для меню приложений</string>
     <string name="all_folders_hidden">Скрыты</string>
+    <string name="all_hide_folder_apps">Скрывать приложения из папок</string>
+    <string name="all_hide_folder_apps_about">Каждую папку можно настроить иначе на её странице</string>
     <string name="folder_place_not_all">кроме вкладки «Все»</string>
     <string name="needs_sort_not_custom">Недоступно, пока порядок сортировки — «Свой порядок»</string>
     <string name="was_lock_home_layout">Заблокировать макет главного экрана, Заблокировать главный экран, Заблокировать макет, Закрепить макет</string>

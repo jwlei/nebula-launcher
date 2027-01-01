@@ -242,6 +242,8 @@
                     app:tint="@color/settingsTextSecondary" />
             </LinearLayout>
 
+            <!-- A group's: whether All has its apps. All's: whether it has
+                 those in folders. -->
             <include
                 android:id="@+id/groupHideInAll"
                 layout="@layout/item_setting_toggle" />

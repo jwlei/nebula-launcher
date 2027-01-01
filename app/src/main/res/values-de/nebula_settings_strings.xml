@@ -1526,6 +1526,8 @@
     <string name="folder_place_bottom">Am Ende der Liste</string>
     <string name="all_folders_as_set">Wie für den Drawer eingestellt</string>
     <string name="all_folders_hidden">Ausgeblendet</string>
+    <string name="all_hide_folder_apps">Apps in Ordnern ausblenden</string>
+    <string name="all_hide_folder_apps_about">Jeder Ordner lässt sich auf seiner Seite anders einstellen</string>
     <string name="folder_place_not_all">außer in „Alle“</string>
     <string name="needs_sort_not_custom">Nicht, solange die Sortierung auf „Eigene“ steht</string>
     <string name="was_lock_home_layout">Startbildschirm-Layout sperren, Startbildschirm sperren, Layout sperren</string>

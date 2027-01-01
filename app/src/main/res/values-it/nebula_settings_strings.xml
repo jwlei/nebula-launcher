@@ -1542,6 +1542,8 @@
     <string name="folder_place_bottom">In fondo all’elenco</string>
     <string name="all_folders_as_set">Come impostato per il cassetto</string>
     <string name="all_folders_hidden">Nascoste</string>
+    <string name="all_hide_folder_apps">Nascondi le app che sono nelle cartelle</string>
+    <string name="all_hide_folder_apps_about">Ogni cartella può essere impostata diversamente nella sua pagina</string>
     <string name="folder_place_not_all">tranne in “Tutte”</string>
     <string name="needs_sort_not_custom">Non disponibile se l’ordinamento è “Personalizzato”</string>
     <string name="was_lock_home_layout">Blocca layout della schermata Home, Blocca layout</string>

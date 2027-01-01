@@ -1558,6 +1558,8 @@
     <string name="folder_place_bottom">Na końcu listy</string>
     <string name="all_folders_as_set">Jak ustawiono dla menu aplikacji</string>
     <string name="all_folders_hidden">Ukryte</string>
+    <string name="all_hide_folder_apps">Ukryj aplikacje, które są w folderach</string>
+    <string name="all_hide_folder_apps_about">Każdy folder można ustawić inaczej na jego stronie</string>
     <string name="folder_place_not_all">oprócz zakładki Wszystkie</string>
     <string name="needs_sort_not_custom">Nie działa, gdy kolejność sortowania to „Własna”</string>
     <string name="was_lock_home_layout">Zablokuj układ ekranu głównego, Zablokuj układ</string>
