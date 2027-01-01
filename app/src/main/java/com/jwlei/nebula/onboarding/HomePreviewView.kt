@@ -102,7 +102,9 @@ class HomePreviewView @JvmOverloads constructor(
         pageBottom = chrome.top
         // A bar pinned at the top pushes the grid down under it.
         val gridTop = (chrome.gridTop ?: topInset) + dp(gaps.over)
-        val gridBottom = chrome.top - dp(gaps.under)
+        val lowBar = chrome.barTop != null && chrome.gridTop == null
+        val floor = HomeGaps.gridFloor(prefs.dock, lowBar, chrome.top, homeHeight - bottomInset, dp(gaps.arrow))
+        val gridBottom = floor - dp(gaps.under)
         val sidePad = dp(gaps.sides)
         stands = HomeStands(
             homeWidth, topInset, homeHeight - bottomInset,
@@ -258,7 +260,7 @@ class HomePreviewView @JvmOverloads constructor(
         val surface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         bar.apply(
             SearchBarConfig.decode(prefs.search.searchBarConfig).desktop, surface,
-            com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
+            com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR), gaps.barHeight
         )
     }
 

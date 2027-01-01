@@ -273,7 +273,7 @@ internal object BottomChrome {
     const val TOP_BAR_GAP_DP = 6
     private const val TOP_BAR_TO_GRID_DP = 6
     // The strip the swipe arrow adds above the dock.
-    private const val SWIPE_ARROW_STRIP_DP = 16
+    const val SWIPE_ARROW_STRIP_DP = 16
     private const val SWIPE_ARROW_STRIP_LAND_DP = 10
     // The band the swipe arrow centres in over an overlay dock, which
     // reserves no strip for it.

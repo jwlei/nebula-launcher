@@ -189,11 +189,7 @@ internal class DrawerFootRow(
             orientation = VERTICAL
             isClickable = true
             clipChildren = false
-            val size = LayoutParams(MATCH, context.dp(RULE_HEIGHT_DP))
-            size.gravity = Gravity.CENTER_HORIZONTAL
-            size.topMargin = context.dp(RULE_OVER_DP)
-            size.bottomMargin = context.dp(RULE_UNDER_DP)
-            addView(DrawerRule(context), size)
+            addView(DrawerRule(context), ruleParams(context))
         }
 
         fun place(edges: Edges) {
@@ -249,6 +245,15 @@ internal class DrawerFootRow(
         private const val RULE_OVER_DP = 6
         private const val RULE_UNDER_DP = 2
         const val RULE_DP = RULE_OVER_DP + RULE_HEIGHT_DP + RULE_UNDER_DP
+
+        // Where the rule goes over the rows, here and on the settings preview.
+        fun ruleParams(context: Context) = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, context.dp(RULE_HEIGHT_DP)
+        ).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = context.dp(RULE_OVER_DP)
+            bottomMargin = context.dp(RULE_UNDER_DP)
+        }
 
         // How far down the rows go as they fade, and how much sooner than that
         // they are out of sight.

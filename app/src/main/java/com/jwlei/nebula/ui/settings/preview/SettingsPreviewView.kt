@@ -226,6 +226,10 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: on the whole screen, what the room under the apps is under.
     private var drawerFoot: View? = null
+
+    // Nebula: the favorites row under the whole screen's list, with the rule
+    // over it (drawerLowSide).
+    private var drawerLow: View? = null
     // The drawer's tab bar, null without one, and whether it sits below the
     // list: the vertical padding goes outside it (applyDrawerPadding).
     private var drawerTabsView: View? = null
@@ -490,6 +494,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerFieldIcon = null
         drawerItems = null
         drawerFoot = null
+        drawerLow = null
         drawerTabsView = null
         drawerStack = null
         listIconViews.clear()
@@ -2680,12 +2685,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         val screen = whole
         val favorites = if (screen == null) drawerFavoritesRow(prefs, viewModel, columns)
         else wholeFavorites(prefs, viewModel, key, columns)
-        val items = if (screen == null) drawerRows(content, prefs, viewModel, resolved.text)
-        else wholeList(drawerList ?: DrawerListSample(context, viewModel, screen), prefs, key, resolved, favorites)
+        val favoritesLow = lowFavorites(favorites, prefs, resolved.text)
+        val tabBar = drawerTabBar(prefs, viewModel, resolved, slots, tabAt)
+        val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
+        val items = if (screen == null) drawerRows(content, prefs, viewModel, resolved.text) else wholeList(
+            drawerList ?: DrawerListSample(context, viewModel, screen), prefs, key, resolved,
+            WholeRow(favorites, favoritesLow, sortBar)
+        )
         drawerItems = items
         val listFrame = drawerListFrame(drawerListPrefs(prefs), resolved, items)
         val dock = drawerDockRow(prefs, viewModel, apps, columns, key)
-        val favoritesLow = favorites?.takeIf { com.jwlei.nebula.data.TopRowPlace.atBottom(prefs) }
 
         // Top to bottom as DrawerController stacks the sheet: the search row,
         // the tabs and the dock in their order (DrawerStack), the sort button over
@@ -2696,24 +2705,23 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerSearchOnTop = placement == com.jwlei.nebula.ui.DrawerBarPlacement.TOP
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.jwlei.nebula.ui.DrawerBarPlacement.HIDDEN }
-        val tabBar = drawerTabBar(prefs, viewModel, resolved, slots, tabAt)
         val tabs = drawerTabsRow(prefs, tabBar, resolved.text).also { drawerTabsView = it }
         drawerTabsBelow = com.jwlei.nebula.ui.DrawerSearchRow.tabsAtBottom(prefs)
-        val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
         val pieces = mapOf(
             DrawerPiece.SEARCH to listOf(searchRow), DrawerPiece.TABS to listOf(tabs), DrawerPiece.DOCK to listOf(dock),
             // Nebula: on the whole screen the list has them in it (wholeList).
             DrawerPiece.APPS to listOf(
-                favorites.takeIf { favoritesLow == null && it?.parent == null }, sortBar, listFrame, favoritesLow
+                favorites.takeIf { favoritesLow == null && it?.parent == null }, sortBar.takeIf { it?.parent == null },
+                listFrame, favoritesLow
             )
         )
         com.jwlei.nebula.ui.DrawerStack.of(prefs).flatMap(pieces::getValue).filterNotNull()
             .forEach { content.addView(it, matchWidth()) }
-        if (screen != null) fillScreen(listFrame, favoritesLow)
+        if (screen != null) fillScreen(listFrame, favoritesLow.takeIf { drawerPaged(prefs) })
         listOf(
             DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar,
-            DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites?.takeIf { it.parent === content }
-        ).forEach { (part, row) -> row?.let { content.parts[part] = listOf(it) } }
+            DrawerPart.DOCK to dock, DrawerPart.FAVORITES to (favoritesLow ?: favorites)
+        ).forEach { (part, row) -> if (row?.parent === content) content.parts[part] = listOf(row) }
         applyDrawerPadding(prefs)
         if (screen == null) addScreenWide(content)
         else addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -2745,39 +2753,68 @@ class SettingsPreviewView @JvmOverloads constructor(
         return items
     }
 
+    // Nebula: the favorites rows on the whole screen: low, as they stand under
+    // the list, and the sort button's strip, which their rule is in over it.
+    private class WholeRow(val rows: ViewGroup?, val low: View?, val sort: FrameLayout?)
+
+    // Those rows where they are at the bottom: in the paged style, and on a
+    // page's preview, just the rows.
+    private fun lowFavorites(rows: ViewGroup?, prefs: LauncherPrefs, ink: Int): View? = when {
+        rows == null || !com.jwlei.nebula.data.TopRowPlace.atBottom(prefs) -> null
+        whole == null || drawerPaged(prefs) -> rows
+        else -> drawerLowSide(rows, ink)
+    }
+
+    private fun drawerPaged(prefs: LauncherPrefs) =
+        prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID
+
     // Nebula: the whole screen's list, the drawer's own for the tab shown. It
     // is kept from one tab to the next, with the height its rows share out.
     private fun wholeList(
         list: DrawerListSample, prefs: LauncherPrefs, key: String?,
-        resolved: com.jwlei.nebula.ui.theme.ResolvedSurface, favorites: ViewGroup?
+        resolved: com.jwlei.nebula.ui.theme.ResolvedSurface, favorites: WholeRow
     ): View {
         drawerList = list
         (list.view.parent as? ViewGroup)?.removeView(list.view)
         drawerTab = key
-        val low = favorites?.takeIf { com.jwlei.nebula.data.TopRowPlace.atBottom(prefs) }
-        list.foot = { low?.height ?: 0 }
-        val places = (favorites?.childCount ?: 0) * drawerColumns(prefs)
-        val paged = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID
-        val header = favorites.takeIf { low == null && !paged }?.let { favoritesHeader(it, resolved.text) }
+        val still = favorites.low ?: favorites.rows.takeIf { drawerPaged(prefs) }
+        // Measured: it is laid out after the list, which asks in between.
+        list.row = { still?.measuredHeight ?: 0 }
+        val places = (favorites.rows?.childCount ?: 0) * drawerColumns(prefs)
+        val header = favorites.rows.takeIf { still == null }
+            ?.let { favoritesHeader(it, resolved.text, favorites.sort ?: FrameLayout(context)) }
         list.show(DrawerListSample.Tab(key, drawerListPrefs(prefs), places, header), resolved)
         return list.view
     }
 
     // Nebula: the rows as they go with the list, between its sides, over the
-    // rule there (activity_launcher.xml's drawerFrequentDivider).
-    private fun favoritesHeader(rows: ViewGroup, ink: Int): View = LinearLayout(context).apply {
+    // rule there, in one strip with the sort button (DrawerSortBars.listBar).
+    private fun favoritesHeader(rows: ViewGroup, ink: Int, strip: FrameLayout): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         clipChildren = false
         rows.setPadding(0, 0, 0, 0)
         addView(rows, matchWidth())
-        val rule = com.jwlei.nebula.ui.DrawerRule(context)
-        (rule.background.mutate() as? GradientDrawable)
-            ?.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(ink, RULE_ALPHA))
         val gap = resources.getDimensionPixelSize(R.dimen.space_ms)
-        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, this@SettingsPreviewView.dp(2))
-        params.gravity = Gravity.CENTER_HORIZONTAL
+        val params = LayoutParams(LayoutParams.MATCH_PARENT, this@SettingsPreviewView.dp(2), Gravity.CENTER)
         params.setMargins(0, gap, 0, gap)
-        addView(rule, params)
+        strip.addView(drawerRule(ink), 0, params)
+        addView(strip, matchWidth())
+    }
+
+    // Nebula: the rows as they stand under the list (DrawerFootRow), between
+    // its sides (applyDrawerPadding).
+    private fun drawerLowSide(rows: ViewGroup, ink: Int): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        clipChildren = false
+        rows.setPadding(0, 0, 0, 0)
+        addView(drawerRule(ink), com.jwlei.nebula.ui.DrawerFootRow.ruleParams(context))
+        addView(rows, matchWidth())
+        drawerLow = this
+    }
+
+    private fun drawerRule(ink: Int): View = com.jwlei.nebula.ui.DrawerRule(context).apply {
+        (background.mutate() as? GradientDrawable)
+            ?.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(ink, RULE_ALPHA))
     }
 
     // Nebula: what the list shown goes by: the tab's own order and scrollbar.
@@ -2794,6 +2831,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // Nebula: there the apps take what the bars leave, cut off where they end.
+    // below: what their room under them comes after, where that isn't the list.
     private fun fillScreen(listFrame: View, below: View?) {
         drawerFoot = below ?: listFrame
         listFrame.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -3185,7 +3223,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         prefs: LauncherPrefs,
         resolved: com.jwlei.nebula.ui.theme.ResolvedSurface,
         hasTabs: Boolean
-    ): View? {
+    ): FrameLayout? {
         val place = com.jwlei.nebula.ui.DrawerSortPlace.of(prefs, hasTabs)
         if (place != com.jwlei.nebula.ui.DrawerSortPlace.LIST) return null
         val bar = FrameLayout(context)
@@ -3216,6 +3254,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             side + if (left) letters else 0, dp(room.over),
             side + if (left) 0 else letters, if (whole == null) dp(room.under) + dp(DRAWER_ROW_GAP_DP) else 0
         )
+        drawerItems?.let { drawerLow?.setPadding(it.paddingLeft, 0, it.paddingRight, 0) }
         (drawerFoot?.layoutParams as? MarginLayoutParams)?.let { lp ->
             lp.bottomMargin = dp(room.under)
             drawerFoot?.layoutParams = lp

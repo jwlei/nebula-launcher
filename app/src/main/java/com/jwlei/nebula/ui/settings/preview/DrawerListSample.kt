@@ -18,6 +18,7 @@ import com.jwlei.nebula.ui.DrawerTabList
 import com.jwlei.nebula.ui.FastScrollMath
 import com.jwlei.nebula.ui.ItemIcons
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.PageRows
 import com.jwlei.nebula.ui.RestLine
 import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.theme.ResolvedSurface
@@ -51,13 +52,13 @@ internal class DrawerListSample(
         itemAnimator = null
         addItemDecoration(line)
         // Posted: a list drops a layout asked for in one (DrawerController.watchGridHeight).
-        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (inner != sharedFrom) post(share) }
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (inner + row() != sharedFrom) post(share) }
     }
 
-    // The height its rows had when they were last shared out, and a favorites
-    // row's under it, which stands in their way.
+    // The height its rows had when they were last shared out, with that of a
+    // favorites row which stands still over or under it, in their way.
     private var sharedFrom = 0
-    var foot: () -> Int = { 0 }
+    var row: () -> Int = { 0 }
 
     private var tab = Tab(null, LauncherPrefs(), 0)
     private val inner: Int get() = view.height - view.paddingTop - view.paddingBottom
@@ -129,22 +130,25 @@ internal class DrawerListSample(
 
     // Rows set: the list's height shared out between them, as the drawer does
     // (DrawerController.refreshGridRows). The paged style's first page is the
-    // same: with no rows set it has as many as fit, never a cut one.
+    // same: with no rows set it has as many as fit, never a cut one, and the
+    // favorites row takes some of them (PageRows).
     private fun shareHeight() {
-        sharedFrom = inner
+        val whole = inner + row()
+        sharedFrom = whole
         val prefs = tab.prefs
         if (inner <= 0 || prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) return
         val paged = prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID
         val onSide = screen.width > screen.height
         val land = prefs.drawer.drawerRowsLand.takeIf { onSide && it > 0 }
-        val rows = land ?: prefs.drawer.drawerRows.takeIf { it > 0 || !paged } ?: pageRows()
-        adapter.shareRows(view, rows, inner + foot(), floored = onSide && land == null)
+        val rows = land ?: prefs.drawer.drawerRows.takeIf { it > 0 || !paged } ?: pageRows(whole)
+        val (shown, height) = if (paged) PageRows.of(rows, whole, row()).first to inner else rows to whole
+        adapter.shareRows(view, shown, height, floored = onSide && land == null)
     }
 
     // As DrawerController.pageRows: a tile's least height, and what its icon grew.
-    private fun pageRows(): Int {
+    private fun pageRows(height: Int): Int {
         val grown = context.dp(TILE_ICON_DP) * (DrawerColumns.iconScale(tab.prefs) - 1f).coerceAtLeast(0f)
-        return (inner / (context.dp(TILE_MIN_DP) + grown)).toInt().coerceAtLeast(LEAST_PAGE_ROWS)
+        return (height / (context.dp(TILE_MIN_DP) + grown)).toInt().coerceAtLeast(LEAST_PAGE_ROWS)
     }
 
     companion object {

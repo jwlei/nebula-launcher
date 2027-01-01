@@ -1,13 +1,15 @@
 package com.jwlei.nebula.onboarding
 
 import android.content.Context
+import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.BottomChrome
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockContent
 import com.jwlei.nebula.ui.DockHeight
 import com.jwlei.nebula.ui.GridRoom
+import com.jwlei.nebula.ui.HomeEnds
 import com.jwlei.nebula.ui.IconFitRoom
-import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchBarFoot
 import com.jwlei.nebula.ui.SearchBarGap
@@ -24,7 +26,9 @@ internal data class HomeGaps(
     // The grid's: over it, under it and at its sides.
     val over: Int = EVEN,
     val under: Int = EVEN,
-    val sides: Int = EVEN
+    val sides: Int = EVEN,
+    // The strip of the arrow for opening the drawer, over a dock.
+    val arrow: Int = 0
 ) {
     companion object {
         private const val EVEN = 8
@@ -40,10 +44,23 @@ internal data class HomeGaps(
         private fun dockRoom(prefs: LauncherPrefs): Int =
             if (SearchBarFoot.isUnderDock(prefs)) DockHeight.bottom(prefs) else DockHeight.top(prefs)
 
+        // Where the room under the grid ends, as BottomChrome.layout has it:
+        // over what is at the foot, or at the navigation bar (nav), where
+        // nothing is, or a dock the grid runs under, whose search bar it runs
+        // under too. foot: the top of what is there. lowBar: a search bar is.
+        fun gridFloor(dock: DockPrefs, lowBar: Boolean, foot: Int, nav: Int, arrow: Int): Int = when {
+            dock.dockEnabled && dock.dockOverlay -> nav
+            dock.dockEnabled -> foot - arrow
+            lowBar -> foot
+            else -> nav
+        }
+
         fun of(context: Context, prefs: LauncherPrefs): HomeGaps {
+            val page = HomeEnds.page(prefs, context.resources.displayMetrics.density)
+            val under = prefs.dock.dockEnabled && page.dockOverlay
             val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
             val bare = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) ICON_ROOM_DP + dockRoom(prefs) else 0
-            val indicator = if (prefs.home.pageIndicatorStyle == IndicatorStyle.NONE) 0 else INDICATOR_DP
+            val indicator = if (page.indicatorOn && !under) INDICATOR_DP else 0
             return HomeGaps(
                 barTop = SearchBarGap.top(bar),
                 barToDock = SearchBarGap.dock(prefs) - bare,
@@ -51,7 +68,8 @@ internal data class HomeGaps(
                 barHeight = SearchBarHeight.of(context, bar),
                 over = prefs.home.desktopPaddingV,
                 under = maxOf(GridRoom.bottom(prefs), indicator),
-                sides = prefs.home.desktopPaddingH
+                sides = prefs.home.desktopPaddingH,
+                arrow = if (page.arrowWanted) BottomChrome.SWIPE_ARROW_STRIP_DP else 0
             )
         }
     }
