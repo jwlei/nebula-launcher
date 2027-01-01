@@ -16,5 +16,9 @@ enum class NewAppDot(val ms: Long) {
     WEEK(WEEK_MS),
     NEVER(Long.MAX_VALUE);
 
+    // The marks ("key=when", NewApps) whose time hasn't passed.
+    fun still(marks: Set<String>, now: Long): Set<String> =
+        marks.filterTo(HashSet()) { now - (it.substringAfterLast('=').toLongOrNull() ?: 0L) < ms }
+
     object Names : SettingEnumSerializer<NewAppDot>("NewAppDot", entries, NEVER)
 }

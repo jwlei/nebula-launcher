@@ -50,8 +50,7 @@ object NewApps {
         if (!badge.newAppDot) {
             emptySet()
         } else {
-            marks.filter { now - (it.substringAfterLast('=').toLongOrNull() ?: 0L) < badge.newAppDotFades.ms }
-                .mapTo(HashSet()) { it.substringBeforeLast('=') }
+            badge.newAppDotFades.still(marks, now).mapTo(HashSet()) { it.substringBeforeLast('=') }
         }
 
     fun marked(marks: Set<String>, apps: List<LaunchableApp>, now: Long): Set<String> {

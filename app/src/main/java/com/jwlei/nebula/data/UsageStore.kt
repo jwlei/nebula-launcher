@@ -87,6 +87,11 @@ object UsageKeys {
     // Nebula: "key=epochMillis" for each new app not opened yet, which has a dot.
     val unopened: Preferences.Key<Set<String>> = stringSetPreferencesKey("unopened_apps")
 
+    // Nebula: that the marks of dots from before a day ago are gone. Until how
+    // long one stays was a setting, it went after a day with its mark left here,
+    // and the update would have brought it back.
+    val oldDotsGone: Preferences.Key<Boolean> = booleanPreferencesKey("old_dots_gone")
+
     // Nebula: the "Finish updating" guide (UpdateGuide): that this install came
     // across the update that renamed Nebula's classes (usageRenamed), what
     // Android had allowed it until then (OldGrants), and what of the guide

@@ -447,8 +447,11 @@ class LauncherPreferences(private val context: Context) {
         context.nebulaUsageStore.edit { usage ->
             val new = found(usage)
             fresh = NewApps.sorted(new, prefs).mapTo(HashSet(), NewApps::keyOf)
+            val now = System.currentTimeMillis()
             val marks = usage[UsageKeys.unopened].orEmpty()
-            val marked = NewApps.marked(marks, new, System.currentTimeMillis())
+            val kept = if (usage[UsageKeys.oldDotsGone] == true) marks else NewAppDot.DAY.still(marks, now)
+            usage[UsageKeys.oldDotsGone] = true
+            val marked = NewApps.marked(kept, new, now)
             if (marked != marks) usage[UsageKeys.unopened] = marked
             // Those placed since have left New for good.
             val before = usage[UsageKeys.newApps].orEmpty()

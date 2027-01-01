@@ -110,4 +110,11 @@ class NewAppsTest {
         val work = shown.withDrawer { copy(drawerWorkTab = true) }
         assertEquals(emptyList<LaunchableApp>(), NewApps.sorted(listOf(site.copy(work = true)), work))
     }
+
+    @Test
+    fun theMarksFromBeforeADayAgoAreTheOnesDropped() {
+        val day = 24 * 60 * 60 * 1000L
+        val marks = setOf("0/a/Main=5", "0/b/Main=$day", "odd")
+        assertEquals(setOf("0/b/Main=$day"), NewAppDot.DAY.still(marks, now = day + 5))
+    }
 }
