@@ -59,10 +59,9 @@ class DrawerSortBars(
 
     init {
         (inRows.values + listButton + barButton).forEach {
-            it.setOnClickListener { view ->
-                // Nebula: another sort moves every app.
-                if (!DrawerLock.refused(context, viewModel) { pickListOrder(view) }) pickListOrder(view)
-            }
+            // Nebula: with Lock drawer on too: a sort is a way to look at the
+            // list, and the order dragged by hand is kept for when it is back.
+            it.setOnClickListener(::pickListOrder)
         }
     }
 
