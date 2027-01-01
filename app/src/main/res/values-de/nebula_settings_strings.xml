@@ -11,6 +11,7 @@
     <string name="drag_order_about">Halte eine App im Drawer und zieh sie an die gewünschte Stelle. Die Sortierung wird dann zu „Eigene“. Wenn aus, kannst du Apps weiterhin in Ordner, Tabs und das Dock ziehen.</string>
     <string name="drag_order_folders">Eigene Reihenfolge in Ordnern</string>
     <string name="drag_order_folders_about">Halte eine App in einem geöffneten Drawer-Ordner und zieh sie an eine andere Stelle im Ordner</string>
+    <string name="drawer_sort_button_about">Ändert die Reihenfolge im Drawer, bis du ihn schließt. Danach gilt wieder die Sortierung.</string>
     <string name="sort_updated">Zuletzt aktualisiert</string>
     <string name="group_icons_labels">Icons und Beschriftungen</string>
     <string name="folder_glass_blur_title">Unschärfe des Glases</string>

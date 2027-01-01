@@ -321,7 +321,7 @@ internal object SearchModel {
         row(R.string.drawer_sort),
         toggle(R.string.drag_order, R.string.drag_order_about),
         toggle(R.string.drag_order_folders, R.string.drag_order_folders_about),
-        toggle(R.string.drawer_sort_button, R.string.drawer_sort_buttons_summary),
+        toggle(R.string.drawer_sort_button, R.string.drawer_sort_button_about),
         row(R.string.index_button_side).waitsOn(R.string.drawer_sort_button) { false }
             .searchableBy(R.string.drawer_sort_button).searchableBy(R.string.sort_place_keywords).nested(),
         toggle(R.string.drawer_group_letters, R.string.drawer_group_letters_summary),

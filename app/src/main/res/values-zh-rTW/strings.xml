@@ -186,7 +186,6 @@
     <string name="drawer_frequent_row">頂端列</string>
     <string name="drawer_frequent_row_summary">在排序清單上方顯示最近開啟的應用程式</string>
     <string name="drawer_sort_buttons">排序按鈕</string>
-    <string name="drawer_sort_buttons_summary">直接在抽屜中變更應用程式的排序方式</string>
     <string name="drawer_sort_apps_desc">應用程式排序方式：%1$s</string>
     <string name="drawer_remember_position">記住位置</string>
     <string name="drawer_auto_close">自動關閉</string>

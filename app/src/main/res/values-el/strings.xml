@@ -194,7 +194,6 @@
     <string name="drawer_frequent_row">Επάνω σειρά</string>
     <string name="drawer_frequent_row_summary">Μια σειρά εφαρμογών πάνω από τη λίστα εφαρμογών</string>
     <string name="drawer_sort_buttons">Κουμπιά ταξινόμησης</string>
-    <string name="drawer_sort_buttons_summary">Αλλαγή της σειράς των εφαρμογών από το συρτάρι</string>
     <string name="drawer_sort_apps_desc">Σειρά εφαρμογών: %1$s</string>
     <string name="drawer_remember_position">Απομνημόνευση θέσης</string>
     <string name="drawer_auto_close">Αυτόματο κλείσιμο</string>

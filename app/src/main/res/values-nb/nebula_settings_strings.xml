@@ -11,6 +11,7 @@
     <string name="drag_order_about">Hold på en app i skuffen og dra den dit du vil ha den. Sorteringsrekkefølgen blir da Egendefinert. Når dette er av, kan du fortsatt dra apper til mapper, faner og dokken.</string>
     <string name="drag_order_folders">Egen rekkefølge i mapper</string>
     <string name="drag_order_folders_about">Hold på en app i en åpen mappe i skuffen og dra den til en annen plass i mappen</string>
+    <string name="drawer_sort_button_about">Endre rekkefølgen fra skuffen, til du lukker den. Da gjelder Sorteringsrekkefølge igjen.</string>
     <string name="sort_updated">Sist oppdatert</string>
     <string name="group_icons_labels">Ikoner og etiketter</string>
 

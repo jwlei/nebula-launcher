@@ -1154,7 +1154,7 @@ object SettingsCatalogue {
                     R.string.drawer_sort_button,
                     get = { it.drawer.drawerSortButtons },
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
-                    subtitle = R.string.drawer_sort_buttons_summary
+                    subtitle = R.string.drawer_sort_button_about
                 ),
                 // Nebula: with the same places as Search by index's (#32).
                 IndexPlaceRow.sort(context, viewModel, actions.pickChoice)

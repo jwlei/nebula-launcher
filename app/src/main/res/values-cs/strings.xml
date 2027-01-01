@@ -210,7 +210,6 @@
     <string name="drawer_frequent_row">Horní řádek</string>
     <string name="drawer_frequent_row_summary">Řádek aplikací nad seznamem aplikací</string>
     <string name="drawer_sort_buttons">Tlačítka řazení</string>
-    <string name="drawer_sort_buttons_summary">Umožní měnit pořadí aplikací přímo v nabídce</string>
     <string name="drawer_sort_apps_desc">Pořadí aplikací: %1$s</string>
     <string name="drawer_remember_position">Zapamatovat pozici</string>
     <string name="drawer_auto_close">Zavírat automaticky</string>

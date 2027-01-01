@@ -11,6 +11,7 @@
     <string name="drag_order_about">在抽屜中按住應用程式，拖曳到想要的位置，排序方式隨即變為「自訂」。關閉時，仍可將應用程式拖曳到資料夾、分頁和 Dock。</string>
     <string name="drag_order_folders">資料夾內自訂順序</string>
     <string name="drag_order_folders_about">在抽屜中開啟的資料夾裡按住應用程式，拖曳到資料夾內的其他位置</string>
+    <string name="drawer_sort_button_about">在抽屜中暫時變更順序，關閉抽屜後會恢復為「排序方式」的設定。</string>
     <string name="sort_updated">最近更新</string>
     <string name="group_icons_labels">圖示與名稱</string>
     <string name="folder_glass_blur_title">玻璃模糊</string>

@@ -180,7 +180,6 @@
     <string name="drawer_frequent_row">Bovenste rij</string>
     <string name="drawer_frequent_row_summary">Toon onlangs geopende apps boven de gesorteerde lijst</string>
     <string name="drawer_sort_buttons">Sorteerknoppen</string>
-    <string name="drawer_sort_buttons_summary">Wijzig de volgorde van de apps vanuit de app-lade</string>
     <string name="drawer_sort_apps_desc">App-volgorde: %1$s</string>
     <string name="drawer_remember_position">Positie onthouden</string>
     <string name="drawer_auto_close">Automatisch sluiten</string>

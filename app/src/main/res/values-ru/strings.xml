@@ -193,7 +193,6 @@
     <string name="drawer_frequent_row">Верхний ряд</string>
     <string name="drawer_frequent_row_summary">Показывать недавно открытые приложения над общим списком</string>
     <string name="drawer_sort_buttons">Кнопки сортировки</string>
-    <string name="drawer_sort_buttons_summary">Меняйте порядок приложений прямо в меню приложений</string>
     <string name="drawer_sort_apps_desc">Порядок приложений: %1$s</string>
     <string name="drawer_remember_position">Запоминать позицию</string>
     <string name="drawer_auto_close">Закрывать автоматически</string>

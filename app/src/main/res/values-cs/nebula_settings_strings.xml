@@ -11,6 +11,7 @@
     <string name="drag_order_about">Podržte aplikaci v nabídce a přetáhněte ji, kam chcete. Pořadí řazení se pak změní na Vlastní. Po vypnutí můžete aplikace dál přetahovat do složek, karet a doku.</string>
     <string name="drag_order_folders">Vlastní pořadí ve složkách</string>
     <string name="drag_order_folders_about">Podržte aplikaci v otevřené složce v nabídce a přetáhněte ji na jiné místo ve složce</string>
+    <string name="drawer_sort_button_about">Změní pořadí přímo v nabídce, dokud ji nezavřete. Potom zase platí Pořadí řazení.</string>
     <string name="sort_updated">Naposledy aktualizované</string>
     <string name="group_icons_labels">Ikony a popisky</string>
     <string name="folder_glass_blur_title">Rozostření skla</string>

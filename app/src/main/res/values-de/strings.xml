@@ -175,7 +175,6 @@
     <string name="drawer_frequent_row">Obere Reihe</string>
     <string name="drawer_frequent_row_summary">Zuletzt geöffnete Apps über der sortierten Liste anzeigen</string>
     <string name="drawer_sort_buttons">Schaltflächen zum Sortieren</string>
-    <string name="drawer_sort_buttons_summary">Reihenfolge der Apps direkt im Drawer ändern</string>
     <string name="drawer_sort_apps_desc">App-Reihenfolge: %1$s</string>
     <string name="drawer_remember_position">Position merken</string>
     <string name="drawer_auto_close">Automatisch schließen</string>

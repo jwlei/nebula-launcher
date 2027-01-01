@@ -885,7 +885,7 @@ class DrawerController(
     // pushed its apps down once it landed (#464).
     private val peekSortBars by lazy {
         // Nebula: its rule shows under a favorites row of the tab's own.
-        DrawerSortBars(context, DrawerRule(context), viewModel).apply {
+        DrawerSortBars(context, DrawerRule(context)).apply {
             listBar.layoutParams = android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
@@ -1745,18 +1745,22 @@ class DrawerController(
     // (pageRow), or with no row the strip alone above the pages. Built with the controller, before init: taken
     // out of the sheet on first use instead, as it once was, that could land
     // inside the sheet's view-state restore and crash it.
+    // Nebula: what the Sort button picked, until the drawer closes.
+    private val passingSort = PassingSort()
+
     // The sort picker rides in the same header, with the hairline, over the
     // list.
     // Nebula: or in the tabs' row or the search row (DrawerSortPlace).
     private val sortBars = DrawerSortBars(
-        context, binding.drawerFrequentDivider, viewModel,
+        context, binding.drawerFrequentDivider,
         mapOf(
             DrawerSortPlace.TABS_START to binding.drawerTabsSortStart,
             DrawerSortPlace.TABS_END to binding.drawerTabsSortEnd,
             DrawerSortPlace.BAR_START to binding.drawerSortButtonStart,
             DrawerSortPlace.BAR_BESIDE_END to binding.drawerSortButtonEnd
-        )
-    ) { dockTab }
+        ),
+        DrawerSortBars.Picker({ prefsOf(selectedTab) }, ::pickSort)
+    )
 
     // Nebula: the top row and the ones under it, all in that header.
     private val topRows = DrawerTopRows(context, binding.drawerFrequentRow)
@@ -2331,6 +2335,7 @@ class DrawerController(
     // a drawer left open behind an app when the screen turns off (#275).
     // Nobody sees it, and the tab change takes no slide.
     fun resetPosition() {
+        dropPassingSort()
         val prefs = viewModel.state.value.prefs
         forgetPosition(DrawerMemory.of(prefs), prefs)
     }
@@ -2894,6 +2899,7 @@ class DrawerController(
         showIndex(false)
         // The All tab's hidden-apps peek ends with the drawer, as a query does.
         showHiddenApps(false)
+        dropPassingSort()
         // Only the drawer's own keyboard. The window has one IME, and when
         // the drawer closed for global search (its Search button, pull to
         // search) the overlay's field has taken it by now; hiding it for the
@@ -3523,19 +3529,46 @@ class DrawerController(
     }
 
     // Nebula: the prefs a tab's list goes by, All's or the other tabs' own
-    // (DrawerTabOrder). Only to lay a list out: what is stored starts from the
-    // state's. The other tabs' are kept, as a swipe asks for them each frame.
+    // (DrawerTabOrder), with the sort picked for now (PassingSort). Only to lay
+    // a list out: what is stored starts from the state's. The other tabs' are
+    // kept, as a swipe asks for them each frame.
     private fun prefsOf(tab: Any?): LauncherPrefs {
         val prefs = viewModel.state.value.prefs
         val key = dockKey(tab)
         if (key == null) {
             val all = allPrefs?.takeIf { (from, _) -> from === prefs }
-                ?: (prefs to DrawerTabOrder.shown(prefs, null)).also { allPrefs = it }
+                ?: (prefs to passingSort.over(prefs, null)).also { allPrefs = it }
             return all.second
         }
         val kept = otherTabsPrefs?.takeIf { (from, _) -> from === prefs }
-            ?: (prefs to DrawerTabOrder.shown(prefs, key)).also { otherTabsPrefs = it }
+            ?: (prefs to passingSort.over(prefs, key)).also { otherTabsPrefs = it }
         return kept.second
+    }
+
+    private fun pickSort(sort: DrawerSort) {
+        passingSort.pick(viewModel.state.value.prefs, dockTab, sort)
+        sortAnew()
+        scrollToStart()
+    }
+
+    private fun dropPassingSort() {
+        if (passingSort.clear()) sortAnew()
+    }
+
+    // The showing tab's list in the order it goes by now, with the letters or
+    // the scrollbar that order has.
+    private fun sortAnew() {
+        forgetTabPrefs()
+        fitLetterRoom()
+        if (populated) submit(replace = true)
+        updateFastScrollerVisibility()
+        if (populated) refreshGridRows(viewModel.state.value.prefs)
+        showSortButton()
+    }
+
+    private fun forgetTabPrefs() {
+        allPrefs = null
+        otherTabsPrefs = null
     }
 
     private var otherTabsPrefs: Pair<LauncherPrefs, LauncherPrefs>? = null
@@ -3769,6 +3802,7 @@ class DrawerController(
         val tab = dockKey(selectedTab)
         // Nebula: the tab's own, where All's is another (DrawerTabOrder).
         val sort = prefsOf(selectedTab).drawer.drawerSort
+        val stored = DrawerTabOrder.shown(viewModel.state.value.prefs, tab).drawer.drawerSort
         when (drop) {
             is DrawerReorderDrag.Drop.Reordered -> {
                 val keys = adapter.wholeOrder(drop.keys)
@@ -3778,8 +3812,10 @@ class DrawerController(
                 // Said when the drag starts a custom order, not on each
                 // drag within one; the sort may already be Custom from an
                 // order since reset.
-                if (before == null || sort != DrawerSort.CUSTOM) {
-                    offerUndoCustom(tab, sort, before)
+                // Nebula: back to the stored sort: one picked for now is over.
+                if (passingSort.clear()) forgetTabPrefs()
+                if (before == null || sort != DrawerSort.CUSTOM || stored != DrawerSort.CUSTOM) {
+                    offerUndoCustom(tab, stored, before)
                 }
             }
             is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)

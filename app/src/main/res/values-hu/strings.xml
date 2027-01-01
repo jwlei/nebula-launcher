@@ -180,7 +180,6 @@
     <string name="drawer_frequent_row">Felső sor</string>
     <string name="drawer_frequent_row_summary">Legutóbb megnyitott alkalmazások a rendezett lista felett</string>
     <string name="drawer_sort_buttons">Rendezőgombok</string>
-    <string name="drawer_sort_buttons_summary">Az alkalmazások sorrendjének módosítása a fiókból</string>
     <string name="drawer_sort_apps_desc">Alkalmazások sorrendje: %1$s</string>
     <string name="drawer_remember_position">Pozíció megjegyzése</string>
     <string name="drawer_auto_close">Automatikus bezárás</string>

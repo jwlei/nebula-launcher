@@ -16,6 +16,8 @@
     <string name="drag_order_about">Hold an app in the drawer and drag it to where you want it. Sort order then becomes Custom. When this is off, you can still drag apps into folders, tabs and the dock.</string>
     <string name="drag_order_folders">Custom order in folders</string>
     <string name="drag_order_folders_about">Hold an app in an open drawer folder and drag it to another place in the folder</string>
+    <!-- Under Sort button (drawer_sort_button). Sort order is drawer_sort. -->
+    <string name="drawer_sort_button_about">Change the order from the drawer, until you close it. Then Sort order applies again.</string>
     <!-- An app order, beside Newest installed: by when each app was last updated or installed. -->
     <string name="sort_updated">Last updated</string>
     <string name="group_icons_labels">Icons and labels</string>

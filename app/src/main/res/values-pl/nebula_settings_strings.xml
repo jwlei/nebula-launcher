@@ -11,6 +11,7 @@
     <string name="drag_order_about">Przytrzymaj aplikację w menu i przeciągnij ją tam, gdzie chcesz. Kolejność sortowania zmieni się wtedy na Własna. Po wyłączeniu nadal możesz przeciągać aplikacje do folderów, zakładek i docka.</string>
     <string name="drag_order_folders">Własna kolejność w folderach</string>
     <string name="drag_order_folders_about">Przytrzymaj aplikację w otwartym folderze w menu i przeciągnij ją w inne miejsce folderu</string>
+    <string name="drawer_sort_button_about">Zmienia kolejność w menu aplikacji, dopóki go nie zamkniesz. Potem znów działa Kolejność sortowania.</string>
     <string name="sort_updated">Ostatnio zaktualizowane</string>
     <string name="group_icons_labels">Ikony i etykiety</string>
     <string name="folder_glass_blur_title">Rozmycie szkła</string>

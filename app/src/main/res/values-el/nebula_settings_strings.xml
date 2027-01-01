@@ -11,6 +11,7 @@
     <string name="drag_order_about">Κρατήστε πατημένη μια εφαρμογή στο συρτάρι και σύρετέ την εκεί που θέλετε. Η Σειρά ταξινόμησης γίνεται τότε Προσαρμοσμένη. Όταν είναι ανενεργό, μπορείτε ακόμα να σύρετε εφαρμογές σε φακέλους, καρτέλες και στο Dock.</string>
     <string name="drag_order_folders">Δική σας σειρά σε φακέλους</string>
     <string name="drag_order_folders_about">Κρατήστε πατημένη μια εφαρμογή σε ανοιχτό φάκελο του συρταριού και σύρετέ την σε άλλη θέση στον φάκελο</string>
+    <string name="drawer_sort_button_about">Αλλάζει τη σειρά από το συρτάρι, μέχρι να το κλείσετε. Μετά ισχύει ξανά η Σειρά ταξινόμησης.</string>
     <string name="sort_updated">Πιο πρόσφατες ενημερώσεις</string>
     <string name="group_icons_labels">Εικονίδια και ετικέτες</string>
     <string name="folder_glass_blur_title">Θόλωμα γυαλιού</string>

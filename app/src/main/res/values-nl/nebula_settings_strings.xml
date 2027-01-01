@@ -11,6 +11,7 @@
     <string name="drag_order_about">Houd een app in de app-lade vast en sleep die naar de gewenste plek. De sorteervolgorde wordt dan Aangepast. Als dit uitstaat, kun je apps nog steeds naar mappen, tabbladen en het dock slepen.</string>
     <string name="drag_order_folders">Eigen volgorde in mappen</string>
     <string name="drag_order_folders_about">Houd een app in een open map in de app-lade vast en sleep die naar een andere plek in de map</string>
+    <string name="drawer_sort_button_about">Wijzig de volgorde vanuit de app-lade, tot je die sluit. Daarna geldt Sorteervolgorde weer.</string>
     <string name="sort_updated">Nieuwste update</string>
     <string name="group_icons_labels">Iconen en labels</string>
     <string name="folder_glass_blur_title">Glasvervaging</string>

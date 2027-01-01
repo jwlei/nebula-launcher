@@ -11,6 +11,7 @@
     <string name="drag_order_about">Mantén pulsada una app en el cajón y arrástrala adonde quieras. El orden pasa entonces a Personalizado. Si se desactiva, puedes seguir arrastrando apps a carpetas, pestañas y el dock.</string>
     <string name="drag_order_folders">Orden propio en carpetas</string>
     <string name="drag_order_folders_about">Mantén pulsada una app en una carpeta abierta del cajón y arrástrala a otro lugar de la carpeta</string>
+    <string name="drawer_sort_button_about">Cambia el orden desde el cajón hasta que lo cierres. Después vuelve a aplicarse Orden.</string>
     <string name="sort_updated">Últimas actualizadas</string>
     <string name="group_icons_labels">Iconos y etiquetas</string>
     <string name="folder_glass_blur_title">Desenfoque del cristal</string>

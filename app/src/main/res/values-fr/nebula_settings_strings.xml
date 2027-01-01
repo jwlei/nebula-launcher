@@ -11,6 +11,7 @@
     <string name="drag_order_about">Maintenez une appli dans le tiroir et faites-la glisser où vous voulez. L’ordre de tri devient alors Personnalisé. Si désactivé, vous pouvez toujours faire glisser des applis dans les dossiers, les onglets et le dock.</string>
     <string name="drag_order_folders">Ordre personnalisé dans les dossiers</string>
     <string name="drag_order_folders_about">Maintenez une appli dans un dossier ouvert du tiroir et faites-la glisser à une autre place du dossier</string>
+    <string name="drawer_sort_button_about">Modifie l’ordre depuis le tiroir, jusqu’à sa fermeture. Ensuite, l’ordre de tri s’applique à nouveau.</string>
     <string name="sort_updated">Mises à jour récemment</string>
     <string name="group_icons_labels">Icônes et libellés</string>
     <string name="folder_glass_blur_title">Flou du verre</string>

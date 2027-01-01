@@ -184,7 +184,6 @@
     <string name="drawer_frequent_row">Fila superior</string>
     <string name="drawer_frequent_row_summary">Muestra las apps abiertas recientemente encima de la lista ordenada</string>
     <string name="drawer_sort_buttons">Botones de orden</string>
-    <string name="drawer_sort_buttons_summary">Cambia el orden de las apps desde el cajón</string>
     <string name="drawer_sort_apps_desc">Orden de las apps: %1$s</string>
     <string name="drawer_remember_position">Recordar posición</string>
     <string name="drawer_auto_close">Cerrar automáticamente</string>

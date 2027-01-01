@@ -184,7 +184,6 @@
     <string name="drawer_frequent_row">Linha superior</string>
     <string name="drawer_frequent_row_summary">Mostra os apps abertos recentemente acima da lista ordenada</string>
     <string name="drawer_sort_buttons">Botões de ordenação</string>
-    <string name="drawer_sort_buttons_summary">Mude a ordem dos apps na gaveta</string>
     <string name="drawer_sort_apps_desc">Ordem dos apps: %1$s</string>
     <string name="drawer_remember_position">Lembrar posição</string>
     <string name="drawer_auto_close">Fechar automaticamente</string>

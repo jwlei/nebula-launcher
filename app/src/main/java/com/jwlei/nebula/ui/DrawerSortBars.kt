@@ -16,20 +16,21 @@ import com.jwlei.nebula.ui.theme.SurfaceId
 
 // The drawer's in-place sort picker: a sort icon at the end of the strip
 // over the app list, which also carries the hairline under the top row. It
-// opens the order menu and writes the same setting the App drawer page
-// shows. Nebula: in the tab bar's row or the search bar's instead while there
-// is one (DrawerSortPlace); the strip alone put an empty band under the tabs
-// (#32).
+// opens the order menu. Nebula: a pick holds until the drawer closes
+// (PassingSort), where upstream's wrote the App drawer page's setting. And it
+// is in the tab bar's row or the search bar's instead while there is one
+// (DrawerSortPlace); the strip alone put an empty band under the tabs (#32).
 class DrawerSortBars(
     private val context: Context,
     private val divider: View,
-    private val viewModel: LauncherViewModel,
     // Nebula: the ones beside the tabs and beside the search bar; none for a
     // tab swiped in.
     private val inRows: Map<DrawerSortPlace, ImageView> = emptyMap(),
-    // Nebula: the key of the tab showing, whose sort it is (DrawerTabOrder).
-    private val tab: () -> String? = { null }
+    private val picker: Picker? = null
 ) {
+    // Nebula: what the showing tab's list goes by, and what a pick does.
+    class Picker(val prefs: () -> LauncherPrefs, val pick: (DrawerSort) -> Unit)
+
     private val listButton = button()
 
     // Nebula: the one inside the search bar, which the drawer puts there with
@@ -96,13 +97,14 @@ class DrawerSortBars(
     }
 
     private fun pickListOrder(anchor: View) {
-        val prefs = DrawerTabOrder.shown(viewModel.state.value.prefs, tab())
+        val picker = picker ?: return
+        val prefs = picker.prefs()
         val orders = DrawerSort.entries
         ChoiceMenu.show(
             anchor, 0f, popupSurface(prefs), orders.map { context.getString(EnumLabels.of(it)) },
             selected = orders.indexOf(prefs.drawer.drawerSort), speed = Animations.factor(prefs),
             alignToAnchorEnd = true
-        ) { index -> viewModel.setTabSort(tab(), orders[index]) }
+        ) { index -> picker.pick(orders[index]) }
     }
 
     private fun popupSurface(prefs: LauncherPrefs) = Styles.resolve(context, prefs).of(SurfaceId.POPUP)

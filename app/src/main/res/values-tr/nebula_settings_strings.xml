@@ -11,6 +11,7 @@
     <string name="drag_order_about">Çekmecede bir uygulamayı basılı tutup istediğiniz yere sürükleyin. Sıralama düzeni Özel olur. Kapalıyken uygulamaları yine klasörlere, sekmelere ve dock\'a sürükleyebilirsiniz.</string>
     <string name="drag_order_folders">Klasörlerde özel sıralama</string>
     <string name="drag_order_folders_about">Çekmecedeki açık bir klasörde bir uygulamayı basılı tutup klasörde başka bir yere sürükleyin</string>
+    <string name="drawer_sort_button_about">Çekmeceyi kapatana kadar sırayı değiştirir. Sonra yeniden Sıralama düzeni geçerli olur.</string>
     <string name="sort_updated">En son güncellenen</string>
     <string name="group_icons_labels">Simgeler ve etiketler</string>
     <string name="folder_glass_blur_title">Cam bulanıklığı</string>
