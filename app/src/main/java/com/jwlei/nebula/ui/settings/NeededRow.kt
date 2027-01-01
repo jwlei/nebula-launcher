@@ -60,7 +60,6 @@ data class NeededRow(
             R.string.needs_no_remembered_tab to
                 NeededRow(R.string.drawer_remember_position, R.string.settings_section_drawer),
             R.string.needs_tab_bar_on to NeededRow(R.string.drawer_tab_bar_shown, TabBarPage.TITLE),
-            R.string.needs_all_tab_shown to NeededRow(R.string.drawer_hide_all_tab, TabBarPage.TITLE),
             R.string.needs_no_tab_swipe to NeededRow(R.string.drawer_tabs_swipe, TabBarPage.TITLE),
             // Each tab's dock is on that tab's page: the list of them.
             R.string.drawer_dock_entries_on_tabs to NeededRow(0, R.string.drawer_tabs_folders),

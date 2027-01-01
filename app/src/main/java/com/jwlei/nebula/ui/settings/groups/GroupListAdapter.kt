@@ -9,14 +9,12 @@ import com.jwlei.nebula.data.DrawerGroupType
 import com.jwlei.nebula.databinding.ItemGroupAddBinding
 import com.jwlei.nebula.databinding.ItemGroupCaptionBinding
 import com.jwlei.nebula.databinding.ItemGroupEmptyBinding
-import com.jwlei.nebula.databinding.ItemGroupPreviewBinding
 import com.jwlei.nebula.databinding.ItemGroupRowBinding
 import com.jwlei.nebula.databinding.ItemSettingGroupLabelBinding
 import com.jwlei.nebula.databinding.ItemSettingGroupRowBinding
 import com.jwlei.nebula.ui.settings.NeededRow
 
-// The Drawer groups page's list. A drag moves a row here first, with the tab
-// bar preview following, and the page stores the order (and any group moved
+// The Drawer groups page's list. A drag moves a row here first, and the page stores the order (and any group moved
 // to the other card) when it is dropped.
 class GroupListAdapter(
     private val icons: GroupIcons,
@@ -32,8 +30,7 @@ class GroupListAdapter(
         fun step(id: String, delta: Int)
         // A press on a row's handle.
         fun startDrag(holder: RecyclerView.ViewHolder)
-        // The Tab bar page: a tap on the preview's hidden-tab-bar notice, or on
-        // the row that leads there.
+        // The Tab bar page.
         fun showTabBarSetting()
         fun pickDefaultTab()
         // The setting a greyed row needs.
@@ -55,22 +52,16 @@ class GroupListAdapter(
         diff.dispatchUpdatesTo(this)
     }
 
-    // A dragged row passing another (GroupCards), and the preview's tabs
-    // following.
+    // A dragged row passing another (GroupCards).
     fun move(from: Int, to: Int) {
         val at = GroupCards.landing(rows, from, to)
-        val next = GroupCards.moved(rows, from, to)
-        val preview = next.indexOfFirst { it is GroupListRow.Preview }
-        val redraw = preview >= 0 && next[preview] != rows[preview]
-        rows = next
+        rows = GroupCards.moved(rows, from, to)
         notifyItemMoved(from, at)
-        if (redraw) notifyItemChanged(preview)
     }
 
     override fun getItemCount(): Int = rows.size
 
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
-        is GroupListRow.Preview -> R.layout.item_group_preview
         is GroupListRow.Header -> R.layout.item_setting_group_label
         is GroupListRow.Group, is GroupListRow.All -> R.layout.item_group_row
         is GroupListRow.Add -> R.layout.item_group_add
@@ -82,8 +73,6 @@ class GroupListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
-            R.layout.item_group_preview ->
-                GroupPreviewHolder(ItemGroupPreviewBinding.inflate(inflater, parent, false), icons, listener)
             R.layout.item_setting_group_label ->
                 GroupHeaderHolder(ItemSettingGroupLabelBinding.inflate(inflater, parent, false))
             R.layout.item_group_row ->
@@ -99,7 +88,6 @@ class GroupListAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = rows[position]) {
-            is GroupListRow.Preview -> (holder as GroupPreviewHolder).bind(row)
             is GroupListRow.Header -> (holder as GroupHeaderHolder).bind(row)
             is GroupListRow.Group -> (holder as GroupRowHolder).bind(row)
             is GroupListRow.All -> (holder as GroupRowHolder).bind(row)

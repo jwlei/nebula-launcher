@@ -5,8 +5,6 @@ import com.jwlei.nebula.data.AllTab
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerGroupType
 import com.jwlei.nebula.data.LaunchableApp
-import com.jwlei.nebula.ui.DrawerTabSet
-import com.jwlei.nebula.ui.DrawerTabSlot
 
 // One line of the Drawer groups page's list. Each keeps one key for as long
 // as it is on the page, so a change moves and rebinds rows rather than
@@ -19,51 +17,6 @@ sealed class GroupListRow {
     sealed interface Movable {
         val id: String
         val isDefault: Boolean
-    }
-
-    // The drawer's tab bar as the groups make it, in the drawer's order
-    // (DrawerTabSlot): the groups' tabs with All in its place among them,
-    // then Work, with the tab the drawer opens on picked out over a few of
-    // its apps. all and work: those tabs' labels, null while they are off.
-    // allAt: how many of the groups' tabs come before All. barHidden: the
-    // bar is off, and says so instead.
-    data class Preview(
-        val all: String?,
-        val allAt: Int,
-        val work: String?,
-        val tabs: List<String>,
-        // The tabs' group ids, and the default tab's (Pref.drawerDefaultTab).
-        val tabIds: List<String>,
-        val defaultTab: String,
-        val apps: List<LaunchableApp>,
-        val barHidden: Boolean
-    ) : GroupListRow() {
-        override val key: String get() = "preview"
-
-        private val slots: List<DrawerTabSlot<Int>>
-            get() = DrawerTabSlot.order(all != null, tabs.indices.toList(), work != null, private = false, allAt)
-
-        val labels: List<String>
-            get() = slots.map { slot ->
-                when (slot) {
-                    is DrawerTabSlot.Group -> tabs[slot.group]
-                    DrawerTabSlot.Work -> work.orEmpty()
-                    else -> all.orEmpty()
-                }
-            }
-
-        val selected: Int
-            get() = DrawerTabSet.opensOn(slots, defaultTab) { tabIds[it] }
-
-        // Nebula: the bar with the Tabs card's rows as a drag has them now.
-        fun inOrder(order: List<Movable>): Preview {
-            val groups = order.filterIsInstance<Group>().map { it.group }
-            return copy(
-                allAt = order.indexOfFirst { it is All }.coerceAtLeast(0),
-                tabs = groups.map { it.name },
-                tabIds = groups.map { it.id }
-            )
-        }
     }
 
     data class Header(@StringRes val title: Int) : GroupListRow() {
@@ -102,13 +55,13 @@ sealed class GroupListRow {
         override val key: String get() = "add:$type"
     }
 
-    // Nebula: the Default tab setting at the foot of the Tabs card: the
+    // Nebula: Drawer opens on, a card of its own over the tabs: the
     // tab's name, and why it has no say now (GroupWaits), null while it has.
     data class DefaultTab(val value: String, @StringRes val waits: Int?) : GroupListRow() {
         override val key: String get() = "default"
     }
 
-    // Nebula: the way to the Tab bar page, with how the bar is set.
+    // Nebula: the way to the Tab bar page, last, with how the bar is set.
     data class TabBar(val value: String) : GroupListRow() {
         override val key: String get() = "bar"
     }

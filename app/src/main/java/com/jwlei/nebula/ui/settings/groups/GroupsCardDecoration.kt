@@ -12,8 +12,8 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.dp
 
 // The Drawer groups list's cards, to the settings pages' measures
-// (SettingsGroupDecoration): each run of group rows with its New row (and
-// Default tab under the tabs') sits on one rounded card the settings gutter
+// (SettingsGroupDecoration): each run of group rows with its New row, and each
+// settings row by itself, sits on one rounded card the settings gutter
 // in from the sides, 4dp clear of its first and last row, with no line
 // between rows; a label stands 24dp under what is above it, and a card's
 // help line 8dp under the card.
@@ -47,9 +47,12 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
 
     private fun onCard(position: Int) = GroupCards.isCardRow(adapter.row(position))
 
-    private fun startsCard(position: Int) = onCard(position) && !onCard(position - 1)
+    // The way to the Tab bar page is a card of its own, under the folders'.
+    private fun alone(position: Int) = adapter.row(position) is GroupListRow.TabBar
 
-    private fun endsCard(position: Int) = onCard(position) && !onCard(position + 1)
+    private fun startsCard(position: Int) = onCard(position) && (!onCard(position - 1) || alone(position))
+
+    private fun endsCard(position: Int) = onCard(position) && (!onCard(position + 1) || alone(position + 1))
 
     override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
         val position = parent.getChildAdapterPosition(view)
@@ -60,7 +63,8 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
             position == 0 -> if (row is GroupListRow.Header) gaps.firstLabel else gaps.first
             row is GroupListRow.Header -> gaps.label
             row is GroupListRow.Caption -> gaps.caption
-            row is GroupListRow.Empty || row is GroupListRow.TabBar -> gaps.entry
+            row is GroupListRow.Empty -> gaps.entry
+            row is GroupListRow.TabBar -> gaps.label
             startsCard(position) -> inset
             else -> 0
         }

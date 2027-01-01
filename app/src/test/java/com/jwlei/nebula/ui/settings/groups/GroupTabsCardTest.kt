@@ -14,7 +14,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// The rows of the Drawer groups page's Tabs card.
+// The rows of the Drawer groups page's Tabs card, and Drawer opens on over it.
 class GroupTabsCardTest {
 
     private val prefs = LauncherPrefs(
@@ -42,9 +42,9 @@ class GroupTabsCardTest {
     private fun with(tab: AllTab) = DrawerExtras.with(prefs) { copy(allTab = tab) }
 
     @Test
-    fun allStandsWhereItDoesInTheBarOverNewTabAndDefaultTab() {
+    fun allStandsWhereItDoesInTheBarOverNewTab() {
         assertEquals(
-            listOf("all", "group:Games", "group:Social", "add:${DrawerGroupType.TAB}", "default"),
+            listOf("all", "group:Games", "group:Social", "add:${DrawerGroupType.TAB}"),
             card(prefs).map { it.key }
         )
         assertEquals(
@@ -59,7 +59,7 @@ class GroupTabsCardTest {
 
     // Folders only: a page of its own all the same, but no tab to open on.
     @Test
-    fun withNoTabThereIsAllAndNoDefaultToPick() {
+    fun withNoTabThereIsAllAndItIsNoDefault() {
         val card = card(prefs.withDrawer { copy(drawerHideAllTab = true) }, tabs = emptyList())
         assertEquals(listOf("all", "add:${DrawerGroupType.TAB}"), card.map { it.key })
         val all = all(prefs.withDrawer { copy(drawerHideAllTab = true) }, tabs = emptyList())
@@ -89,8 +89,8 @@ class GroupTabsCardTest {
     }
 
     @Test
-    fun defaultTabNamesTheTabOrSaysWhyItHasNoSay() {
-        fun row(prefs: LauncherPrefs) = card(prefs).last()
+    fun opensOnNamesTheTabOrSaysWhyItHasNoSay() {
+        fun row(prefs: LauncherPrefs) = GroupListBuilder.opensOn(prefs, tabs.map { it.group }, text)
         assertEquals(GroupListRow.DefaultTab("All", waits = null), row(prefs))
         assertEquals(GroupListRow.DefaultTab("Social", waits = null), row(prefs.withDrawer {
             copy(drawerDefaultTab = "Social")

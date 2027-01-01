@@ -1465,6 +1465,7 @@
     <string name="drawer_group_letters_summary">Betű az alkalmazások minden csoportja felett, azon belül a rendezési sorrend érvényes</string>
     <string name="drawer_tabs_folders">Fiók lapjai és mappái</string>
     <string name="group_tab_bar">Lapsáv</string>
+    <string name="drawer_opens_on">A fiók itt nyílik meg</string>
     <string name="group_hide_in_all">Alkalmazásainak elrejtése az Összes lapon</string>
     <string name="group_hide_in_all_tab_about">Ekkor csak ezen a lapon láthatók</string>
     <string name="group_hide_in_all_folder_about">Az Összes lapon ekkor csak a mappában vannak</string>
@@ -1473,9 +1474,11 @@
     <string name="group_hide_in_tab_about">Kikapcsolva a mappa mellett is láthatók</string>
     <string name="group_in_list_too">az Összes lapon is</string>
     <string name="group_shown_in">Megjelenítés itt</string>
+    <string name="group_where">Hol látható</string>
+    <string name="group_to_tab">Átalakítás lappá</string>
+    <string name="group_to_folder">Átalakítás mappává</string>
     <string name="group_shown_in_list">Minden alkalmazás</string>
     <string name="group_all_hidden">rejtett</string>
-    <string name="needs_all_tab_shown">Nem használatos, amíg Az Összes lap elrejtése be van kapcsolva</string>
     <string name="group_folder_letter_hint">A mappák a betűjüknél jelennek meg az alkalmazáslistában. Az itteni sorrend használatához állítsa a Mappák helye beállítást A lista tetején értékre az Alkalmazásfiók oldalon. Húzzon egyet a Lapok közé, ha lappá szeretné alakítani.</string>
     <string name="group_smart_hint">Az Intelligens jelölésű mappák és lapok az alkalmazások kategóriái alapján készültek. Eltávolításukhoz kapcsolja ki az Intelligens mappák és lapok beállítást az Alkalmazásfiók oldalon.</string>
     <string name="smart_folders_tabs">Intelligens mappák és lapok</string>

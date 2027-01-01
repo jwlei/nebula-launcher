@@ -44,19 +44,6 @@ class GroupWaitsTest {
     }
 
     @Test
-    fun allIsNoTabToOpenOnWhileItIsHidden() {
-        val hiding = prefs.withDrawer { copy(drawerHideAllTab = true) }
-        assertNull(GroupWaits.defaultAll(prefs, groups = true))
-        assertEquals(R.string.needs_all_tab_shown, GroupWaits.defaultAll(hiding, groups = true))
-        assertNull(GroupWaits.defaultAll(hiding, groups = false))
-        // What a group tab's switch waits on comes first.
-        assertEquals(
-            R.string.needs_no_remembered_tab,
-            GroupWaits.defaultAll(hiding.withDrawer { copy(drawerRememberPosition = true) }, groups = true)
-        )
-    }
-
-    @Test
     fun hidingAllWaitsOnTheTabBarAlone() {
         assertNull(GroupWaits.hideAll(prefs.withDrawer { copy(drawerRememberPosition = true) }))
         assertEquals(R.string.needs_tab_bar_on, GroupWaits.hideAll(prefs.withDrawer {

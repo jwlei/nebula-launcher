@@ -82,24 +82,6 @@ internal class TabBarPage(
             // on phones without one, where turning it off hid it for good.
             visibleIf = { viewModel.hasWorkApps() }
         ).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
-        SettingItem.Row(
-            R.string.drawer_default_tab,
-            // Stored by the tab's group id; shown by its name.
-            subtitle = { prefs -> DefaultTabPick.of(context, viewModel, prefs).run { label(current) } },
-            onClick = {
-                val pick = DefaultTabPick.of(context, viewModel)
-                rows.pick(
-                    R.string.drawer_default_tab, pick.options, pick.options.indexOf(pick.current), pick::label
-                ) { viewModel.set(Pref.drawerDefaultTab, it) }
-            }
-        ).resettable(
-            RowReset.of({ DefaultTabPick.of(context, viewModel, it).current }) {
-                viewModel.set(Pref.drawerDefaultTab, it)
-            }
-            // As on a tab's own page (GroupWaits).
-        ).hiddenWhen(tabRows.noOwnTabs).blockedWhen {
-            R.string.needs_no_remembered_tab.takeIf { _ -> it.drawer.drawerRememberPosition }
-        }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         SettingItem.Toggle(
             R.string.drawer_hide_all_tab,
             get = { it.drawer.drawerHideAllTab },

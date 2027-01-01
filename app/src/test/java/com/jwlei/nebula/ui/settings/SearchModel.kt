@@ -269,7 +269,8 @@ internal object SearchModel {
 
     private val drawer: List<SettingItem> = listOf(
         link(R.string.drawer_tabs_folders).findsInside(
-            R.string.new_tab, R.string.new_folder_group, R.string.group_hide_in_all, R.string.group_shown_in
+            R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
+            R.string.group_hide_in_all, R.string.group_shown_in
         ),
         link(R.string.group_tab_bar),
         link(R.string.drawer_dock),
@@ -353,7 +354,8 @@ internal object SearchModel {
 
     private val tabBar: List<SettingItem> = listOf(
         link(R.string.drawer_tabs_folders).findsInside(
-            R.string.new_tab, R.string.new_folder_group, R.string.group_hide_in_all, R.string.group_shown_in
+            R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
+            R.string.group_hide_in_all, R.string.group_shown_in
         ),
         toggle(R.string.drawer_tab_bar_shown),
         label(R.string.group_appearance),
@@ -364,7 +366,6 @@ internal object SearchModel {
             .searchableBy(R.string.drawer_tab_fit_keywords),
         label(R.string.group_tabs_header),
         toggle(R.string.drawer_work_tab),
-        row(R.string.drawer_default_tab),
         toggle(R.string.drawer_hide_all_tab, R.string.drawer_hide_all_tab_about),
         toggle(R.string.drawer_tabs_swipe, R.string.drawer_tabs_swipe_summary),
         toggle(R.string.drawer_tabs_loop, R.string.drawer_tabs_loop_summary).nested()

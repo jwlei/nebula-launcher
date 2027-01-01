@@ -25,7 +25,7 @@ class GroupPlacePick(
         val pick = GroupPick.Folder(folder)
         val places = FolderPlaces.of(folder, viewModel.drawerGroups())
         // Nebula: with no tab or other folder to put it in, no row.
-        binding.groupPlaceRow.isVisible = places.isNotEmpty()
+        binding.groupPlaceButton.isVisible = places.isNotEmpty()
         val names = places
             .filter { viewModel.isPicked(pick, it) }
             .map { it.name }

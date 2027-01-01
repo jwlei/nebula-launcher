@@ -11,8 +11,8 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.PickSheet
 import com.jwlei.nebula.ui.PickerLook
 
-// Nebula: what Default tab offers and which of it is in force, for its row on
-// the App drawer page and on the Drawer groups page and for All's own page.
+// Nebula: what Drawer opens on offers and which of it is in force, for its row
+// at the top of the Drawer groups page.
 // An option is what is stored (Pref.drawerDefaultTab): a group tab's id, or
 // ALL. tabs: the group tabs, in their order.
 internal class DefaultTabPick(
@@ -52,7 +52,7 @@ internal class DefaultTabPick(
         fun show(context: Context, viewModel: LauncherViewModel) {
             val pick = of(context, viewModel)
             val look = PickerLook.of(context, viewModel.state.value.prefs)
-            PickSheet(look, context.getString(R.string.drawer_default_tab), pick.options.map(pick::label))
+            PickSheet(look, context.getString(R.string.drawer_opens_on), pick.options.map(pick::label))
                 .one(pick.options.indexOf(pick.current)) { viewModel.set(Pref.drawerDefaultTab, pick.options[it]) }
         }
     }

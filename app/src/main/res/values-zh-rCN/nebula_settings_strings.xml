@@ -1450,6 +1450,7 @@
     <string name="drawer_group_letters_summary">每组应用上方显示字母，组内按排序方式排列</string>
     <string name="drawer_tabs_folders">抽屉标签页与文件夹</string>
     <string name="group_tab_bar">标签栏</string>
+    <string name="drawer_opens_on">抽屉打开时显示</string>
     <string name="group_hide_in_all">在“全部”中隐藏其中的应用</string>
     <string name="group_hide_in_all_tab_about">开启后，这些应用仅在此标签页中显示</string>
     <string name="group_hide_in_all_folder_about">开启后，在“全部”中它们仅在文件夹内</string>
@@ -1458,9 +1459,11 @@
     <string name="group_hide_in_tab_about">关闭后，这些应用也会显示在文件夹旁边</string>
     <string name="group_in_list_too">“全部”中也显示</string>
     <string name="group_shown_in">显示位置</string>
+    <string name="group_where">显示在哪里</string>
+    <string name="group_to_tab">改为标签页</string>
+    <string name="group_to_folder">改为文件夹</string>
     <string name="group_shown_in_list">所有应用</string>
     <string name="group_all_hidden">已隐藏</string>
-    <string name="needs_all_tab_shown">开启“隐藏‘全部’标签页”时不起作用</string>
     <string name="group_folder_letter_hint">文件夹按字母顺序排在应用列表中。如需使用此处的顺序，请在“应用抽屉”页面中将“文件夹位置”设为“列表顶部”。将文件夹向上拖到“标签页”中，即可将其变为标签页。</string>
     <string name="group_smart_hint">标有“智能”的文件夹和标签页是按应用类别为你创建的。在“应用抽屉”页面关闭“智能文件夹和标签页”即可移除它们。</string>
     <string name="smart_folders_tabs">智能文件夹和标签页</string>

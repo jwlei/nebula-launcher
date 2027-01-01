@@ -1497,6 +1497,7 @@
     <string name="drawer_group_letters_summary">Písmeno nad každou skupinou aplikací a uvnitř skupiny pořadí řazení</string>
     <string name="drawer_tabs_folders">Karty a složky nabídky</string>
     <string name="group_tab_bar">Panel karet</string>
+    <string name="drawer_opens_on">Nabídka se otevře na</string>
     <string name="group_hide_in_all">Skrýt její aplikace na kartě Vše</string>
     <string name="group_hide_in_all_tab_about">Pak se zobrazují jen na této kartě</string>
     <string name="group_hide_in_all_folder_about">Na kartě Vše jsou pak jen ve složce</string>
@@ -1505,9 +1506,11 @@
     <string name="group_hide_in_tab_about">Po vypnutí se zobrazují i vedle složky</string>
     <string name="group_in_list_too">také na kartě Vše</string>
     <string name="group_shown_in">Zobrazuje se v</string>
+    <string name="group_where">Kde se zobrazuje</string>
+    <string name="group_to_tab">Změnit na kartu</string>
+    <string name="group_to_folder">Změnit na složku</string>
     <string name="group_shown_in_list">Všechny aplikace</string>
     <string name="group_all_hidden">skryto</string>
-    <string name="needs_all_tab_shown">Nepoužívá se při zapnuté možnosti Skrýt kartu Vše</string>
     <string name="group_folder_letter_hint">Složky jsou v seznamu aplikací u svého písmena. Chcete-li použít pořadí zde, nastavte Umístění složek na stránce Nabídka aplikací na Na začátku seznamu. Přetažením složky nahoru do Karet z ní vytvoříte kartu.</string>
     <string name="group_smart_hint">Složky a karty označené Chytrá byly vytvořeny za vás podle kategorií aplikací. Odeberete je vypnutím možnosti Chytré složky a karty na stránce Nabídka aplikací.</string>
     <string name="smart_folders_tabs">Chytré složky a karty</string>

@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One drawer group's page: its name, whether it shows as a tab or a
-     folder (and a folder's icon), its apps, where its apps stay, whether
-     the drawer opens on it (a tab) or its label is hidden (a folder), and
+<!-- One drawer group's page, in the Edit page's style (sheet_app_edit): its
+     icon and name together, its apps, where it and they show, a folder's
+     Hide label, and at the foot what turns it into a folder or a tab, and
      Delete. Everything commits as it changes.
      Nebula: All's page (AllTabPage) is this layout too, without what a tab
      that is no group can't have.
-     The cards are the settings pages' cards, here as views: 16dp in, 24dp
-     apart, their rows 16dp in with the control in the 48dp slot that ends
-     4dp from the card. -->
+     The cards are 16dp in, their rows 16dp in with the control in the 48dp
+     slot that ends 4dp from the card; a line stands between the rows shown. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -32,15 +31,48 @@
             android:id="@+id/groupMainCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:background="@drawable/bg_settings_card"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="@dimen/space_ms"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_md">
+
+            <!-- The picture is its own button, a pencil on its corner. Nothing
+                 clips: a folder's icon draws past its edges. -->
+            <FrameLayout
+                android:id="@+id/groupIconButton"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <ImageView
+                    android:id="@+id/groupIconPreview"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no" />
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/bg_edit_pencil"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/space_xs"
+                    android:src="@drawable/ic_menu_edit"
+                    app:tint="?attr/colorOnPrimary" />
+            </FrameLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/groupNameLayout"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_md"
-                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
                 android:hint="@string/group_name">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -53,170 +85,6 @@
                     android:maxLength="@integer/label_max_length"
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                android:id="@+id/groupTypeLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_md"
-                android:layout_marginTop="@dimen/space_ml"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/group_show_as"
-                android:textColor="@color/settingsTextSecondary"
-                android:textSize="@dimen/text_secondary" />
-
-            <com.jwlei.nebula.ui.SegmentGroup
-                android:id="@+id/groupType"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_md"
-                android:layout_marginTop="@dimen/space_sm"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <Button
-                    android:id="@+id/groupTypeTab"
-                    style="@style/Widget.Nebula.Button.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/group_type_tab" />
-
-                <Button
-                    android:id="@+id/groupTypeFolder"
-                    style="@style/Widget.Nebula.Button.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/folder" />
-            </com.jwlei.nebula.ui.SegmentGroup>
-
-            <TextView
-                android:id="@+id/groupTypeHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_md"
-                android:layout_marginTop="@dimen/space_sm"
-                android:textColor="@color/settingsTextSecondary"
-                android:textSize="@dimen/text_secondary" />
-
-            <!-- The group's own icon, under a hairline from the text line. -->
-            <LinearLayout
-                android:id="@+id/groupIconRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:orientation="vertical">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="72dp"
-                    android:background="@color/settingsPageDivider" />
-
-                <LinearLayout
-                    android:id="@+id/groupIconButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="64dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_md">
-
-                    <ImageView
-                        android:id="@+id/groupIconPreview"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:id="@+id/groupIconLabel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/group_folder_icon"
-                        android:textColor="@color/settingsText"
-                        android:textSize="@dimen/text_body" />
-
-                    <!-- A chevron, as a Settings row that opens something. -->
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="20dp"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:layout_marginEnd="-12dp"
-                        android:contentDescription="@string/group_folder_icon_change"
-                        android:paddingHorizontal="@dimen/space_md"
-                        android:src="@drawable/ic_settings_chevron"
-                        app:tint="@color/settingsTextSecondary" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- A folder's: the tabs and folders it sits in (#238). All's: where
-                 its list has the folders. -->
-            <LinearLayout
-                android:id="@+id/groupPlaceRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="@dimen/space_md"
-                    android:background="@color/settingsPageDivider" />
-
-                <LinearLayout
-                    android:id="@+id/groupPlaceButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="64dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_md"
-                    android:paddingVertical="@dimen/space_sm">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/groupPlaceTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/group_shown_in"
-                            android:textColor="@color/settingsText"
-                            android:textSize="@dimen/text_body" />
-
-                        <TextView
-                            android:id="@+id/groupPlaceValue"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_xxs"
-                            android:textColor="@color/settingsTextSecondary"
-                            android:textSize="@dimen/text_secondary" />
-                    </LinearLayout>
-
-                    <!-- A chevron, as a Settings row that opens something. -->
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="20dp"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:layout_marginEnd="-12dp"
-                        android:contentDescription="@string/group_folder_icon_change"
-                        android:paddingHorizontal="@dimen/space_md"
-                        android:src="@drawable/ic_settings_chevron"
-                        app:tint="@color/settingsTextSecondary" />
-                </LinearLayout>
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Nebula: back to the sort's order, for a tab arranged by drag;
@@ -244,7 +112,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_md"
-            android:paddingTop="@dimen/space_lg"
+            android:paddingTop="@dimen/space_ml"
             android:paddingBottom="@dimen/space_sm">
 
             <TextView
@@ -314,20 +182,87 @@
                 android:textSize="@dimen/text_body" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/groupWhereLabel"
+            style="@style/EditLabel"
+            android:text="@string/group_where"
+            android:textColor="@color/settingsTextSecondary" />
+
+        <LinearLayout
+            android:id="@+id/groupWhereCard"
+            style="@style/EditCard">
+
+            <!-- A folder's: the tabs and folders it sits in (#238). All's: where
+                 its list has the folders. -->
+            <LinearLayout
+                android:id="@+id/groupPlaceButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/space_md"
+                android:paddingVertical="@dimen/space_sm"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/groupPlaceTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/group_shown_in"
+                        android:textColor="@color/settingsText"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/groupPlaceValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xxs"
+                        android:textColor="@color/settingsTextSecondary"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
+
+                <!-- A chevron, as a Settings row that opens something. -->
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_marginEnd="-12dp"
+                    android:contentDescription="@string/group_folder_icon_change"
+                    android:paddingHorizontal="@dimen/space_md"
+                    android:src="@drawable/ic_settings_chevron"
+                    app:tint="@color/settingsTextSecondary" />
+            </LinearLayout>
+
+            <include
+                android:id="@+id/groupHideInAll"
+                layout="@layout/item_setting_toggle" />
+
+            <include
+                android:id="@+id/groupHideInTab"
+                layout="@layout/item_setting_toggle" />
+
+            <!-- Nebula: All's page only: whether the bar leaves it out. -->
+            <include
+                android:id="@+id/groupHideAll"
+                layout="@layout/item_setting_toggle" />
+        </LinearLayout>
+
         <!-- Nebula: a tab's drawer dock, its entries in order
              (DockEntriesCard). -->
         <TextView
             android:id="@+id/groupDockLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.015"
-            android:paddingHorizontal="@dimen/space_md"
-            android:paddingTop="@dimen/space_lg"
-            android:paddingBottom="@dimen/space_sm"
+            style="@style/EditLabel"
             android:text="@string/drawer_dock"
             android:textColor="@color/settingsTextSecondary"
-            android:textSize="@dimen/text_secondary"
             android:visibility="gone" />
 
         <LinearLayout
@@ -339,70 +274,49 @@
             android:paddingVertical="@dimen/space_xs"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/groupLookLabel"
+            style="@style/EditLabel"
+            android:text="@string/group_appearance"
+            android:textColor="@color/settingsTextSecondary" />
+
         <LinearLayout
-            android:id="@+id/groupOptionsCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:background="@drawable/bg_settings_card"
-            android:orientation="vertical"
-            android:paddingVertical="@dimen/space_xs">
-
-            <include
-                android:id="@+id/groupHideInAll"
-                layout="@layout/item_setting_toggle" />
-
-            <include
-                android:id="@+id/groupHideInTab"
-                layout="@layout/item_setting_toggle" />
-
-            <!-- Over the one of these two its type has. -->
-            <View
-                android:id="@+id/groupHideDivider"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="@dimen/space_md"
-                android:background="@color/settingsPageDivider" />
-
-            <include
-                android:id="@+id/groupDefault"
-                layout="@layout/item_setting_toggle" />
+            android:id="@+id/groupLookCard"
+            style="@style/EditCard">
 
             <include
                 android:id="@+id/groupHideLabel"
                 layout="@layout/item_setting_toggle" />
-
-            <!-- Nebula: All's page only: whether the bar leaves it out. -->
-            <LinearLayout
-                android:id="@+id/groupHideAllRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginStart="@dimen/space_md"
-                    android:background="@color/settingsPageDivider" />
-
-                <include
-                    android:id="@+id/groupHideAll"
-                    layout="@layout/item_setting_toggle" />
-            </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/groupDelete"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:background="@drawable/bg_settings_card"
-            android:fontFamily="sans-serif-medium"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:minHeight="56dp"
-            android:textColor="@color/accentRedText"
-            android:textSize="@dimen/text_body" />
+        <LinearLayout
+            android:id="@+id/groupEndCard"
+            style="@style/EditCard"
+            android:layout_marginTop="@dimen/space_lg">
+
+            <TextView
+                android:id="@+id/groupChangeType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:minHeight="56dp"
+                android:paddingHorizontal="@dimen/space_md"
+                android:textColor="@color/settingsText"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/groupDelete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:minHeight="56dp"
+                android:paddingHorizontal="@dimen/space_md"
+                android:textColor="@color/accentRedText"
+                android:textSize="@dimen/text_body" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -1465,6 +1465,7 @@
     <string name="drawer_group_letters_summary">Een letter boven elke groep apps, met daarbinnen de sorteervolgorde</string>
     <string name="drawer_tabs_folders">Tabbladen en mappen</string>
     <string name="group_tab_bar">Tabbladbalk</string>
+    <string name="drawer_opens_on">App-lade opent op</string>
     <string name="group_hide_in_all">Apps verbergen in Alle</string>
     <string name="group_hide_in_all_tab_about">Ze staan dan alleen in dit tabblad</string>
     <string name="group_hide_in_all_folder_about">In Alle staan ze dan alleen in de map</string>
@@ -1473,9 +1474,11 @@
     <string name="group_hide_in_tab_about">Als dit uitstaat, staan ze ook naast de map</string>
     <string name="group_in_list_too">ook in Alle</string>
     <string name="group_shown_in">Getoond in</string>
+    <string name="group_where">Waar te zien</string>
+    <string name="group_to_tab">Omzetten naar tabblad</string>
+    <string name="group_to_folder">Omzetten naar map</string>
     <string name="group_shown_in_list">Alle apps</string>
     <string name="group_all_hidden">verborgen</string>
-    <string name="needs_all_tab_shown">Niet gebruikt zolang Tabblad Alle verbergen aanstaat</string>
     <string name="group_folder_letter_hint">Mappen staan bij hun letter in de app-lijst. Zet Plaats van mappen op Bovenaan de lijst op de pagina App-lade om de volgorde hier te gebruiken. Sleep er een omhoog naar Tabbladen om er een tabblad van te maken.</string>
     <string name="group_smart_hint">Mappen en tabbladen met de aanduiding Slim zijn voor je gemaakt, op app-categorie. Zet Slimme mappen en tabbladen uit op de pagina App-lade om ze te verwijderen.</string>
     <string name="smart_folders_tabs">Slimme mappen en tabbladen</string>

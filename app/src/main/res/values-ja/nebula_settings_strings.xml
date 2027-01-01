@@ -1450,6 +1450,7 @@
     <string name="drawer_group_letters_summary">アプリのグループの上に文字を表示し、グループ内は並び順に従います</string>
     <string name="drawer_tabs_folders">ドロワーのタブとフォルダ</string>
     <string name="group_tab_bar">タブバー</string>
+    <string name="drawer_opens_on">ドロワーを開いたときのタブ</string>
     <string name="group_hide_in_all">中のアプリを「すべて」に表示しない</string>
     <string name="group_hide_in_all_tab_about">オンにすると、このタブだけに表示されます</string>
     <string name="group_hide_in_all_folder_about">オンにすると、「すべて」ではフォルダの中だけに表示されます</string>
@@ -1458,9 +1459,11 @@
     <string name="group_hide_in_tab_about">オフにすると、フォルダの外にも表示されます</string>
     <string name="group_in_list_too">「すべて」にも表示</string>
     <string name="group_shown_in">表示場所</string>
+    <string name="group_where">表示する場所</string>
+    <string name="group_to_tab">タブに変更</string>
+    <string name="group_to_folder">フォルダに変更</string>
     <string name="group_shown_in_list">すべてのアプリ</string>
     <string name="group_all_hidden">非表示</string>
-    <string name="needs_all_tab_shown">「「すべて」タブを非表示」がオンの間は使用されません</string>
     <string name="group_folder_letter_hint">フォルダは、アプリ一覧でその名前の文字の位置に表示されます。ここでの順序を使うには、「アプリドロワー」ページで「フォルダの位置」を「一覧の先頭」に設定してください。「タブ」までドラッグするとタブになります。</string>
     <string name="group_smart_hint">「スマート」と付いたフォルダとタブは、アプリのカテゴリごとに自動で作成されたものです。削除するには、アプリドロワーのページで「スマートフォルダとタブ」をオフにします。</string>
     <string name="smart_folders_tabs">スマートフォルダとタブ</string>

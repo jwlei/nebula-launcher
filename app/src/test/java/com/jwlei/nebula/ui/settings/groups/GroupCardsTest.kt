@@ -24,15 +24,10 @@ class GroupCardsTest {
     private val tools = group("Tools", DrawerGroupType.FOLDER)
     private val newTab = GroupListRow.Add(DrawerGroupType.TAB)
     private val newFolder = GroupListRow.Add(DrawerGroupType.FOLDER)
-    private val preview = GroupListRow.Preview(
-        all = "All", allAt = 0, work = null, tabs = listOf("Games", "Social"), tabIds = listOf("Games", "Social"),
-        defaultTab = "", apps = emptyList(), barHidden = false
-    )
-
     private fun page(tabs: List<GroupListRow>, folders: List<GroupListRow>): List<GroupListRow> =
-        listOf(preview, GroupListRow.Header(R.string.group_tabs_header)) + tabs + newTab +
-            GroupListRow.DefaultTab("All", waits = null) + GroupListRow.Caption(R.string.group_tab_hint) +
-            GroupListRow.Header(R.string.group_folders_header) + folders + newFolder
+        listOf(GroupListRow.DefaultTab("All", waits = null), GroupListRow.Header(R.string.group_tabs_header)) +
+            tabs + newTab + GroupListRow.Caption(R.string.group_tab_hint) +
+            GroupListRow.Header(R.string.group_folders_header) + folders + newFolder + GroupListRow.TabBar("Top")
 
     private val rows = page(listOf(all, games, social), listOf(tools))
 
@@ -113,14 +108,6 @@ class GroupCardsTest {
         assertEquals(listOf("Social", "Tools"), folders(moved))
         val noFolder = page(listOf(all, social), emptyList())
         assertEquals(listOf("Social"), folders(drag(social, over = newFolder, on = noFolder)))
-    }
-
-    @Test
-    fun thePreviewsBarFollowsTheDrag() {
-        val moved = drag(all, over = games).first() as GroupListRow.Preview
-        assertEquals(listOf("Games", "All", "Social"), moved.labels)
-        assertEquals(1, moved.selected)
-        assertEquals(listOf("All", "Games"), (drag(social, over = tools).first() as GroupListRow.Preview).labels)
     }
 
     @Test

@@ -49,12 +49,9 @@ internal object GroupCards {
         return if (crossing && from < to) to - 1 else to
     }
 
-    // The rows after that, the tab bar preview's tabs in their new order.
-    fun moved(rows: List<GroupListRow>, from: Int, to: Int): List<GroupListRow> {
-        val next = rows.toMutableList().apply { add(landing(rows, from, to), removeAt(from)) }
-        val tabs = on(next, DrawerGroupType.TAB)
-        return next.map { if (it is GroupListRow.Preview) it.inOrder(tabs) else it }
-    }
+    // The rows after that.
+    fun moved(rows: List<GroupListRow>, from: Int, to: Int): List<GroupListRow> =
+        rows.toMutableList().apply { add(landing(rows, from, to), removeAt(from)) }
 
     // The tabs' ids with one a step along, past All as past any other; null
     // at the end of the bar.

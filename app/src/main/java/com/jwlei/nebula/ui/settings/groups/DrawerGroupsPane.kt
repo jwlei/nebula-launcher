@@ -25,8 +25,7 @@ import com.jwlei.nebula.ui.followLauncherAnimations
 import com.jwlei.nebula.ui.settings.DefaultTabPick
 import com.jwlei.nebula.ui.settings.NeededRow
 
-// The Drawer groups page: the tabs and folders in two cards under a preview
-// of the tab bar, each group, and All, opening on a page of its own. It
+// The Drawer groups page: the tabs and folders in two cards, each group, and All, opening on a page of its own. It
 // stands in for the settings list inside SettingsActivity, which keeps the
 // toolbar, Back and the page's place in the settings; this holds everything
 // under them.
@@ -47,8 +46,7 @@ class DrawerGroupsPane(
     private val editFolderIcon: (DrawerGroup) -> Unit,
     // A tab's icon picker, by the group's id, or All's (AllTab.ID).
     private val editTabIcon: (String) -> Unit,
-    // The App drawer page's Tab bar position, from the preview's notice
-    // that the bar is hidden (#556).
+    // The Tab bar page, from the row that leads there.
     private val openTabBarSetting: () -> Unit,
     // The setting a greyed switch on a tab's page needs.
     private val openNeeded: (NeededRow) -> Unit
@@ -170,7 +168,6 @@ class DrawerGroupsPane(
         val actions = AllTabPage.Actions(
             renamed = ::followRename,
             editIcon = { editTabIcon(AllTab.ID) },
-            pickDefault = ::pickDefaultTab,
             showNeeded = openNeeded
         )
         return AllTabPage(layout, viewModel, icons, actions).also {

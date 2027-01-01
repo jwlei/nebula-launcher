@@ -1482,6 +1482,7 @@
     <string name="drawer_group_letters_summary">Una lettera sopra ogni gruppo di app, con l’ordinamento scelto all’interno di ognuno</string>
     <string name="drawer_tabs_folders">Schede e cartelle del cassetto</string>
     <string name="group_tab_bar">Barra delle schede</string>
+    <string name="drawer_opens_on">Il cassetto si apre su</string>
     <string name="group_hide_in_all">Nascondi le sue app in “Tutte”</string>
     <string name="group_hide_in_all_tab_about">Compaiono allora solo in questa scheda</string>
     <string name="group_hide_in_all_folder_about">In “Tutte” sono allora solo nella cartella</string>
@@ -1490,9 +1491,11 @@
     <string name="group_hide_in_tab_about">Se è disattivata, compaiono anche accanto alla cartella</string>
     <string name="group_in_list_too">anche in “Tutte”</string>
     <string name="group_shown_in">Mostrata in</string>
+    <string name="group_where">Dove compare</string>
+    <string name="group_to_tab">Trasforma in scheda</string>
+    <string name="group_to_folder">Trasforma in cartella</string>
     <string name="group_shown_in_list">Tutte le app</string>
     <string name="group_all_hidden">nascosta</string>
-    <string name="needs_all_tab_shown">Non usato quando “Nascondi la scheda ‘Tutte’” è attiva</string>
     <string name="group_folder_letter_hint">Le cartelle si trovano sotto la loro lettera nell’elenco delle app. Per usare l’ordine di questa pagina, imposta “Posizione delle cartelle” su “In cima all’elenco” nella pagina “Cassetto delle app”. Trascinane una su, in “Schede”, per trasformarla in una scheda.</string>
     <string name="group_smart_hint">Le cartelle e le schede contrassegnate come Intelligente sono state create per te, per categoria di app. Disattiva Cartelle e schede intelligenti nella pagina Cassetto delle app per rimuoverle.</string>
     <string name="smart_folders_tabs">Cartelle e schede intelligenti</string>

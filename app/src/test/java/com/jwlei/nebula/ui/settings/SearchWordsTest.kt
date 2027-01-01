@@ -37,7 +37,8 @@ class SearchWordsTest {
         ?.let { SettingItem.Row(title, onClick = {}).searchableBy(it.words) } ?: when (title) {
         R.string.drawer_tabs_folders -> SettingItem.SectionLink(title, icon = 0, onClick = {})
             .findsInside(
-                R.string.new_tab, R.string.new_folder_group, R.string.group_hide_in_all, R.string.group_shown_in
+                R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
+                R.string.group_hide_in_all, R.string.group_shown_in
             )
         R.string.surface_colors, R.string.feed_card_colors, R.string.general_panels ->
             SettingItem.StyleTarget(title, SurfaceId.DOCK, onClick = {}).findsInSheet(null)

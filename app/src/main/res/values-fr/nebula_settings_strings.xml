@@ -1482,6 +1482,7 @@
     <string name="drawer_group_letters_summary">Une lettre au-dessus de chaque groupe d’applis, avec l’ordre de tri dans chacun</string>
     <string name="drawer_tabs_folders">Onglets et dossiers du tiroir</string>
     <string name="group_tab_bar">Barre d’onglets</string>
+    <string name="drawer_opens_on">Le tiroir s’ouvre sur</string>
     <string name="group_hide_in_all">Masquer ses applis dans Tout</string>
     <string name="group_hide_in_all_tab_about">Elles ne s’affichent alors que dans cet onglet</string>
     <string name="group_hide_in_all_folder_about">Dans Tout, elles ne sont alors que dans le dossier</string>
@@ -1490,9 +1491,11 @@
     <string name="group_hide_in_tab_about">Si désactivé, elles s’affichent aussi à côté du dossier</string>
     <string name="group_in_list_too">aussi dans Tout</string>
     <string name="group_shown_in">Affiché dans</string>
+    <string name="group_where">Où l’afficher</string>
+    <string name="group_to_tab">Transformer en onglet</string>
+    <string name="group_to_folder">Transformer en dossier</string>
     <string name="group_shown_in_list">Toutes les applis</string>
     <string name="group_all_hidden">masquée</string>
-    <string name="needs_all_tab_shown">Non utilisé tant que Masquer l’onglet Tout est activé</string>
     <string name="group_folder_letter_hint">Les dossiers se placent à leur lettre dans la liste des applis. Pour utiliser l’ordre d’ici, réglez Emplacement des dossiers sur En haut de la liste, sur la page Tiroir d’applications. Faites glisser un dossier vers le haut, dans Onglets, pour en faire un onglet.</string>
     <string name="group_smart_hint">Les dossiers et onglets marqués Intelligent ont été créés pour vous, par catégorie d’applis. Désactivez Dossiers et onglets intelligents sur la page Tiroir d’applications pour les retirer.</string>
     <string name="smart_folders_tabs">Dossiers et onglets intelligents</string>

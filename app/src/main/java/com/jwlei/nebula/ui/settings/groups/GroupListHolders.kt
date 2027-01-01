@@ -3,28 +3,17 @@ package com.jwlei.nebula.ui.settings.groups
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
-import android.view.LayoutInflater
 import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
-import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerGroupType
 import com.jwlei.nebula.databinding.ItemGroupAddBinding
-import com.jwlei.nebula.databinding.ItemGroupAppBinding
 import com.jwlei.nebula.databinding.ItemGroupCaptionBinding
 import com.jwlei.nebula.databinding.ItemGroupEmptyBinding
-import com.jwlei.nebula.databinding.ItemGroupPreviewBinding
 import com.jwlei.nebula.databinding.ItemGroupRowBinding
 import com.jwlei.nebula.databinding.ItemSettingGroupLabelBinding
 import com.jwlei.nebula.databinding.ItemSettingGroupRowBinding
@@ -32,77 +21,6 @@ import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.settings.NeededRow
 
 // The Drawer groups list's rows.
-
-// The tab bar preview: a chip per tab, the one the drawer opens on picked
-// out, over that tab's first apps in equal cells. With the bar hidden, a
-// notice saying so, and a tap goes to the setting that shows it (#556).
-internal class GroupPreviewHolder(
-    private val binding: ItemGroupPreviewBinding,
-    private val icons: GroupIcons,
-    private val listener: GroupListAdapter.Listener
-) : RecyclerView.ViewHolder(binding.root) {
-
-    init {
-        // Read out as a button while it is one.
-        ViewCompat.setAccessibilityDelegate(binding.root, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                if (host.isClickable) info.className = Button::class.java.name
-            }
-        })
-    }
-
-    fun bind(row: GroupListRow.Preview) {
-        binding.previewNotice.isVisible = row.barHidden
-        if (row.barHidden) {
-            binding.root.setOnClickListener { listener.showTabBarSetting() }
-        } else {
-            binding.root.setOnClickListener(null)
-            binding.root.isClickable = false
-        }
-        // The ripple keeps to the card's rounded corners; the chips, which
-        // scroll out to its edges, aren't clipped.
-        binding.root.clipToOutline = row.barHidden
-        binding.previewScroll.isVisible = !row.barHidden
-        binding.previewApps.isVisible = !row.barHidden && row.apps.isNotEmpty()
-        // A picture of the tab bar: one stop for a screen reader, "Preview",
-        // not a tab and five apps that take no tap.
-        binding.previewScroll.contentDescription = binding.root.context.getString(R.string.a11y_preview)
-        binding.previewTabs.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        binding.previewApps.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        if (row.barHidden) return
-        val inflater = LayoutInflater.from(binding.root.context)
-        binding.previewTabs.removeAllViews()
-        row.labels.forEachIndexed { index, label ->
-            val chip = inflater.inflate(R.layout.item_group_chip, binding.previewTabs, false) as TextView
-            chip.text = label
-            chip.isSelected = index == row.selected
-            binding.previewTabs.addView(chip)
-        }
-        // The picked tab is in view, however many come before it.
-        binding.previewScroll.post {
-            binding.previewTabs.getChildAt(row.selected)?.let { binding.previewScroll.scrollTo(it.left, 0) }
-        }
-        binding.previewApps.removeAllViews()
-        repeat(APP_SLOTS) { index ->
-            val cell = ItemGroupAppBinding.inflate(inflater, binding.previewApps, false)
-            val app = row.apps.getOrNull(index)
-            if (app == null) {
-                cell.root.visibility = View.INVISIBLE
-            } else {
-                cell.appIcon.setImageDrawable(icons.app(app))
-                cell.appLabel.text = app.label
-            }
-            binding.previewApps.addView(
-                cell.root, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            )
-        }
-    }
-
-    private companion object {
-        const val APP_SLOTS = 5
-    }
-}
 
 internal class GroupHeaderHolder(private val binding: ItemSettingGroupLabelBinding) :
     RecyclerView.ViewHolder(binding.root) {
@@ -212,8 +130,8 @@ internal class GroupAddHolder(
     }
 }
 
-// Nebula: a settings row on this page: Default tab, under the tabs' New row,
-// the tab's name at its end or, greyed, why it has no say now; and the way to
+// Nebula: a settings row on this page: Drawer opens on, over the tabs, the tab's
+// name at its end or, greyed, why it has no say now; and the way to
 // the Tab bar page, with how the bar is set.
 internal class GroupSettingHolder(
     private val binding: ItemSettingGroupRowBinding,
@@ -225,20 +143,18 @@ internal class GroupSettingHolder(
     }
 
     fun bind(row: GroupListRow.DefaultTab) {
-        // Text only, starting where the rows' names start, as New tab's does.
-        show(R.string.drawer_default_tab, row.value, startDp = TEXT_START_DP, waits = row.waits)
+        show(R.string.drawer_opens_on, row.value, waits = row.waits)
         val needed = row.waits?.let(NeededRow::forReason)
         binding.root.isEnabled = row.waits == null || needed != null
         binding.root.setOnClickListener { needed?.let(listener::showNeeded) ?: listener.pickDefaultTab() }
     }
 
     fun bind(row: GroupListRow.TabBar) {
-        show(R.string.group_tab_bar, row.value, startDp = ROW_START_DP)
+        show(R.string.group_tab_bar, row.value)
         binding.root.setOnClickListener { listener.showTabBarSetting() }
     }
 
-    private fun show(@StringRes title: Int, value: String, startDp: Int, @StringRes waits: Int? = null) {
-        binding.root.updatePaddingRelative(start = binding.root.dp(startDp))
+    private fun show(@StringRes title: Int, value: String, @StringRes waits: Int? = null) {
         binding.settingTitle.setText(title)
         binding.groupRowValue.text = value
         binding.groupRowValue.isVisible = waits == null
@@ -248,11 +164,6 @@ internal class GroupSettingHolder(
         binding.settingTitle.alpha = alpha
         binding.groupRowChevron.alpha = alpha
         binding.root.isEnabled = true
-    }
-
-    private companion object {
-        const val TEXT_START_DP = 72
-        const val ROW_START_DP = 16
     }
 }
 

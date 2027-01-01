@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings.groups
 
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -28,8 +29,8 @@ abstract class EditPage(
     private val dockCard = DockEntriesCard(binding.groupDockCard, viewModel)
 
     private val cards = listOf(
-        binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupResetOrder,
-        binding.groupDockCard, binding.groupDelete
+        binding.groupMainCard, binding.groupAppsCard, binding.groupResetOrder, binding.groupWhereCard,
+        binding.groupDockCard, binding.groupLookCard, binding.groupEndCard
     )
 
     // True while a bind sets the controls, so that is not taken for a tap.
@@ -92,12 +93,11 @@ abstract class EditPage(
     // A settings switch row, as the list pages bind theirs. A recreated page
     // is bound from what is stored: Android would bring its switches back by
     // their id, which they all share, each set as the last of them was and
-    // taken for a tap. tap: what one on the row does while it isn't greyed.
+    // taken for a tap.
     protected fun wireToggle(
         row: ItemSettingToggleBinding,
         title: Int,
         summary: Int? = null,
-        tap: () -> Unit = { row.settingSwitch.toggle() },
         set: (Boolean) -> Unit
     ) {
         row.settingTitle.setText(title)
@@ -105,7 +105,7 @@ abstract class EditPage(
         row.settingSubtitle.isVisible = summary != null
         row.settingSwitch.isSaveEnabled = false
         row.settingSwitch.setOnCheckedChangeListener { _, checked -> if (!syncing) set(checked) }
-        row.root.setOnClickListener { needs[row]?.let(showNeeded) ?: tap() }
+        row.root.setOnClickListener { needs[row]?.let(showNeeded) ?: row.settingSwitch.toggle() }
     }
 
     // What each greyed switch needs (waitFor).
@@ -146,4 +146,20 @@ abstract class EditPage(
         binding.groupDockCard.isVisible = showsDock
         if (showsDock) dockCard.bind(tab, listOfNotNull(R.string.drawer_dock_shared_hint.takeUnless { dock.perTab }))
     }
+}
+
+// A page's picture, its button named for a screen reader. A glyph takes the
+// text's colour.
+internal fun PageGroupEditBinding.showIcon(picture: Drawable, name: Int, glyph: Boolean) {
+    groupIconPreview.setImageDrawable(picture)
+    groupIconPreview.imageTintList = if (glyph) ColorStateList.valueOf(groupNameField.currentTextColor) else null
+    groupIconButton.contentDescription = root.context.getString(name)
+}
+
+// The card of where it shows and its label, while it has a row.
+internal fun PageGroupEditBinding.showWhere() {
+    val rows = listOf(groupPlaceButton, groupHideInAll.root, groupHideInTab.root, groupHideAll.root)
+    val any = rows.any { it.isVisible }
+    groupWhereLabel.isVisible = any
+    groupWhereCard.isVisible = any
 }

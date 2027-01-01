@@ -1,6 +1,5 @@
 package com.jwlei.nebula.ui.settings.groups
 
-import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.GridLayout
@@ -18,9 +17,9 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.settings.NeededRow
 
-// One drawer group's page: its name, tab or folder, a folder's icon, its
-// apps, and two choices: where its apps are hidden, and a tab's Default tab
-// or a folder's Hide label. What All's page has too is in EditPage.
+// One drawer group's page: its icon and name, its apps, where a folder is and
+// where its apps are hidden, a folder's Hide label, and what turns it into the
+// other kind or deletes it. What All's page has too is in EditPage.
 class GroupEditPage(
     binding: PageGroupEditBinding,
     viewModel: LauncherViewModel,
@@ -54,12 +53,8 @@ class GroupEditPage(
     }
 
     private fun wireControls() {
-        binding.groupType.addOnButtonCheckedListener { _, checkedId, checked ->
-            if (checked && !syncing) {
-                val type = if (checkedId == R.id.groupTypeFolder) DrawerGroupType.FOLDER else DrawerGroupType.TAB
-                named()?.let { setType(it, type) }
-            }
-        }
+        binding.groupHideAll.root.isVisible = false
+        binding.groupChangeType.setOnClickListener { named()?.let(::changeType) }
         binding.groupIconButton.setOnClickListener { named()?.let(actions.editIcon) }
         binding.groupPlaceButton.setOnClickListener { named()?.let(places::pick) }
         binding.groupApps.setOnClickListener { named()?.let(actions.selectApps) }
@@ -71,9 +66,6 @@ class GroupEditPage(
         }
         wireToggle(binding.groupHideInTab, R.string.group_hide_in_tab, R.string.group_hide_in_tab_about) { on ->
             named()?.let { viewModel.setLooseInTab(it, loose = !on) }
-        }
-        wireToggle(binding.groupDefault, R.string.drawer_default_tab, R.string.group_default_tab_summary) { on ->
-            named()?.let { viewModel.set(Pref.drawerDefaultTab, if (on) it.id else "") }
         }
         wireToggle(binding.groupHideLabel, R.string.hide_label) { on ->
             named()?.let { viewModel.setGroupHideLabel(it.id, on) }
@@ -87,11 +79,13 @@ class GroupEditPage(
         return group
     }
 
-    // A tab turned into a folder is no tab to open the drawer on.
-    private fun setType(current: DrawerGroup, type: DrawerGroupType) {
+    // A tab into a folder, or back; it is then no tab to open the drawer on.
+    private fun changeType(current: DrawerGroup) {
+        val folder = current.type == DrawerGroupType.FOLDER
+        val type = if (folder) DrawerGroupType.TAB else DrawerGroupType.FOLDER
         viewModel.setGroupType(current, type)
         val opensOnIt = viewModel.state.value.prefs.drawer.drawerDefaultTab == current.id
-        if (type == DrawerGroupType.FOLDER && opensOnIt) viewModel.set(Pref.drawerDefaultTab, "")
+        if (!folder && opensOnIt) viewModel.set(Pref.drawerDefaultTab, "")
     }
 
     fun bind(next: DrawerGroup) = sync {
@@ -101,28 +95,23 @@ class GroupEditPage(
         if (another || !typing()) typedName = next.name
         group = next
         val tab = next.type == DrawerGroupType.TAB
-        binding.groupType.check(if (tab) R.id.groupTypeTab else R.id.groupTypeFolder)
-        binding.groupTypeHint.setText(if (tab) R.string.group_type_tab_hint else R.string.group_type_folder_hint)
         // A tab's icon shows in the bar when Tab content has icons.
-        binding.groupIconLabel.setText(if (tab) R.string.group_tab_icon else R.string.group_folder_icon)
-        binding.groupIconPreview.imageTintList = if (tab) {
-            ColorStateList.valueOf(binding.groupIconLabel.currentTextColor)
+        if (tab) {
+            binding.showIcon(icons.tabIcon(next), R.string.group_tab_icon, glyph = true)
         } else {
-            null
+            binding.showIcon(icons.folder(next), R.string.group_folder_icon, glyph = false)
         }
-        binding.groupIconPreview.setImageDrawable(if (tab) icons.tabIcon(next) else icons.folder(next))
-        binding.groupPlaceRow.isVisible = !tab
+        binding.groupPlaceButton.isVisible = !tab
         if (!tab) places.bind(next)
         bindApps(next)
         bindHiding(next, tab)
-        binding.groupDefault.root.isVisible = tab
-        binding.groupDefault.settingSwitch.isChecked = viewModel.state.value.prefs.drawer.drawerDefaultTab == next.id
-        binding.groupHideLabel.root.isVisible = !tab
+        binding.showWhere()
+        binding.groupLookLabel.isVisible = !tab
+        binding.groupLookCard.isVisible = !tab
         binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
+        binding.groupChangeType.setText(if (tab) R.string.group_to_folder else R.string.group_to_tab)
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
         binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
-        val prefs = viewModel.state.value.prefs
-        waitFor(binding.groupDefault, GroupWaits.defaultTab(prefs), R.string.group_default_tab_summary)
         bindDock(next.id, tab)
     }
 

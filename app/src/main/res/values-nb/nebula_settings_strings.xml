@@ -1500,6 +1500,7 @@
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
     <string name="drawer_tabs_folders">Faner og mapper i skuffen</string>
     <string name="group_tab_bar">Fanelinje</string>
+    <string name="drawer_opens_on">Skuffen åpnes på</string>
     <string name="group_hide_in_all">Skjul appene i Alle</string>
     <string name="group_hide_in_all_tab_about">Da vises de bare i denne fanen</string>
     <string name="group_hide_in_all_folder_about">I Alle ligger de da bare i mappen</string>
@@ -1508,9 +1509,11 @@
     <string name="group_hide_in_tab_about">Når den er av, vises de også ved siden av mappen</string>
     <string name="group_in_list_too">også i Alle</string>
     <string name="group_shown_in">Vises i</string>
+    <string name="group_where">Hvor den vises</string>
+    <string name="group_to_tab">Gjør om til fane</string>
+    <string name="group_to_folder">Gjør om til mappe</string>
     <string name="group_shown_in_list">Alle apper</string>
     <string name="group_all_hidden">skjult</string>
-    <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
     <string name="group_smart_hint">Mapper og faner merket Smart ble laget for deg, etter appkategori. Slå av Smarte mapper og faner på siden Appskuff for å fjerne dem.</string>
     <string name="smart_folders_tabs">Smarte mapper og faner</string>
