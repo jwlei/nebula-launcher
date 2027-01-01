@@ -4,7 +4,6 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.view.View
-import androidx.annotation.RequiresApi
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
@@ -22,7 +21,6 @@ import java.util.concurrent.TimeUnit
 // screen moves for it, and it comes back (#70).
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.R)
-@RequiresApi(Build.VERSION_CODES.R)
 class CaptureBarTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
