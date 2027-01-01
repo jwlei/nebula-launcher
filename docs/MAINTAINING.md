@@ -972,6 +972,8 @@ Words that stopped readers on 2026-12-30, and what they became:
 | Names can be on the left or right of the icons, or above them; a few lines away: set Label position to Left or Right | Set Label position to Left or Right. With Top, the names are above the icons | Two lines about one setting gave different choices. All four readers stopped here, on 2027-01-01 |
 | Search finds these shortcuts too: hold one there to get the same choices | Shortcuts also show up when you search in Nebula. Hold a shortcut in the search results to add it in the same way | Hold what, where, and which choices? Two of four readers stopped here, on 2027-01-01 |
 | Reset puts back the icon's first name and look | Reset puts back the name and look the icon had before you changed anything | First of what? Three of four readers stopped here, on 2027-01-01 |
+| The apps you installed this week | The apps you installed in the last seven days | A calendar week, or seven days? Three of four readers stopped here, on 2027-01-01 |
+| A padlock opens; Nebula then does it | You see a padlock. If you had tapped Remove, Nebula then removes the app: you don't have to tap again | A padlock that opens is also one that unlocks, and "does it" left open whether to tap once more. All four readers stopped here, on 2027-01-01 |
 
 What's new (`<versionCode>.txt`), in this order:
 
