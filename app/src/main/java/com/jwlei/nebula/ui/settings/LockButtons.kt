@@ -15,6 +15,7 @@ import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.OneLock
+import com.jwlei.nebula.ui.SpokenRole
 
 // Nebula: the two buttons at the top of Settings' main list, or of App
 // settings for who never locks (AppPrefs.lockButtonsOnTop): the home
@@ -67,7 +68,12 @@ class LockButtons(
 
         // The drawer's is gone while they are one.
         fun openMenu(item: LockButtons, lock: Lock) =
-            lock.openMenu(buttonOf(lock).takeIf { it.isVisible } ?: binding.lockHome, item.viewModel)
+            lock.openMenu(shownFor(lock), item.viewModel)
+
+        // A screen reader goes on from the lock's button.
+        fun readFrom(lock: Lock) = SpokenRole.readFrom(shownFor(lock))
+
+        private fun shownFor(lock: Lock): TextView = buttonOf(lock).takeIf { it.isVisible } ?: binding.lockHome
 
         private fun buttonOf(lock: Lock): TextView = when (lock) {
             Lock.HOME -> binding.lockHome

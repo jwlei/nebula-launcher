@@ -43,6 +43,9 @@ class NeededRowTest {
         val waits = row().waitsOn(R.string.dock_enabled) { true }
         assertEquals(NeededRow(R.string.dock_enabled), NeededRow.of(waits, prefs))
         assertNull(NeededRow.of(row(), prefs))
+        // A lock has no row on the page: its button is elsewhere.
+        val locked = row().waitsOn(R.string.lock_home_layout) { true }
+        assertEquals(NeededRow(R.string.lock_home_layout, R.string.settings_section_home), NeededRow.of(locked, prefs))
     }
 
     @Test

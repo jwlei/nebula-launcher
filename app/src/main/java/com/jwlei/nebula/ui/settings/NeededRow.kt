@@ -24,11 +24,16 @@ data class NeededRow(
         // For a row as it is now: null while it works, and for one no
         // setting can bring back (LEADS_NOWHERE).
         fun of(item: SettingItem, prefs: LauncherPrefs): NeededRow? {
-            val reason = item.blockedBy(prefs) ?: return item.waitingOn(prefs)?.let { NeededRow(it) }
+            val reason = item.blockedBy(prefs) ?: return item.waitingOn(prefs)?.let(::waitedOn)
             // The tabs' own order has a Sort order of its own.
             val tabsSort = reason == R.string.needs_sort_not_custom && item.title == R.string.tab_order_letters
             return if (tabsSort) NeededRow(R.string.tab_order_sort) else forReason(reason)
         }
+
+        // A lock is on no page but at its button, which the settings find by
+        // the row (SettingsActivity.showNeeded).
+        private fun waitedOn(@StringRes row: Int): NeededRow =
+            if (row == Lock.HOME.row) NeededRow(row, R.string.settings_section_home) else NeededRow(row)
 
         fun forReason(@StringRes reason: Int): NeededRow? = PLACES[reason]
 

@@ -13,18 +13,19 @@ import com.jwlei.nebula.ui.OneLock
 import com.jwlei.nebula.ui.PadlockPlace
 import com.jwlei.nebula.ui.editDrawerExtras
 
-// Nebula (K1): the locks as rows, so search finds them: the home screen's
-// layout (desktopLocked) and the drawer (DrawerExtras.locked, DrawerLock),
-// each with a relock of its own (Lock). The two buttons of the same names
-// (LockButtons) stay as shortcuts to the same locks.
+// Nebula (K1): the locks as rows, for search and Changed settings alone: the
+// home screen's layout (desktopLocked) and the drawer (DrawerExtras.locked,
+// DrawerLock), each with a relock of its own (Lock). No page lists them, as
+// the two buttons of the same names (LockButtons) are their place: open leads
+// there.
 internal object LockRows {
 
-    fun home(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+    fun home(context: Context, viewModel: LauncherViewModel, open: (Lock) -> Unit): SettingItem = SettingItem.Toggle(
         R.string.lock_home_layout,
         get = { it.home.desktopLocked },
         set = { DesktopLock.setByHand(viewModel, it) },
         subtitleText = { about(context, it, R.string.lock_home_layout_summary) }
-    ).describedBy(R.string.lock_home_layout_summary)
+    ).describedBy(R.string.lock_home_layout_summary).keptAt { open(Lock.HOME) }
 
     // While they are one lock each says so, as the other goes with it.
     private fun about(context: Context, prefs: LauncherPrefs, own: Int): CharSequence =
@@ -75,10 +76,10 @@ internal object LockRows {
         subtitle = R.string.show_blank_icons_summary
     )
 
-    fun drawer(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+    fun drawer(context: Context, viewModel: LauncherViewModel, open: (Lock) -> Unit): SettingItem = SettingItem.Toggle(
         R.string.lock_drawer_order,
         get = { DrawerExtras.of(it).locked },
         set = { on -> DrawerLock.setByHand(viewModel, on) },
         subtitleText = { about(context, it, R.string.lock_drawer_order_summary) }
-    ).describedBy(R.string.lock_drawer_order_summary)
+    ).describedBy(R.string.lock_drawer_order_summary).keptAt { open(Lock.DRAWER) }
 }

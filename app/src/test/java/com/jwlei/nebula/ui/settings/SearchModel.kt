@@ -197,7 +197,7 @@ internal object SearchModel {
             .waitsOn(R.string.remove_empty_pages) { false }.nested(),
         label(R.string.group_editing),
         link(R.string.edit_mode),
-        toggle(R.string.lock_home_layout, R.string.lock_home_layout_summary),
+        toggle(R.string.lock_home_layout, R.string.lock_home_layout_summary).keptAt {},
         toggle(R.string.desktop_auto_relock, R.string.relock_home_summary)
             .nested(level = 0, partOf = R.string.lock_home_layout).keptAt {},
         toggle(R.string.auto_add_apps),
@@ -337,7 +337,7 @@ internal object SearchModel {
         row(R.string.letter_place),
         label(R.string.group_pages),
         toggle(R.string.drawer_infinite),
-        toggle(R.string.lock_drawer_order, R.string.lock_drawer_order_summary),
+        toggle(R.string.lock_drawer_order, R.string.lock_drawer_order_summary).keptAt {},
         toggle(R.string.desktop_auto_relock, R.string.relock_drawer_summary)
             .nested(level = 0, partOf = R.string.lock_drawer_order).keptAt {},
         label(R.string.group_drawer_opening),

@@ -645,6 +645,7 @@ class SettingsActivity : AppCompatActivity() {
 
         val actions = SettingsCatalogue.Actions(
             undoBar = { text, undo -> resets.offerUndoOf(text, undo) },
+            showLock = { showLock(it) },
             showRelock = ::showRelock,
             pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
@@ -2135,11 +2136,13 @@ class SettingsActivity : AppCompatActivity() {
         if (group != null) groupsPane?.show(true, group.ifEmpty { null })
     }
 
-    // Nebula: a lock's Relock automatically, in the menu of its button at the
-    // top of the page that has it (LockButtons.pageIn): from search, and from
-    // edit mode's locked panel. The menu opens once the list is laid out with
-    // the button in it.
-    private fun showRelock(lock: Lock) {
+    // Nebula: a lock's Relock automatically, in the menu of its button: from
+    // search, and from edit mode's locked panel.
+    private fun showRelock(lock: Lock) = showLock(lock) { it.openMenu(lockButtons, lock) }
+
+    // Nebula: a lock's button, at the top of the page that has it
+    // (LockButtons.pageIn). then: once the list is laid out with it.
+    private fun showLock(lock: Lock, then: (LockButtons.Holder) -> Unit = { it.readFrom(lock) }) {
         navigateTo(LockButtons.pageIn(viewModel.state.value.prefs), RowSpot(0), flash = false)
         binding.settingsAppBar.setExpanded(true, false)
         val list = binding.settingsRecycler
@@ -2147,7 +2150,7 @@ class SettingsActivity : AppCompatActivity() {
         list.doOnPreDraw {
             list.post {
                 val buttons = list.children.map(list::getChildViewHolder).filterIsInstance<LockButtons.Holder>()
-                buttons.firstOrNull()?.openMenu(lockButtons, lock)
+                buttons.firstOrNull()?.let(then)
             }
         }
         list.invalidate()
@@ -2213,7 +2216,9 @@ class SettingsActivity : AppCompatActivity() {
     // returns to the greyed row.
     private fun showNeeded(needed: com.jwlei.nebula.ui.settings.NeededRow) {
         val spot = RowSpot(needed.row)
+        val lock = Lock.entries.firstOrNull { it.row == needed.row }
         when {
+            lock != null -> showLock(lock)
             needed.phone != null -> runLogged("open the phone's settings") { startActivity(Intent(needed.phone)) }
             needed.page == here && !searchActive -> showRow(spot)
             else -> navigateTo(needed.page, spot, flash = needed.row != 0)

@@ -168,7 +168,8 @@ object SettingsCatalogue {
         val editFavorites: () -> Unit = {},
         // Nebula: the drawer dock's entries (DockEntriesSheet).
         val editDrawerDock: () -> Unit = {},
-        // Nebula: the menu of a lock's button on the main list.
+        // Nebula: a lock's button on the main list, and that button's menu.
+        val showLock: (Lock) -> Unit = {},
         val showRelock: (Lock) -> Unit = {},
         // Nebula: the presets' gallery (PresetSheet).
         val openPresets: () -> Unit = {},
@@ -776,13 +777,13 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editDrawerExtras { copy(keepEmptyPage = on) } },
                     subtitle = R.string.keep_empty_page_summary
                 ).waitsOn(R.string.remove_empty_pages) { !it.home.removeEmptyPages }.nested(),
-                // Moving and removing things on the home screen: edit mode and the
-                // lock first, then what may land where.
+                // Moving and removing things on the home screen: edit mode first,
+                // then what may land where.
                 SettingItem.Header(R.string.group_editing),
                 editMode.link(actions),
-                // Nebula (K1): the layout's lock, as edit mode's button and
-                // the main list's Lock home have it, and its relock.
-                LockRows.home(context, viewModel),
+                // Nebula (K1): for search: the lock and its relock are the
+                // main list's Lock home.
+                LockRows.home(context, viewModel, actions.showLock),
                 LockRows.relock(viewModel, Lock.HOME, actions.showRelock),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
@@ -1162,8 +1163,8 @@ object SettingsCatalogue {
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle != DrawerStyle.PAGED_GRID) }
                     // Nebula: a page swipe that goes on to the next tab wins.
                     .blockedWhen(tabRows.noPageLoop),
-                // Nebula (K1): as the main list's Lock drawer.
-                LockRows.drawer(context, viewModel).leadingCard(),
+                // Nebula (K1): for search: they are the main list's Lock drawer.
+                LockRows.drawer(context, viewModel, actions.showLock),
                 LockRows.relock(viewModel, Lock.DRAWER, actions.showRelock),
                 SettingItem.Header(R.string.group_drawer_opening),
                 seeAlso.row(animations.drawerOpening(), R.string.group_animations),
