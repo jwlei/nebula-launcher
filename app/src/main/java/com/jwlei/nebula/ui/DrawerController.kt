@@ -3220,8 +3220,7 @@ class DrawerController(
         // A tile's content height follows the icon size and the labels.
         if (adapter.setDisplay(drawerScale, state.prefs.drawer.drawerLabels, state.prefs)) refreshGridRows(state.prefs)
         rebuildTabs(state.prefs)
-        // Nebula: the last one unhidden or uninstalled: back to the usual list.
-        showHiddenApps(hiddenAppsShown && hasHiddenApps)
+        endEmptyPeek()
         drawTabDots(state)
         // Nebula: the letters' dots too: an app opened lays nothing out.
         if (binding.drawerAlphabetScroller.isShown) binding.drawerAlphabetScroller.refresh()
@@ -3233,7 +3232,7 @@ class DrawerController(
             frequentRowKey = null
             dockRow.invalidate()
         }
-        val iconsChanged = state.iconGeneration != lastIconGeneration || pausedChanged
+        val iconsChanged = marksMoved(state) || state.iconGeneration != lastIconGeneration || pausedChanged
         lastIconGeneration = state.iconGeneration
         if (populated && !isVisible && !isPulling) {
             // Closed: nothing shows, so the rebuild waits for an idle moment
@@ -3253,6 +3252,18 @@ class DrawerController(
             needsRefresh = true
             if (state.apps.isNotEmpty()) populateWhenIdle()
         }
+    }
+
+    private var lastHidden: Set<String> = emptySet()
+
+    // Nebula: an app hidden or unhidden while the hidden ones show. In Search
+    // by index it stays in the list, and a row whose app is the same is not
+    // drawn again by itself: it kept its mark (HiddenMark).
+    private fun marksMoved(state: LauncherUiState): Boolean {
+        val hidden = state.prefs.privacy.hiddenApps
+        val moved = hidden != lastHidden
+        lastHidden = hidden
+        return moved && hiddenAppsShown
     }
 
     private var populateQueued = false
@@ -4570,6 +4581,11 @@ class DrawerController(
     // index, whose menu turns it on as well, they are among the rest.
     var hiddenAppsShown = false
         private set
+
+    // Nebula: the last one unhidden or uninstalled: back to the usual list.
+    private fun endEmptyPeek() {
+        if (hiddenAppsShown && !hasHiddenApps) showHiddenApps(false)
+    }
 
     val hasHiddenApps: Boolean get() = viewModel.appsHidden().isNotEmpty()
 
