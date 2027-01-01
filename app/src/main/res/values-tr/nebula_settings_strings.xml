@@ -497,6 +497,7 @@
     <string name="preview_enlarge">Önizlemeyi büyüt</string>
     <string name="preview_make_smaller">Önizlemeyi küçült</string>
     <string name="preview_auto_collapse">Kaydırınca önizlemeleri kapat</string>
+    <string name="home_plate_hint">Bir dahaki sefere, uygulama çekmecesinin üstündeki “%1$s” üzerinde beklemeden bırakabilirsiniz</string>
     <string name="preview_fold_hint">Kaydırdığınızda önizlemeler kapanır. Bunu Genel ayarlar sayfasından kapatabilirsiniz.</string>
     <string name="preview_auto_collapse_summary">Bir sayfayı kaydırınca önizlemesi ince bir şeride küçülür. Yeniden açarsanız açık kalır.</string>
     <string name="drawer_dock">Çekmece dock\'u</string>

@@ -500,6 +500,7 @@
     <string name="preview_enlarge">Agrandir l’aperçu</string>
     <string name="preview_make_smaller">Réduire l’aperçu</string>
     <string name="preview_auto_collapse">Replier les aperçus au défilement</string>
+    <string name="home_plate_hint">La prochaine fois, vous pouvez relâcher sur « %1$s » en haut du tiroir d’applications sans attendre</string>
     <string name="preview_fold_hint">Les aperçus se replient quand vous faites défiler. Désactivez cela dans Paramètres généraux.</string>
     <string name="preview_auto_collapse_summary">Faire défiler une page replie son aperçu en une bande. Rouvrez-le et il reste ouvert.</string>
     <string name="drawer_dock">Dock du tiroir</string>

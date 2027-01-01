@@ -500,6 +500,7 @@
     <string name="preview_enlarge">Ampliar a prévia</string>
     <string name="preview_make_smaller">Diminuir a prévia</string>
     <string name="preview_auto_collapse">Recolher prévias ao rolar</string>
+    <string name="home_plate_hint">Da próxima vez, você pode soltar em “%1$s”, no topo da gaveta de apps, sem esperar</string>
     <string name="preview_fold_hint">As prévias se recolhem quando você rola a página. Desative isso em Configurações gerais.</string>
     <string name="preview_auto_collapse_summary">Ao rolar uma página, a prévia dela se recolhe em uma faixa. Se você a abrir de novo, ela continua aberta.</string>
     <string name="drawer_dock">Dock da gaveta</string>

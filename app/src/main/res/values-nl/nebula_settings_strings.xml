@@ -496,6 +496,7 @@
     <string name="preview_enlarge">Voorbeeld vergroten</string>
     <string name="preview_make_smaller">Voorbeeld verkleinen</string>
     <string name="preview_auto_collapse">Voorbeelden inklappen bij scrollen</string>
+    <string name="home_plate_hint">De volgende keer kun je zonder te wachten loslaten op ‘%1$s’ boven in de app-lade</string>
     <string name="preview_fold_hint">Voorbeelden klappen in als je scrolt. Je kunt dat uitzetten bij Algemene instellingen.</string>
     <string name="preview_auto_collapse_summary">Als je op een pagina scrolt, klapt het voorbeeld in tot een strook. Klap je het weer uit, dan blijft het open.</string>
     <string name="drawer_dock">Dock in de app-lade</string>

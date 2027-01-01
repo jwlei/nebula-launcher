@@ -494,6 +494,7 @@
     <string name="preview_enlarge">プレビューを拡大</string>
     <string name="preview_make_smaller">プレビューを縮小</string>
     <string name="preview_auto_collapse">スクロール時にプレビューをたたむ</string>
+    <string name="home_plate_hint">次回は、アプリドロワー上部の「%1$s」で待たずに指を離せます</string>
     <string name="preview_fold_hint">スクロールするとプレビューがたたまれます。「全般設定」でオフにできます。</string>
     <string name="preview_auto_collapse_summary">ページをスクロールすると、プレビューが細い帯にたたまれます。もう一度開くと、開いたままになります。</string>
     <string name="drawer_dock">ドロワーのドック</string>

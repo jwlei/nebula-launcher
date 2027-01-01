@@ -5919,8 +5919,11 @@ class LauncherActivity :
         if (com.jwlei.nebula.ui.HeldToHome.add(viewModel, payload, spot) != null) {
             val said = com.jwlei.nebula.ui.HeldToHome.said(this, spot, page)
             com.jwlei.nebula.ui.PillToast.makeText(this, said, Toast.LENGTH_SHORT).show()
+            com.jwlei.nebula.ui.PlateHint.learn(this)
         }
     }
+
+    override fun heldOnPlate() = com.jwlei.nebula.ui.PlateHint.sayOnce(this)
 
     private fun drawerFolderMemberActions(
         item: LauncherItem,

@@ -643,6 +643,8 @@
     <string name="preview_enlarge">Enlarge the preview</string>
     <string name="preview_make_smaller">Make the preview smaller</string>
     <string name="preview_auto_collapse">Fold previews on scroll</string>
+    <!-- Said once, as an icon dragged to the plate at the top of the drawer and held there goes to the home screen. %1$s: what the plate says, "Home screen". -->
+    <string name="home_plate_hint">Next time, you can let go on “%1$s” at the top of the app drawer without waiting</string>
     <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in General settings.</string>
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip. Open it again and it stays open.</string>
     <string name="drawer_dock">Drawer dock</string>

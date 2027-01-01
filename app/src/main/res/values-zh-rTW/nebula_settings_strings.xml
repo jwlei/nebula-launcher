@@ -493,6 +493,7 @@
     <string name="preview_enlarge">放大預覽</string>
     <string name="preview_make_smaller">縮小預覽</string>
     <string name="preview_auto_collapse">捲動時收合預覽</string>
+    <string name="home_plate_hint">下次可以直接在應用程式抽屜頂端的「%1$s」上放開，不必等待</string>
     <string name="preview_fold_hint">捲動時會收合預覽。可在「一般設定」中關閉。</string>
     <string name="preview_auto_collapse_summary">捲動頁面時，預覽會收合成窄條。再次展開後就會保持開啟。</string>
     <string name="drawer_dock">抽屜 Dock</string>

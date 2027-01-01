@@ -503,6 +503,7 @@
     <string name="preview_enlarge">Powiększ podgląd</string>
     <string name="preview_make_smaller">Zmniejsz podgląd</string>
     <string name="preview_auto_collapse">Zwijaj podglądy podczas przewijania</string>
+    <string name="home_plate_hint">Następnym razem możesz od razu upuścić na „%1$s” u góry menu aplikacji, bez czekania</string>
     <string name="preview_fold_hint">Podglądy zwijają się podczas przewijania. Możesz to wyłączyć na stronie „Ustawienia ogólne”.</string>
     <string name="preview_auto_collapse_summary">Przewijanie strony zwija jej podgląd do paska. Gdy go rozwiniesz, pozostanie otwarty.</string>
     <string name="drawer_dock">Dock w menu aplikacji</string>

@@ -158,6 +158,9 @@ class LiveDragController(
         // added to the home screen, and the drawer stays open.
         fun addHomeFromPlate(payload: DragPayload)
 
+        // Nebula: held there until it went on to the home screen with the icon.
+        fun heldOnPlate()
+
         // Geometry the settle needs: cell size, icon boxes, the dock icon's
         // top inset, the desktop icon base and the pixel padding of an item.
         fun currentCellSizePx(): Pair<Int, Int>
@@ -737,6 +740,7 @@ class LiveDragController(
         val seen = state.drag.pictureRect()
         if (beginLiveDrag(state.anchor, state.payload, event, state.window, seen)) {
             state.drag.handOff()
+            if (ev == null && !state.drag.leavesOnRelease) host.heldOnPlate()
         } else {
             state.drag.cancel()
         }

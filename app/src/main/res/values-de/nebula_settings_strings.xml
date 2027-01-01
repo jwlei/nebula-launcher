@@ -497,6 +497,7 @@
     <string name="preview_enlarge">Vorschau vergrößern</string>
     <string name="preview_make_smaller">Vorschau verkleinern</string>
     <string name="preview_auto_collapse">Vorschauen beim Scrollen einklappen</string>
+    <string name="home_plate_hint">Nächstes Mal kannst du oben im App-Drawer ohne Warten auf „%1$s“ loslassen</string>
     <string name="preview_fold_hint">Vorschauen klappen beim Scrollen ein. Ausschalten kannst du das unter „Allgemeine Einstellungen“.</string>
     <string name="preview_auto_collapse_summary">Beim Scrollen einer Seite klappt ihre Vorschau zu einem Streifen ein. Klappst du sie wieder aus, bleibt sie offen.</string>
     <string name="drawer_dock">Drawer-Dock</string>

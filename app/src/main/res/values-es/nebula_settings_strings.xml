@@ -500,6 +500,7 @@
     <string name="preview_enlarge">Ampliar la vista previa</string>
     <string name="preview_make_smaller">Reducir la vista previa</string>
     <string name="preview_auto_collapse">Plegar las vistas previas al desplazarse</string>
+    <string name="home_plate_hint">La próxima vez puedes soltar en «%1$s», arriba en el cajón de aplicaciones, sin esperar</string>
     <string name="preview_fold_hint">Las vistas previas se pliegan al desplazarte. Puedes desactivarlo en Ajustes generales.</string>
     <string name="preview_auto_collapse_summary">Al desplazarte por una página, su vista previa se pliega en una franja. Si la vuelves a abrir, se queda abierta.</string>
     <string name="drawer_dock">Dock del cajón</string>

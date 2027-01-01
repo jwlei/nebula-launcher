@@ -500,6 +500,7 @@
     <string name="preview_enlarge">Ingrandisci l’anteprima</string>
     <string name="preview_make_smaller">Rimpicciolisci l’anteprima</string>
     <string name="preview_auto_collapse">Comprimi le anteprime allo scorrimento</string>
+    <string name="home_plate_hint">La prossima volta puoi rilasciare su “%1$s”, in alto nel cassetto delle app, senza aspettare</string>
     <string name="preview_fold_hint">Le anteprime si comprimono quando scorri. Puoi disattivarlo in “Impostazioni generali”.</string>
     <string name="preview_auto_collapse_summary">Quando scorri una pagina, la sua anteprima si riduce a una striscia. Se la riapri, resta aperta.</string>
     <string name="drawer_dock">Dock del cassetto</string>

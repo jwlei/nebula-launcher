@@ -497,6 +497,7 @@
     <string name="preview_enlarge">Μεγέθυνση προεπισκόπησης</string>
     <string name="preview_make_smaller">Σμίκρυνση προεπισκόπησης</string>
     <string name="preview_auto_collapse">Σύμπτυξη προεπισκοπήσεων κατά την κύλιση</string>
+    <string name="home_plate_hint">Την επόμενη φορά, αφήστε το στο «%1$s» στο πάνω μέρος του συρταριού εφαρμογών χωρίς να περιμένετε</string>
     <string name="preview_fold_hint">Οι προεπισκοπήσεις συμπτύσσονται όταν κάνετε κύλιση. Απενεργοποιήστε το στο Γενικές ρυθμίσεις.</string>
     <string name="preview_auto_collapse_summary">Με την κύλιση μιας σελίδας, η προεπισκόπησή της συμπτύσσεται σε λωρίδα. Αν την ανοίξετε ξανά, μένει ανοιχτή.</string>
     <string name="drawer_dock">Dock συρταριού</string>

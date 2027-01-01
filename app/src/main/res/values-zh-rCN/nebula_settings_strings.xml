@@ -494,6 +494,7 @@
     <string name="preview_enlarge">放大预览</string>
     <string name="preview_make_smaller">缩小预览</string>
     <string name="preview_auto_collapse">滚动时收起预览</string>
+    <string name="home_plate_hint">下次可以直接在应用抽屉顶部的“%1$s”上松手，无需等待</string>
     <string name="preview_fold_hint">滚动时预览会收起。可在“常规设置”中关闭此功能。</string>
     <string name="preview_auto_collapse_summary">滚动页面时，预览会收起为窄条。重新展开后会保持展开。</string>
     <string name="drawer_dock">抽屉 Dock 栏</string>

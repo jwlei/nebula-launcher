@@ -503,6 +503,7 @@
     <string name="preview_enlarge">Увеличить предпросмотр</string>
     <string name="preview_make_smaller">Уменьшить предпросмотр</string>
     <string name="preview_auto_collapse">Сворачивать предпросмотр при прокрутке</string>
+    <string name="home_plate_hint">В следующий раз можно сразу отпустить на «%1$s» вверху меню приложений, не дожидаясь</string>
     <string name="preview_fold_hint">Предпросмотр сворачивается при прокрутке. Это можно отключить на странице «Общие настройки».</string>
     <string name="preview_auto_collapse_summary">При прокрутке страницы предпросмотр сворачивается в полоску. Если развернуть его снова, он останется открытым.</string>
     <string name="drawer_dock">Док-панель меню</string>
