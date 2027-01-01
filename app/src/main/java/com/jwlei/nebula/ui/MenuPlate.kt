@@ -48,6 +48,17 @@ object MenuPlate {
     fun tile(ink: Int, pressed: Boolean = false): Int =
         ColorUtils.setAlphaComponent(ink, if (pressed) TILE_PRESSED_ALPHA else TILE_ALPHA)
 
+    // The same tile with nothing showing through it, for one that an icon
+    // blurred behind the menu would stain (LockCard's padlock). A clear menu
+    // may have a colour its ink can't be read on: then black or white.
+    fun solidTile(surface: Int, ink: Int): Int {
+        val solidInk = ink or OPAQUE
+        val own = surface or OPAQUE
+        val readable = ColorUtils.calculateContrast(solidInk, own) >= LEAST_CONTRAST
+        return ColorUtils.compositeColors(tile(solidInk), if (readable) own else PressScale.contrast(solidInk))
+    }
+
+    private const val LEAST_CONTRAST = 3.0
     private const val OPAQUE = 0xFF000000.toInt()
     private const val TILE_ALPHA = 0x1F
     private const val TILE_PRESSED_ALPHA = 0x3D

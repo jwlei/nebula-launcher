@@ -39,7 +39,7 @@ class LockPad(
         val host = hostOf(context)
             ?: return PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
         host.showLockPad(from) { menu ->
-            LockCard(context, menu.textColor, context.getString(said), relocks).apply {
+            LockCard(context, menu.textColor, menu.surfaceColor, context.getString(said), relocks).apply {
                 padlock.speed = { Animations.factor(prefs) }
                 padlock.onOpened = {
                     menu.dismiss()

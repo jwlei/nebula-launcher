@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.jwlei.nebula.R
 
 // Nebula: LockPad's card: a padlock to hold, which lock it is, and a tick for
@@ -19,11 +20,19 @@ import com.jwlei.nebula.R
 // screen the words go beside the padlock, towards the middle, and low on it the
 // tick goes over them.
 @SuppressLint("ViewConstructor")
-class LockCard(context: Context, private val ink: Int, said: String, relocks: Boolean) : LinearLayout(context) {
+class LockCard(
+    context: Context,
+    private val ink: Int,
+    // The menu's colour under it, for the padlock's plate: solid, where the card
+    // itself lets what is behind it through.
+    surface: Int,
+    said: String,
+    relocks: Boolean
+) : LinearLayout(context) {
 
     val padlock = PadlockButton(context).apply {
         contentDescription = context.getString(R.string.desktop_unlock)
-        wear(MenuPlate.tile(ink), ink)
+        wear(MenuPlate.solidTile(surface, ink), ColorUtils.setAlphaComponent(ink, OPAQUE_ALPHA))
         layoutParams = LayoutParams(context.dp(PADLOCK_DP), context.dp(PADLOCK_DP))
     }
 
@@ -118,6 +127,7 @@ class LockCard(context: Context, private val ink: Int, said: String, relocks: Bo
         const val BESIDE_DP = 160
         const val TITLE_SP = 16f
         const val SAID_SP = 14f
+        const val OPAQUE_ALPHA = 0xFF
     }
 }
 
