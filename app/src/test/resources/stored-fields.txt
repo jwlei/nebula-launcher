@@ -653,3 +653,11 @@ DrawerShortcut.id String = ""
 DrawerShortcut.label String = ""
 DrawerShortcut.added Long = 0
 DrawerExtras.bars List<DrawerPiece> = []
+
+ShortcutMenus.apps Map<String,ShortcutMenu> = {}
+ShortcutMenu.hidden List<HiddenShortcut> = []
+ShortcutMenu.order List<String> = []
+ShortcutMenu.hideNew Boolean = false
+ShortcutMenu.known List<String> = []
+HiddenShortcut.id String = ""
+HiddenShortcut.label String = ""

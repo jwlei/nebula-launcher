@@ -435,6 +435,19 @@
     <string name="tray_save">%1$s（%2$d）</string>
     <string name="popup_row_shortcuts">アプリのショートカット</string>
     <string name="popup_more_shortcuts">その他のショートカット</string>
+    <string name="manage_shortcuts">ショートカットを管理</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">表示 %1$d 件、非表示 %2$d 件</string>
+    <string name="shortcuts_scope">%1$sを長押しすると表示されるショートカットです。このアプリのどのアイコンでも同じで、非表示にしたものは検索にも出ません。</string>
+    <string name="shortcuts_in_menu">メニューに表示</string>
+    <string name="shortcuts_under_more">「%1$s」の中</string>
+    <string name="shortcuts_hidden">非表示</string>
+    <string name="shortcuts_hide_new">新しいショートカットを隠す</string>
+    <string name="shortcuts_hide_new_summary">アプリが後から追加したショートカットは、最初は非表示になります</string>
+    <string name="shortcut_not_offered">現在アプリから提供されていません</string>
+    <string name="shortcut_hide">%1$sを非表示</string>
+    <string name="shortcut_show">%1$sを表示</string>
+    <string name="shortcut_hide_row">ショートカットを隠す</string>
+    <string name="shortcut_hidden_done">%1$sを非表示にしました</string>
     <string name="edit_reset_done">変更をリセットしました</string>
     <string name="edit_scope_home">このアイコンだけを変更します。アプリドロワーの名前とアイコンは変わりません。</string>
     <string name="edit_scope_drawer">ドロワーのアプリを変更します。ホームのアイコンの名前は変わりませんが、個別に設定していなければアイコンは新しいものになります。</string>

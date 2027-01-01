@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.jwlei.nebula.AppGraph
 import com.jwlei.nebula.R
 import com.jwlei.nebula.appGraph
+import com.jwlei.nebula.data.ShortcutMenu
 import com.jwlei.nebula.data.placeKeeper
 import com.jwlei.nebula.data.imports.withPacks
 import com.jwlei.nebula.data.AutoBackupName
@@ -1714,6 +1715,11 @@ class LauncherViewModel(
     fun setScrollEffect(effect: ScrollEffect) = persist { preferences.set(Pref.scrollEffect, effect) }
 
     fun setAppHidden(app: LaunchableApp, hidden: Boolean) = persist { preferences.setAppHidden(hiddenKey(app), hidden) }
+
+    // Nebula: an app's shortcuts as its menu lists them (Manage shortcuts).
+    fun editShortcutMenu(userSerial: Long, packageName: String, edit: ShortcutMenu.() -> ShortcutMenu) = persist {
+        preferences.updateShortcutMenus { it.with(userSerial, packageName, it.of(userSerial, packageName).edit()) }
+    }
 
     fun isAppHidden(app: LaunchableApp): Boolean = hiddenKey(app) in state.value.prefs.privacy.hiddenApps
 

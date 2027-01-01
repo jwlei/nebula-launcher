@@ -437,6 +437,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Alkalmazás-parancsikonok</string>
     <string name="popup_more_shortcuts">További parancsikonok</string>
+    <string name="manage_shortcuts">Parancsikonok kezelése</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d látható, %2$d elrejtve</string>
+    <string name="shortcuts_scope">A parancsikonok, amelyek a(z) %1$s nyomva tartásakor jelennek meg. Az alkalmazás minden ikonjánál ugyanazok, és az elrejtettek a keresésben sem jelennek meg.</string>
+    <string name="shortcuts_in_menu">A menüben látható</string>
+    <string name="shortcuts_under_more">Itt: „%1$s”</string>
+    <string name="shortcuts_hidden">Elrejtve</string>
+    <string name="shortcuts_hide_new">Új parancsikonok elrejtése</string>
+    <string name="shortcuts_hide_new_summary">Az alkalmazás által később hozzáadottak kezdetben rejtve lesznek</string>
+    <string name="shortcut_not_offered">Az alkalmazás most nem kínálja fel</string>
+    <string name="shortcut_hide">%1$s elrejtése</string>
+    <string name="shortcut_show">%1$s megjelenítése</string>
+    <string name="shortcut_hide_row">Parancsikon elrejtése</string>
+    <string name="shortcut_hidden_done">Elrejtve: %1$s</string>
     <string name="edit_reset_done">Módosítások visszaállítva</string>
     <string name="edit_scope_home">Csak ezt az ikont módosítja. Az alkalmazásfiók megtartja a saját nevét és ikonját.</string>
     <string name="edit_scope_drawer">Az alkalmazást a fiókban módosítja. A kezdőképernyő ikonjai megtartják a nevüket, de átveszik az új ikont, ha nincs sajátjuk.</string>

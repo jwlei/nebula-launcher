@@ -75,7 +75,7 @@ internal object SearchPreviewSamples {
             if (prefs.search.searchWeb) add(SearchResult.Web(query, WebEngine.of(prefs)))
         }
         val own = if (SearchTopHit.showsShortcuts(prefs)) {
-            TopHitShortcuts.read(viewModel.appCatalog(), hit)
+            TopHitShortcuts.read(viewModel.appCatalog(), hit, com.jwlei.nebula.data.ShortcutMenus.of(prefs))
         } else {
             emptyList()
         }

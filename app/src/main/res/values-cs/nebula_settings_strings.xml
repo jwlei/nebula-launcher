@@ -443,6 +443,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Zástupci aplikace</string>
     <string name="popup_more_shortcuts">Další zástupci</string>
+    <string name="manage_shortcuts">Spravovat zástupce</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Zobrazeno: %1$d, skryto: %2$d</string>
+    <string name="shortcuts_scope">Zástupci, které uvidíte po podržení ikony %1$s. Všechny ikony aplikace mají stejné a skryté se neobjevují ve vyhledávání.</string>
+    <string name="shortcuts_in_menu">Zobrazené v nabídce</string>
+    <string name="shortcuts_under_more">V části „%1$s“</string>
+    <string name="shortcuts_hidden">Skryté</string>
+    <string name="shortcuts_hide_new">Skrývat nové zástupce</string>
+    <string name="shortcuts_hide_new_summary">Zástupci, které aplikace přidá později, budou zpočátku skrytí</string>
+    <string name="shortcut_not_offered">Aplikace ho teď nenabízí</string>
+    <string name="shortcut_hide">Skrýt: %1$s</string>
+    <string name="shortcut_show">Zobrazit: %1$s</string>
+    <string name="shortcut_hide_row">Skrýt zástupce</string>
+    <string name="shortcut_hidden_done">Zástupce skryt: %1$s</string>
     <string name="edit_reset_done">Změny zrušeny</string>
     <string name="edit_scope_home">Změní jen tuto ikonu. V nabídce aplikací zůstane její vlastní název a ikona.</string>
     <string name="edit_scope_drawer">Změní aplikaci v nabídce. Ikony na ploše si ponechají název, ale převezmou novou ikonu, pokud nemají vlastní.</string>

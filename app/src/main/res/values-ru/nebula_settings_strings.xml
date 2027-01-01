@@ -444,6 +444,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Ярлыки приложения</string>
     <string name="popup_more_shortcuts">Другие ярлыки</string>
+    <string name="manage_shortcuts">Управление ярлыками</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Показано: %1$d, скрыто: %2$d</string>
+    <string name="shortcuts_scope">Ярлыки, которые появляются при удержании «%1$s». Они одинаковы для всех иконок приложения, а скрытые не появляются в поиске.</string>
+    <string name="shortcuts_in_menu">Показаны в меню</string>
+    <string name="shortcuts_under_more">В разделе «%1$s»</string>
+    <string name="shortcuts_hidden">Скрыты</string>
+    <string name="shortcuts_hide_new">Скрывать новые ярлыки</string>
+    <string name="shortcuts_hide_new_summary">Ярлыки, которые приложение добавит позже, сначала будут скрыты</string>
+    <string name="shortcut_not_offered">Приложение сейчас его не предлагает</string>
+    <string name="shortcut_hide">Скрыть «%1$s»</string>
+    <string name="shortcut_show">Показать «%1$s»</string>
+    <string name="shortcut_hide_row">Скрыть ярлык</string>
+    <string name="shortcut_hidden_done">Ярлык скрыт: «%1$s»</string>
     <string name="edit_reset_done">Изменения сброшены</string>
     <string name="edit_scope_home">Меняется только эта иконка. В меню приложений название и иконка останутся прежними.</string>
     <string name="edit_scope_drawer">Меняется приложение в меню. Иконки на главном экране сохранят название, но получат новую иконку, если у них нет своей.</string>

@@ -434,6 +434,19 @@
     <string name="tray_save">%1$s（%2$d）</string>
     <string name="popup_row_shortcuts">應用程式捷徑</string>
     <string name="popup_more_shortcuts">更多捷徑</string>
+    <string name="manage_shortcuts">管理捷徑</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">顯示 %1$d 個，隱藏 %2$d 個</string>
+    <string name="shortcuts_scope">長按「%1$s」時出現的捷徑。該應用程式的所有圖示都相同，隱藏的捷徑也不會出現在搜尋中。</string>
+    <string name="shortcuts_in_menu">顯示在選單中</string>
+    <string name="shortcuts_under_more">在「%1$s」下</string>
+    <string name="shortcuts_hidden">已隱藏</string>
+    <string name="shortcuts_hide_new">隱藏新的捷徑</string>
+    <string name="shortcuts_hide_new_summary">應用程式日後新增的捷徑一開始會隱藏</string>
+    <string name="shortcut_not_offered">應用程式目前未提供</string>
+    <string name="shortcut_hide">隱藏「%1$s」</string>
+    <string name="shortcut_show">顯示「%1$s」</string>
+    <string name="shortcut_hide_row">隱藏捷徑</string>
+    <string name="shortcut_hidden_done">已隱藏「%1$s」</string>
     <string name="edit_reset_done">已重設變更</string>
     <string name="edit_scope_home">只變更這個圖示。應用程式抽屜會保留自己的名稱和圖示。</string>
     <string name="edit_scope_drawer">變更抽屜中的應用程式。主畫面上的圖示會保留名稱，但會採用新圖示，已有專屬圖示者除外。</string>

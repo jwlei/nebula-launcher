@@ -438,6 +438,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Uygulama kısayolları</string>
     <string name="popup_more_shortcuts">Diğer kısayollar</string>
+    <string name="manage_shortcuts">Kısayolları yönet</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d görünür, %2$d gizli</string>
+    <string name="shortcuts_scope">%1$s simgesini basılı tuttuğunuzda çıkan kısayollar. Uygulamanın tüm simgelerinde aynıdır ve gizlenenler aramada çıkmaz.</string>
+    <string name="shortcuts_in_menu">Menüde gösterilen</string>
+    <string name="shortcuts_under_more">“%1$s” altında</string>
+    <string name="shortcuts_hidden">Gizli</string>
+    <string name="shortcuts_hide_new">Yeni kısayolları gizle</string>
+    <string name="shortcuts_hide_new_summary">Uygulamanın sonradan eklediği kısayollar başta gizli olur</string>
+    <string name="shortcut_not_offered">Uygulama şu anda sunmuyor</string>
+    <string name="shortcut_hide">Gizle: %1$s</string>
+    <string name="shortcut_show">Göster: %1$s</string>
+    <string name="shortcut_hide_row">Kısayolu gizle</string>
+    <string name="shortcut_hidden_done">%1$s gizlendi</string>
     <string name="edit_reset_done">Değişiklikler sıfırlandı</string>
     <string name="edit_scope_home">Yalnızca bu simgeyi değiştirir. Uygulama çekmecesi kendi adını ve simgesini korur.</string>
     <string name="edit_scope_drawer">Çekmecedeki uygulamayı değiştirir. Ana ekrandaki simgeler adlarını korur, ancak kendi simgeleri yoksa yeni simgeyi alır.</string>

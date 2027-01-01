@@ -438,6 +438,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">App-Verknüpfungen</string>
     <string name="popup_more_shortcuts">Weitere Verknüpfungen</string>
+    <string name="manage_shortcuts">Verknüpfungen verwalten</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d angezeigt, %2$d ausgeblendet</string>
+    <string name="shortcuts_scope">Die Verknüpfungen, die beim Halten von %1$s erscheinen. Sie sind bei jedem Icon der App gleich, und ausgeblendete erscheinen nicht in der Suche.</string>
+    <string name="shortcuts_in_menu">Im Menü angezeigt</string>
+    <string name="shortcuts_under_more">Unter „%1$s“</string>
+    <string name="shortcuts_hidden">Ausgeblendet</string>
+    <string name="shortcuts_hide_new">Neue Verknüpfungen ausblenden</string>
+    <string name="shortcuts_hide_new_summary">Später von der App hinzugefügte Verknüpfungen sind zunächst ausgeblendet</string>
+    <string name="shortcut_not_offered">Wird von der App gerade nicht angeboten</string>
+    <string name="shortcut_hide">%1$s ausblenden</string>
+    <string name="shortcut_show">%1$s einblenden</string>
+    <string name="shortcut_hide_row">Verknüpfung ausblenden</string>
+    <string name="shortcut_hidden_done">%1$s ausgeblendet</string>
     <string name="edit_reset_done">Änderungen zurückgesetzt</string>
     <string name="edit_scope_home">Ändert nur dieses Icon. Der App-Drawer behält seinen eigenen Namen und sein eigenes Icon.</string>
     <string name="edit_scope_drawer">Ändert die App im Drawer. Icons auf dem Startbildschirm behalten ihren Namen, übernehmen aber das neue Icon, wenn sie kein eigenes haben.</string>

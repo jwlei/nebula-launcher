@@ -438,6 +438,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Συντομεύσεις εφαρμογής</string>
     <string name="popup_more_shortcuts">Περισσότερες συντομεύσεις</string>
+    <string name="manage_shortcuts">Διαχείριση συντομεύσεων</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Ορατές: %1$d, κρυφές: %2$d</string>
+    <string name="shortcuts_scope">Οι συντομεύσεις που εμφανίζονται όταν πατάτε παρατεταμένα την εφαρμογή %1$s. Είναι ίδιες σε όλα τα εικονίδιά της και οι κρυφές δεν εμφανίζονται στην αναζήτηση.</string>
+    <string name="shortcuts_in_menu">Ορατές στο μενού</string>
+    <string name="shortcuts_under_more">Στο «%1$s»</string>
+    <string name="shortcuts_hidden">Κρυφές</string>
+    <string name="shortcuts_hide_new">Απόκρυψη νέων συντομεύσεων</string>
+    <string name="shortcuts_hide_new_summary">Όσες προσθέσει η εφαρμογή αργότερα θα είναι αρχικά κρυφές</string>
+    <string name="shortcut_not_offered">Η εφαρμογή δεν την προσφέρει αυτή τη στιγμή</string>
+    <string name="shortcut_hide">Απόκρυψη: %1$s</string>
+    <string name="shortcut_show">Εμφάνιση: %1$s</string>
+    <string name="shortcut_hide_row">Απόκρυψη συντόμευσης</string>
+    <string name="shortcut_hidden_done">Η συντόμευση %1$s αποκρύφθηκε</string>
     <string name="edit_reset_done">Έγινε επαναφορά των αλλαγών</string>
     <string name="edit_scope_home">Αλλάζει μόνο αυτό το εικονίδιο. Το συρτάρι εφαρμογών κρατά το δικό του όνομα και εικονίδιο.</string>
     <string name="edit_scope_drawer">Αλλάζει την εφαρμογή στο συρτάρι. Τα εικονίδια στην Αρχική οθόνη κρατούν το όνομά τους, αλλά παίρνουν το νέο εικονίδιο εκτός αν έχουν δικό τους.</string>

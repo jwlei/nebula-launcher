@@ -572,6 +572,20 @@
     <string name="popup_row_shortcuts">App shortcuts</string>
     <!-- In an app's long-press menu, under its first four shortcuts: a row that opens the rest of them. -->
     <string name="popup_more_shortcuts">More shortcuts</string>
+    <!-- An app's shortcuts: which its long-press menu lists, and their order. -->
+    <string name="manage_shortcuts">Manage shortcuts</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d shown, %2$d hidden</string>
+    <string name="shortcuts_scope">The shortcuts you get by holding %1$s. Every icon of the app has the same ones, and hidden ones don\'t show up in search.</string>
+    <string name="shortcuts_in_menu">Shown in the menu</string>
+    <string name="shortcuts_under_more">Under “%1$s”</string>
+    <string name="shortcuts_hidden">Hidden</string>
+    <string name="shortcuts_hide_new">Hide new shortcuts</string>
+    <string name="shortcuts_hide_new_summary">Shortcuts the app adds later start out hidden</string>
+    <string name="shortcut_not_offered">Not offered by the app right now</string>
+    <string name="shortcut_hide">Hide %1$s</string>
+    <string name="shortcut_show">Show %1$s</string>
+    <string name="shortcut_hide_row">Hide shortcut</string>
+    <string name="shortcut_hidden_done">%1$s hidden</string>
     <!-- The Edit page: after its Reset, with Undo; and what its changes reach. -->
     <string name="edit_reset_done">Changes reset</string>
     <string name="edit_scope_home">Changes only this icon. The app drawer keeps its own name and icon.</string>

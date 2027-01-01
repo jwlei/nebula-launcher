@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: between the rows of Manage shortcuts: a group's label, or what the
+     page is about. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/shortcutHeading"
+        style="@style/EditLabel" />
+
+    <TextView
+        android:id="@+id/shortcutNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/space_md"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary" />
+</FrameLayout>

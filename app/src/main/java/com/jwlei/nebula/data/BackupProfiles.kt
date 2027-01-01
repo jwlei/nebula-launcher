@@ -45,7 +45,8 @@ internal class BackupProfiles(private val here: ProfileKeys) {
         .withPrivacy {
             copy(
                 hiddenApps = prefs.privacy.hiddenApps.mapTo(LinkedHashSet(), here::key),
-                lockedApps = prefs.privacy.lockedApps.mapTo(LinkedHashSet(), here::key)
+                lockedApps = prefs.privacy.lockedApps.mapTo(LinkedHashSet(), here::key),
+                shortcutMenus = ShortcutMenus.moved(prefs.privacy.shortcutMenus, here::key)
             )
         }
         .withBadge { copy(badgeApps = prefs.badge.badgeApps.mapTo(LinkedHashSet(), here::key)) }

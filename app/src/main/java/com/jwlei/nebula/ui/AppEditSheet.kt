@@ -146,6 +146,7 @@ object AppEditSheet {
         }
         if (shortcut == null && app != null) {
             DrawerGroupsPick.forSheet(context, viewModel, app, fromDrawer, binding)
+            ManageShortcutsRow.bind(context, viewModel, app, binding)
         }
 
         val saver = EditSaver(

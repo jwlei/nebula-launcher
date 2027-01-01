@@ -211,6 +211,7 @@ object Pref {
     val lockedApps = textSet("locked_apps")
     val privateAppsInSearch = bool("private_apps_in_search")
     val unlockLasts = choice("unlock_lasts", UnlockLasts.entries)
+    val shortcutMenus = text("shortcut_menus")
     val gestureBindings = textSet("gesture_bindings")
     val drawerGroups = textSet("drawer_groups")
     val pageIndicatorStyle = choice("page_indicator_style", IndicatorStyle.entries)

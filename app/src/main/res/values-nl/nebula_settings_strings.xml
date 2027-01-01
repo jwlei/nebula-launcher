@@ -437,6 +437,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">App-snelkoppelingen</string>
     <string name="popup_more_shortcuts">Meer snelkoppelingen</string>
+    <string name="manage_shortcuts">Snelkoppelingen beheren</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d getoond, %2$d verborgen</string>
+    <string name="shortcuts_scope">De snelkoppelingen die je ziet als je %1$s ingedrukt houdt. Ze zijn voor elk icoon van de app hetzelfde, en verborgen snelkoppelingen verschijnen niet in zoekresultaten.</string>
+    <string name="shortcuts_in_menu">Getoond in het menu</string>
+    <string name="shortcuts_under_more">Onder ‘%1$s’</string>
+    <string name="shortcuts_hidden">Verborgen</string>
+    <string name="shortcuts_hide_new">Nieuwe snelkoppelingen verbergen</string>
+    <string name="shortcuts_hide_new_summary">Snelkoppelingen die de app later toevoegt, zijn eerst verborgen</string>
+    <string name="shortcut_not_offered">Wordt nu niet door de app aangeboden</string>
+    <string name="shortcut_hide">%1$s verbergen</string>
+    <string name="shortcut_show">%1$s tonen</string>
+    <string name="shortcut_hide_row">Snelkoppeling verbergen</string>
+    <string name="shortcut_hidden_done">%1$s verborgen</string>
     <string name="edit_reset_done">Wijzigingen hersteld</string>
     <string name="edit_scope_home">Wijzigt alleen dit icoon. De app-lade houdt een eigen naam en icoon.</string>
     <string name="edit_scope_drawer">Wijzigt de app in de app-lade. Iconen op het startscherm houden hun naam, maar krijgen het nieuwe icoon, tenzij ze een eigen icoon hebben.</string>

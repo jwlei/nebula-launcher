@@ -215,6 +215,15 @@ class LauncherPreferences(private val context: Context) {
         context.nebulaStore.edit { prefs -> editLabelConfig(prefs, transform) }
     }
 
+    // Nebula: and for the shortcuts each app's menu lists (ShortcutMenus).
+    suspend fun updateShortcutMenus(transform: (ShortcutMenus) -> ShortcutMenus) {
+        context.nebulaStore.edit { prefs ->
+            val stored = ShortcutMenus.decode(prefs[Pref.shortcutMenus.key].orEmpty())
+            val next = transform(stored)
+            if (next != stored) prefs[Pref.shortcutMenus.key] = next.encode()
+        }
+    }
+
     suspend fun setGestureBinding(gesture: String, encoded: String) {
         context.nebulaStore.edit { prefs ->
             val current = prefs[Pref.gestureBindings.key].orEmpty()

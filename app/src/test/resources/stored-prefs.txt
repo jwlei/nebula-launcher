@@ -20,6 +20,7 @@ hidden_apps Set = []
 locked_apps Set = []
 private_apps_in_search Boolean = false
 unlock_lasts String = "MINUTE"
+shortcut_menus String = ""
 gesture_bindings Set = []
 drawer_groups Set = []
 page_indicator_style String = "DOTS"

@@ -98,7 +98,10 @@ class BackupRoundTripTest {
         privacy = PrivacyPrefs(
             privateAppsInSearch = true,
             unlockLasts = UnlockLasts.FIVE_MINUTES,
-            hiddenApps = setOf("0/com.a/com.a.Main")
+            hiddenApps = setOf("0/com.a/com.a.Main"),
+            shortcutMenus = ShortcutMenus().with(
+                0, "com.a", ShortcutMenu(listOf(HiddenShortcut("chat/1", "Ada")), listOf("b", "a"), true, listOf("a"))
+            ).encode()
         ),
         badge = BadgePrefs(
             badges = true,

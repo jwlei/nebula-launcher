@@ -50,6 +50,7 @@ internal enum class BackupKind(@StringRes val title: Int, @StringRes val text: I
     DRAWER_DOCK(R.string.settings_section_drawer, R.string.drawer_dock),
     HIDDEN(R.string.settings_section_drawer, R.string.hidden_apps),
     PRIVATE(R.string.settings_section_drawer, R.string.locked_apps),
+    SHORTCUTS(R.string.auto_backup_other, R.string.popup_row_shortcuts),
     FOLDER_LOOKS(R.string.settings_section_folders, R.string.auto_backup_folder_looks),
     GESTURES(R.string.gestures, R.string.auto_backup_gestures),
     FEED(R.string.settings_section_feed, R.string.auto_backup_feed),
@@ -80,6 +81,7 @@ internal enum class BackupKind(@StringRes val title: Int, @StringRes val text: I
         internal fun of(field: String, path: List<String>, screen: String): BackupKind? = when (field) {
             "drawerGroups" -> null
             "hiddenApps" -> HIDDEN
+            "shortcutMenus" -> SHORTCUTS
             "lockedApps" -> PRIVATE
             "gestureBindings", "homeButtonAction" -> GESTURES
             "drawerExtras" -> ofDrawer(path)

@@ -3476,6 +3476,7 @@ class LauncherActivity :
                             last.prefs.search.searchShortcuts != state.prefs.search.searchShortcuts ||
                             last.prefs.privacy.hiddenApps != state.prefs.privacy.hiddenApps ||
                             last.prefs.privacy.lockedApps != state.prefs.privacy.lockedApps ||
+                            last.prefs.privacy.shortcutMenus != state.prefs.privacy.shortcutMenus ||
                             last.prefs.privacy.privateAppsInSearch != state.prefs.privacy.privateAppsInSearch ||
                             last.prefs.drawer.drawerGroups != state.prefs.drawer.drawerGroups
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
@@ -5988,17 +5989,23 @@ class LauncherActivity :
                 viewModel.appCatalog().appShortcuts(packageName, userSerial),
                 manifest = { it.isDeclaredInManifest },
                 rank = { it.rank },
-                id = { it.id }
+                id = { it.id },
+                menu = com.jwlei.nebula.data.ShortcutMenus.of(viewModel.state.value.prefs).of(userSerial, packageName)
             )
         } else {
             PopupShortcuts.Listed(emptyList(), emptyList())
         }
 
+    // Nebula: what holding a shortcut in an item's menu does. drags: false where
+    // the home screen takes nothing new: its menu alone. barHost: a view in the
+    // window Hide shortcut's bar shows in, null for the activity's.
+    private class HeldShortcut(val drags: Boolean, val barHost: () -> View? = { null })
+
     // Nebula: their rows: the first few as they are, the rest folded under one.
     private fun addShortcutRows(
         menu: NebulaPopupMenu,
         shortcuts: PopupShortcuts.Listed<ShortcutInfo>,
-        drags: Boolean,
+        held: HeldShortcut,
         appEdit: com.jwlei.nebula.data.AppOverride? = null,
         launch: (ShortcutInfo) -> Unit
     ) {
@@ -6007,7 +6014,7 @@ class LauncherActivity :
             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
             icon = { menuShortcutIcon(shortcut, appEdit) },
             onLongPress = shortcutHold(
-                menu, shortcut, users?.getSerialNumberForUser(shortcut.userHandle) ?: 0L, drags
+                menu, shortcut, users?.getSerialNumberForUser(shortcut.userHandle) ?: 0L, held
             ),
             onClick = { launch(shortcut) }
         )
@@ -6124,7 +6131,7 @@ class LauncherActivity :
         // screen unless that takes nothing new. The card or search window it
         // came from closes as after any launch from them.
         val shortcuts = menuShortcuts(extras, app.packageName, app.userSerial)
-        addShortcutRows(menu, shortcuts, drags = !desktopLocked && !app.privateSpace) { shortcut ->
+        addShortcutRows(menu, shortcuts, HeldShortcut(drags = !desktopLocked && !app.privateSpace)) { shortcut ->
             launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
             closeSource()
         }
@@ -6134,12 +6141,15 @@ class LauncherActivity :
     }
 
     // An app shortcut long-pressed in search, or in its app's menu:
-    // Add to Home, Add to drawer and its app's App info. A drag pins it where
-    // it lands.
+    // Add to Home, Add to drawer, Hide shortcut and its app's App info. A drag
+    // pins it where it lands.
     // from: the item's menu it was held in, which closes with this one, unless
     // a drag out of it is still to be carried to its drop.
     private fun showShortcutItemMenu(
-        anchor: View, shortcut: DragPayload.DrawerShortcut, from: NebulaPopupMenu? = null
+        anchor: View,
+        shortcut: DragPayload.DrawerShortcut,
+        from: NebulaPopupMenu? = null,
+        barHost: () -> View? = { null }
     ): NebulaPopupMenu {
         val menu = newItemPopup()
         if (from != null) {
@@ -6164,6 +6174,11 @@ class LauncherActivity :
         }
         installedApp(shortcut.packageName, shortcut.userSerial)?.let { app ->
             addToDrawerRow(menu, shortcut, app)
+            if (!app.privateSpace) {
+                menu.addRow(getString(R.string.shortcut_hide_row), R.drawable.ic_menu_hide) {
+                    com.jwlei.nebula.ui.HideShortcut.run(barHost() ?: binding.root, viewModel, shortcut)
+                }
+            }
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                 openAppInfo(app.packageName, app.className, app.userSerial)
             }
@@ -6289,13 +6304,12 @@ class LauncherActivity :
     // with the drop. Private space shortcuts have neither: on the home screen
     // they would show while the space is locked. The interceptor only hands a
     // drag to the engine; a tap still reaches the row as a click.
-    // drags: false where the home screen takes nothing new: the menu alone.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun shortcutHold(
         menu: NebulaPopupMenu,
         shortcut: ShortcutInfo,
         userSerial: Long,
-        drags: Boolean
+        held: HeldShortcut
     ): ((View) -> Unit)? {
         if (viewModel.isPrivateSerial(userSerial)) return null
         val window = menu.window
@@ -6311,14 +6325,14 @@ class LauncherActivity :
         return { row ->
             val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString()
             val payload = DragPayload.DrawerShortcut(shortcut.`package`, shortcut.id, userSerial, label)
-            if (drags) {
+            if (held.drags) {
                 drag.arm(row, payload, window = window, menu = null)
                 drag.waitFrom(menuPressedAt)
             }
-            val own = showShortcutItemMenu(row, payload, from = menu)
+            val own = showShortcutItemMenu(row, payload, from = menu, barHost = held.barHost)
             drag.activeItemPopup = own
             // Nothing to drag, so nothing waits for the finger to lift.
-            if (!drags) own.makeModal()
+            if (!held.drags) own.makeModal()
         }
     }
 
@@ -6521,7 +6535,7 @@ class LauncherActivity :
                 // Workspace semantics: tapping a shortcut launches it.
                 item.packageName?.let { pkg ->
                     val shortcuts = menuShortcuts(homeExtras(), pkg, item.userSerial)
-                    addShortcutRows(menu, shortcuts, drags = !locked, item.appEdit) { shortcut ->
+                    addShortcutRows(menu, shortcuts, HeldShortcut(drags = !locked), item.appEdit) { shortcut ->
                         launchShortcut(pkg, shortcut.id, item.userSerial)
                     }
                 }
@@ -7322,7 +7336,7 @@ class LauncherActivity :
             // Held, a row drags out onto the home screen or the dock, as
             // from a home icon's menu; the card closes as the drag starts.
             val shortcuts = menuShortcuts(homeExtras(), pkg, member.userSerial)
-            addShortcutRows(menu, shortcuts, drags = !locked, member.appEdit) { shortcut ->
+            addShortcutRows(menu, shortcuts, HeldShortcut(drags = !locked, barHost), member.appEdit) { shortcut ->
                 closeFolder()
                 launchShortcut(pkg, shortcut.id, member.userSerial)
             }

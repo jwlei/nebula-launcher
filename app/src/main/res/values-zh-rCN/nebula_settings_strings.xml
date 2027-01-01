@@ -435,6 +435,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">应用快捷方式</string>
     <string name="popup_more_shortcuts">更多快捷方式</string>
+    <string name="manage_shortcuts">管理快捷方式</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">显示 %1$d 个，隐藏 %2$d 个</string>
+    <string name="shortcuts_scope">长按“%1$s”时出现的快捷方式。该应用的所有图标都相同，隐藏的快捷方式也不会出现在搜索中。</string>
+    <string name="shortcuts_in_menu">显示在菜单中</string>
+    <string name="shortcuts_under_more">在“%1$s”下</string>
+    <string name="shortcuts_hidden">已隐藏</string>
+    <string name="shortcuts_hide_new">隐藏新的快捷方式</string>
+    <string name="shortcuts_hide_new_summary">应用以后添加的快捷方式一开始会被隐藏</string>
+    <string name="shortcut_not_offered">应用目前未提供</string>
+    <string name="shortcut_hide">隐藏“%1$s”</string>
+    <string name="shortcut_show">显示“%1$s”</string>
+    <string name="shortcut_hide_row">隐藏快捷方式</string>
+    <string name="shortcut_hidden_done">已隐藏“%1$s”</string>
     <string name="edit_reset_done">已重置更改</string>
     <string name="edit_scope_home">仅更改此图标。应用抽屉保留自己的名称和图标。</string>
     <string name="edit_scope_drawer">更改抽屉中的应用。主屏幕上的图标会保留名称，但会使用新图标，除非已单独设置图标。</string>

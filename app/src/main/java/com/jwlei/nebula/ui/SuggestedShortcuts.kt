@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import android.graphics.drawable.Drawable
+import com.jwlei.nebula.data.ShortcutMenus
 import com.jwlei.nebula.search.AppSearchProvider
 
 // "Suggested shortcuts": the first shortcuts of the most-launched
@@ -25,6 +26,7 @@ object SuggestedShortcuts {
         val counts = viewModel.launchCounts()
         val catalog = viewModel.appCatalog()
         val launchers = catalog.homePackages()
+        val menus = ShortcutMenus.of(viewModel.state.value.prefs)
         val topApps = viewModel.visibleApps()
             .filterNot { it.packageName in launchers }
             .sortedByDescending { counts[AppSearchProvider.countKey(it)] ?: 0 }
@@ -32,7 +34,9 @@ object SuggestedShortcuts {
         return buildList {
             for (app in topApps) {
                 if (size >= max) break
-                catalog.appShortcuts(app.packageName, app.userSerial).take(2).forEach { shortcut ->
+                // Nebula: less the hidden ones, in the order dragged into (Manage shortcuts).
+                val published = catalog.appShortcuts(app.packageName, app.userSerial)
+                menus.of(app.userSerial, app.packageName).arranged(published) { it.id }.take(2).forEach { shortcut ->
                     if (size < max) {
                         add(
                             Pill(

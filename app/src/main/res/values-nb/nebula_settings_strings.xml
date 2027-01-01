@@ -457,6 +457,19 @@
 
     <string name="popup_row_shortcuts">Appsnarveier</string>
     <string name="popup_more_shortcuts">Flere snarveier</string>
+    <string name="manage_shortcuts">Administrer snarveier</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d vises, %2$d skjult</string>
+    <string name="shortcuts_scope">Snarveiene du får når du holder på %1$s. De er de samme på alle ikonene til appen, og de skjulte dukker ikke opp i søk.</string>
+    <string name="shortcuts_in_menu">Vises i menyen</string>
+    <string name="shortcuts_under_more">Under «%1$s»</string>
+    <string name="shortcuts_hidden">Skjult</string>
+    <string name="shortcuts_hide_new">Skjul nye snarveier</string>
+    <string name="shortcuts_hide_new_summary">Snarveier appen legger til senere, er skjult fra start</string>
+    <string name="shortcut_not_offered">Tilbys ikke av appen akkurat nå</string>
+    <string name="shortcut_hide">Skjul %1$s</string>
+    <string name="shortcut_show">Vis %1$s</string>
+    <string name="shortcut_hide_row">Skjul snarvei</string>
+    <string name="shortcut_hidden_done">%1$s er skjult</string>
     <string name="edit_reset_done">Endringene er tilbakestilt</string>
     <string name="edit_scope_home">Endrer bare dette ikonet. Appskuffen beholder sitt eget navn og ikon.</string>
     <string name="edit_scope_drawer">Endrer appen i skuffen. Ikoner på startskjermen beholder navnet, men får det nye ikonet hvis de ikke har sitt eget.</string>

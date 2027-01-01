@@ -169,7 +169,9 @@ class SearchController(
         // The prefs this session reads: the same for every search.
         fun prefs(): com.jwlei.nebula.data.LauncherPrefs = viewModel.state.value.prefs
 
-        val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
+        val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog()) {
+            com.jwlei.nebula.data.ShortcutMenus.of(viewModel.state.value.prefs)
+        }
         val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
         val adapter: SearchResultsAdapter = adapterOn(results)
 
@@ -446,6 +448,8 @@ class SearchController(
         // query's shortcuts while the new set of apps is being searched.
         overlaySurface?.orchestrator?.cancel()
         drawerSurface?.orchestrator?.cancel()
+        // Nebula: nor the top app's, one of which may just have been hidden.
+        listOfNotNull(overlaySurface, drawerSurface).forEach { it.topHitShortcuts.clear() }
         overlaySurface?.let { surface ->
             if (isOpen) onQueryChanged(surface, surface.input.text?.toString().orEmpty())
         }
@@ -579,7 +583,8 @@ class SearchController(
                 nonDefaultApps = { com.jwlei.nebula.search.NonDefaultApps.of(context.applicationContext) },
                 homeShortcuts = {
                     viewModel.state.value.model.items.mapNotNullTo(HashSet(), ShortcutSearchProvider::homeKey)
-                }
+                },
+                menus = { com.jwlei.nebula.data.ShortcutMenus.of(viewModel.state.value.prefs) }
             ),
             PhoneSettingsProvider(context),
             // Nebula: "Open in <app>" for a site an installed app handles.

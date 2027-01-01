@@ -687,7 +687,9 @@ data class PrivacyPrefs(
     // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
     val privateAppsInSearch: Boolean = false,
-    val unlockLasts: UnlockLasts = UnlockLasts.MINUTE
+    val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
+    // Nebula: which shortcuts of an app are listed, and their order (ShortcutMenus).
+    val shortcutMenus: String = ""
 )
 
 // Labs' switches.

@@ -1,9 +1,10 @@
 package com.jwlei.nebula.ui
 
 import android.content.pm.ShortcutInfo
+import com.jwlei.nebula.data.ShortcutMenu
 
 internal object PopupShortcuts {
-    private const val MAX_SHORTCUTS = 4
+    const val MAX_SHORTCUTS = 4
 
     // Nebula: the ones listed right away, and the rest, which the menu has
     // folded under a row of their own (NebulaPopupMenu.foldShortcuts).
@@ -16,9 +17,11 @@ internal object PopupShortcuts {
         shortcuts: List<T>,
         manifest: (T) -> Boolean,
         rank: (T) -> Int,
-        id: (T) -> String
+        id: (T) -> String,
+        // Nebula: the user's own choice and order of them (Manage shortcuts).
+        menu: ShortcutMenu = ShortcutMenu()
     ): Listed<T> {
-        val sorted = sorted(shortcuts, manifest, rank, id)
+        val sorted = menu.arranged(sorted(shortcuts, manifest, rank, id), id)
         return Listed(sorted.take(MAX_SHORTCUTS), sorted.drop(MAX_SHORTCUTS))
     }
 

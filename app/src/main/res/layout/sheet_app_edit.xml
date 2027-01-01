@@ -215,6 +215,30 @@
                     android:text="@string/labels_off_here"
                     android:visibility="gone" />
             </LinearLayout>
+
+            <!-- Which of the app's shortcuts its menu lists (ManageShortcutsRow). -->
+            <LinearLayout
+                android:id="@+id/shortcutsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SheetRowText">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/manage_shortcuts"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/shortcutsCount"
+                        style="@style/SheetRowSubtitle" />
+                </LinearLayout>
+
+                <TextView style="@style/SheetRowValue" />
+            </LinearLayout>
             </LinearLayout>
 
             <TextView

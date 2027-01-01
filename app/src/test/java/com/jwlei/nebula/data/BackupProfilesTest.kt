@@ -84,7 +84,8 @@ class BackupProfilesTest {
         val stored = LauncherPrefs(
             privacy = PrivacyPrefs(
                 hiddenApps = setOf(work, mine),
-                lockedApps = setOf(work)
+                lockedApps = setOf(work),
+                shortcutMenus = ShortcutMenus().with(10, "com.mail", ShortcutMenu(hideNew = true)).encode()
             ),
             badge = BadgePrefs(
                 badgeApps = setOf(work)
@@ -104,6 +105,7 @@ class BackupProfilesTest {
         val after = moved(prefs = prefs).prefs
         val workHere = "12/com.mail/Main"
         assertEquals(setOf(workHere, mine), after.privacy.hiddenApps)
+        assertEquals(ShortcutMenu(hideNew = true), ShortcutMenus.of(after).of(12, "com.mail"))
         assertEquals(setOf(workHere) to setOf(workHere), after.privacy.lockedApps to after.badge.badgeApps)
         assertEquals(
             setOf(workHere, mine, "folder:f1"), DrawerGroup.decode(after.drawer.drawerGroups.single())?.members

@@ -8,6 +8,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.os.UserHandle
 import com.jwlei.nebula.data.LaunchableApp
+import com.jwlei.nebula.data.ShortcutMenus
 
 // App-shortcut results for the async tier. First, for each of the top matched
 // apps, its shortcuts whose label contains the query. Then any searchable
@@ -32,7 +33,9 @@ class ShortcutSearchProvider(
     // are left out (#361, #418).
     private val nonDefaultApps: () -> NonDefaultApps = { NonDefaultApps() },
     // The pinned shortcuts placed at home, as serial/package/id keys.
-    private val homeShortcuts: () -> Set<String> = { emptySet() }
+    private val homeShortcuts: () -> Set<String> = { emptySet() },
+    // Nebula: the ones the user hid (Manage shortcuts) aren't found.
+    private val menus: () -> ShortcutMenus = { ShortcutMenus() }
 ) : SearchProvider {
 
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
@@ -53,7 +56,8 @@ class ShortcutSearchProvider(
         val activities: Set<String>,
         val names: Map<String, String>,
         val nonDefault: NonDefaultApps,
-        val home: Set<String>
+        val home: Set<String>,
+        val menus: ShortcutMenus
     )
 
     override fun search(query: String): List<SearchResult> {
@@ -68,7 +72,8 @@ class ShortcutSearchProvider(
             activities = searchable.mapTo(HashSet(), ::activityKey),
             names = searchable.reversed().associate { appKey(it) to it.label },
             nonDefault = cachedNonDefaultApps(),
-            home = homeShortcuts()
+            home = homeShortcuts(),
+            menus = menus()
         )
         for (app in matchedApps(trimmed).take(MAX_APPS)) {
             if (results.size >= MAX_RESULTS) break
@@ -80,7 +85,7 @@ class ShortcutSearchProvider(
                 .getOrNull().orEmpty()
                 .filter {
                     isShown(app.userSerial, it, scope.apps + appKey(app), scope.activities + activityKey(app)) &&
-                        !isHidden(it, scope.nonDefault)
+                        !isHidden(app.userSerial, it, scope)
                 }
             for (shortcut in shortcuts) {
                 if (results.size >= MAX_RESULTS) break
@@ -96,7 +101,7 @@ class ShortcutSearchProvider(
             shortcutIndex(scope.apps)
                 .filter { (serial, shortcut) ->
                     isShown(serial, shortcut, scope.apps, scope.activities) &&
-                        !isHidden(shortcut, scope.nonDefault) &&
+                        !isHidden(serial, shortcut, scope) &&
                         (isPublished(shortcut) || keyOf(serial, shortcut) in scope.home)
                 }
                 .mapNotNull { (serial, shortcut) ->
@@ -147,9 +152,10 @@ class ShortcutSearchProvider(
         return nonDefaultApps.invoke().also { nonDefault = now to it }
     }
 
-    private fun isHidden(shortcut: ShortcutInfo, apps: NonDefaultApps) = apps.hides(
-        shortcut.`package`, shortcut.isDeclaredInManifest, shortcut.userHandle == Process.myUserHandle()
-    )
+    private fun isHidden(serial: Long, shortcut: ShortcutInfo, scope: Scope) =
+        scope.menus.of(serial, shortcut.`package`).hides(shortcut.id) || scope.nonDefault.hides(
+            shortcut.`package`, shortcut.isDeclaredInManifest, shortcut.userHandle == Process.myUserHandle()
+        )
 
     private fun isShown(serial: Long, shortcut: ShortcutInfo, apps: Set<String>, activities: Set<String>) =
         isShown(serial, shortcut.`package`, shortcut.activity?.className, apps, activities)

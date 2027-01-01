@@ -441,6 +441,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Scorciatoie delle app</string>
     <string name="popup_more_shortcuts">Altre scorciatoie</string>
+    <string name="manage_shortcuts">Gestisci scorciatoie</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Visibili: %1$d, nascoste: %2$d</string>
+    <string name="shortcuts_scope">Le scorciatoie che compaiono tenendo premuto %1$s. Sono le stesse per tutte le icone dell’app, e quelle nascoste non compaiono nella ricerca.</string>
+    <string name="shortcuts_in_menu">Mostrate nel menu</string>
+    <string name="shortcuts_under_more">In “%1$s”</string>
+    <string name="shortcuts_hidden">Nascoste</string>
+    <string name="shortcuts_hide_new">Nascondi nuove scorciatoie</string>
+    <string name="shortcuts_hide_new_summary">Quelle che l’app aggiungerà in seguito saranno nascoste all’inizio</string>
+    <string name="shortcut_not_offered">Al momento l’app non la offre</string>
+    <string name="shortcut_hide">Nascondi %1$s</string>
+    <string name="shortcut_show">Mostra %1$s</string>
+    <string name="shortcut_hide_row">Nascondi scorciatoia</string>
+    <string name="shortcut_hidden_done">Scorciatoia nascosta: %1$s</string>
     <string name="edit_reset_done">Modifiche reimpostate</string>
     <string name="edit_scope_home">Cambia solo questa icona. Il cassetto delle app mantiene il proprio nome e la propria icona.</string>
     <string name="edit_scope_drawer">Cambia l’app nel cassetto. Le icone nella Home mantengono il nome, ma prendono la nuova icona, a meno che non ne abbiano una propria.</string>

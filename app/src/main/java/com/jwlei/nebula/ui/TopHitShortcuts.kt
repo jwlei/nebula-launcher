@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.AppCatalog
 import com.jwlei.nebula.data.LaunchableApp
+import com.jwlei.nebula.data.ShortcutMenus
 import com.jwlei.nebula.runLogged
 import com.jwlei.nebula.search.SearchResult
 import kotlinx.coroutines.CoroutineScope
@@ -12,7 +13,12 @@ import kotlinx.coroutines.withContext
 
 // One search surface's cache and request. Changing the top hit, disabling
 // shortcuts or clearing search can all make an outstanding answer stale.
-internal class TopHitShortcuts(private val scope: CoroutineScope, private val catalog: AppCatalog) {
+internal class TopHitShortcuts(
+    private val scope: CoroutineScope,
+    private val catalog: AppCatalog,
+    // Nebula: which of an app's shortcuts are listed, and their order.
+    private val menus: () -> ShortcutMenus
+) {
     private val cache = mutableMapOf<Pair<Long, String>, List<SearchResult.Shortcut>>()
     private var activeKey: Pair<Long, String>? = null
     private var pending: Job? = null
@@ -37,7 +43,7 @@ internal class TopHitShortcuts(private val scope: CoroutineScope, private val ca
     private fun load(app: LaunchableApp, key: Pair<Long, String>, onReady: () -> Unit) {
         pending = scope.launch {
             val shortcuts = withContext(Dispatchers.IO) {
-                runLogged("load top search hit shortcuts") { read(catalog, app) }.getOrDefault(emptyList())
+                runLogged("load top search hit shortcuts") { read(catalog, app, menus()) }.getOrDefault(emptyList())
             }
             if (activeKey == key) {
                 cache[key] = shortcuts
@@ -51,8 +57,9 @@ internal class TopHitShortcuts(private val scope: CoroutineScope, private val ca
 
         // Nebula: the app's own shortcuts the card carries, read at once;
         // the settings preview's card too (SearchPreviewSamples).
-        fun read(catalog: AppCatalog, app: LaunchableApp): List<SearchResult.Shortcut> =
-            catalog.appShortcuts(app.packageName, app.userSerial)
+        fun read(catalog: AppCatalog, app: LaunchableApp, menus: ShortcutMenus): List<SearchResult.Shortcut> =
+            menus.of(app.userSerial, app.packageName)
+                .arranged(catalog.appShortcuts(app.packageName, app.userSerial)) { it.id }
                 .take(MAX_SHORTCUTS)
                 .map { shortcut ->
                     SearchResult.Shortcut(

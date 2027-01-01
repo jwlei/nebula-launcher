@@ -441,6 +441,19 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Raccourcis de l’appli</string>
     <string name="popup_more_shortcuts">Plus de raccourcis</string>
+    <string name="manage_shortcuts">Gérer les raccourcis</string>
+    <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Affichés : %1$d, masqués : %2$d</string>
+    <string name="shortcuts_scope">Les raccourcis qui s’affichent quand vous maintenez %1$s. Ils sont les mêmes pour toutes les icônes de l’appli, et ceux qui sont masqués n’apparaissent pas dans la recherche.</string>
+    <string name="shortcuts_in_menu">Affichés dans le menu</string>
+    <string name="shortcuts_under_more">Sous « %1$s »</string>
+    <string name="shortcuts_hidden">Masqués</string>
+    <string name="shortcuts_hide_new">Masquer les nouveaux raccourcis</string>
+    <string name="shortcuts_hide_new_summary">Les raccourcis que l’appli ajoutera plus tard seront masqués au départ</string>
+    <string name="shortcut_not_offered">Non proposé par l’appli pour le moment</string>
+    <string name="shortcut_hide">Masquer %1$s</string>
+    <string name="shortcut_show">Afficher %1$s</string>
+    <string name="shortcut_hide_row">Masquer le raccourci</string>
+    <string name="shortcut_hidden_done">Raccourci masqué : %1$s</string>
     <string name="edit_reset_done">Modifications réinitialisées</string>
     <string name="edit_scope_home">Ne modifie que cette icône. Le tiroir d’applications garde son propre nom et sa propre icône.</string>
     <string name="edit_scope_drawer">Modifie l’appli dans le tiroir. Les icônes de l’accueil gardent leur nom, mais prennent la nouvelle icône sauf si elles ont la leur.</string>
