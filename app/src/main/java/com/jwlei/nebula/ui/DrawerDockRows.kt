@@ -1,7 +1,6 @@
 package com.jwlei.nebula.ui
 
 import android.content.Context
-import android.view.View
 import android.widget.Toast
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerDock
@@ -12,14 +11,12 @@ import com.jwlei.nebula.data.adding
 
 // Nebula: the drawer dock's rows in a drawer app's or folder's menu, while the
 // drawer is open and its dock on; for the tab showing, when each tab has its
-// own. While the drawer is locked they say so (DrawerLock).
-// window: a view in the window that is said in, as DrawerLock's.
+// own. While the drawer is locked they ask for its padlock (DrawerLock).
 // onRemoved hears the dock as it was before one came off, for an Undo.
 class DrawerDockRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val drawer: DrawerController,
-    private val window: View? = null,
     private val onRemoved: (DrawerDock) -> Unit = {}
 ) {
 
@@ -45,7 +42,7 @@ class DrawerDockRows(
         menu, DrawerDock.folderKey(group.id), R.string.drawer_dock_move, R.string.drawer_dock_move_back, fold
     )
 
-    private fun guarded(action: () -> Unit) = DrawerLock.guarded(context, viewModel, { window }, action)
+    private fun guarded(action: () -> Unit) = DrawerLock.guarded(context, viewModel) { action() }
 
     private fun row(menu: NebulaPopupMenu, key: String, add: Int, remove: Int, fold: NebulaPopupMenu.Fold?) {
         val extras = DrawerExtras.of(viewModel.state.value.prefs)

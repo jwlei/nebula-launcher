@@ -134,7 +134,8 @@ class DrawerController(
         binding.drawerTabs,
         indicatorColor = { tabIndicatorColor },
         animationMs = { Animations.duration(viewModel.state.value.prefs, it) },
-        mayMove = { !DrawerLock.refused(context, viewModel) },
+        locked = { drawerLocked },
+        onRefused = ::refuseMove,
         onMoved = viewModel::arrangeTabs
     )
 
@@ -2655,7 +2656,7 @@ class DrawerController(
 
     private val homeViews: List<View> by lazy {
         listOf(
-            binding.workspacePager, binding.dockBar, binding.pageIndicator,
+            binding.workspacePager, binding.dockBar, binding.pageIndicator, binding.homePadlock.root,
             binding.dockSwipeIndicator, binding.desktopSearchBar, binding.desktopSearchWidget
         )
     }
@@ -3613,7 +3614,11 @@ class DrawerController(
         val dock = DrawerReorderDrag.Dock({ dockRow.view }) { dockCellFor(it, dockRules) }
         return when {
             !listsPlainly() -> null
-            drawerLocked -> DrawerHomeDrag(root, home) { DrawerLock.refused(context, viewModel) }
+            drawerLocked -> DrawerHomeDrag(root, home) {
+                // Once the drag has ended, which closes the menus.
+                val name = anchor.contentDescription ?: (anchor as? android.widget.TextView)?.text
+                root.post { refuseMove(anchor, name) }
+            }
                 .takeIf { home.open && goesHome(anchor, rows.area) }
             // Nebula: a pinned app moves among the top rows' pins. First: in
             // the list's styles the rows are in the list's own header.
@@ -3732,6 +3737,11 @@ class DrawerController(
     // Neither a search nor Search by index over the tab's list.
     private fun listsPlainly(): Boolean =
         isExpanded && binding.drawerSearch.text.isNullOrBlank() && !indexShowing
+
+    // The padlock, for what was pulled in a locked drawer.
+    private fun refuseMove(at: View, name: CharSequence?) {
+        DrawerLock.refused(context, viewModel, Asked(LockPad.moving(context, name), at))
+    }
 
     private val drawerLocked: Boolean get() = DrawerLock.on(viewModel.state.value.prefs)
 

@@ -117,6 +117,21 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(look: com.jwlei.nebula.ui.LockedLook): Int = when (look) {
+        com.jwlei.nebula.ui.LockedLook.NONE -> R.string.locked_look_unmarked
+        com.jwlei.nebula.ui.LockedLook.HIDDEN -> R.string.locked_look_hidden
+        com.jwlei.nebula.ui.LockedLook.PADLOCK -> R.string.locked_look_padlock
+        com.jwlei.nebula.ui.LockedLook.DIM -> R.string.locked_look_dim
+        com.jwlei.nebula.ui.LockedLook.BOTH -> R.string.locked_look_both
+    }
+
+    @StringRes
+    fun of(place: com.jwlei.nebula.ui.PadlockPlace): Int = when (place) {
+        com.jwlei.nebula.ui.PadlockPlace.IN_PLACE -> R.string.padlock_in_place
+        com.jwlei.nebula.ui.PadlockPlace.CENTER -> R.string.folder_grow_center
+    }
+
+    @StringRes
     fun of(animation: LaunchAnimation): Int = when (animation) {
         LaunchAnimation.SYSTEM -> R.string.anim_system
         LaunchAnimation.ADAPTIVE_ICON -> R.string.anim_adaptive_icon

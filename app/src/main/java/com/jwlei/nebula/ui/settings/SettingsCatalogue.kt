@@ -238,7 +238,7 @@ object SettingsCatalogue {
     // the row; what the row offers, what it shows as current and what a
     // pick writes all live here with the row.
     internal class Rows(
-        private val context: Context,
+        val context: Context,
         private val viewModel: LauncherViewModel,
         private val actions: Actions
     ) {
@@ -2098,13 +2098,7 @@ object SettingsCatalogue {
                 rows.needsNotificationAccess(R.string.popup_needs_access_summary) {
                     com.jwlei.nebula.ui.PopupMenus.of(it).notifies
                 },
-                // Nebula: what Lock home and Lock drawer block, in the menus or not (LockableAction).
-                SettingItem.Toggle(
-                    R.string.popup_locked_rows,
-                    get = { it.menu.popupLockedRows },
-                    set = { viewModel.set(Pref.popupLockedRows, it) },
-                    subtitle = R.string.popup_locked_rows_summary
-                ),
+                seeAlso.row(LockRows.shown(viewModel, rows), R.string.launcher_settings),
                 SettingItem.Header(R.string.group_appearance)
             ) + template.whose(SurfaceId.POPUP) + template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
                 SettingItem.Toggle(

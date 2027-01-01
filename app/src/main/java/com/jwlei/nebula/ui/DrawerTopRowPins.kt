@@ -59,13 +59,12 @@ class TopRowMenu(
 ) {
 
     // anchor: the icon held, which says whether it is one of the row's.
-    // window: a view in the window it is in, a folder's say (DrawerLock).
-    fun rows(menu: NebulaPopupMenu, app: LaunchableApp, anchor: View, window: View? = null) {
+    fun rows(menu: NebulaPopupMenu, app: LaunchableApp, anchor: View) {
         if (!offered(app)) return
         val context = host.context
         val inRow = drawer.inTopRow(anchor)
         if (pins().holds(TopRowPins.keyOf(app))) {
-            val unpin = guarded(window) { setPinned(app, false) }
+            val unpin = guarded { setPinned(app, false) }
             menu.addRow(
                 context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item, unpin, MenuPlace.CONTEXT
             )
@@ -73,11 +72,11 @@ class TopRowMenu(
         }
         // As an icon it is under Add to, whose + it would look the same as (addTo).
         if (pinOffered(app, anchor) && !menu.actionIcons) {
-            val pin = guarded(window) { setPinned(app, true) }
+            val pin = guarded { setPinned(app, true) }
             menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, pin, MenuPlace.CONTEXT)
         }
         if (inRow) {
-            val drop = guarded(window) { dontSuggest(host, viewModel, app) }
+            val drop = guarded { dontSuggest(host, viewModel, app) }
             menu.addRow(
                 context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide, drop, MenuPlace.CONTEXT
             )
@@ -85,9 +84,9 @@ class TopRowMenu(
     }
 
     // Pin to favorites, for the menu's Add to with its actions as icons.
-    fun addTo(fold: NebulaPopupMenu.Fold, app: LaunchableApp, anchor: View, window: View? = null) {
+    fun addTo(fold: NebulaPopupMenu.Fold, app: LaunchableApp, anchor: View) {
         if (!pinOffered(app, anchor)) return
-        fold.add(host.context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, guarded(window) {
+        fold.add(host.context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, guarded {
             setPinned(app, true)
         })
     }
@@ -108,8 +107,7 @@ class TopRowMenu(
         }
     }
 
-    private fun guarded(window: View?, action: () -> Unit) =
-        DrawerLock.guarded(host.context, viewModel, { window ?: host }, action)
+    private fun guarded(action: () -> Unit) = DrawerLock.guarded(host.context, viewModel) { action() }
 
     private fun pinsAnywhere(): Boolean = PopupExtraRow.FAVORITES_ROW in
         PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
@@ -120,16 +118,20 @@ class TopRowMenu(
     private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(drawer.rowTab)
 
     private fun setPinned(app: LaunchableApp, on: Boolean) {
-        if (DrawerLock.refused(host.context, viewModel, host) { setPinned(app, on) }) return
+        val asked = if (on) R.string.top_row_pin else R.string.top_row_unpin
+        if (refused(host, viewModel, asked) { setPinned(app, on) }) return
         val key = TopRowPins.keyOf(app)
         viewModel.editTopRow(drawer.rowTab) { if (on) withPin(key) else withoutPin(key) }
     }
 
     companion object {
+        private fun refused(host: View, viewModel: LauncherViewModel, what: Int, then: () -> Unit): Boolean =
+            DrawerLock.refused(host.context, viewModel, Asked(host.context.getString(what)), then)
+
         // Out of the apps that fill the row, with the way back in a bar; later,
         // it is Settings' Don't suggest in the favorites row.
         private fun dontSuggest(host: View, viewModel: LauncherViewModel, app: LaunchableApp) {
-            if (DrawerLock.refused(host.context, viewModel, host) { dontSuggest(host, viewModel, app) }) return
+            if (refused(host, viewModel, R.string.top_row_dont_suggest) { dontSuggest(host, viewModel, app) }) return
             val key = TopRowPins.keyOf(app)
             viewModel.editTopRow { withExcluded(key, true) }
             val said = host.context.getString(R.string.top_row_not_suggested, app.label)
@@ -150,7 +152,7 @@ class TopRowMenu(
             listOf(
                 IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) {
                     val pin = { viewModel.editTopRow(tab) { withPin(TopRowPins.keyOf(app)) } }
-                    if (!DrawerLock.refused(host.context, viewModel, host, pin)) pin()
+                    if (!refused(host, viewModel, R.string.top_row_pin, pin)) pin()
                 },
                 IconAction(R.id.a11y_top_row_dont_suggest, R.string.top_row_dont_suggest) {
                     dontSuggest(host, viewModel, app)

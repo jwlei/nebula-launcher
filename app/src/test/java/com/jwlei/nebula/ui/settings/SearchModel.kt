@@ -75,7 +75,10 @@ internal object SearchModel {
         toggle(R.string.results_keyboard, R.string.results_keyboard_summary),
         toggle(R.string.hold_to_reset, R.string.hold_to_reset_summary)
             .searchableBy(R.string.hold_to_reset_keywords),
+        label(R.string.group_locks),
         toggle(R.string.lock_buttons_on_top, R.string.lock_buttons_on_top_summary),
+        row(R.string.popup_locked_rows),
+        row(R.string.padlock_place),
         label(R.string.group_hold),
         row(R.string.hold_menu).searchableBy(R.string.hold_keywords),
         row(R.string.hold_drag).searchableBy(R.string.hold_keywords),
@@ -533,7 +536,6 @@ internal object SearchModel {
     private val popup: List<SettingItem> = listOf(
         label(R.string.group_menu_items),
         row(R.string.popup_menu_rows),
-        toggle(R.string.popup_locked_rows, R.string.popup_locked_rows_summary),
         label(R.string.group_appearance),
         colors(SurfaceId.POPUP),
         toggle(R.string.popup_action_icons, R.string.popup_action_icons_summary),

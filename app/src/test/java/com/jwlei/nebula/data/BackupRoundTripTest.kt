@@ -216,7 +216,8 @@ class BackupRoundTripTest {
             popupNotifications = false,
             popupCardBg = true,
             popupGroupShortcuts = true,
-            popupLockedRows = false,
+            lockedLook = com.jwlei.nebula.ui.LockedLook.BOTH,
+            padlockPlace = com.jwlei.nebula.ui.PadlockPlace.CENTER,
             popupStyle = PopupMenuStyle.PILLS,
             popupItemsHome = "PLAY_STORE,CLOSE_APP",
             popupItemsDrawer = "NONE"

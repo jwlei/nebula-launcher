@@ -12,6 +12,7 @@ import com.jwlei.nebula.ui.BadgeStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.DrawerPullSearch
 import com.jwlei.nebula.ui.HomeOrientation
+import com.jwlei.nebula.ui.LockedLook
 import com.jwlei.nebula.ui.WallpaperScrollMode
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -47,6 +48,14 @@ class RetiredPrefsTest {
         assertEquals(ReshapeLegacy.AUTO, ReshapeLegacy.fromPrefs(prefs))
         assertEquals(BadgeStyle.NUMERIC, BadgeStyle.effective(prefs))
         assertEquals(GestureAction.OPEN_SEARCH, HomeButtonAction.effective(prefs.gestures.homeButtonAction).action)
+    }
+
+    @Test
+    fun `Show locked actions off is Hidden, and on leaves the look as chosen`() {
+        val key = booleanPreferencesKey("popup_locked_rows")
+        assertEquals(LockedLook.HIDDEN, stored(key to false).menu.lockedLook)
+        assertEquals(LockedLook.PADLOCK, stored(key to true).menu.lockedLook)
+        assertEquals(LockedLook.DIM, stored(key to true, stringPreferencesKey("locked_look") to "DIM").menu.lockedLook)
     }
 
     // What nothing stored meant before is what it means now.

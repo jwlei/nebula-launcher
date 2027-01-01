@@ -129,7 +129,8 @@ class LiveDragController(
     // A hover's cell, and its exact place in cells (workspacePlacement).
     class HoverCell(val x: Int, val y: Int, val rawX: Float, val rawY: Float)
 
-    interface Host {
+    // Nebula: it shows the padlock too, for what a lock keeps in place.
+    interface Host : LockPad.Host {
         val workspaceAdapter: WorkspacePagerAdapter
         val activeResizeFrame: WidgetResizeFrame?
         val drawerExpanded: Boolean
@@ -195,7 +196,10 @@ class LiveDragController(
     // letting go outside it, carries the drag on to the home screen from
     // where the window's picture was last seen.
     interface WindowDrag {
-        // Past the drag threshold; the picture is held at the grab point.
+        // Nebula: how far the finger moves before it is a drag.
+        val startsAfterDp: Int get() = DRAG_DP
+
+        // Past that; the picture is held at the grab point.
         // False: nothing to move here, and the home drag starts at once.
         fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean
 
@@ -526,7 +530,7 @@ class LiveDragController(
                 return true
             }
         }
-        if (!lockedProbeX.isNaN()) watchLockedDrag(ev, window)
+        if (!lockedProbeX.isNaN()) watchLockedDrag(ev)
         // An armed long-press gesture (menu already showing): movement past
         // the threshold turns it into the live drag; a lift keeps the menu
         // and makes it modal. Runs before every early return - drawer items
@@ -552,7 +556,7 @@ class LiveDragController(
                     } else if (kotlin.math.hypot(
                             (rawX - pendingDragStartX).toDouble(),
                             (rawY - pendingDragStartY).toDouble()
-                        ) > context.dp(12)
+                        ) > context.dp(pendingWindowDrag?.startsAfterDp ?: DRAG_DP)
                     ) {
                         if (ev.eventTime - pressedAt < pendingDragAfter) {
                             stray(ev, window)
@@ -892,21 +896,36 @@ class LiveDragController(
     // A drop that landed confirms; one that didn't rejects (Haptics.drop).
     private fun dropHaptic(landed: Boolean) = Haptics.drop(binding.root, landed)
 
-    // Nebula: the item's menu closes, as it does for a drag: in a window of its
-    // own, it lay over the message, and took the first tap on Unlock.
-    private fun watchLockedDrag(ev: MotionEvent, window: PopupWindow?) {
+    // Nebula: pulled away on a locked layout, an item stays and the padlock
+    // comes up in its menu's place. A finger that only shifts while the menu
+    // is read does nothing.
+    private fun watchLockedDrag(ev: MotionEvent) {
         val moved = ev.actionMasked == MotionEvent.ACTION_MOVE &&
             kotlin.math.hypot((ev.rawX - lockedProbeX).toDouble(), (ev.rawY - lockedProbeY).toDouble()) >
-            context.dp(LOCKED_DRAG_DP)
+            context.dp(LOCKED_PULL_DP)
         if (moved) {
             activeItemPopup?.dismiss()
             activeItemPopup = null
-            DesktopLock.refused(context, viewModel, window?.contentView)
+            lockedArm?.let { (anchor, payload) ->
+                DesktopLock.refused(context, viewModel, Asked(moveLabel(payload), shownView(anchor, payload)))
+            }
         }
         if (moved || ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
             lockedProbeX = Float.NaN
             lockedProbeY = Float.NaN
         }
+    }
+
+    private fun moveLabel(payload: DragPayload): String {
+        val name = when (payload) {
+            is DragPayload.ExistingItem -> viewModel.state.value.model.items.firstOrNull { it.id == payload.itemId }
+                ?.let { viewModel.overrideFor(it)?.customLabel ?: it.label }
+            is DragPayload.DrawerApp -> payload.app.label
+            is DragPayload.DrawerShortcut -> payload.label
+            is DragPayload.DrawerFolder -> payload.name
+            is DragPayload.NewWidget, is DragPayload.NewShortcut -> null
+        }
+        return LockPad.moving(context, name)
     }
 
     // A widget long-pressed in the add sheet: arm it like an item, with the
@@ -2090,8 +2109,10 @@ class LiveDragController(
         // after a short hover (then keeps flipping while the finger stays).
         private const val DRAG_PICKUP_SCALE = 1.15f
         private const val DRAG_PICKUP_MS = Motion.DRAG_LIFT_MS
-        // How far a finger on a locked layout moves before it hears why the item stays.
-        private const val LOCKED_DRAG_DP = 24
+        // How far a finger moves to drag an item, and to ask for it on a locked
+        // layout, whose menu is to be read with an unsteady finger: an icon's width.
+        private const val DRAG_DP = 12
+        const val LOCKED_PULL_DP = 48
         private const val DRAG_SETTLE_MS = Motion.DRAG_SETTLE_MS
         private const val DROP_BAR_FADE_MS = 150L
         // Half-width of a dock icon's merge zone, as a share of its slot.

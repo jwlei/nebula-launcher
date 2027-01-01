@@ -693,7 +693,16 @@
     <string name="popup_items_summary">Valgfrie: %1$d på startskjermen · %2$d i skuffen</string>
     <string name="popup_items_note">Samme rekkefølge som i menyen, ovenfra og ned. Moduler har alltid Appinfo, Fjern og Endre størrelse.</string>
     <string name="popup_locked_rows">Vis låste handlinger</string>
-    <string name="popup_locked_rows_summary">Handlinger som Lås startskjermen eller Lås skuffen stopper, blir stående i menyen og lar deg låse opp. Når valget er av, skjules de mens det er låst.</string>
+    <string name="group_locks">Låser</string>
+    <string name="locked_look_padlock">Hengelås</string>
+    <string name="locked_look_dim">Nedtonet</string>
+    <string name="locked_look_both">Nedtonet med hengelås</string>
+    <string name="locked_look_unmarked">Uten merke</string>
+    <string name="locked_look_hidden">Skjult</string>
+    <string name="padlock_place">Plassering av hengelåsen</string>
+    <string name="padlock_in_place">Der menyen var</string>
+    <string name="lock_pad_hold">Hold for å låse opp</string>
+    <string name="lock_pad_relock">Lås igjen når du går ut av Nebula</string>
     <string name="popup_items_drawer_bars">Faner og søkefelt i appskuffen</string>
     <string name="popup_row_notifications">Varsler</string>
     <string name="popup_row_share">Del appen</string>

@@ -516,6 +516,7 @@
     <string name="hold_to_reset">Vasthouden om te resetten</string>
     <string name="hold_to_reset_summary">Houd een instelling ingedrukt om deze terug te zetten op de standaard. 4 seconden lang verschijnt een knop Ongedaan maken.</string>
     <string name="hold_to_reset_keywords">lang drukken, lang indrukken, standaard, herstellen</string>
+    <string name="group_locks">Vergrendelingen</string>
     <string name="lock_buttons_on_top">Vergrendelknoppen bovenaan Instellingen</string>
     <string name="lock_buttons_on_top_summary">Startscherm vergrendelen en Lade vergrendelen. Als dit uitstaat, staan ze bovenaan Taal en app.</string>
     <string name="group_hold">Ingedrukt houden</string>
@@ -712,7 +713,15 @@
     <string name="popup_items_summary">Optioneel: %1$d op startscherm · %2$d in app-lade</string>
     <string name="popup_items_note">Dezelfde volgorde als in het menu, van boven naar beneden. Widgets hebben altijd App-info, Weghalen en Formaat wijzigen.</string>
     <string name="popup_locked_rows">Vergrendelde acties tonen</string>
-    <string name="popup_locked_rows_summary">Acties die Startscherm vergrendelen of Lade vergrendelen blokkeert, blijven in het menu en laten je ontgrendelen. Als dit uitstaat, zijn ze tijdens de vergrendeling verborgen.</string>
+    <string name="locked_look_padlock">Hangslot</string>
+    <string name="locked_look_dim">Gedimd</string>
+    <string name="locked_look_both">Gedimd met hangslot</string>
+    <string name="locked_look_unmarked">Niet gemarkeerd</string>
+    <string name="locked_look_hidden">Verborgen</string>
+    <string name="padlock_place">Positie van hangslot</string>
+    <string name="padlock_in_place">Op de plek van het menu</string>
+    <string name="lock_pad_hold">Houd vast om te ontgrendelen</string>
+    <string name="lock_pad_relock">Weer vergrendelen als je Nebula verlaat</string>
     <string name="popup_items_drawer_bars">Tabbladen en zoekbalk van de app-lade</string>
     <string name="popup_row_notifications">Meldingen</string>
     <string name="popup_row_share">App delen</string>

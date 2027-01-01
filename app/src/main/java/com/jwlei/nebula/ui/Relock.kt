@@ -13,11 +13,17 @@ import kotlinx.coroutines.withTimeoutOrNull
 // lock as it is.
 internal class Relock {
     @Volatile
-    private var pending = false
+    var pending = false
+        private set
+
+    // Whether this once goes by the padlock's tick (LockPad) rather than by the
+    // setting, which the tick starts as; null for the setting.
+    private var ticked: Boolean? = null
 
     // Taken off where the lock stood in the way.
-    fun unlocked() {
+    fun unlocked(relocks: Boolean? = null) {
         pending = true
+        ticked = relocks
     }
 
     // Set by hand: that is the lock's state from now on.
@@ -28,7 +34,7 @@ internal class Relock {
     // Nebula was left or the screen went off: true, once, when the lock goes on
     // again. relocks: the switch as it is by now, which may have been set since
     // the unlock.
-    fun due(relocks: Boolean): Boolean = (pending && relocks).also { pending = false }
+    fun due(relocks: Boolean): Boolean = (pending && (ticked ?: relocks)).also { pending = false }
 }
 
 // Nebula was left (NebulaLeft) or the screen went off: each lock taken off goes

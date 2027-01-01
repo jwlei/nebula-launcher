@@ -517,6 +517,7 @@
     <string name="hold_to_reset">Sıfırlama için basılı tutma</string>
     <string name="hold_to_reset_summary">Bir ayarı varsayılanına döndürmek için basılı tutun. 4 saniye boyunca Geri al düğmesi görünür.</string>
     <string name="hold_to_reset_keywords">uzun basma, basılı tutma, varsayılan, geri yükle</string>
+    <string name="group_locks">Kilitler</string>
     <string name="lock_buttons_on_top">Kilit düğmeleri Ayarlar\'ın en üstünde</string>
     <string name="lock_buttons_on_top_summary">Ana ekranı kilitle ve Çekmeceyi kilitle. Kapalıyken Dil ve uygulama sayfasının en üstünde dururlar.</string>
     <string name="group_hold">Dokunup basılı tutma</string>
@@ -713,7 +714,15 @@
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
     <string name="popup_items_note">Menüyle aynı sıra, yukarıdan aşağıya. Widget\'larda her zaman Uygulama bilgileri, Kaldır ve Yeniden boyutlandır bulunur.</string>
     <string name="popup_locked_rows">Kilitli işlemleri göster</string>
-    <string name="popup_locked_rows_summary">Ana ekranı kilitle veya Çekmeceyi kilitle seçeneğinin engellediği işlemler menüde kalır ve kilidi açmanızı sağlar. Kapalıyken kilit süresince gizlenirler.</string>
+    <string name="locked_look_padlock">Asma kilit</string>
+    <string name="locked_look_dim">Soluk</string>
+    <string name="locked_look_both">Soluk ve asma kilitli</string>
+    <string name="locked_look_unmarked">İşaretsiz</string>
+    <string name="locked_look_hidden">Gizli</string>
+    <string name="padlock_place">Asma kilit konumu</string>
+    <string name="padlock_in_place">Menünün yerinde</string>
+    <string name="lock_pad_hold">Açmak için basılı tutun</string>
+    <string name="lock_pad_relock">Nebula\'dan çıkınca yeniden kilitle</string>
     <string name="popup_items_drawer_bars">Çekmece sekmeleri ve arama çubuğu</string>
     <string name="popup_row_notifications">Bildirimler</string>
     <string name="popup_row_share">Uygulamayı paylaş</string>

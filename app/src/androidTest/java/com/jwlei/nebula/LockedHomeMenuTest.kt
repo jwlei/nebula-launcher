@@ -29,6 +29,7 @@ import com.jwlei.nebula.fixture.HomeApp
 import com.jwlei.nebula.fixture.MakeShortcutActivity
 import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.LockedLook
 import com.jwlei.nebula.ui.ShortcutTarget
 import com.jwlei.nebula.widget.WidgetResizeFrame
 import com.jwlei.nebula.ui.dropPendingRelocks
@@ -45,8 +46,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 // Nebula: a locked home screen takes no row out of a menu (#54): one that
-// would change it says that the home screen is locked and does nothing, and
-// Unlock beside that lets it work. Changes the layout and puts it back, as LayoutEditTest does; run it
+// would change it brings up a padlock and does nothing, and holding that lets
+// it work. Changes the layout and puts it back, as LayoutEditTest does; run it
 // the way SmokeTest's header says.
 @RunWith(AndroidJUnit4::class)
 class LockedHomeMenuTest {
@@ -123,7 +124,11 @@ class LockedHomeMenuTest {
         listOf(R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
             pick(row, find(By.descContains("Locked folder")))
             find(By.text(context.getString(R.string.desktop_locked_toast)))
-            device.wait(Until.gone(By.text(context.getString(R.string.desktop_locked_toast))), WAIT_MS)
+            // What it will go on to.
+            find(By.text(context.getString(row)))
+            device.pressBack()
+            assertTrue("Back left it up", device.wait(Until.gone(padlock()), WAIT_MS))
+            assertTrue("Back unlocked", desktopLocked())
         }
     }
 
@@ -131,7 +136,7 @@ class LockedHomeMenuTest {
     @Test
     fun unlockGoesOnToResize() {
         pick(R.string.widget_resize, find(By.descContains("Locked folder")))
-        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        openPadlock()
         waitFor { !desktopLocked() }
         device.waitForIdle()
         waitFor { framesUp() == 1 }
@@ -146,36 +151,75 @@ class LockedHomeMenuTest {
         return up
     }
 
-    // The menu lay over the message, and took the first tap on Unlock.
+    // Let go too soon, it stays locked.
     @Test
-    fun aDragSaysSoWithNoMenuOverIt() {
+    fun aTapOnThePadlockDoesNotOpenIt() {
+        pick(R.string.remove, find(By.descContains("Locked folder")))
+        find(padlock()).click()
+        SystemClock.sleep(HELD_MS)
+        assertTrue("a tap opened it", desktopLocked())
+        assertTrue("it closed", device.hasObject(padlock()))
+    }
+
+    // A finger that shifts while the menu is read leaves it open.
+    @Test
+    fun aSmallMoveKeepsTheMenu() {
+        device.waitForIdle()
+        val from = find(By.descContains("Locked folder")).visibleCenter
+        val near = Point(from.x + (SMALL_MOVE_DP * context.resources.displayMetrics.density).toInt(), from.y)
+        device.swipe(Array(HOLD_STEPS / 4) { from } + near, DRAG_STEPS)
+        find(By.text(context.getString(R.string.select_apps)))
+        assertFalse("the padlock came up", device.hasObject(padlock()))
+    }
+
+    // The tick, taken off, keeps it unlocked once Nebula is left.
+    @Test
+    fun theTickDecidesWhetherItLocksAgain() {
+        runBlocking { graph.preferences.set(Pref.desktopAutoRelock, true) }
+        pick(R.string.sort, find(By.descContains("Locked folder")))
+        val tick = find(By.text(context.getString(R.string.lock_pad_relock)))
+        assertTrue("it starts as Relock automatically", tick.isChecked)
+        tick.click()
+        openPadlock()
+        waitFor { !desktopLocked() }
+        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        device.wait(Until.gone(By.pkg(context.packageName)), WAIT_MS)
+        SystemClock.sleep(HELD_MS)
+        assertFalse("it locked again", desktopLocked())
+    }
+
+    @Test
+    fun aPullBringsUpThePadlockWithNoMenuOverIt() {
         device.waitForIdle()
         val from = find(By.descContains("Locked folder")).visibleCenter
         val to = Point(device.displayWidth / 2, device.displayHeight / 2)
         device.swipe(Array(HOLD_STEPS / 4) { from } + to, DRAG_STEPS)
-        find(By.text(context.getString(R.string.desktop_unlock)))
+        find(padlock())
+        find(By.text(context.getString(R.string.edit_order_drag, "Locked folder")))
         assertFalse("the menu stayed", device.hasObject(By.text(context.getString(R.string.select_apps))))
-        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        openPadlock()
         waitFor { !desktopLocked() }
     }
 
-    // The message is one bar for every refusal: its Unlock is the last one's.
+    // Backed out of, what was asked for first is forgotten.
     @Test
     fun unlockDoesWhatWasAskedForLast() {
         pick(R.string.remove, find(By.descContains("Locked folder")))
-        find(By.text(context.getString(R.string.desktop_locked_toast)))
-        find(By.descContains("Locked folder")).click(SHORT_HOLD_MS)
+        find(padlock())
+        device.pressBack()
+        assertTrue(device.wait(Until.gone(padlock()), WAIT_MS))
+        hold(find(By.descContains("Locked folder")))
         find(By.text(context.getString(R.string.select_apps))).click()
-        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        openPadlock()
         find(By.res(context.packageName, "appTraySave"))
         assertTrue("removed as well", isThere(FOLDER))
     }
 
-    // Show locked actions off: they are left out, and what isn't locked stays.
+    // Show locked actions on Hidden: they are left out, and what isn't locked stays.
     @Test
     fun theyAreLeftOutWithTheSettingOff() {
-        runBlocking { graph.preferences.set(Pref.popupLockedRows, false) }
-        waitFor { !runBlocking { graph.preferences.snapshot() }.menu.popupLockedRows }
+        runBlocking { graph.preferences.set(Pref.lockedLook, LockedLook.HIDDEN) }
+        waitFor { runBlocking { graph.preferences.snapshot() }.menu.lockedLook == LockedLook.HIDDEN }
         hold(find(By.descContains("Locked folder")))
         find(By.text(context.getString(R.string.edit)))
         listOf(R.string.remove, R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
@@ -219,11 +263,15 @@ class LockedHomeMenuTest {
         find(By.text(context.getString(R.string.desktop_locked_toast)))
         assertTrue("removed from a locked home screen", isThere(id))
 
-        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        openPadlock()
         // And it goes on with what was asked for (#64).
         waitFor { !isThere(id) }
         assertFalse("still locked", desktopLocked())
     }
+
+    private fun padlock() = By.desc(context.getString(R.string.desktop_unlock))
+
+    private fun openPadlock() = find(padlock()).click(HELD_MS)
 
     private fun remove(icon: UiObject2) = pick(R.string.remove, icon)
 
@@ -259,7 +307,8 @@ class LockedHomeMenuTest {
         const val HOLD_STEPS = 200
         const val DRAG_STEPS = 5
 
-        // Past a hold, and short of the message's time on the screen.
-        const val SHORT_HOLD_MS = 1_000L
+        // Longer than the padlock takes to open.
+        const val HELD_MS = 1_500L
+        const val SMALL_MOVE_DP = 30
     }
 }

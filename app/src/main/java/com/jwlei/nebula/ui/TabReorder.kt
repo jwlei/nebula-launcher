@@ -28,13 +28,16 @@ class TabReorder(
     private val indicatorColor: () -> Int,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
-    // Nebula: asked as a drag would begin; false says why itself (DrawerLock).
-    private val mayMove: () -> Boolean = { true },
+    // Nebula: Lock drawer is on: a tab pulled away stays, and onRefused hears
+    // which, by its name.
+    private val locked: () -> Boolean = { false },
+    private val onRefused: (View, CharSequence?) -> Unit = { _, _ -> },
     // The group tabs' ids in their new order, All's (AllTab.ID) among them
     // unless it is hidden.
     private val onMoved: (List<String>) -> Unit
 ) {
     private val slop = ViewConfiguration.get(tabs.context).scaledTouchSlop
+    private val pull = tabs.context.dp(LiveDragController.LOCKED_PULL_DP)
 
     // The press under way on a tab view.
     private var downRawX = 0f
@@ -116,7 +119,7 @@ class TabReorder(
                 val down = if (tabs.rows == null) 0f else abs(ev.rawY - downRawY)
                 val travel = maxOf(abs(ev.rawX - downRawX), down)
                 if (dragging == null && armedView === view && travel > slop) {
-                    if (mayMove()) start(view) else armedView = null
+                    if (!locked() || travel > pull) start(view)
                 }
                 if (dragging === view) move(ev.rawX, ev.rawY)
             }
@@ -145,6 +148,10 @@ class TabReorder(
         closeMenu?.invoke()
         closeMenu = null
         val movable = movableTabs()
+        if (locked()) {
+            armedView = null
+            return onRefused(view, movable.firstOrNull { it.view === view }?.text)
+        }
         movableViews = movable.map { it.view }
         ids = movable.mapNotNull { TabReorderMath.idOf(it.tag) }
         from = movableViews.indexOf(view)

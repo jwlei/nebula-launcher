@@ -521,6 +521,7 @@
     <string name="hold_to_reset">Appui long pour réinitialiser</string>
     <string name="hold_to_reset_summary">Appuyez longuement sur un paramètre pour le remettre à sa valeur par défaut. Un bouton Annuler s’affiche pendant 4 secondes.</string>
     <string name="hold_to_reset_keywords">maintenir, appuyer longuement, par défaut, rétablir</string>
+    <string name="group_locks">Verrouillages</string>
     <string name="lock_buttons_on_top">Boutons de verrouillage en haut des paramètres</string>
     <string name="lock_buttons_on_top_summary">Verrouiller l’accueil et Verrouiller le tiroir. Si désactivé, ils sont en haut de Langue et appli.</string>
     <string name="group_hold">Appui prolongé</string>
@@ -718,7 +719,15 @@
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
     <string name="popup_items_note">Même ordre que dans le menu, de haut en bas. Les widgets ont toujours Infos sur l’appli, Retirer et Redimensionner.</string>
     <string name="popup_locked_rows">Afficher les actions verrouillées</string>
-    <string name="popup_locked_rows_summary">Les actions bloquées par Verrouiller l’accueil ou Verrouiller le tiroir restent dans le menu et permettent de déverrouiller. Si désactivé, elles sont masquées pendant le verrouillage.</string>
+    <string name="locked_look_padlock">Cadenas</string>
+    <string name="locked_look_dim">Estompées</string>
+    <string name="locked_look_both">Estompées avec cadenas</string>
+    <string name="locked_look_unmarked">Sans repère</string>
+    <string name="locked_look_hidden">Masquées</string>
+    <string name="padlock_place">Position du cadenas</string>
+    <string name="padlock_in_place">À la place du menu</string>
+    <string name="lock_pad_hold">Maintenez pour déverrouiller</string>
+    <string name="lock_pad_relock">Reverrouiller en quittant Nebula</string>
     <string name="popup_items_drawer_bars">Onglets et barre de recherche du tiroir</string>
     <string name="popup_row_notifications">Notifications</string>
     <string name="popup_row_share">Partager l’appli</string>

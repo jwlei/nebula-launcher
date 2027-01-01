@@ -111,6 +111,16 @@
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
+    <!-- Nebula: Lock home is off for now (OpenPadlock). Under the drawer, as the pages are. -->
+    <include
+        android:id="@+id/homePadlock"
+        layout="@layout/view_open_padlock"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="4dp"
+        android:visibility="gone" />
+
     <!-- Dims the wallpaper in step with the drawer coming up (the scrim
          behind its sheet). DrawerController drives its alpha from the
          open progress and keeps it GONE while the drawer is closed; clickable
@@ -490,6 +500,17 @@
                 android:paddingHorizontal="@dimen/space_ms"
                 android:textSize="@dimen/text_display"
                 android:visibility="invisible" />
+
+            <!-- Nebula: Lock drawer is off for now (OpenPadlock). -->
+            <include
+                android:id="@+id/drawerPadlock"
+                layout="@layout/view_open_padlock"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="28dp"
+                android:layout_marginBottom="28dp"
+                android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 

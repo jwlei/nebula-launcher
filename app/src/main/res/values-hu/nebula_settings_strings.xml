@@ -516,6 +516,7 @@
     <string name="hold_to_reset">Nyomva tartás visszaállításhoz</string>
     <string name="hold_to_reset_summary">Nyomjon meg hosszan egy beállítást, hogy visszaálljon az alapértékére. 4 másodpercre megjelenik a Visszavonás gomb.</string>
     <string name="hold_to_reset_keywords">hosszan nyomás, nyomva tartás, alapértelmezett, reset</string>
+    <string name="group_locks">Zárolások</string>
     <string name="lock_buttons_on_top">Zárolási gombok a Beállítások tetején</string>
     <string name="lock_buttons_on_top_summary">Kezdőlap zárolása és Fiók zárolása. Kikapcsolva a Nyelv és alkalmazás oldal tetején vannak.</string>
     <string name="group_hold">Nyomva tartás</string>
@@ -712,7 +713,15 @@
     <string name="popup_items_summary">Választható – kezdőképernyő: %1$d · fiók: %2$d</string>
     <string name="popup_items_note">Ugyanaz a sorrend, mint a menüben, felülről lefelé. A moduloknál mindig ott van az Alkalmazásinformáció, a Törlés és az Átméretezés.</string>
     <string name="popup_locked_rows">Zárolt műveletek megjelenítése</string>
-    <string name="popup_locked_rows_summary">A Kezdőképernyő zárolása vagy a Fiók zárolása által letiltott műveletek a menüben maradnak, és felajánlják a feloldást. Kikapcsolva zárolás közben rejtve vannak.</string>
+    <string name="locked_look_padlock">Lakat</string>
+    <string name="locked_look_dim">Halványítva</string>
+    <string name="locked_look_both">Halványítva, lakattal</string>
+    <string name="locked_look_unmarked">Jelölés nélkül</string>
+    <string name="locked_look_hidden">Rejtve</string>
+    <string name="padlock_place">Lakat helye</string>
+    <string name="padlock_in_place">A menü helyén</string>
+    <string name="lock_pad_hold">Tartsa nyomva a feloldáshoz</string>
+    <string name="lock_pad_relock">Újrazárolás a Nebula elhagyásakor</string>
     <string name="popup_items_drawer_bars">Az alkalmazásfiók lapjai és keresősávja</string>
     <string name="popup_row_notifications">Értesítések</string>
     <string name="popup_row_share">Alkalmazás megosztása</string>

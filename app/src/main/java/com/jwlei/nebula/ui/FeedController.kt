@@ -244,7 +244,7 @@ class FeedController(
 
     private val homeViews: List<View> by lazy {
         listOf(
-            binding.workspacePager, binding.dockBar, binding.pageIndicator,
+            binding.workspacePager, binding.dockBar, binding.pageIndicator, binding.homePadlock.root,
             binding.dockSwipeIndicator, binding.desktopSearchBar, binding.desktopSearchWidget
         )
     }

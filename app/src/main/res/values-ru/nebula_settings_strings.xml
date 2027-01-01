@@ -525,6 +525,7 @@
     <string name="hold_to_reset">Удержание для сброса</string>
     <string name="hold_to_reset_summary">Удерживайте настройку, чтобы вернуть её к значению по умолчанию. На 4 секунды появится кнопка «Отменить».</string>
     <string name="hold_to_reset_keywords">долгое нажатие, удерживать, по умолчанию, восстановить</string>
+    <string name="group_locks">Закрепление</string>
     <string name="lock_buttons_on_top">Кнопки закрепления вверху настроек</string>
     <string name="lock_buttons_on_top_summary">«Закрепить макет» и «Закрепить меню». Если отключить, они будут вверху страницы «Язык и приложение».</string>
     <string name="group_hold">Удержание</string>
@@ -723,7 +724,15 @@
     <string name="popup_items_summary">Необязательные: %1$d на главном экране · %2$d в меню приложений</string>
     <string name="popup_items_note">Тот же порядок, что и в меню, сверху вниз. У виджетов всегда есть «О приложении», «Убрать» и «Изменить размер».</string>
     <string name="popup_locked_rows">Показывать недоступные действия</string>
-    <string name="popup_locked_rows_summary">Действия, которые запрещает «Закрепить главный экран» или «Закрепить меню», остаются в меню и предлагают открепить. Если отключить, они скрыты, пока включено закрепление.</string>
+    <string name="locked_look_padlock">Замок</string>
+    <string name="locked_look_dim">Приглушённые</string>
+    <string name="locked_look_both">Приглушённые с замком</string>
+    <string name="locked_look_unmarked">Без пометки</string>
+    <string name="locked_look_hidden">Скрытые</string>
+    <string name="padlock_place">Положение замка</string>
+    <string name="padlock_in_place">На месте меню</string>
+    <string name="lock_pad_hold">Удерживайте, чтобы открепить</string>
+    <string name="lock_pad_relock">Закреплять снова при выходе из Nebula</string>
     <string name="popup_items_drawer_bars">Вкладки и строка поиска меню приложений</string>
     <string name="popup_row_notifications">Уведомления</string>
     <string name="popup_row_share">Поделиться приложением</string>

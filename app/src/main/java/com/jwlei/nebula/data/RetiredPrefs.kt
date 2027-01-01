@@ -8,6 +8,7 @@ import com.jwlei.nebula.gesture.GestureDefaults
 import com.jwlei.nebula.ui.BadgeStyle
 import com.jwlei.nebula.ui.DrawerPullSearch
 import com.jwlei.nebula.ui.HomeOrientation
+import com.jwlei.nebula.ui.LockedLook
 import com.jwlei.nebula.ui.WallpaperScrollMode
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -41,6 +42,7 @@ object RetiredPrefs {
         "drawer_isolate_tabs" to Kind.BOOL,
         "badge_counts" to Kind.BOOL,
         "home_search" to Kind.BOOL,
+        "popup_locked_rows" to Kind.BOOL,
         "drawer_pull_to_search" to Kind.BOOL,
         // Colours with no row of their own since the style engine.
         "drawer_bg_color" to Kind.TEXT,
@@ -100,6 +102,10 @@ object RetiredPrefs {
             } else {
                 p
             }
+        },
+        // Show locked actions off: they are one of its looks now.
+        { p, old ->
+            if (old.flag("popup_locked_rows") == false) p.withMenu { copy(lockedLook = LockedLook.HIDDEN) } else p
         },
         // The inset switch on: the background stood the side margin in from
         // the screen's sides, which its own margin now says (DockFrame).

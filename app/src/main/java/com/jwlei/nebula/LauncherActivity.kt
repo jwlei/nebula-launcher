@@ -15,6 +15,7 @@ import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.modes.LauncherModes
 import com.jwlei.nebula.modes.BarPieceSync.Step
 import com.jwlei.nebula.modes.homePiece
+import com.jwlei.nebula.ui.Asked
 import com.jwlei.nebula.ui.add
 import com.jwlei.nebula.ui.addRow
 import com.jwlei.nebula.ui.outlinedDialog
@@ -81,6 +82,8 @@ import androidx.core.view.drawToBitmap
 import androidx.core.view.isVisible
 import com.jwlei.nebula.ui.DragPayload
 import com.jwlei.nebula.ui.LiveDragController
+import com.jwlei.nebula.ui.dimBehind
+import com.jwlei.nebula.ui.LockPad
 import com.jwlei.nebula.ui.WidgetController
 import com.jwlei.nebula.ui.clampAnchor
 import com.jwlei.nebula.ui.currentWorkspaceCanvas
@@ -455,7 +458,8 @@ class LauncherActivity :
                     .firstOrNull { it.id == itemId }?.takeIf { it.takesFinePositioning }
                 override fun showPage(page: Int) = landOnPage(page)
                 override fun open(item: LauncherItem, view: View) {
-                    if (com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                    val asked = Asked(getString(R.string.fine_position), view)
+                    if (DesktopLock.refused(this@LauncherActivity, viewModel, asked) { open(item, view) }) return
                     finePositioning.show(item, view)
                 }
             }
@@ -1228,13 +1232,13 @@ class LauncherActivity :
             }
             // Lock home refuses here as it does in edit mode.
             override fun addPage() {
-                if (DesktopLock.refused(this@LauncherActivity, viewModel) { addPage() }) return
+                if (refusedHome(R.string.add_page) { addPage() }) return
                 if (pageMoveTaps.underWay) return
                 viewModel.addPage()
                 refreshPreviewsSoon()
             }
             override fun removePage(page: Int) {
-                if (DesktopLock.refused(this@LauncherActivity, viewModel) { removePage(page) }) return
+                if (refusedHome(R.string.previews_remove_page) { removePage(page) }) return
                 val count = workspaceAdapter.realPageCount
                 if (pageMoveTaps.underWay || !pageRemoval.tryStart(count)) return
                 // Nebula: the page in view stays in view, as in edit mode.
@@ -1247,21 +1251,20 @@ class LauncherActivity :
                 }
                 refreshPreviewsSoon()
             }
-            override val refusesDrag = {
-                com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)
-            }
+            override val locked get() = viewModel.state.value.prefs.home.desktopLocked
+            override val refusesDrag = { refusedHome(R.string.move) }
             override val home = DesktopPreviewsOverlay.Home(
                 { listOf(binding.dockBar, binding.desktopSearchBar, binding.desktopSearchWidget) },
                 windowBlur.source(), ::popupSurface, privateSpaceCard.host::showMenu
             )
             override fun movePage(from: Int, to: Int, dragged: Boolean) {
-                if (DesktopLock.refused(this@LauncherActivity, viewModel) { movePage(from, to, dragged) }) return
+                if (refusedHome(R.string.move) { movePage(from, to, dragged) }) return
                 val count = workspaceAdapter.realPageCount
                 if (pageRemoval.busy(count)) return
                 pageMoveTaps.moveFor(from, to, count, dragged)?.let { (page, place) -> movePreviewedPage(page, place) }
             }
             override fun setDefaultPage(page: Int) {
-                if (DesktopLock.refused(this@LauncherActivity, viewModel) { setDefaultPage(page) }) return
+                if (refusedHome(R.string.previews_make_home) { setDefaultPage(page) }) return
                 if (page == defaultPage() || pageMoveTaps.underWay) return
                 viewModel.setDefaultPage(page)
                 refreshPreviewsSoon()
@@ -1996,6 +1999,7 @@ class LauncherActivity :
 
     override fun onResume() {
         super.onResume()
+        showOpenPadlocks()
         // An instant page change while stopped can leave the new page
         // transformed as an invisible neighbour. Wait for the new layout.
         if (::binding.isInitialized && ::workspaceAdapter.isInitialized) {
@@ -3439,6 +3443,7 @@ class LauncherActivity :
                     // Unlocked from the "locked" message, or relocked, with
                     // edit mode open: it follows (#539).
                     if (::editMode.isInitialized) editMode.onLockChanged(state.prefs.home.desktopLocked)
+                    showOpenPadlocks()
                     // Everything above needs no icons, so it runs as soon as
                     // the persisted state decodes. Everything below binds
                     // icons: doing that before the catalog is configured and
@@ -5363,6 +5368,7 @@ class LauncherActivity :
         )
         menu.notifies = PopupExtraRow.NOTIFICATIONS in rows
         menu.actionIcons = forItem && viewModel.state.value.prefs.menu.popupActionIcons
+        menu.lockedLook = viewModel.state.value.prefs.menu.lockedLook
         menu.room = com.jwlei.nebula.ui.PopupRoom.of(viewModel.state.value.prefs)
         menu.arrow = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).menuArrow
         menu.zone = com.jwlei.nebula.ui.MenuZone.of(viewModel.state.value.prefs)
@@ -5471,11 +5477,10 @@ class LauncherActivity :
     private fun addDrawerGroupsRow(
         menu: NebulaPopupMenu.Fold,
         extras: Set<PopupExtraRow>,
-        app: LaunchableApp,
-        source: android.widget.PopupWindow?
+        app: LaunchableApp
     ) {
         if (PopupExtraRow.DRAWER_GROUPS !in extras || app.privateSpace || viewModel.drawerGroups().isEmpty()) return
-        menu.addDrawerPlace(source, getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
+        menu.addDrawerPlace(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             com.jwlei.nebula.ui.DrawerGroupsPick.pickNow(this, viewModel, app)
         }
     }
@@ -5489,17 +5494,16 @@ class LauncherActivity :
         source: android.widget.PopupWindow?
     ) {
         addDrawerFolderRow(menu, app, source)
-        addDrawerGroupsRow(menu, extras, app, source)
+        addDrawerGroupsRow(menu, extras, app)
     }
 
     // One of them. A locked drawer still lists it, and says why it can't (#55).
     private fun NebulaPopupMenu.Fold.addDrawerPlace(
-        source: android.widget.PopupWindow?,
         label: CharSequence,
         icon: Int,
         full: CharSequence = label,
         go: () -> Unit
-    ) = add(label, icon, onOpenDrawer({ source?.contentView }, go), full)
+    ) = add(label, icon, onOpenDrawer(go), full)
 
     // Nebula: a new folder with the app, in the tab it was held in. Not from
     // search or an open folder, nor for the apps no personal tab shows.
@@ -5514,14 +5518,14 @@ class LauncherActivity :
         val existing = com.jwlei.nebula.ui.ExistingFolder(this, viewModel)
         if (existing.open(app).isNotEmpty()) {
             val full = getString(R.string.add_to_existing_folder)
-            menu.addDrawerPlace(source, getString(R.string.existing_folder), R.drawable.ic_menu_add, full) {
+            menu.addDrawerPlace(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) {
                 existing.pick(app)
             }
         }
-        addTabRow(menu, app, inList, source)
+        addTabRow(menu, app, inList)
         // Nebula: nor from New while All is hidden: no tab would show the folder.
         if (!inList || (drawer.newTabShown && viewModel.allTabHidden())) return
-        menu.addDrawerPlace(source, getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+        menu.addDrawerPlace(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
             newFolder.inDrawer(drawer.groupShown, app)
         }
     }
@@ -5529,14 +5533,12 @@ class LauncherActivity :
     // Add to > Tab: the drawer's tabs, to move the app to one (TabMove), from
     // the tab it was held in; from anywhere else, as if from All. Only while
     // the drawer has group tabs.
-    private fun addTabRow(
-        menu: NebulaPopupMenu.Fold, app: LaunchableApp, inList: Boolean, source: android.widget.PopupWindow?
-    ) {
+    private fun addTabRow(menu: NebulaPopupMenu.Fold, app: LaunchableApp, inList: Boolean) {
         if (viewModel.drawerTabGroups().isEmpty()) return
         val shown = if (inList) drawer.groupShown else null
         val fromNew = inList && drawer.newTabShown
         val full = getString(R.string.move_to_tab)
-        menu.addDrawerPlace(source, getString(R.string.tab_short), R.drawable.ic_menu_add, full) {
+        menu.addDrawerPlace(getString(R.string.tab_short), R.drawable.ic_menu_add, full) {
             if (fromNew) drawer.tabMove.pickFromNew(app) else drawer.tabMove.pick(app, shown)
         }
     }
@@ -5563,30 +5565,55 @@ class LauncherActivity :
     }
 
     // Nebula: a row's action that changes the home screen, or the drawer:
-    // locked, it says so instead, with Unlock (DesktopLock.guarded).
-    private fun onOpenHome(window: () -> View? = { null }, action: () -> Unit) =
-        com.jwlei.nebula.ui.DesktopLock.guarded(this, viewModel, window, action)
+    // locked, it brings up the padlock first (DesktopLock.guarded).
+    private fun onOpenHome(action: () -> Unit) = DesktopLock.guarded(this, viewModel) { action() }
 
-    private fun onOpenDrawer(window: () -> View? = { null }, action: () -> Unit) =
-        com.jwlei.nebula.ui.DrawerLock.guarded(this, viewModel, window, action)
+    private fun onOpenDrawer(action: () -> Unit) = DrawerLock.guarded(this, viewModel) { action() }
 
     // Nebula: for what leaves the home screen for the drawer: either lock keeps it.
-    private fun onOpenBoth(window: () -> View? = { null }, action: () -> Unit): com.jwlei.nebula.ui.LockableAction {
-        val drawer = onOpenDrawer(window, action)
-        val home = onOpenHome(window, drawer.run)
-        return com.jwlei.nebula.ui.LockableAction(home.hidden || drawer.hidden, home.run)
+    private fun onOpenBoth(action: () -> Unit): com.jwlei.nebula.ui.LockableAction {
+        val drawer = onOpenDrawer(action)
+        val home = DesktopLock.guarded(this, viewModel, drawer.run)
+        return com.jwlei.nebula.ui.LockableAction(home.hidden || drawer.hidden, home.locked || drawer.locked, home.run)
     }
 
-    private fun addRemoveRow(menu: NebulaPopupMenu, window: () -> View? = { null }, remove: () -> Unit) {
+    // Nebula: the same for what no menu row asks for: whether a lock refuses it,
+    // with the padlock up over what it was asked at, or in the middle.
+    private fun refusedHome(
+        @androidx.annotation.StringRes what: Int, at: View? = null, then: (() -> Unit)? = null
+    ) = DesktopLock.refused(this, viewModel, Asked(getString(what), at), then)
+
+    private fun refusedDrawer(
+        @androidx.annotation.StringRes what: Int, at: View? = null, then: (() -> Unit)? = null
+    ) = DrawerLock.refused(this, viewModel, Asked(getString(what), at), then)
+
+    // Nebula: the padlock over the home screen, the drawer or an open folder
+    // (LockPad), one of the launcher's menus.
+    override fun showLockPad(asked: Asked?, fill: (NebulaPopupMenu) -> Unit) {
+        drag.activeItemPopup?.dismiss()
+        val menu = newItemPopup(tiles = false)
+        // Its tick is the last line, and must not be out of sight.
+        menu.wholeOrCentred = true
+        fill(menu)
+        val inPlace = viewModel.state.value.prefs.menu.padlockPlace == com.jwlei.nebula.ui.PadlockPlace.IN_PLACE
+        // Over what was asked for, unless that has gone meanwhile.
+        val at = asked?.anchor?.takeIf { inPlace && it.isAttachedToWindow && it.isShown }
+        if (at == null) menu.showCentred(binding.root) else menu.show(at, asked.touchX)
+        drag.activeItemPopup = menu
+        menu.makeModal()
+        menu.dimBehind(LockPad.DIM)
+    }
+
+    private fun addRemoveRow(menu: NebulaPopupMenu, remove: () -> Unit) {
         if (PopupExtraRow.REMOVE !in homeExtras()) return
-        val action = onOpenHome(window, remove)
+        val action = onOpenHome(remove)
         menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, action, MenuPlace.REMOVE)
     }
 
     // The app's own widgets, for one that has any. before: closes the folder
-    // it is in, whose window is asked for with it.
+    // it is in.
     private fun addWidgetsRow(
-        menu: NebulaPopupMenu, item: LauncherItem, window: () -> View? = { null }, before: () -> Unit = {}
+        menu: NebulaPopupMenu, item: LauncherItem, before: () -> Unit = {}
     ) {
         val pkg = item.packageName?.takeIf { item.itemType == ItemType.APP } ?: return
         if (PopupExtraRow.WIDGETS !in homeExtras() ||
@@ -5594,7 +5621,7 @@ class LauncherActivity :
         ) {
             return
         }
-        menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets, action = onOpenHome(window) {
+        menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets, action = onOpenHome {
             before()
             widgets.showPickerFor(pkg, item.userSerial)
         })
@@ -5783,9 +5810,9 @@ class LauncherActivity :
     }
 
     // Nebula: a shortcut taken out of the drawer's list, with an Undo. A locked
-    // drawer keeps it, and says so.
+    // drawer keeps it until its padlock is held.
     private fun removeDrawerShortcut(app: LaunchableApp, source: android.widget.PopupWindow? = null) {
-        if (DrawerLock.refused(this, viewModel, source?.contentView) { removeDrawerShortcut(app, source) }) return
+        if (refusedDrawer(R.string.remove) { removeDrawerShortcut(app, source) }) return
         source?.dismissForAction()
         val back = com.jwlei.nebula.ui.DrawerShortcutEdits.remove(viewModel, app) ?: return
         if (com.jwlei.nebula.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
@@ -5801,17 +5828,17 @@ class LauncherActivity :
         val menu = newItemPopup(forItem = true)
         val extras = drawerExtras()
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
-            if (menu.actionIcons) topRowMenu.addTo(this, app, anchor, source?.contentView)
-            drawerDockRows(source).app(menu, app, this, offerAdd = false)
+            if (menu.actionIcons) topRowMenu.addTo(this, app, anchor)
+            drawerDockRows().app(menu, app, this, offerAdd = false)
             if (!app.privateSpace) {
-                val toHome = onOpenHome({ source?.contentView }) { addDrawerAppToHome(app, source) }
+                val toHome = onOpenHome { addDrawerAppToHome(app, source) }
                 val full = getString(R.string.add_to_home)
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, toHome, full)
             }
             addDrawerPlaces(this, extras, app, source)
         }
-        topRowMenu.rows(menu, app, anchor, source?.contentView)
-        val remove = onOpenDrawer({ source?.contentView }) { removeDrawerShortcut(app, source) }
+        topRowMenu.rows(menu, app, anchor)
+        val remove = onOpenDrawer { removeDrawerShortcut(app, source) }
         menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, remove, MenuPlace.REMOVE)
         addAppInfoRow(menu, extras, app.packageName, app.className, app.userSerial)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
@@ -5822,10 +5849,8 @@ class LauncherActivity :
         return menu
     }
 
-    // source: the window the item is in, as showDrawerItemMenu's.
-    private fun drawerDockRows(source: android.widget.PopupWindow?) = com.jwlei.nebula.ui.DrawerDockRows(
-        this, viewModel, drawer, source?.contentView, ::offerDrawerDockUndo
-    )
+    private fun drawerDockRows() =
+        com.jwlei.nebula.ui.DrawerDockRows(this, viewModel, drawer, ::offerDrawerDockUndo)
 
     // Nebula: Move to drawer, for an app's shortcut on the home screen: it
     // leaves one and joins the other, so either lock keeps it.
@@ -5850,7 +5875,7 @@ class LauncherActivity :
     // The drawer menu's Add to Home: the app goes to the first free cell
     // from the page in view, and the drawer closes onto it.
     private fun addDrawerAppToHome(app: LaunchableApp, source: android.widget.PopupWindow?) {
-        if (DesktopLock.refused(this, viewModel, source?.contentView) { addDrawerAppToHome(app, source) }) return
+        if (refusedHome(R.string.add_to_home) { addDrawerAppToHome(app, source) }) return
         placeTapped(viewModel.state.value.currentPage) { spot ->
             viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
             source?.dismissForAction()
@@ -6053,18 +6078,18 @@ class LauncherActivity :
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             if (menu.actionIcons) {
                 favorite?.takeIf { it.adds }?.let { add(getString(it.label), it.icon, onClick = it.onClick) }
-                topRowMenu.addTo(this, app, anchor, source?.contentView)
+                topRowMenu.addTo(this, app, anchor)
             }
-            drawerDockRows(source).app(menu, app, this, offerAdd = false)
+            drawerDockRows().app(menu, app, this, offerAdd = false)
             if (!app.privateSpace) {
-                val toHome = onOpenHome({ source?.contentView }) { addDrawerAppToHome(app, source) }
+                val toHome = onOpenHome { addDrawerAppToHome(app, source) }
                 val full = getString(R.string.add_to_home)
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, toHome, full)
             }
             addDrawerPlaces(this, extras, app, source)
         }
         if (source == null) addRemoveFromNewRow(menu, app)
-        topRowMenu.rows(menu, app, anchor, source?.contentView)
+        topRowMenu.rows(menu, app, anchor)
         addAppInfoRow(menu, extras, app.packageName, app.className, app.userSerial)
         addUninstallRow(menu, extras, app)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
@@ -6118,8 +6143,7 @@ class LauncherActivity :
             }
         }
         if (!viewModel.isPrivateSerial(shortcut.userSerial)) {
-            val card = { activeFolderPopup?.contentView }
-            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add, action = onOpenHome(card) {
+            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add, action = onOpenHome {
                 placeTapped(viewModel.state.value.currentPage) { spot ->
                     val item = shortcutItem(shortcut)
                     viewModel.addShortcutToWorkspace(
@@ -6145,9 +6169,7 @@ class LauncherActivity :
     // leaves out has nothing to open: the lock says so in its place.
     private fun saysLocked(menu: NebulaPopupMenu): Boolean {
         if (menu.hasRows) return false
-        if (!com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel)) {
-            com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)
-        }
+        if (!DesktopLock.refused(this, viewModel)) DrawerLock.refused(this, viewModel)
         return true
     }
 
@@ -6159,9 +6181,7 @@ class LauncherActivity :
         )
         val listed = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).shortcuts
         if (owner.privateSpace || listed.any(added::isSameAs)) return
-        // Said on the folder's card where one is open: it covers the rest.
-        val card = { activeFolderPopup?.contentView }
-        menu.addRow(getString(R.string.add_to_drawer), R.drawable.ic_menu_export, action = onOpenDrawer(card) {
+        menu.addRow(getString(R.string.add_to_drawer), R.drawable.ic_menu_export, action = onOpenDrawer {
             pinShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
             lifecycleScope.launch {
                 appGraph.preferences.addDrawerShortcut(added, DrawerShortcuts.entry(added, owner))
@@ -6185,12 +6205,12 @@ class LauncherActivity :
         val menu = newItemPopup(rows = drawerExtras())
         addFolderNotificationRows(menu, notificationSources(group, apps)) { closeMenuSource(source) }
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
-            drawerDockRows(source).folder(menu, group, this)
-            addGroupToHomeRow(this, group, apps, source?.contentView)
+            drawerDockRows().folder(menu, group, this)
+            addGroupToHomeRow(this, group, apps)
         }
         // A drawer folder lists its apps in the drawer's order, so it has no
         // order of its own to Sort.
-        val select = onOpenDrawer({ source?.contentView }) { showDrawerGroupChecklist(group) }
+        val select = onOpenDrawer { showDrawerGroupChecklist(group) }
         menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps, select)
         // Nebula: Edit and Folder style, as a home folder's menu has them
         // and in its order, on the one sheet (EditableFolder). In the
@@ -6236,10 +6256,10 @@ class LauncherActivity :
     // work apps, which drawerFolderHasContent leaves out while the Work tab
     // is on, so the apps given count too.
     private fun addGroupToHomeRow(
-        menu: NebulaPopupMenu.Fold, group: DrawerGroup, apps: List<LaunchableApp>, window: View? = null
+        menu: NebulaPopupMenu.Fold, group: DrawerGroup, apps: List<LaunchableApp>
     ) {
         if (apps.isEmpty() && !viewModel.drawerFolderHasContent(group)) return
-        val add = onOpenHome({ window }) {
+        val add = onOpenHome {
             placeTapped(viewModel.state.value.currentPage) { spot ->
                 viewModel.addFolderToWorkspace(group, apps, spot.page, spot.cellX, spot.cellY)
                 closeItemSources()
@@ -6625,7 +6645,7 @@ class LauncherActivity :
         onUndo: ((com.jwlei.nebula.data.LauncherModel) -> Unit)?
     ) {
         val again = { removeItemWithUndo(item, window, onUndo) }
-        if (DesktopLock.refused(this, viewModel, window, again)) return
+        if (refusedHome(R.string.remove, then = again)) return
         val widget = item.itemType == ItemType.WIDGET
         if (widget) widgets.onWidgetItemRemoved(item)
         // Capture before removal: the exact item plus everything in it (the
@@ -6712,12 +6732,10 @@ class LauncherActivity :
     // a folder holding an app, in a folder inside it too
     // (FolderToDrawer.offered); either lock keeps it, as one side gives it and
     // the other takes it in. `first` runs before the dialog opens (the open
-    // folder closes, whose window is `window`).
-    private fun addMoveToDrawerRow(
-        menu: NebulaPopupMenu, folder: LauncherItem, window: () -> View? = { null }, first: () -> Unit = {}
-    ) {
+    // folder closes).
+    private fun addMoveToDrawerRow(menu: NebulaPopupMenu, folder: LauncherItem, first: () -> Unit = {}) {
         if (!FolderToDrawer.offered(viewModel.folderLeaves(folder.id))) return
-        val move = onOpenBoth(window) {
+        val move = onOpenBoth {
             first()
             promptMoveFolderToDrawer(folder)
         }
@@ -7109,7 +7127,7 @@ class LauncherActivity :
         applied: (com.jwlei.nebula.data.LauncherModel) -> Unit
     ) {
         val again = { removeFolderMember(folder, member, barHost, applied) }
-        if (DesktopLock.refused(this, viewModel, barHost(), again)) return
+        if (refusedHome(R.string.remove, then = again)) return
         val before = viewModel.state.value.model
         // The folder's last app takes the folder with it, and one of
         // two leaves the other in its place (#345).
@@ -7276,8 +7294,8 @@ class LauncherActivity :
         } else {
             addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId, opened = closeFolder)
         }
-        addRemoveRow(menu, barHost) { removeFolderMember(folder, member, barHost, applied) }
-        addWidgetsRow(menu, member, barHost, before = closeFolder)
+        addRemoveRow(menu) { removeFolderMember(folder, member, barHost, applied) }
+        addWidgetsRow(menu, member, before = closeFolder)
         member.packageName?.let { pkg ->
             addAppInfoRow(menu, homeExtras(), pkg, member.className, member.userSerial)
         }
@@ -7327,7 +7345,7 @@ class LauncherActivity :
         barHost: () -> View?,
         applied: (com.jwlei.nebula.data.LauncherModel) -> Unit
     ) {
-        val move = onOpenHome(barHost) {
+        val move = onOpenHome {
             val page = pageForFolderMembers(folder)
             val spot = com.jwlei.nebula.ui.TappedPlacement.find(viewModel, page) ?: return@onOpenHome
             val before = viewModel.state.value.model
@@ -7555,8 +7573,7 @@ class LauncherActivity :
             onMenu = { button ->
                 memberMenu?.dismiss()
                 val menu = newItemPopup()
-                val card = { popup?.contentView }
-                val select = onOpenHome(card) {
+                val select = onOpenHome {
                     // The folder closes first: as a focusable window it stays
                     // the IME target even under the dialog, so the checklist's
                     // rename field could never summon the keyboard while it
@@ -7565,12 +7582,12 @@ class LauncherActivity :
                     showFolderChecklist(folder, reopenAt = anchor, outer = outer)
                 }
                 menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps, select)
-                menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort, action = onOpenHome(card) {
+                menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort, action = onOpenHome {
                     // The folder's window covers the activity's, so its
                     // Undo bar shows in the folder's own window.
                     sortFolderWithUndo(folder.id, popup?.contentView, ::applied)
                 })
-                addMoveToDrawerRow(menu, folder, card) { popup?.dismissForAction(animate = false) }
+                addMoveToDrawerRow(menu, folder) { popup?.dismissForAction(animate = false) }
                 if (!saysLocked(menu)) {
                     drag.activeItemPopup = menu
                     menu.show(button)
@@ -8082,7 +8099,7 @@ class LauncherActivity :
             })
             // Its rows are all under the drawer's lock, whatever the home screen's is.
             if (!menu.hasRows) {
-                com.jwlei.nebula.ui.DrawerLock.refused(this@LauncherActivity, viewModel)
+                refusedDrawer(R.string.drawer_dock_remove, view) { takeOff(key) }
                 return menu
             }
             drag.activeItemPopup = menu
@@ -8169,7 +8186,7 @@ class LauncherActivity :
     // Nebula: what can go on the drawer dock besides an app or folder from
     // its menu: a shortcut (the app picker's), or a widget one row tall.
     private fun showDrawerDockAddMenu(anchor: View) {
-        if (DrawerLock.refused(this, viewModel) { showDrawerDockAddMenu(anchor) }) return
+        if (refusedDrawer(R.string.drawer_dock_add_app, anchor) { showDrawerDockAddMenu(anchor) }) return
         val tab = drawer.dockTab
         val columns = drawer.dockColumns()
         val menu = newItemPopup()
@@ -8220,7 +8237,7 @@ class LauncherActivity :
     }
 
     private fun showDrawerGroupChecklist(group: DrawerGroup, name: String? = null) {
-        if (DrawerLock.refused(this, viewModel) { showDrawerGroupChecklist(group, name) }) return
+        if (refusedDrawer(R.string.select_apps) { showDrawerGroupChecklist(group, name) }) return
         // A folder on the personal list offers no work apps while they have
         // their own tab.
         val personalOnly = group.type == com.jwlei.nebula.data.DrawerGroupType.FOLDER && viewModel.workTabActive()
@@ -8336,6 +8353,26 @@ class LauncherActivity :
     }
 
     override fun docks(payload: DragPayload): Boolean = dockWidgetDrops.takes(payload)
+
+    // Nebula: the open padlocks, on the home screen's pages and in the drawer
+    // (OpenPadlock). Both put their lock on at once, as its button in Settings does.
+    private val homePadlock by lazy {
+        com.jwlei.nebula.ui.OpenPadlock(binding.homePadlock.root) { DesktopLock.setByHand(viewModel, locked = true) }
+    }
+    private val drawerPadlock by lazy {
+        com.jwlei.nebula.ui.OpenPadlock(binding.drawerPadlock.root) { DrawerLock.setByHand(viewModel, locked = true) }
+    }
+
+    private fun showOpenPadlocks() {
+        if (!::binding.isInitialized) return
+        val prefs = viewModel.state.value.prefs
+        val editing = ::editMode.isInitialized && editMode.isOpen
+        homePadlock.show(DesktopLock.isOpenForNow(prefs) && !editing, statusBarRoom())
+        drawerPadlock.show(DrawerLock.isOpenForNow(prefs))
+    }
+
+    private fun statusBarRoom(): Int = androidx.core.view.ViewCompat.getRootWindowInsets(binding.root)
+        ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())?.top ?: 0
 
     // Nebula: what holds the foldable dock expanded (DockFold.Hold): a drag
     // over it, and the menu of an item in it, which is any menu that comes
@@ -8922,7 +8959,7 @@ class LauncherActivity :
     // A long-press on a page in edit mode: the rest of the stream moves the
     // page, so the pager and the canvas let it go.
     private fun startPageDrag() {
-        if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel) || !pageDrag.start()) return
+        if (refusedHome(R.string.move) || !pageDrag.start()) return
         letGoOfPage()
     }
 
@@ -8981,7 +9018,7 @@ class LauncherActivity :
     private fun requestEditAddPage(then: (() -> Unit)?, stay: Boolean = false) {
         val page = workspaceAdapter.realPageCount
         if (pendingEditAddPage != null || page >= LauncherRepository.MAX_PAGES ||
-            com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel)
+            refusedHome(R.string.add_page) { requestEditAddPage(then, stay) }
         ) {
             return
         }
@@ -9047,10 +9084,17 @@ class LauncherActivity :
                 override fun grid(): Pair<Int, Int> =
                     viewModel.state.value.prefs.let { it.home.gridCols to it.home.gridRows }
                 override fun cancelPageDrag() = pageDrag.cancel()
-                override fun beforeEnter() = foldDockForEditMode()
-                override fun restoreScrollEffect() = binding.workspacePager.setPageTransformer(
-                    PageTransformers.forEffect(appliedScrollEffect ?: ScrollEffect.NONE)
-                )
+                override fun beforeEnter() {
+                    foldDockForEditMode()
+                    // It has a padlock of its own.
+                    homePadlock.show(false)
+                }
+                override fun restoreScrollEffect() {
+                    binding.workspacePager.setPageTransformer(
+                        PageTransformers.forEffect(appliedScrollEffect ?: ScrollEffect.NONE)
+                    )
+                    showOpenPadlocks()
+                }
                 override fun setAddPageSlot(show: Boolean) =
                     workspaceAdapter.setAddPageSlot(show, binding.workspacePager)
                 override fun onAddPage(): Boolean =
@@ -9283,6 +9327,7 @@ class LauncherActivity :
         // The shortest bar the shared row keeps; a dock that leaves less stacks.
         private const val SHARED_BAR_MIN_DP = 200
         // Dock slots in landscape: a roomy one, and the tightest kept.
+        // How far in the open padlocks stand, in the drawer clear of its scrollbar.
         private const val DOCK_SLOT_ROOMY_DP = 72
         private const val DOCK_SLOT_ROOMY_EXTRA_DP = 24
         private const val DOCK_SLOT_TIGHT_DP = 56

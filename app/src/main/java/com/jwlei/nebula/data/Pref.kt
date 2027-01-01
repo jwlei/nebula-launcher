@@ -32,6 +32,8 @@ import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
+import com.jwlei.nebula.ui.LockedLook
+import com.jwlei.nebula.ui.PadlockPlace
 import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.ScrollEffect
 import com.jwlei.nebula.ui.NavBarButtons
@@ -441,7 +443,8 @@ object Pref {
     val popupCardBg = bool("popup_card_bg")
     val popupGroupShortcuts = bool("popup_group_shortcuts")
     val popupActionIcons = bool("popup_action_icons")
-    val popupLockedRows = bool("popup_locked_rows")
+    val lockedLook = choice("locked_look", LockedLook.entries)
+    val padlockPlace = choice("padlock_place", PadlockPlace.entries)
     val popupStyle = choice("popup_style", PopupMenuStyle.entries)
     val popupItemsHome = text("popup_items_home")
     val popupItemsDrawer = text("popup_items_drawer")

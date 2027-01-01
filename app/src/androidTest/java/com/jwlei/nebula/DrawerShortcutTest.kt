@@ -27,6 +27,7 @@ import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.DrawerTabBar
 import com.jwlei.nebula.ui.ExternalActions
+import com.jwlei.nebula.ui.LockedLook
 import com.jwlei.nebula.ui.dropPendingRelocks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -165,7 +166,7 @@ class DrawerShortcutTest {
         click(By.text(context.getString(R.string.new_folder_group)))
         find(By.text(context.getString(R.string.drawer_locked_toast)))
         // Unlocked, it goes on to what was asked for (#64).
-        click(By.text(context.getString(R.string.desktop_unlock)))
+        find(By.desc(context.getString(R.string.desktop_unlock))).click(PADLOCK_MS)
         // Its checklist, with the shortcut ticked already.
         click(By.res(context.packageName, "appTraySave"))
         waitFor { groups().any { group -> group.members.any(DrawerShortcuts::isKey) } }
@@ -191,7 +192,7 @@ class DrawerShortcutTest {
         find(By.text(context.getString(R.string.drawer_locked_toast)))
         assertEquals("added to a locked drawer", 1, shortcuts().size)
 
-        click(By.text(context.getString(R.string.desktop_unlock)))
+        find(By.desc(context.getString(R.string.desktop_unlock))).click(PADLOCK_MS)
         waitFor { shortcuts().any { it.id == "found" } }
     }
 
@@ -225,7 +226,7 @@ class DrawerShortcutTest {
         find(By.text(context.getString(R.string.desktop_locked_toast)))
         assertEquals("added to a locked home screen", before, homeItems())
 
-        click(By.text(context.getString(R.string.desktop_unlock)))
+        find(By.desc(context.getString(R.string.desktop_unlock))).click(PADLOCK_MS)
         waitFor { homeItems() > before }
     }
 
@@ -261,26 +262,25 @@ class DrawerShortcutTest {
         find(By.text(context.getString(R.string.drawer_locked_toast)))
         assertEquals("removed from a locked drawer", 1, shortcuts().size)
 
-        click(By.text(context.getString(R.string.desktop_unlock)))
+        find(By.desc(context.getString(R.string.desktop_unlock))).click(PADLOCK_MS)
         waitFor { shortcuts().isEmpty() }
     }
 
     // With nothing left in its menu the lock says so instead: the drawer's,
-    // whatever the home screen's is, and the next tap is its button's.
+    // whatever the home screen's is.
     @Test
-    fun oneInALockedDrawersDockUnlocksTheDrawerWithOneTap() {
+    fun oneInALockedDrawersDockUnlocksTheDrawer() {
         val key = DrawerDock.shortcutKey(0L, context.packageName, ID)
         runBlocking {
-            preferences.set(Pref.popupLockedRows, false)
+            preferences.set(Pref.lockedLook, LockedLook.HIDDEN)
             preferences.set(Pref.desktopLocked, true)
             preferences.updateDrawerExtras {
                 it.copy(locked = true, dock = DrawerDock(enabled = true, names = mapOf(key to DOCKED)).withAdded(null, key))
             }
         }
-        // Shorter than hold: the message is gone again by the end of that.
         find(By.text(DOCKED)).click(SHORT_HOLD_MS)
         find(By.text(context.getString(R.string.drawer_locked_toast)))
-        click(By.text(context.getString(R.string.desktop_unlock)))
+        find(By.desc(context.getString(R.string.desktop_unlock))).click(PADLOCK_MS)
         waitFor { !DrawerExtras.of(runBlocking { preferences.snapshot() }).locked }
         assertTrue("the home screen was unlocked", runBlocking { preferences.snapshot() }.home.desktopLocked)
     }
@@ -349,6 +349,7 @@ class DrawerShortcutTest {
         const val POLL_MS = 50L
         const val HOLD_STEPS = 200
         const val SHORT_HOLD_MS = 1_000L
+        const val PADLOCK_MS = 1_500L
         const val DRAG_STEPS = 5
     }
 }

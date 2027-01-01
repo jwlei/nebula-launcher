@@ -513,6 +513,7 @@
     <string name="hold_to_reset">設定を長押ししてリセット</string>
     <string name="hold_to_reset_summary">設定を長押しするとデフォルトに戻ります。「元に戻す」ボタンを4秒間表示します。</string>
     <string name="hold_to_reset_keywords">ロングタップ, 長押し, デフォルト, 初期値</string>
+    <string name="group_locks">ロック</string>
     <string name="lock_buttons_on_top">ロックボタンを設定の一番上に表示</string>
     <string name="lock_buttons_on_top_summary">「ホームをロック」と「ドロワーをロック」のボタンです。オフにすると、「言語とアプリ」の一番上に表示します。</string>
     <string name="group_hold">長押し</string>
@@ -708,7 +709,15 @@
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
     <string name="popup_items_note">上から下まで、メニューと同じ順序です。ウィジェットには常に「アプリ情報」「削除」「サイズを変更」があります。</string>
     <string name="popup_locked_rows">ロック中の操作を表示</string>
-    <string name="popup_locked_rows_summary">「ホームをロック」や「ドロワーをロック」で使えない操作もメニューに残し、そこからロックを解除できます。オフにすると、ロック中は表示しません。</string>
+    <string name="locked_look_padlock">南京錠</string>
+    <string name="locked_look_dim">薄く表示</string>
+    <string name="locked_look_both">薄く表示と南京錠</string>
+    <string name="locked_look_unmarked">印なし</string>
+    <string name="locked_look_hidden">非表示</string>
+    <string name="padlock_place">南京錠の位置</string>
+    <string name="padlock_in_place">メニューがあった場所</string>
+    <string name="lock_pad_hold">長押しでロック解除</string>
+    <string name="lock_pad_relock">Nebulaを離れたら再びロック</string>
     <string name="popup_items_drawer_bars">ドロワーのタブと検索バー</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_share">アプリを共有</string>

@@ -61,7 +61,8 @@ class DrawerSortBars(
         (inRows.values + listButton + barButton).forEach {
             it.setOnClickListener { view ->
                 // Nebula: another sort moves every app.
-                if (!DrawerLock.refused(context, viewModel) { pickListOrder(view) }) pickListOrder(view)
+                val asked = Asked(context.getString(R.string.drawer_sort), view)
+                if (!DrawerLock.refused(context, viewModel, asked) { pickListOrder(view) }) pickListOrder(view)
             }
         }
     }

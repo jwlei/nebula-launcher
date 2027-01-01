@@ -524,6 +524,7 @@
     <string name="hold_to_reset">Podržením obnovit nastavení</string>
     <string name="hold_to_reset_summary">Podržením vrátíte nastavení na výchozí hodnotu. Na 4 sekundy se zobrazí tlačítko Zpět.</string>
     <string name="hold_to_reset_keywords">dlouhý stisk, dlouhé stisknutí, podržet, výchozí, resetovat</string>
+    <string name="group_locks">Zámky</string>
     <string name="lock_buttons_on_top">Tlačítka zámku nahoře v Nastavení</string>
     <string name="lock_buttons_on_top_summary">Uzamknout plochu a Uzamknout nabídku. Po vypnutí jsou místo toho nahoře na stránce Jazyk a aplikace.</string>
     <string name="group_hold">Podržení prstu</string>
@@ -722,7 +723,15 @@
     <string name="popup_items_summary">Volitelné: %1$d na ploše · %2$d v nabídce aplikací</string>
     <string name="popup_items_note">Stejné pořadí jako v nabídce, shora dolů. Widgety mají vždy Informace o aplikaci, Odebrat a Změnit velikost.</string>
     <string name="popup_locked_rows">Zobrazit zamčené akce</string>
-    <string name="popup_locked_rows_summary">Akce, které blokuje Uzamknout plochu nebo Uzamknout nabídku, zůstanou v nabídce a umožní odemknutí. Po vypnutí jsou při uzamčení skryté.</string>
+    <string name="locked_look_padlock">Zámek</string>
+    <string name="locked_look_dim">Ztlumené</string>
+    <string name="locked_look_both">Ztlumené se zámkem</string>
+    <string name="locked_look_unmarked">Bez označení</string>
+    <string name="locked_look_hidden">Skryté</string>
+    <string name="padlock_place">Pozice zámku</string>
+    <string name="padlock_in_place">Na místě nabídky</string>
+    <string name="lock_pad_hold">Podržením odemknete</string>
+    <string name="lock_pad_relock">Po opuštění Nebuly znovu zamknout</string>
     <string name="popup_items_drawer_bars">Karty a vyhledávací pole nabídky aplikací</string>
     <string name="popup_row_notifications">Oznámení</string>
     <string name="popup_row_share">Sdílet aplikaci</string>

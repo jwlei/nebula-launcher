@@ -32,7 +32,7 @@ class WidgetStackMenu(
         }
     }
 
-    private fun guarded(action: () -> Unit) = DesktopLock.guarded(activity, viewModel, action = action)
+    private fun guarded(action: () -> Unit) = DesktopLock.guarded(activity, viewModel) { action() }
 
     // What the menu's Remove takes: the whole stack, and it says so.
     fun removeLabel(item: LauncherItem): String =

@@ -96,11 +96,14 @@ class HomeEditController(
     val scrollsPages: Boolean get() = Animations.scrollPages(viewModel.state.value.prefs)
 
     private val taps = object : EditControls.Taps {
+        private fun refused(what: Int, then: () -> Unit): Boolean =
+            DesktopLock.refused(activity, viewModel, Asked(activity.getString(what)), then)
+
         override fun done() = exit()
 
         override fun home(button: View) {
             // The slot isn't a page to make home.
-            if (host.onAddPage() || DesktopLock.refused(activity, viewModel)) return
+            if (host.onAddPage() || refused(R.string.edit_home_page) { home(button) }) return
             val page = host.currentPage()
             host.setDefaultPage(page)
             button.announceForAccessibility(activity.getString(R.string.edit_home_page_set))
@@ -110,13 +113,15 @@ class HomeEditController(
         }
 
         override fun removePage() {
-            if (DesktopLock.refused(activity, viewModel)) return
+            if (refused(R.string.remove_page) { removePage() }) return
             if (!host.onAddPage() && host.pageCount() > 1) host.removeCurrentPage()
         }
 
         override fun addPage() = host.addPage()
 
-        override fun widgets() = if (locked) DesktopLock.tellLocked(activity, viewModel) else sheet.open()
+        override fun widgets() {
+            if (!refused(R.string.widgets_row) { sheet.open() }) sheet.open()
+        }
 
         override fun wallpapers() {
             exit()
@@ -131,7 +136,7 @@ class HomeEditController(
 
         override fun lock(chip: TextView) {
             if (locked) {
-                DesktopLock.tellLocked(activity, viewModel)
+                DesktopLock.refused(activity, viewModel)
             } else {
                 EditLockChip.lock(chip, viewModel)
                 onLockChanged(locked = true)
@@ -241,7 +246,7 @@ class HomeEditController(
     }
 
     // The lock changed with edit mode open (the padlock, the Lock home
-    // action, or Unlock on the "locked" message): all ends as if edit mode
+    // action, or its padlock held): all ends as if edit mode
     // had opened that way.
     fun onLockChanged(locked: Boolean) {
         if (!isOpen || this.locked == locked) return

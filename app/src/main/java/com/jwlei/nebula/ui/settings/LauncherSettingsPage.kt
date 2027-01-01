@@ -38,7 +38,9 @@ object LauncherSettingsPage {
             // The page's old name finds its rows, as the one it has does: it
             // has no row of its own that OldNames could give it to.
             listOf(SettingItem.Preview(PreviewKind.SETTINGS), LockButtons(viewModel, onMainList = false)) +
-                (app(context, actions) + behavior(context, viewModel) + HoldRows(context, viewModel, actions).all() +
+                (app(context, actions) + behavior(context, viewModel) +
+                    LockRows.group(viewModel, SettingsCatalogue.Rows(context, viewModel, actions)) +
+                    HoldRows(context, viewModel, actions).all() +
                     look(context, viewModel, actions))
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
@@ -74,8 +76,7 @@ object LauncherSettingsPage {
                 set = { ResultsKeyboard.setStays(context, it) },
                 subtitle = R.string.results_keyboard_summary
             ).withoutReset(),
-            HoldToReset.row(viewModel),
-            LockButtons.place(viewModel)
+            HoldToReset.row(viewModel)
         )
 
     private fun look(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =

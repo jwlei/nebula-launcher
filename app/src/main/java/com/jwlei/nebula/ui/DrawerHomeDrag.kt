@@ -13,7 +13,8 @@ import com.jwlei.nebula.runLogged
 // drawer makes room for it or takes it, but the way on to the home screen is
 // the unlocked drawer's: held at the drawer's top for as long (HomeDropMark).
 // Locked or not, a move alone takes nothing out of the drawer. onKept: let go
-// in the drawer, which stays as it is.
+// in the drawer, which stays as it is. It starts later than in an unlocked one:
+// until then the menu is open, and a finger that only shifts leaves it so.
 internal class DrawerHomeDrag(
     // Where the picture is drawn: the drawer's root.
     private val host: ViewGroup,
@@ -25,6 +26,8 @@ internal class DrawerHomeDrag(
     private var held: View? = null
     private var grabX = 0f
     private var grabY = 0f
+
+    override val startsAfterDp: Int get() = LiveDragController.LOCKED_PULL_DP
 
     override fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean {
         PressScale.release(anchor)

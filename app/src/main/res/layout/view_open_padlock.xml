@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: shown while a lock is off for a change made now (OpenPadlock).
+     Padded on each side by itself: the background brings its inset as padding. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_open_padlock"
+    android:contentDescription="@string/locked_apps_lock_now"
+    android:paddingStart="15dp"
+    android:paddingTop="15dp"
+    android:paddingEnd="15dp"
+    android:paddingBottom="15dp"
+    android:src="@drawable/ic_lock_open"
+    android:visibility="gone"
+    app:tint="@android:color/white" />

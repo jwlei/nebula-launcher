@@ -517,6 +517,7 @@
     <string name="hold_to_reset">Κράτημα για επαναφορά ρύθμισης</string>
     <string name="hold_to_reset_summary">Κρατήστε πατημένη μια ρύθμιση για να επιστρέψει στην προεπιλογή της. Ένα κουμπί Αναίρεση εμφανίζεται για 4 δευτερόλεπτα.</string>
     <string name="hold_to_reset_keywords">παρατεταμένο πάτημα, κρατήστε πατημένο, προεπιλογή</string>
+    <string name="group_locks">Κλειδώματα</string>
     <string name="lock_buttons_on_top">Κουμπιά κλειδώματος στην κορυφή των Ρυθμίσεων</string>
     <string name="lock_buttons_on_top_summary">Κλείδωμα Αρχικής και Κλείδωμα συρταριού. Όταν είναι ανενεργό, βρίσκονται στην κορυφή της σελίδας Γλώσσα και εφαρμογή.</string>
     <string name="group_hold">Παρατεταμένο άγγιγμα</string>
@@ -713,7 +714,15 @@
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
     <string name="popup_items_note">Ίδια σειρά με το μενού, από πάνω προς τα κάτω. Τα γραφικά στοιχεία έχουν πάντα Πληροφορίες εφαρμογής, Αφαίρεση και Αλλαγή μεγέθους.</string>
     <string name="popup_locked_rows">Εμφάνιση κλειδωμένων ενεργειών</string>
-    <string name="popup_locked_rows_summary">Οι ενέργειες που εμποδίζει το Κλείδωμα Αρχικής ή το Κλείδωμα συρταριού μένουν στο μενού και επιτρέπουν ξεκλείδωμα. Όταν είναι ανενεργό, κρύβονται όσο ισχύει το κλείδωμα.</string>
+    <string name="locked_look_padlock">Λουκέτο</string>
+    <string name="locked_look_dim">Αχνές</string>
+    <string name="locked_look_both">Αχνές με λουκέτο</string>
+    <string name="locked_look_unmarked">Χωρίς σήμανση</string>
+    <string name="locked_look_hidden">Κρυφές</string>
+    <string name="padlock_place">Θέση λουκέτου</string>
+    <string name="padlock_in_place">Στη θέση του μενού</string>
+    <string name="lock_pad_hold">Κρατήστε για ξεκλείδωμα</string>
+    <string name="lock_pad_relock">Κλείδωμα ξανά όταν φύγετε από το Nebula</string>
     <string name="popup_items_drawer_bars">Καρτέλες και γραμμή αναζήτησης του συρταριού</string>
     <string name="popup_row_notifications">Ειδοποιήσεις</string>
     <string name="popup_row_share">Κοινοποίηση εφαρμογής</string>

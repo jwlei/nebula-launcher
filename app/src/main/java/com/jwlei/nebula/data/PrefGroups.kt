@@ -25,6 +25,8 @@ import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
+import com.jwlei.nebula.ui.LockedLook
+import com.jwlei.nebula.ui.PadlockPlace
 import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.ScrollEffect
 import com.jwlei.nebula.ui.NavBarButtons
@@ -586,9 +588,10 @@ data class MenuPrefs(
     // The menu's own actions (Remove, Widgets, App info...) as one row of
     // icons, named by their tooltips, instead of a labelled row each.
     val popupActionIcons: Boolean = false,
-    // Nebula: rows that Lock home or Lock drawer blocks stay in the menus and
-    // say so (ui/LockableAction), instead of being left out.
-    val popupLockedRows: Boolean = true,
+    // Nebula: how rows that Lock home or Lock drawer blocks show in the menus
+    // (ui/LockableAction), and where the padlock they bring up does.
+    val lockedLook: LockedLook = LockedLook.PADLOCK,
+    val padlockPlace: PadlockPlace = PadlockPlace.IN_PLACE,
     // Long-press menu layout (ui/PopupMenuStyle name): BLOCK/PILLS/ANDROID12/CARD.
     val popupStyle: PopupMenuStyle = PopupMenuStyle.BLOCK,
     // Optional popup rows (ui/NebulaPopupMenu PopupRows tokens, comma

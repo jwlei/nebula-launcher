@@ -635,7 +635,7 @@
     <ID>TooManyFunctions:LauncherRepository.kt$LauncherRepository</ID>
     <ID>TooManyFunctions:LauncherViewModel.kt$LauncherViewModel : AndroidViewModel</ID>
     <ID>TooManyFunctions:LiveDragController.kt$LiveDragController</ID>
-    <ID>TooManyFunctions:LiveDragController.kt$LiveDragController$Host</ID>
+    <ID>TooManyFunctions:LiveDragController.kt$LiveDragController$Host : Host</ID>
     <ID>TooManyFunctions:OnboardingActivity.kt$OnboardingActivity : AppCompatActivity</ID>
     <ID>TooManyFunctions:PageTransformers.kt$PageTransformers</ID>
     <ID>TooManyFunctions:SearchController.kt$SearchController</ID>

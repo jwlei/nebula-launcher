@@ -21,7 +21,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isEmpty
@@ -250,7 +249,7 @@ class NebulaPopupMenu(
             if (value != null) bubble?.let(::blurBehind)
         }
 
-    private val surfaceColor = surface.surface
+    internal val surfaceColor = surface.surface
     // Nebula: the menu's outline (SurfaceBorder), round the slab or each pill.
     private val outline = surface.outline
     private val grouped = groupShortcuts && style.canGroup
@@ -520,6 +519,12 @@ class NebulaPopupMenu(
 
     private var placed: Placement? = null
 
+    // Shown whole in the middle of the screen where the anchor leaves it too
+    // little room, rather than scrolling beside it.
+    var wholeOrCentred = false
+
+    private fun needsMiddle(height: Int, room: Int) = wholeOrCentred && height > room
+
     // The rows that open others under them (Add to, More shortcuts).
     private val folds = MenuFolds(subTextColor, speed, scroller, opensUp = { placed?.above == true }, ::refit)
 
@@ -583,20 +588,29 @@ class NebulaPopupMenu(
     // (FoldPlan).
     // full: the row's whole name, for where no "Add to" is written over it
     // ("Add to Home" for "Home").
-    class Fold internal constructor() {
-        internal class Row(val label: CharSequence, val full: CharSequence, val icon: Int, val onClick: () -> Unit)
+    class Fold internal constructor(internal val menu: NebulaPopupMenu) {
+        // locked: a lock blocks it (LockableAction).
+        internal class Row(
+            val label: CharSequence, val full: CharSequence, val icon: Int, val locked: Boolean, val onClick: () -> Unit
+        )
 
         internal val rows = mutableListOf<Row>()
 
-        fun add(label: CharSequence, @DrawableRes icon: Int, full: CharSequence = label, onClick: () -> Unit) {
-            rows += Row(label, full, icon, onClick)
+        fun add(
+            label: CharSequence, @DrawableRes icon: Int, full: CharSequence = label, locked: Boolean = false,
+            onClick: () -> Unit
+        ) {
+            rows += Row(label, full, icon, locked, onClick)
         }
     }
 
     // always: folded even with one row in it (FoldPlan).
     fun addFold(label: CharSequence, @DrawableRes icon: Int, always: Boolean = false, build: Fold.() -> Unit) {
-        val plan = FoldPlan.of(Fold().apply(build).rows, actionIcons, always)
-        plan.alone?.let { addRow(plan.words(it), it.icon, onClick = it.onClick) }
+        val plan = FoldPlan.of(Fold(this).apply(build).rows, actionIcons, always)
+        plan.alone?.let {
+            val row = addRow(plan.words(it), it.icon, onClick = it.onClick)
+            if (it.locked) markLocked(row)
+        }
         if (plan.under.isEmpty()) return
         beginGroup(Group.MAIN)
         if (actionIcons) return addIconFold(label, icon, plan)
@@ -615,7 +629,27 @@ class NebulaPopupMenu(
         buildRow(plan.words(row), MenuIcon.Glyph(row.icon), sub = true, row.onClick).apply {
             // Shown as "Home" under Add to; heard as "Add to Home".
             contentDescription = row.full
+            if (row.locked) markLocked(this)
         }
+    }
+
+    // Nebula: how it marks the rows a lock blocks, set before any is added.
+    var lockedLook: LockedLook = LockedLook.PADLOCK
+
+    // Nebula: what the menu opened from, kept once it has closed (askedFor).
+    internal var shownFrom: View? = null
+        private set
+    internal var shownAtX: Float? = null
+        private set
+
+    // Nebula: a view of its own in place of rows (LockPad).
+    fun addPanel(panel: View) {
+        rowCount++
+        if (style == PopupMenuStyle.PILLS) pill(panel)
+        // As wide as it asks, in the middle of a menu that is wider.
+        content.addView(panel, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL })
     }
 
     // Nebula: the icons that open rows under them (Add to).
@@ -887,6 +921,8 @@ class NebulaPopupMenu(
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
+        shownFrom = anchor
+        shownAtX = touchX
         balanceActionStrips()
         arrange()
 
@@ -906,7 +942,7 @@ class NebulaPopupMenu(
         val bounds = PopupMenuBounds(window.height, bars.top, bars.bottom, edge, pad)
         val root = popup.contentView
         val wide = style == PopupMenuStyle.CARD && host == null
-        val widest = if (wide) widen(window.width - bars.left - bars.right) + pad * 2 else window.width
+        val widest = widest(wide, window.width, bars)
         val pointer = bubble?.takeIf { this.arrow }
         val arrow = pointer?.makeRoom() ?: 0
         root.measure(
@@ -942,6 +978,7 @@ class NebulaPopupMenu(
         // taller (MenuSide). Over the anchor only when neither side has room
         // for it: no arrow then.
         val slot = MenuSide.of(span, usable, measuredHeight, gap, context.dp(MIN_SIDE_DP))
+        if (needsMiddle(measuredHeight, slot.room)) return showCentred(window)
         val above = slot.above
         val tip = inset?.takeUnless { slot.covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
         bubble?.point(up = !above, tip)
@@ -959,6 +996,19 @@ class NebulaPopupMenu(
         val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
         return open(anchor, cardWidth, from, Placement(cardLeft, cardTop, cardHeight, above, grow))
     }
+
+    // Nebula: in the middle of the screen, with no arrow. over: a view of the
+    // window it is placed in.
+    fun showCentred(over: View): NebulaPopupMenu {
+        over.hideKeyboardForWindow()
+        arrange()
+        bubble?.point(up = true, null)
+        val (width, at) = centredIn(over, popup.contentView, gutterPx)
+        return open(over, width, PointF(width / 2f, at.height / 2f), at)
+    }
+
+    private fun widest(wide: Boolean, window: Int, bars: androidx.core.graphics.Insets): Int =
+        if (wide) widen(window - bars.left - bars.right) + gutterPx * 2 else window
 
     // The Wide card shape: as wide as this much room between the bars allows.
     private fun widen(between: Int): Int = MenuCard.width(between, density).also { content.minimumWidth = it }
@@ -1163,11 +1213,6 @@ private fun actionIcon(context: Context, label: CharSequence, @DrawableRes icon:
         layoutParams = LinearLayout.LayoutParams(context.dp(ACTION_ICON_DP), context.dp(ACTION_ICON_DP))
     }
 
-// Where show() put the menu, so a row taken out can shrink it in place.
-private data class Placement(
-    val left: Int, val top: Int, val height: Int, val above: Boolean, val maxHeight: Int
-)
-
 private fun rowLabel(context: Context, label: CharSequence, sub: Boolean, color: Int, style: PopupMenuStyle) =
     FadingTextView(context).apply {
         text = label
@@ -1246,8 +1291,3 @@ private fun placeIn(window: View, anchor: View, hosted: Boolean): IntArray {
 private fun across(context: Context, height: Int): View = FrameLayout(context).apply {
     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
 }
-
-// The system bars and cutouts round the window the menu opens in.
-private fun barsRound(anchor: View): androidx.core.graphics.Insets = ViewCompat.getRootWindowInsets(anchor)?.getInsets(
-    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-) ?: androidx.core.graphics.Insets.NONE

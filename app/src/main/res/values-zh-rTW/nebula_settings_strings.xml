@@ -512,6 +512,7 @@
     <string name="hold_to_reset">長按重設設定項目</string>
     <string name="hold_to_reset_summary">長按某個設定項目即可恢復為預設值。「復原」按鈕會顯示 4 秒。</string>
     <string name="hold_to_reset_keywords">按住, 長按, 預設, 還原</string>
+    <string name="group_locks">鎖定</string>
     <string name="lock_buttons_on_top">在「設定」頂端顯示鎖定按鈕</string>
     <string name="lock_buttons_on_top_summary">「鎖定主畫面」和「鎖定抽屜」。關閉時，它們會改為顯示在「語言與應用程式」頂端。</string>
     <string name="group_hold">長按</string>
@@ -707,7 +708,15 @@
     <string name="popup_items_summary">選用項目：主畫面 %1$d 項 · 抽屜 %2$d 項</string>
     <string name="popup_items_note">由上到下與選單順序相同。小工具一律有「應用程式資訊」、「移除」和「調整大小」。</string>
     <string name="popup_locked_rows">顯示已鎖定的動作</string>
-    <string name="popup_locked_rows_summary">被「鎖定主畫面」或「鎖定抽屜」阻止的動作會保留在選單中，並可從中解鎖。關閉時，鎖定期間會隱藏這些動作。</string>
+    <string name="locked_look_padlock">掛鎖</string>
+    <string name="locked_look_dim">淡化</string>
+    <string name="locked_look_both">淡化並加掛鎖</string>
+    <string name="locked_look_unmarked">不標記</string>
+    <string name="locked_look_hidden">隱藏</string>
+    <string name="padlock_place">掛鎖位置</string>
+    <string name="padlock_in_place">選單原本的位置</string>
+    <string name="lock_pad_hold">長按解鎖</string>
+    <string name="lock_pad_relock">離開 Nebula 後重新鎖定</string>
     <string name="popup_items_drawer_bars">抽屜分頁和搜尋列</string>
     <string name="popup_row_notifications">通知</string>
     <string name="popup_row_share">分享應用程式</string>

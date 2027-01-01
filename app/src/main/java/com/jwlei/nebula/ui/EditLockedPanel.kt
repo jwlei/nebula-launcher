@@ -22,14 +22,17 @@ class EditLockedPanel(
     // Closes edit mode.
     private val leave: () -> Unit
 ) {
-    init {
-        overlay.editLockedPadlock.setOnLongClickListener { padlock ->
-            if (!isOpen()) return@setOnLongClickListener false
+    private val hold = PadlockHold(
+        overlay.editLockedPadlock, { Animations.enabled(viewModel.state.value.prefs) }
+    ) {
+        if (isOpen()) {
             DesktopLock.unlock(viewModel)
             onUnlocked()
-            padlock.announceForAccessibility(padlock.context.getString(R.string.desktop_unlocked_toast))
-            true
+            overlay.root.announceForAccessibility(overlay.root.context.getString(R.string.desktop_unlocked_toast))
         }
+    }
+
+    init {
         overlay.editLockedRelock.setOnClickListener { if (isOpen()) openRelockSetting() }
     }
 
@@ -37,6 +40,8 @@ class EditLockedPanel(
         overlay.editLockedPanel.isVisible = locked
         if (!locked) return
         val ink = PressScale.contrast(accent)
+        hold.reset()
+        hold.ink(ink)
         overlay.editLockedPadlock.setColorFilter(ink)
         overlay.editLockedPadlock.background = LayerDrawable(
             arrayOf(

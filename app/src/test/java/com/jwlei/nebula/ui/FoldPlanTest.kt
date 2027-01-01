@@ -7,7 +7,8 @@ import kotlin.test.assertNull
 // Add to in the long-press menu, for the groups the menus can hand it.
 class FoldPlanTest {
 
-    private fun row(label: String, full: String = label) = NebulaPopupMenu.Fold.Row(label, full, icon = 0) {}
+    private fun row(label: String, full: String = label) =
+        NebulaPopupMenu.Fold.Row(label, full, icon = 0, locked = false) {}
 
     private val pin = row("Pin to favorites")
     private val home = row("Home", "Add to Home")
