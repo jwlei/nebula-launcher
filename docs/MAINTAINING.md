@@ -964,6 +964,8 @@ Words that stopped readers on 2026-12-30, and what they became:
 | The menu now still shows Remove | Before, Remove was missing from the menu. Now it is there | "Still" hides what was wrong before |
 | Waits while dragging is there too | Waits while dragging, a setting in the same place, is for when you drag an app to another page: choose Quick or Slow to change how fast the page turns | A setting's name read as part of the sentence, and what it does left out |
 | To hide these choices, turn off the switch Show locked actions | Nebula now shows these choices. If you would rather not see them, turn off the switch Show locked actions | What the switch does before anyone touches it was never said. Three of four readers stopped here |
+| While a lock is off for a moment; keep it there for a moment | After you unlock with the padlock; keep your finger there until the home screen opens | How long is a moment? Name what starts it or ends it. Three of four readers stopped here, on 2027-01-01 |
+| The shortcut got lost before it arrived | The shortcut never showed up on the home screen | Arrived where? All four readers stopped here |
 
 What's new (`<versionCode>.txt`), in this order:
 
