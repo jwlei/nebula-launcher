@@ -441,6 +441,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Raccourcis de l’appli</string>
     <string name="popup_more_shortcuts">Plus de raccourcis</string>
+    <string name="edit_reset_done">Modifications réinitialisées</string>
     <string name="edit_scope_home">Ne modifie que cette icône. Le tiroir d’applications garde son propre nom et sa propre icône.</string>
     <string name="edit_scope_drawer">Modifie l’appli dans le tiroir. Les icônes de l’accueil gardent leur nom, mais prennent la nouvelle icône sauf si elles ont la leur.</string>
     <string name="labels_off_here">Les libellés sont désactivés ici</string>

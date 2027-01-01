@@ -9,6 +9,7 @@ import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.TextView
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -27,6 +28,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputLayout
 import com.jwlei.nebula.R
 import com.jwlei.nebula.appGraph
+import com.jwlei.nebula.ui.settings.TitleFit
 
 // The app's bottom sheets. The plate, corners and navigation-bar color come
 // from the theme's bottomSheetDialogTheme; this only fixes how a sheet opens.
@@ -90,6 +92,15 @@ object Sheets {
                 plate.shapeAppearanceModel = plate.shapeAppearanceModel.withCornerSize(0f)
             }
         }
+    }
+
+    // Nebula: the same in the settings pages' colours, from edge to edge, its
+    // title never cut.
+    internal fun settingsPage(dialog: BottomSheetDialog, look: PickerLook, title: TextView) {
+        TitleFit.watch(title)
+        look.sheet(dialog)
+        fullPage(dialog)
+        AppTraySheet.fillBars(dialog, look)
     }
 }
 

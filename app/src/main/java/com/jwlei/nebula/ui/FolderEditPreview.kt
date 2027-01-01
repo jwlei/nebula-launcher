@@ -23,7 +23,7 @@ internal class FolderEditPreview(
     // The folder's icon with the state's choice.
     draw: () -> Drawable?
 ) {
-    // What Save would write: the name, Hide label, and the icon.
+    // What it is now: the name, Hide label, and the icon.
     data class State(val name: String, val hidden: Boolean, val icon: FolderEditSheet.IconChoice)
 
     private val icon = IconDrawing(scope, listOf(binding.previewIcon, binding.iconValueImage), draw) {

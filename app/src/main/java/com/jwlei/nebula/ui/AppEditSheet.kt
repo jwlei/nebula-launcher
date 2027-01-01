@@ -24,8 +24,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// The Edit sheet for an app: rename, hide label, shape, style and a custom
-// icon from any installed pack or a gallery photo. From the drawer it saves
+// The Edit page of an app: rename, hide label, shape, style and a custom
+// icon from any installed pack or a gallery photo. Nebula: a full page, as the
+// settings are, and what it changes is stored at once (EditSaver), with Reset's
+// Undo to go back. From the drawer it saves
 // the app's AppOverride, keyed by app identity; for an app placed on the home
 // screen, the dock or in a folder it saves that copy's own (AppItemEdits).
 object AppEditSheet {
@@ -56,8 +58,8 @@ object AppEditSheet {
         return shown
     }
 
-    // Nebula: writes the gestures changed in the next sheet, handed over by
-    // its Save; set with onEditSwipe, which then only picks. One-shot, as
+    // Nebula: writes the gestures changed in the next sheet, handed over as
+    // each is picked; set with onEditSwipe, which then only picks. One-shot, as
     // place is.
     var saveGestures: ((Map<IconGesture, GesturePick>) -> Unit)? = null
 
@@ -107,17 +109,15 @@ object AppEditSheet {
         if (app == null && shortcut == null) return
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
+        binding.clipCards()
         val dialog = com.jwlei.nebula.ui.Sheets.open(colors)
         dialog.setContentView(binding.root)
-        // The sheet's frame in the page colour by value: its strip behind
-        // the gesture bar is the frame's, not the page's.
-        PickerLook.of(context, viewModel.state.value.prefs).sheet(dialog)
-        com.jwlei.nebula.ui.Sheets.guardEdits(dialog)
+        Sheets.settingsPage(dialog, PickerLook.of(context, viewModel.state.value.prefs), binding.editTitle)
 
         val rawLabel = shortcut?.label ?: app?.let(viewModel::rawLabelOf).orEmpty()
         val current = shortcut?.edit ?: openingEdit(viewModel, app, placed, rawLabel)
 
-        dressForPreview(context, viewModel, dialog, binding)
+        dressForPreview(context, viewModel, dialog)
         EditPreviewLook.dress(binding, viewModel, place)
         EditNotes.bind(binding, viewModel, place, fromDrawer, shortcut = shortcut != null)
         if (viewModel.state.value.prefs.labs.labsShowComponent && app != null && shortcut == null) {
@@ -125,8 +125,6 @@ object AppEditSheet {
             binding.editComponent.visibility = android.view.View.VISIBLE
         }
         binding.hideLabelSwitch.isChecked = current.hideLabel
-        // The whole row toggles it, as the sheet's other switch rows do.
-        binding.hideLabelRow.setOnClickListener { binding.hideLabelSwitch.toggle() }
         tile?.bind(binding)
 
         // The name with no edit: shown when the field is cleared, and saved
@@ -146,39 +144,33 @@ object AppEditSheet {
                 GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }, draft
             ) { SheetLock.home(context, viewModel) }
         }
-        val saveRest = { saveGestures(draft.gestures?.changes().orEmpty()).also { tile?.commit() } }
-
-        if (shortcut != null) {
-            binding.resetButton.setOnClickListener { draft.reset(AppOverride()) }
-            binding.saveButton.setOnClickListener {
-                // A shortcut's name is saved on the item, not in the edit.
-                shortcut.onSave(draft.typedLabel.ifEmpty { defaultLabel }, draft.edit().copy(customLabel = null))
-                saveRest()
-                dialog.dismiss()
-            }
-            dialog.show()
-            return
+        if (shortcut == null && app != null) {
+            DrawerGroupsPick.forSheet(context, viewModel, app, fromDrawer, binding)
         }
-        // From here on an app is being edited.
-        app ?: return
 
-        val groups = DrawerGroupsPick.forSheet(context, viewModel, app, fromDrawer, binding)
+        val saver = EditSaver(
+            draft.edit(), scope, typing = { from, to -> from.copy(customLabel = to.customLabel) == to }
+        ) { _, edit ->
+            when {
+                // A shortcut's name is saved on the item, not in the edit.
+                shortcut != null -> shortcut.onSave(edit.customLabel ?: defaultLabel, edit.copy(customLabel = null))
+                app != null -> save(viewModel, app, placed, edit.takeUnless { it.isEmpty() })
+            }
+        }
+        draft.onChange = {
+            saver.changed(draft.edit())
+            draft.gestures?.take()?.takeIf { it.isNotEmpty() }?.let(saveGestures)
+        }
+        saver.flushWith(dialog)
 
-        // Reset clears the icon, name and gesture edits in the sheet, not the groups:
-        // those are where the app lives, as Select apps sets them. Like
-        // every other change it lands with Save, so a stray tap costs nothing.
+        // Reset clears the icon, name and gesture edits, not the drawer groups:
+        // those are where the app lives, as Select apps sets them.
         // A placed copy with no edit of its own draws the drawer's icon.
         binding.resetButton.setOnClickListener {
-            draft.reset(if (placed != null) viewModel.overrideFor(app) else AppOverride())
+            val plain = if (placed != null && app != null) viewModel.overrideFor(app) else AppOverride()
+            val undo = draft.reset(plain)
+            UndoBar.make(binding.root, context.getString(R.string.edit_reset_done), onUndo = undo).show()
         }
-
-        binding.saveButton.setOnClickListener {
-            save(viewModel, app, placed, draft.edit().takeUnless { it.isEmpty() })
-            saveRest()
-            groups?.save()
-            dialog.dismiss()
-        }
-
         dialog.show()
     }
 
@@ -190,21 +182,16 @@ object AppEditSheet {
         draft.gestures = rows
     }
 
-    // The preview names the item, so the sheet has no title of its own;
-    // Cancel closes it without saving. Its
-    // card is a hole through the sheet (WallpaperWell); what shows through
+    // The preview's card is a hole through the sheet (WallpaperWell); what shows through
     // it is the launcher's window, so the launcher's own content fades out
     // while the sheet is up, leaving that window showing only the wallpaper,
-    // and the sheet doesn't dim it. The sheet covers nearly the whole
-    // screen, so nothing is lost; the content comes back as it closes.
+    // and the sheet doesn't dim it. The page covers the whole screen, so
+    // nothing is lost; the content comes back as it closes.
     internal fun dressForPreview(
         context: Context,
         viewModel: LauncherViewModel,
-        dialog: android.app.Dialog,
-        binding: SheetAppEditBinding
+        dialog: android.app.Dialog
     ) {
-        binding.editTitle.visibility = android.view.View.GONE
-        binding.cancelButton.setOnClickListener { dialog.dismiss() }
         dialog.window?.let { window ->
             window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
             window.setDimAmount(0f)
@@ -278,9 +265,7 @@ object AppEditSheet {
                 { fromFiles: Boolean ->
                     picker(fromFiles) { uri ->
                         if (uri == null) return@picker
-                        // Crop + encode off the main thread; the sheet stays
-                        // open and commits the result with Save like every
-                        // other field.
+                        // Crop + encode off the main thread; the page stays open.
                         scope.launch {
                             val encoded = withContext(Dispatchers.IO) {
                                 GalleryIconCodec.encode(context.applicationContext, uri)
@@ -631,3 +616,8 @@ object IconPickerSheet {
         }
     }
 }
+
+// A pressed row stays inside its card's corners. In code: the layout's own
+// attribute for it is ignored before Android 12.
+internal fun SheetAppEditBinding.clipCards() =
+    listOf(nameCard, iconCard, gestureCard, drawerCard).forEach { it.clipToOutline = true }

@@ -12,8 +12,7 @@ import com.jwlei.nebula.databinding.SheetAppEditBinding
 // The Edit sheet's Drawer groups row for an app opened from the drawer: the
 // drawer tabs and folders, ticked where the app is in one, so a long-press
 // can put an app in a folder without going through the folder's Select
-// apps (#169). The ticks are held until the sheet's Save, which writes only
-// the groups that changed.
+// apps (#169). The tick list's Save writes the groups that changed.
 class DrawerGroupsPick(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -25,6 +24,7 @@ class DrawerGroupsPick(
 
     fun bind(binding: SheetAppEditBinding) {
         if (groups.isEmpty()) return
+        binding.drawerCard.visibility = View.VISIBLE
         binding.drawerGroupsRow.visibility = View.VISIBLE
         render(binding)
         val lock = SheetLock.drawer(context, viewModel)
@@ -33,6 +33,7 @@ class DrawerGroupsPick(
             lock.ask(row) {
                 showTicks { pending ->
                     pending.copyInto(ticks)
+                    save()
                     render(binding)
                 }
             }
@@ -68,9 +69,9 @@ class DrawerGroupsPick(
             app: LaunchableApp,
             fromDrawer: Boolean,
             binding: SheetAppEditBinding
-        ): DrawerGroupsPick? =
-            if (!fromDrawer || app.privateSpace) null
-            else DrawerGroupsPick(context, viewModel, app).also { it.bind(binding) }
+        ) {
+            if (fromDrawer && !app.privateSpace) DrawerGroupsPick(context, viewModel, app).bind(binding)
+        }
 
         // The drawer menu's Drawer groups row (#533): the same tick list,
         // saved on OK, with no Edit sheet in between.
@@ -84,10 +85,11 @@ class DrawerGroupsPick(
         }
     }
 
-    fun save() {
+    private fun save() {
         groups.indices.filter { ticks[it] != saved[it] }.forEach { i ->
             viewModel.setGroupMembership(groups[i].id, mapOf(GroupPick.App(app) to ticks[i]))
         }
+        ticks.copyInto(saved)
     }
 
     private fun render(binding: SheetAppEditBinding) {

@@ -444,6 +444,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Ярлыки приложения</string>
     <string name="popup_more_shortcuts">Другие ярлыки</string>
+    <string name="edit_reset_done">Изменения сброшены</string>
     <string name="edit_scope_home">Меняется только эта иконка. В меню приложений название и иконка останутся прежними.</string>
     <string name="edit_scope_drawer">Меняется приложение в меню. Иконки на главном экране сохранят название, но получат новую иконку, если у них нет своей.</string>
     <string name="labels_off_here">Подписи здесь отключены</string>

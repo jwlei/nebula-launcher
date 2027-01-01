@@ -33,8 +33,7 @@ internal object EditNotes {
             labelsShown(prefs, place, folderLook(viewModel, place))
         }
         binding.hideLabelNote.isVisible = !labels
-        binding.hideLabelRow.isEnabled = labels
-        binding.hideLabelRow.alpha = if (labels) 1f else DISABLED_ALPHA
+        binding.hideLabelSwitch.alpha = if (labels) 1f else DISABLED_ALPHA
         binding.hideLabelSwitch.isEnabled = labels
     }
 

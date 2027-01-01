@@ -1,29 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Per-app Edit sheet (and, with the app rows hidden, a folder's). The
-     plate and its corners come from the theme's bottom-sheet style. A
-     preview of the icon as it will look sits under the title and redraws
-     on every change. The
-     style and shape answer in place - a segmented switch and a row of
-     shapes - rather than in menus; the rest read like settings rows. The
-     rows scroll between the pinned preview and a pinned button row, so Save
-     is in reach however many rows the item has. One sheet serves apps,
-     shortcuts and folders, each showing only its own rows, so most of its
-     views are gone at any time (TooManyViews). -->
+<!-- Edit for an app, a placed shortcut, a launcher action or a folder: a page
+     of its own, laid out as a settings page, whose changes are stored as they
+     are made. The icon as it will look stays at the top and redraws on every
+     change; the rows scroll under it, in cards: what it is called, its icon,
+     what its gestures do, and where the drawer has it. Each kind shows only its
+     own rows, so most of the views are gone at any time (TooManyViews). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_sheet_page"
+    android:layout_height="match_parent"
     tools:ignore="TooManyViews"
-    android:orientation="vertical"
-    android:paddingBottom="@dimen/space_md">
+    android:orientation="vertical">
 
-    <include layout="@layout/sheet_handle" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_sm">
 
-    <TextView
-        android:id="@+id/editTitle"
-        style="@style/SheetTitle" />
+        <ImageButton
+            android:id="@+id/sheetBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back"
+            app:tint="@color/textPrimary" />
+
+        <TextView
+            android:id="@+id/editTitle"
+            style="@style/SheetTitle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="@dimen/text_headline"
+            android:autoSizeMinTextSize="@dimen/text_body"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical|start"
+            android:maxLines="1"
+            android:text="@string/edit" />
+
+        <!-- Undoes every edit, and says so with an Undo of its own. -->
+        <Button
+            android:id="@+id/resetButton"
+            style="@style/Widget.Nebula.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/reset" />
+    </LinearLayout>
 
     <!-- Labs: the app's component name, selectable to copy. -->
     <TextView
@@ -97,140 +125,105 @@
         </LinearLayout>
     </com.jwlei.nebula.ui.WallpaperWell>
 
-    <!-- What the changes reach: this icon alone, or the app in the drawer
-         (EditNotes). -->
-    <TextView
-        android:id="@+id/editScope"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:paddingHorizontal="@dimen/space_ml"
-        android:textColor="@color/textSecondary"
-        android:textSize="@dimen/text_secondary"
-        android:visibility="gone" />
-
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginTop="@dimen/space_sm"
         android:layout_weight="1">
 
-        <!-- The rows in one card, as a Settings page holds its rows. -->
+        <!-- Focusable, so the page takes the focus as it opens and not the
+             name, which would bring the keyboard up over it. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_md"
-            android:background="@drawable/bg_settings_card"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/space_sm">
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingBottom="@dimen/space_lg">
 
-            <!-- The app's own name shows in the empty field, and is what an
-                 empty name saves as. -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/editLabelLayout"
+            <!-- What the changes reach: this icon alone, or the app in the
+                 drawer (EditNotes). -->
+            <TextView
+                android:id="@+id/editScope"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_ml"
-                android:layout_marginTop="@dimen/space_md"
-                android:hint="@string/edit_name"
-                app:expandedHintEnabled="false">
+                android:paddingHorizontal="@dimen/space_md"
+                android:paddingBottom="@dimen/space_ms"
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/text_secondary"
+                android:visibility="gone" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editLabel"
+            <LinearLayout
+                android:id="@+id/nameCard"
+                style="@style/EditCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/space_ms"
+                android:paddingStart="@dimen/space_ml"
+                android:paddingEnd="@dimen/space_xs">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
-                    android:maxLength="@integer/label_max_length"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <LinearLayout
-                android:id="@+id/hideLabelRow"
-                style="@style/SheetRow"
-                android:layout_marginTop="@dimen/space_sm">
-
-                <LinearLayout style="@style/SheetRowText">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/hide_label"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="@dimen/text_body" />
-
-                    <!-- Why it can do nothing where the item is (EditNotes). -->
-                    <TextView
-                        android:id="@+id/hideLabelNote"
-                        style="@style/SheetRowSubtitle"
-                        android:text="@string/labels_off_here"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/hideLabelSwitch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="@string/hide_label" />
-            </LinearLayout>
-
-            <!-- Nebula: of an item larger than one cell (TileBackgroundRow). -->
-            <LinearLayout
-                android:id="@+id/tileBackgroundRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <LinearLayout style="@style/SheetRowText">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/tile_background"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="@dimen/text_body" />
-
-                    <TextView
-                        style="@style/SheetRowSubtitle"
-                        android:text="@string/tile_background_note" />
-                </LinearLayout>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/tileBackgroundSwitch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="@string/tile_background" />
-            </LinearLayout>
-
-            <!-- Nebula: the plate's colours, while it is on: the Widgets look,
-                 or its own from the Style sheet, with Reset back to the look. -->
-            <com.jwlei.nebula.ui.TitleValueRow
-                android:id="@+id/tileColorsRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/surface_colors" />
-
-                <TextView
-                    android:id="@+id/tileColorsReset"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:minHeight="48dp"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="@dimen/space_ms"
-                    android:text="@string/reset"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
+                    android:orientation="horizontal">
 
+                    <!-- The app's own name shows in the empty field, and is what
+                         an empty name saves as. -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/editLabelLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/edit_name"
+                        app:expandedHintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionDone"
+                            android:importantForAutofill="no"
+                            android:inputType="text"
+                            android:maxLength="@integer/label_max_length"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Hide label: an eye, struck through while it is on. -->
+                    <androidx.appcompat.widget.AppCompatCheckBox
+                        android:id="@+id/hideLabelSwitch"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        app:buttonCompat="@android:color/transparent"
+                        android:contentDescription="@string/hide_label"
+                        android:foreground="@drawable/ic_label_eye"
+                        android:foregroundGravity="center"
+                        android:foregroundTint="@color/textSecondary"
+                        android:tooltipText="@string/hide_label" />
+                </LinearLayout>
+
+                <!-- Why the eye can do nothing where the item is (EditNotes). -->
                 <TextView
-                    android:id="@+id/tileColorsValue"
-                    style="@style/SheetRowValue" />
-            </com.jwlei.nebula.ui.TitleValueRow>
+                    android:id="@+id/hideLabelNote"
+                    style="@style/SheetRowSubtitle"
+                    android:text="@string/labels_off_here"
+                    android:visibility="gone" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/EditLabel"
+                android:text="@string/icon_row" />
+
+            <LinearLayout
+                android:id="@+id/iconCard"
+                style="@style/EditCard">
 
             <com.jwlei.nebula.ui.TitleValueRow
                 android:id="@+id/iconRow"
@@ -258,65 +251,78 @@
                     style="@style/SheetRowValue" />
             </com.jwlei.nebula.ui.TitleValueRow>
 
-            <!-- Icon style: Default follows the launcher, Themed and Original
-                 are this app's own; the line under it says what the pick does. -->
+            <!-- Icon style: the row says which, and opens into the choice. Default
+                 follows the launcher, Themed and Original are this app's own; the
+                 line under them says what the pick does. -->
             <LinearLayout
                 android:id="@+id/variantRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/space_ml"
-                android:paddingTop="@dimen/space_ms"
-                android:paddingBottom="@dimen/space_sm">
+                android:orientation="vertical">
 
-                <TextView
+                <com.jwlei.nebula.ui.TitleValueRow
+                    android:id="@+id/variantHead"
+                    style="@style/SheetRow">
+
+                    <TextView
+                        style="@style/SheetRowTitle"
+                        android:text="@string/icon_variant" />
+
+                    <TextView
+                        android:id="@+id/variantValue"
+                        style="@style/SheetRowValue"
+                        app:drawableEndCompat="@drawable/ic_row_expand" />
+                </com.jwlei.nebula.ui.TitleValueRow>
+
+                <LinearLayout
+                    android:id="@+id/variantBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/icon_variant"
-                    android:fontFamily="sans-serif-medium"
-                        android:textColor="@color/textPrimary"
-                    android:textSize="@dimen/text_body" />
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_ml"
+                    android:paddingBottom="@dimen/space_ms"
+                    android:visibility="gone">
 
-                <com.jwlei.nebula.ui.SegmentGroup
-                    android:id="@+id/variantGroup"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <Button
-                        android:id="@+id/variantDefault"
-                        style="@style/Widget.Nebula.Button.Segment"
-                        android:layout_width="0dp"
+                    <com.jwlei.nebula.ui.SegmentGroup
+                        android:id="@+id/variantGroup"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/variant_default" />
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
-                    <Button
-                        android:id="@+id/variantThemed"
-                        style="@style/Widget.Nebula.Button.Segment"
-                        android:layout_width="0dp"
+                        <Button
+                            android:id="@+id/variantDefault"
+                            style="@style/Widget.Nebula.Button.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/variant_default" />
+
+                        <Button
+                            android:id="@+id/variantThemed"
+                            style="@style/Widget.Nebula.Button.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/variant_themed" />
+
+                        <Button
+                            android:id="@+id/variantOriginal"
+                            style="@style/Widget.Nebula.Button.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/variant_original" />
+                    </com.jwlei.nebula.ui.SegmentGroup>
+
+                    <TextView
+                        android:id="@+id/variantHint"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/variant_themed" />
-
-                    <Button
-                        android:id="@+id/variantOriginal"
-                        style="@style/Widget.Nebula.Button.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/variant_original" />
-                </com.jwlei.nebula.ui.SegmentGroup>
-
-                <TextView
-                    android:id="@+id/variantHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="@dimen/text_secondary" />
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Icon shape: every shape in a row, the pick ringed; Default,
@@ -450,16 +456,76 @@
                     style="@style/SheetRowValue" />
             </com.jwlei.nebula.ui.TitleValueRow>
 
-            <!-- Nebula: the rows above are what it is; the gestures below
-                 are what it does. -->
-            <View
-                android:id="@+id/gestureDivider"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginHorizontal="@dimen/space_ml"
-                android:layout_marginVertical="@dimen/space_sm"
-                android:background="@color/settingsDivider"
-                android:visibility="gone" />
+            <!-- Nebula: of an item larger than one cell (TileBackgroundRow). -->
+            <LinearLayout
+                android:id="@+id/tileBackgroundRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SheetRowText">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/tile_background"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        style="@style/SheetRowSubtitle"
+                        android:text="@string/tile_background_note" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/tileBackgroundSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/tile_background" />
+            </LinearLayout>
+
+            <!-- Nebula: the plate's colours, while it is on: the Widgets look,
+                 or its own from the Style sheet, with Reset back to the look. -->
+            <com.jwlei.nebula.ui.TitleValueRow
+                android:id="@+id/tileColorsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/surface_colors" />
+
+                <TextView
+                    android:id="@+id/tileColorsReset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_ms"
+                    android:text="@string/reset"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="@dimen/text_body"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tileColorsValue"
+                    style="@style/SheetRowValue" />
+            </com.jwlei.nebula.ui.TitleValueRow>
+            </LinearLayout>
+
+            <!-- Nebula: the rows above are what it is; these are what it does. -->
+            <TextView
+                android:id="@+id/gestureLabel"
+                android:visibility="gone"
+                style="@style/EditLabel"
+                android:text="@string/gestures" />
+
+            <LinearLayout
+                android:id="@+id/gestureCard"
+                android:visibility="gone"
+                style="@style/EditCard">
 
             <!-- Folders only: Swipe to open folder, which takes the
                  swipe up below it over while on. -->
@@ -636,6 +702,13 @@
                     android:id="@+id/doubleTapValue"
                     style="@style/SheetRowValue" />
             </com.jwlei.nebula.ui.TitleValueRow>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/drawerCard"
+                android:layout_marginTop="@dimen/space_lg"
+                android:visibility="gone"
+                style="@style/EditCard">
 
             <!-- The drawer tabs and folders the app is in; only for an app
                  edited from the drawer, with groups to pick from. -->
@@ -652,37 +725,7 @@
                     android:id="@+id/drawerGroupsValue"
                     style="@style/SheetRowValue" />
             </com.jwlei.nebula.ui.TitleValueRow>
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- Reset stands apart on the left, as it undoes every edit; Cancel
-         still comes before Save, which is what ButtonOrder asks for. -->
-    <com.jwlei.nebula.ui.SheetButtonRow
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:paddingHorizontal="@dimen/space_ml"
-        app:firstApart="true"
-        tools:ignore="ButtonOrder">
-
-        <Button
-            android:id="@+id/resetButton"
-            style="@style/Widget.Nebula.Button.Text.Apart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/reset" />
-
-        <Button
-            android:id="@+id/cancelButton"
-            style="@style/Widget.Nebula.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/cancel" />
-
-        <Button
-            android:id="@+id/saveButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/save" />
-    </com.jwlei.nebula.ui.SheetButtonRow>
 </LinearLayout>

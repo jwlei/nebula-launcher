@@ -40,7 +40,6 @@ class ButtonRoomTest {
         lock("Settings, home lock", R.string.unlock_home, R.id.lockHome),
         lock("Settings, drawer lock", R.string.lock_drawer, R.id.lockDrawer),
         lock("Settings, drawer lock", R.string.unlock_drawer, R.id.lockDrawer),
-        edit("Edit sheet", words(R.string.save)),
         Place(
             "Card editor", R.layout.sheet_card_editor, SHEET,
             words(R.string.card_menu_remove) to R.id.cardRemove, words(R.string.cancel) to R.id.cardCancel,
@@ -189,11 +188,6 @@ class ButtonRoomTest {
 
     private fun lock(name: String, words: Int, button: Int) =
         Place(name, R.layout.item_setting_lock_buttons, LOCK, words(words) to button)
-
-    private fun edit(name: String, save: Words) = Place(
-        name, R.layout.sheet_app_edit, SHEET,
-        words(R.string.reset) to R.id.resetButton, words(R.string.cancel) to R.id.cancelButton, save to R.id.saveButton
-    )
 
     private companion object {
         const val TAG = "ButtonRoom"

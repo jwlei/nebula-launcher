@@ -71,6 +71,8 @@ class TitleValueRowTest {
             row.children.forEach { it.isVisible = true }
             (row.children.last() as TextView).setText(R.string.option_default)
         }
+        // The cards of rows only some kinds of item have.
+        listOf(sheet.gestureCard, sheet.drawerCard).forEach { it.isVisible = true }
         // Reset shows with colours of its own only.
         sheet.tileColorsValue.setText(R.string.widget_look_own_color)
         sheet.shapeValue.setText(R.string.edit_shape_default)

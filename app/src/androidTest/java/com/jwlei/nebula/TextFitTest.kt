@@ -189,7 +189,7 @@ class TextFitTest {
         // Sized or wrapped by code once shown (TitleFit, EditBarView).
         val FITTED_IN_CODE = setOf(
             R.id.settingsTitle, R.id.editChipWidgets, R.id.editChipWallpapers, R.id.editChipSettings,
-            R.id.editChipLock, R.id.editChipPages
+            R.id.editChipLock, R.id.editChipPages, R.id.editTitle
         )
     }
 }

@@ -15,7 +15,7 @@ import com.jwlei.nebula.ui.settings.FolderTarget
 // Nebula: a folder placed on the home screen or in its dock, or a launcher
 // action, which has a name and an icon as a folder has, for the Edit sheet
 // (EditableFolder). All of it is on its item: its name, icon and Hide label
-// commit with Save, Swipe to open folder and its swipes at once.
+// through save, Swipe to open folder and its swipes by themselves.
 internal class PlacedFolder(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -85,16 +85,17 @@ internal class PlacedFolder(
         return if (isFolder) icons.folderPreviewDrawable(drawn) else icons.intentItemIcon(drawn)
     }
 
-    override fun save(edit: EditableFolder.Edit) = FolderEdits.placed(item, edit).forEach { write ->
-        when (write) {
-            is FolderWrite.Rename -> if (isFolder) {
-                viewModel.renameFolder(item.id, write.name)
-            } else {
-                viewModel.renameShortcut(item.id, write.name)
+    override fun save(was: EditableFolder.Edit, now: EditableFolder.Edit) =
+        FolderEdits.placed(isFolder, was, now).forEach { write ->
+            when (write) {
+                is FolderWrite.Rename -> if (isFolder) {
+                    viewModel.renameFolder(item.id, write.name)
+                } else {
+                    viewModel.renameShortcut(item.id, write.name)
+                }
+                is FolderWrite.HideLabel -> viewModel.setFolderHideLabel(item.id, write.hide)
+                is FolderWrite.Icon -> viewModel.setFolderIcon(item.id, write.pack, write.name, write.photo)
+                is FolderWrite.IconRaw -> viewModel.setFolderIconRaw(item.id, write.raw)
             }
-            is FolderWrite.HideLabel -> viewModel.setFolderHideLabel(item.id, write.hide)
-            is FolderWrite.Icon -> viewModel.setFolderIcon(item.id, write.pack, write.name, write.photo)
-            is FolderWrite.IconRaw -> viewModel.setFolderIconRaw(item.id, write.raw)
         }
-    }
 }

@@ -110,21 +110,22 @@ object TileBackground {
 // Nebula: Tile background in the Edit sheets, of a home screen item larger
 // than one cell, and under it the plate's colours: the Widgets look until
 // some are picked on the Style sheet every surface uses, and Reset back to
-// it. Saved with the sheet's Save.
+// it. Stored as it is picked.
 class TileBackgroundRow(private val item: LauncherItem, private val viewModel: LauncherViewModel) {
     private var binding: SheetAppEditBinding? = null
     private var style: SurfaceStyle? = item.tileStyle
+    private var stored = item.tileBackground to item.tileStyle
 
     fun bind(binding: SheetAppEditBinding) {
         this.binding = binding
         binding.tileBackgroundRow.visibility = View.VISIBLE
         binding.tileBackgroundSwitch.isChecked = item.tileBackground
-        binding.tileBackgroundSwitch.setOnCheckedChangeListener { _, _ -> show() }
+        binding.tileBackgroundSwitch.setOnCheckedChangeListener { _, _ -> changed() }
         binding.tileBackgroundRow.setOnClickListener { binding.tileBackgroundSwitch.toggle() }
         binding.tileColorsRow.setOnClickListener { pick(binding) }
         binding.tileColorsReset.setOnClickListener {
             style = null
-            show()
+            changed()
         }
         show()
     }
@@ -146,14 +147,17 @@ class TileBackgroundRow(private val item: LauncherItem, private val viewModel: L
                 item.label, style?.let { TileBackground.over(prefs, it) }, StylePickerSheet.OwnStyle.Slots.SURFACE_TEXT
             ) { picked ->
                 style = TileBackground.picked(prefs, picked)
-                show()
+                changed()
             }
         )
     }
 
-    fun commit() {
-        val on = binding?.tileBackgroundSwitch?.isChecked ?: return
-        if (on != item.tileBackground || style != item.tileStyle) viewModel.setTileBackground(item.id, on, style)
+    private fun changed() {
+        show()
+        val now = (binding ?: return).tileBackgroundSwitch.isChecked to style
+        if (now == stored) return
+        stored = now
+        viewModel.setTileBackground(item.id, now.first, now.second)
     }
 
     companion object {

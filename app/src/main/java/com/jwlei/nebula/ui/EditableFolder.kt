@@ -19,7 +19,7 @@ import com.jwlei.nebula.ui.settings.FolderTarget
 internal interface EditableFolder {
     val name: String
 
-    // Its icon as it stands, the sheet's own to change until Save.
+    // Its icon as it stands, the page's own to change.
     val icon: IconChoice
 
     // Hide label; null where the sheet has no such row.
@@ -53,9 +53,10 @@ internal interface EditableFolder {
     // Swipe to open folder on, how its apps are arranged). Off the main thread.
     fun drawn(icon: IconChoice, swipeToOpen: Boolean, look: FolderLook): Drawable?
 
-    fun save(edit: Edit)
+    // Writes what differs from `was`, which is how it is stored.
+    fun save(was: Edit, now: Edit)
 
-    class Edit(val name: String, val hideLabel: Boolean, val icon: IconChoice)
+    data class Edit(val name: String, val hideLabel: Boolean, val icon: IconChoice)
 
     // look is read live; set stores another at once.
     class Style(val target: FolderTarget, val look: () -> FolderLook, val set: (FolderLook) -> Unit)
@@ -80,7 +81,7 @@ internal interface EditableFolder {
     )
 }
 
-// What Save writes, for each kind: only what differs from how it was.
+// What a change writes, for each kind: only what differs from how it was.
 internal sealed interface FolderWrite {
     data class Rename(val name: String) : FolderWrite
     data class HideLabel(val hide: Boolean) : FolderWrite
@@ -94,20 +95,19 @@ internal object FolderEdits {
     fun placedName(item: LauncherItem, typed: String): String =
         if (item.itemType == ItemType.FOLDER) typed else typed.ifEmpty { item.label }
 
-    fun placed(item: LauncherItem, edit: EditableFolder.Edit): List<FolderWrite> {
-        val isFolder = item.itemType == ItemType.FOLDER
+    // isFolder: not a launcher action, which has no Hide label.
+    fun placed(isFolder: Boolean, was: EditableFolder.Edit, edit: EditableFolder.Edit): List<FolderWrite> {
         val icon = edit.icon
-        val picked = icon.pack != item.customIconPack || icon.name != item.customIconName ||
-            icon.photo != item.iconBase64
+        val picked = icon.pack != was.icon.pack || icon.name != was.icon.name || icon.photo != was.icon.photo
         return listOfNotNull(
-            FolderWrite.Rename(edit.name).takeIf { edit.name != item.label },
-            FolderWrite.HideLabel(edit.hideLabel).takeIf { isFolder && edit.hideLabel != item.hideLabel },
+            FolderWrite.Rename(edit.name).takeIf { edit.name != was.name },
+            FolderWrite.HideLabel(edit.hideLabel).takeIf { isFolder && edit.hideLabel != was.hideLabel },
             // A photo stands alone, a pack icon (or the default) replaces it.
             FolderWrite.Icon(
                 icon.pack.takeIf { icon.photo == null }, icon.name.takeIf { icon.photo == null }, icon.photo,
                 icon.savedRaw
             ).takeIf { picked },
-            FolderWrite.IconRaw(icon.savedRaw).takeIf { icon.savedRaw != item.iconRaw }
+            FolderWrite.IconRaw(icon.savedRaw).takeIf { icon.savedRaw != was.icon.raw }
         )
     }
 
@@ -116,14 +116,13 @@ internal object FolderEdits {
 
     // withLabel: whether the sheet had Hide label (not from the group's own
     // page, which has it).
-    fun group(group: DrawerGroup, edit: EditableFolder.Edit, withLabel: Boolean): List<FolderWrite> {
+    fun group(was: EditableFolder.Edit, edit: EditableFolder.Edit, withLabel: Boolean): List<FolderWrite> {
         val icon = edit.icon
-        val was = IconChoice(group.iconPack, group.iconName, group.iconBase64, group.iconRaw)
         return listOfNotNull(
-            FolderWrite.Rename(edit.name).takeIf { edit.name != group.name },
+            FolderWrite.Rename(edit.name).takeIf { edit.name != was.name },
             FolderWrite.Icon(icon.pack, icon.name, icon.photo, icon.savedRaw)
-                .takeIf { icon.copy(raw = icon.savedRaw) != was },
-            FolderWrite.HideLabel(edit.hideLabel).takeIf { withLabel && edit.hideLabel != group.hideLabel }
+                .takeIf { icon.copy(raw = icon.savedRaw) != was.icon },
+            FolderWrite.HideLabel(edit.hideLabel).takeIf { withLabel && edit.hideLabel != was.hideLabel }
         )
     }
 }

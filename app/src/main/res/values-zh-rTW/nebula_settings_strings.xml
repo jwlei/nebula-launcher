@@ -434,6 +434,7 @@
     <string name="tray_save">%1$s（%2$d）</string>
     <string name="popup_row_shortcuts">應用程式捷徑</string>
     <string name="popup_more_shortcuts">更多捷徑</string>
+    <string name="edit_reset_done">已重設變更</string>
     <string name="edit_scope_home">只變更這個圖示。應用程式抽屜會保留自己的名稱和圖示。</string>
     <string name="edit_scope_drawer">變更抽屜中的應用程式。主畫面上的圖示會保留名稱，但會採用新圖示，已有專屬圖示者除外。</string>
     <string name="labels_off_here">這裡已關閉名稱顯示</string>

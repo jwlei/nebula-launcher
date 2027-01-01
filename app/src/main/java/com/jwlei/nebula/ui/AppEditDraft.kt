@@ -18,10 +18,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// What the Edit sheet holds until Save, and the parts of it that answer at
-// once: the preview of the icon as it will look, the chips naming what
-// differs from the default, the style switch, the row of shapes, and Save's
-// count of what changed since the sheet opened.
+// What the Edit page holds, and the parts of it that answer at once: the
+// preview of the icon as it will look, the style and the row of shapes. Every
+// change is told to onChange, which stores it.
 internal class AppEditDraft(
     val binding: SheetAppEditBinding,
     private val scope: CoroutineScope,
@@ -33,8 +32,11 @@ internal class AppEditDraft(
     // The icon drawn with an edit; null when the item has none to preview.
     var preview: ((AppOverride) -> Drawable?)? = null
 
-    // Nebula: the swipe and double tap rows, where the sheet has them; their
-    // picks wait for Save, count and reset with the rest.
+    // Nebula: after every change, once the page shows it.
+    var onChange: () -> Unit = {}
+
+    // Nebula: the swipe and double tap rows, where the page has them, which
+    // Reset clears with the rest.
     var gestures: GestureRows? = null
 
     var shape: String? = saved.iconShape
@@ -44,12 +46,16 @@ internal class AppEditDraft(
     var variant: String? = saved.iconVariant
 
     private val context = binding.root.context
+    private val style = IconStyleRow(binding) {
+        variant = it
+        refresh()
+    }
     private val prefs: LauncherPrefs = viewModel.state.value.prefs
     private val accent = AccentTheme.color(context, prefs)
     private val swatches = mutableListOf<Pair<IconShape?, ShapeSwatchView>>()
     private var previewJob: Job? = null
 
-    // The edit the sheet would save now. The name is the one typed, kept
+    // The edit as it stands. The name is the one typed, kept
     // only when it differs from the default.
     fun edit(): AppOverride {
         val typed = typedLabel
@@ -64,20 +70,34 @@ internal class AppEditDraft(
         )
     }
 
-    // Reset only clears the draft: the name goes back to the default, the
-    // label shows, and the icon fields take `icon`'s (a placed copy's are
-    // the drawer's, which it follows with no edit of its own). Nebula: the
-    // gestures, where shown, go back to nothing. Save stores it.
-    fun reset(icon: AppOverride) {
-        shape = icon.iconShape
-        pack = icon.iconPackPackage
-        this.icon = icon.iconDrawableName
-        photo = icon.iconBase64
-        variant = icon.iconVariant
-        binding.editLabel.setText(defaultLabel)
-        binding.hideLabelSwitch.isChecked = false
-        binding.variantGroup.check(VARIANT_IDS[variant] ?: R.id.variantDefault)
+    // The name goes back to the default, the label shows, and the icon fields
+    // take `icon`'s (a placed copy's are the drawer's, which it follows with no
+    // edit of its own). Nebula: the gestures, where shown, go back to nothing.
+    // Returns what puts all of it back.
+    fun reset(icon: AppOverride): () -> Unit {
+        val before = edit()
+        val picks = gestures?.held()
         gestures?.clear()
+        show(icon.copy(customLabel = null, hideLabel = false))
+        return {
+            picks?.let { gestures?.restore(it) }
+            show(before)
+        }
+    }
+
+    // All of it at once: one change, not one for each view it is set in.
+    private fun show(edit: AppOverride) {
+        val told = onChange
+        onChange = {}
+        shape = edit.iconShape
+        pack = edit.iconPackPackage
+        icon = edit.iconDrawableName
+        photo = edit.iconBase64
+        variant = edit.iconVariant
+        binding.editLabel.setText(edit.customLabel ?: defaultLabel)
+        binding.hideLabelSwitch.isChecked = edit.hideLabel
+        style.show(variant)
+        onChange = told
         refresh()
     }
 
@@ -86,7 +106,7 @@ internal class AppEditDraft(
     // Wires the live parts; call once the name field and switch hold the
     // saved values.
     fun bind() {
-        bindVariants()
+        style.show(variant)
         bindShapes()
         binding.editLabel.doAfterTextChanged { refresh() }
         binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> refresh() }
@@ -96,13 +116,7 @@ internal class AppEditDraft(
     fun refresh() {
         showIconRow(drawn = binding.iconValueImage.drawable != null)
         binding.shapeValue.text = shapeLabel(shape?.let(IconShape::fromName))
-        binding.variantHint.setText(
-            when (variant) {
-                THEMED -> R.string.variant_themed_note
-                ORIGINAL -> R.string.variant_original_hint
-                else -> R.string.variant_default_hint
-            }
-        )
+        style.show(variant)
         swatches.forEach { (option, view) ->
             val picked = option?.name == shape
             // Nebula: the pick in view as the sheet opens and after a reset.
@@ -118,6 +132,7 @@ internal class AppEditDraft(
             binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
         }
         renderPreview()
+        onChange()
     }
 
     private fun renderPreview() {
@@ -135,16 +150,6 @@ internal class AppEditDraft(
     // Nebula: the icon itself in the Icon row, for its name in the pack.
     private fun showIconRow(drawn: Boolean) =
         IconRowValue.show(binding, viewModel, FolderEditSheet.IconChoice(pack, icon, photo, raw = false), drawn)
-
-    private fun bindVariants() {
-        val ids = VARIANT_IDS
-        binding.variantGroup.check(ids[variant] ?: R.id.variantDefault)
-        binding.variantGroup.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            variant = ids.entries.firstOrNull { it.value == id }?.key
-            refresh()
-        }
-    }
 
     // Default first, drawn as an outline of the launcher's own shape, then
     // every shape.
@@ -180,13 +185,6 @@ internal class AppEditDraft(
         option?.let { context.getString(EnumLabels.of(it)) } ?: context.getString(R.string.edit_shape_default)
 
     companion object {
-        const val THEMED = "THEMED"
-        const val ORIGINAL = "ORIGINAL"
-        val VARIANT_IDS = mapOf(
-            null to R.id.variantDefault,
-            THEMED to R.id.variantThemed,
-            ORIGINAL to R.id.variantOriginal
-        )
         const val SWATCH_DP = 52
         // ShapeSwatchView's ring.
         const val SWATCH_CORNER_DP = 14

@@ -438,6 +438,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">App-Verknüpfungen</string>
     <string name="popup_more_shortcuts">Weitere Verknüpfungen</string>
+    <string name="edit_reset_done">Änderungen zurückgesetzt</string>
     <string name="edit_scope_home">Ändert nur dieses Icon. Der App-Drawer behält seinen eigenen Namen und sein eigenes Icon.</string>
     <string name="edit_scope_drawer">Ändert die App im Drawer. Icons auf dem Startbildschirm behalten ihren Namen, übernehmen aber das neue Icon, wenn sie kein eigenes haben.</string>
     <string name="labels_off_here">Beschriftungen sind hier ausgeschaltet</string>

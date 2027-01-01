@@ -77,10 +77,10 @@ internal class GroupFolder(
             )
     }
 
-    override fun save(edit: EditableFolder.Edit) =
-        FolderEdits.group(group, edit, withLabel = docked != null).forEach { write ->
+    override fun save(was: EditableFolder.Edit, now: EditableFolder.Edit) =
+        FolderEdits.group(was, now, withLabel = docked != null).forEach { write ->
             when (write) {
-                is FolderWrite.Rename -> viewModel.renameGroup(group, write.name)
+                is FolderWrite.Rename -> viewModel.renameGroup(group.copy(name = was.name), write.name)
                 is FolderWrite.Icon -> viewModel.setGroupIcon(
                     group.id,
                     group.copy(

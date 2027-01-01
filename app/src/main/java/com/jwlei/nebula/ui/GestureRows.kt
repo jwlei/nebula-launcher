@@ -10,9 +10,9 @@ import com.jwlei.nebula.databinding.SheetAppEditBinding
 
 // Nebula: an Edit sheet's gesture rows, each showing what the gesture does and
 // opening the host's action picker on a tap. The picks are kept here
-// (GestureDraft): an app's sheet writes changes() with its Save, and a
-// folder's, whose host stores each pick at once, can't read it back right
-// after, as the model is written asynchronously.
+// (GestureDraft), as the model is written asynchronously and can't be read back
+// right after: an app's page stores take() after each, a folder's host does by
+// itself.
 class GestureRows(
     private val binding: SheetAppEditBinding,
     labelOf: (IconGesture) -> String?,
@@ -35,8 +35,8 @@ class GestureRows(
 
     fun show(visible: Boolean) {
         val shown = if (visible) View.VISIBLE else View.GONE
-        // Nebula: a line between what the icon is and what it does.
-        binding.gestureDivider.visibility = shown
+        binding.gestureLabel.visibility = shown
+        binding.gestureCard.visibility = shown
         IconGesture.entries.forEach { gesture ->
             val (row, _) = rowOf(gesture)
             row.visibility = shown
@@ -55,9 +55,16 @@ class GestureRows(
         onPicked()
     }
 
-    fun changes(): Map<IconGesture, GesturePick> = draft.changes()
+    fun take(): Map<IconGesture, GesturePick> = draft.take()
 
-    // The sheet's Reset: every gesture back to nothing.
+    fun held(): Map<IconGesture, GesturePick> = draft.held()
+
+    fun restore(picks: Map<IconGesture, GesturePick>) {
+        draft.restore(picks)
+        render()
+    }
+
+    // The page's Reset: every gesture back to nothing.
     fun clear() {
         draft.clear()
         render()

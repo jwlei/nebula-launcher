@@ -25,25 +25,24 @@ import kotlinx.coroutines.withContext
 // Edit sheet's layout with the app-only rows (style, shape) hidden, and its
 // preview: the icon as it will look on the wallpaper, redrawn with every
 // change (FolderEditPreview).
-// Name, label, icon and Reshape commit with Save, like the app sheet's
-// fields; the arrangement, the swipe switch and actions commit at once, where
-// the app sheet's wait for Save.
+// Nebula: a full page, as the app's is, and every change is stored at once: the
+// name, label, icon and Reshape through EditSaver, the rest by themselves.
 object FolderEditSheet {
 
     // Nebula (F1): the Style row: the Folder settings' or its own, and a tap
-    // to this folder's Folders page. What the sheet holds is saved first, as
-    // Save would, and the sheet closes: the page is where it goes next.
+    // to this folder's Folders page. A name still being typed is stored first,
+    // and this page closes: that one is where it goes next.
     private fun styleRow(
         binding: SheetAppEditBinding,
         target: com.jwlei.nebula.ui.settings.FolderTarget,
         look: () -> com.jwlei.nebula.data.FolderLook,
-        saveAndClose: () -> Unit
+        close: () -> Unit
     ) {
         val context = binding.root.context
         binding.folderStyleRow.visibility = View.VISIBLE
         sayStyle(binding, look())
         binding.folderStyleRow.setOnClickListener {
-            saveAndClose()
+            close()
             context.startActivity(
                 android.content.Intent(context, com.jwlei.nebula.SettingsActivity::class.java)
                     .putExtra(com.jwlei.nebula.SettingsActivity.EXTRA_FOLDER, target.key())
@@ -108,25 +107,24 @@ object FolderEditSheet {
     ) {
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
+        binding.clipCards()
         val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
-        // The sheet's frame in the page colour by value: its strip behind
-        // the gesture bar is the frame's, not the page's.
-        PickerLook.of(context, viewModel.state.value.prefs).sheet(dialog)
-        Sheets.guardEdits(dialog)
+        Sheets.settingsPage(dialog, PickerLook.of(context, viewModel.state.value.prefs), binding.editTitle)
 
         val icon = folder.icon
-        binding.editTitle.text = folder.name
         binding.editLabel.setText(folder.name)
         hideAppRows(binding)
-        binding.cancelButton.setOnClickListener { dialog.dismiss() }
         folder.hideLabel?.let { bindHideLabel(binding, it) }
-        val tile = folder.tile?.also { it.bind(binding) }
+        folder.tile?.bind(binding)
         fun edit() = EditableFolder.Edit(
             folder.named(binding.editLabel.text?.toString().orEmpty().trim()),
             folder.hideLabel != null && binding.hideLabelSwitch.isChecked,
-            icon
+            icon.copy(raw = icon.savedRaw)
         )
+        val opened = edit().copy(icon = folder.icon)
+        val saver = EditSaver(opened, scope, typing = { from, to -> from.copy(name = to.name) == to }, folder::save)
+        saver.flushWith(dialog)
         val picks = FolderIconPicks(binding, viewModel, folder, icon) { sayStyle(binding, it) }
         val place = folder.place
         val render: () -> Unit = if (place == null) {
@@ -137,19 +135,22 @@ object FolderEditSheet {
                 IconRowValue.backed(binding, it)
             }::redraw
         } else {
-            // The preview names it, as an app's does: no title.
-            AppEditSheet.dressForPreview(context, viewModel, dialog, binding)
+            AppEditSheet.dressForPreview(context, viewModel, dialog)
             fun state(edit: EditableFolder.Edit) =
-                FolderEditPreview.State(edit.name, edit.hideLabel, icon.copy(raw = icon.savedRaw))
+                FolderEditPreview.State(edit.name, edit.hideLabel, edit.icon)
             val preview = FolderEditPreview(
                 binding, scope,
                 now = { state(edit()) }, shownName = folder::shown, draw = picks::drawn
             )
-            binding.editLabel.doAfterTextChanged { preview.render() }
-            binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> preview.render() }
             preview::render
         }
-        picks.render = render
+        val changed = {
+            render()
+            saver.changed(edit())
+        }
+        binding.editLabel.doAfterTextChanged { changed() }
+        binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> changed() }
+        picks.render = changed
         bindIconRows(scope, viewModel, binding, icon, pickPhoto, folder.pickerApps, picks::refresh)
         bindSwipes(binding, viewModel, folder.swipes, picks.swipeToOpen) {
             picks.swipeToOpen = it
@@ -160,13 +161,12 @@ object FolderEditSheet {
         place?.let { EditPreviewLook.dress(binding, viewModel, it) }
         render()
 
-        val save = {
-            folder.save(edit())
-            tile?.commit()
-            dialog.dismiss()
+        folder.style?.let {
+            styleRow(binding, it.target, it.look) {
+                saver.flush()
+                dialog.dismiss()
+            }
         }
-        binding.saveButton.setOnClickListener { save() }
-        folder.style?.let { styleRow(binding, it.target, it.look, save) }
         dialog.show()
     }
 
@@ -211,7 +211,7 @@ object FolderEditSheet {
         }
     }
 
-    // What the icon rows hold until Save.
+    // What the icon rows hold.
     internal data class IconChoice(var pack: String?, var name: String?, var photo: String?, var raw: Boolean) {
         val isCustom: Boolean get() = photo != null || name != null
 
@@ -219,17 +219,16 @@ object FolderEditSheet {
         val savedRaw: Boolean get() = raw && isCustom
     }
 
-    // A placed folder's; the whole row toggles it, as in the app sheet.
+    // A placed folder's, or one in the drawer's dock.
     private fun bindHideLabel(binding: SheetAppEditBinding, hidden: Boolean) {
-        binding.hideLabelRow.visibility = View.VISIBLE
+        binding.hideLabelSwitch.visibility = View.VISIBLE
         binding.hideLabelSwitch.isChecked = hidden
-        binding.hideLabelRow.setOnClickListener { binding.hideLabelSwitch.toggle() }
     }
 
     // A folder's sheet keeps its name, icon and swipe rows, and a placed one
     // gets Hide label back (bindHideLabel); the style and shape are an app's.
     private fun hideAppRows(binding: SheetAppEditBinding) {
-        binding.hideLabelRow.visibility = View.GONE
+        binding.hideLabelSwitch.visibility = View.GONE
         binding.shapeRow.visibility = View.GONE
         binding.variantRow.visibility = View.GONE
         binding.resetButton.visibility = View.GONE

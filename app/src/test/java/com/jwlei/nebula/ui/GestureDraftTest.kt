@@ -46,4 +46,24 @@ class GestureDraftTest {
         IconGesture.entries.forEach { assertEquals(GesturePick.NONE, draft[it]) }
         assertEquals(mapOf(IconGesture.UP to GesturePick.NONE), draft.changes())
     }
+
+    @Test
+    fun `what is taken to store is no change after it, until picked anew`() {
+        val draft = draft()
+        draft[IconGesture.UP] = clock
+        assertEquals(mapOf(IconGesture.UP to clock), draft.take())
+        assertTrue(draft.take().isEmpty())
+        draft[IconGesture.UP] = camera
+        assertEquals(mapOf(IconGesture.UP to camera), draft.take())
+    }
+
+    @Test
+    fun `a reset undone puts every gesture back`() {
+        val draft = draft()
+        val before = draft.held()
+        draft.clear()
+        draft.take()
+        draft.restore(before)
+        assertEquals(mapOf(IconGesture.UP to camera), draft.take())
+    }
 }

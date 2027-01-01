@@ -437,6 +437,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Alkalmazás-parancsikonok</string>
     <string name="popup_more_shortcuts">További parancsikonok</string>
+    <string name="edit_reset_done">Módosítások visszaállítva</string>
     <string name="edit_scope_home">Csak ezt az ikont módosítja. Az alkalmazásfiók megtartja a saját nevét és ikonját.</string>
     <string name="edit_scope_drawer">Az alkalmazást a fiókban módosítja. A kezdőképernyő ikonjai megtartják a nevüket, de átveszik az új ikont, ha nincs sajátjuk.</string>
     <string name="labels_off_here">A feliratok itt ki vannak kapcsolva</string>

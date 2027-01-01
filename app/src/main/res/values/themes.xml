@@ -654,6 +654,31 @@
         <item name="drawableTint">@color/textPrimary</item>
     </style>
 
+    <!-- Nebula: a card of rows on the Edit page and its label, as a settings
+         page has them (bg_settings_card, item_setting_group_label). -->
+    <style name="EditCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:divider">@drawable/divider_edit_row</item>
+        <item name="android:dividerPadding">@dimen/space_ml</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+
+    <style name="EditLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.015</item>
+        <item name="android:paddingHorizontal">@dimen/space_md</item>
+        <item name="android:paddingTop">@dimen/space_ml</item>
+        <item name="android:paddingBottom">@dimen/space_sm</item>
+        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:textSize">@dimen/text_secondary</item>
+    </style>
+
     <style name="SheetRowValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

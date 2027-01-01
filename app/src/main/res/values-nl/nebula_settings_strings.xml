@@ -437,6 +437,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">App-snelkoppelingen</string>
     <string name="popup_more_shortcuts">Meer snelkoppelingen</string>
+    <string name="edit_reset_done">Wijzigingen hersteld</string>
     <string name="edit_scope_home">Wijzigt alleen dit icoon. De app-lade houdt een eigen naam en icoon.</string>
     <string name="edit_scope_drawer">Wijzigt de app in de app-lade. Iconen op het startscherm houden hun naam, maar krijgen het nieuwe icoon, tenzij ze een eigen icoon hebben.</string>
     <string name="labels_off_here">Labels staan hier uit</string>
