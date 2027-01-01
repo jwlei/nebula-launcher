@@ -150,7 +150,13 @@ data class DrawerExtras(
     // accessibility service for as long as it is on, as it always was.
     val captureMethod: com.jwlei.nebula.ui.backdrop.CaptureMethod = com.jwlei.nebula.ui.backdrop.CaptureMethod.UNPICKED,
     // The shortcuts in the drawer's list, beside the apps (DrawerShortcuts).
-    val shortcuts: List<DrawerShortcut> = emptyList()
+    val shortcuts: List<DrawerShortcut> = emptyList(),
+    // Custom order by dragging and Custom order in folders: whether an app
+    // dragged in the drawer's list, or in one of its open folders, takes another
+    // place there (DrawerReorderDrag.Ways, FolderReorderDrag.Place). Off, it goes
+    // everywhere else it can: a folder, a tab, the dock, the home screen.
+    val dragOrder: Boolean = false,
+    val dragOrderInFolders: Boolean = false
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

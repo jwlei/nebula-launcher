@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Ordre</string>
     <string name="drawer_sort_button">Bouton de tri</string>
     <string name="drawer_sort_drag">Personnalisé · Faites glisser les applis dans le tiroir pour les ranger</string>
+    <string name="drawer_sort_drag_off">Personnalisé · Pour ranger les applis, activez Ordre personnalisé par glissement</string>
+    <string name="drag_order">Ordre personnalisé par glissement</string>
+    <string name="drag_order_about">Maintenez une appli dans le tiroir et faites-la glisser où vous voulez. L’ordre de tri devient alors Personnalisé. Si désactivé, vous pouvez toujours faire glisser des applis dans les dossiers, les onglets et le dock.</string>
+    <string name="drag_order_folders">Ordre personnalisé dans les dossiers</string>
+    <string name="drag_order_folders_about">Maintenez une appli dans un dossier ouvert du tiroir et faites-la glisser à une autre place du dossier</string>
     <string name="sort_updated">Mises à jour récemment</string>
     <string name="group_icons_labels">Icônes et libellés</string>
     <string name="folder_glass_blur_title">Flou du verre</string>
@@ -1635,6 +1640,7 @@
     <string name="search_bar_place_keywords">position, emplacement, haut, bas, déplacer la barre de recherche</string>
     <string name="lock_layout_keywords">empêcher les icônes de bouger, garder les icônes en place, bloquer les icônes, réorganiser, figer, stop icons moving</string>
     <string name="drawer_sort_keywords">les plus utilisées, ordre des applis, ordre des applications, most used</string>
+    <string name="drag_order_keywords">réorganiser les applis, déplacer les applis, glisser-déposer, ordre à soi</string>
     <string name="drawer_keyboard_keywords">empêcher le clavier de s\'ouvrir, le clavier s\'ouvre automatiquement, le clavier s\'ouvre tout seul, s\'affiche, apparaît, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">garder le tiroir ouvert, le tiroir reste ouvert, keep drawer open</string>
     <string name="default_launcher_keywords">appli d\'accueil, application d\'accueil par défaut, définir par défaut, home app</string>

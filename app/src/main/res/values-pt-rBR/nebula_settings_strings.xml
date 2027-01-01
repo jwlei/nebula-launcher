@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Ordem</string>
     <string name="drawer_sort_button">Botão de ordenação</string>
     <string name="drawer_sort_drag">Personalizada · Arraste os apps na gaveta para organizá-los</string>
+    <string name="drawer_sort_drag_off">Personalizada · Para organizar os apps, ative Ordem própria ao arrastar</string>
+    <string name="drag_order">Ordem própria ao arrastar</string>
+    <string name="drag_order_about">Toque e segure um app na gaveta e arraste-o para onde quiser. A ordem passa a ser Personalizada. Quando desativado, você ainda pode arrastar apps para pastas, abas e o dock.</string>
+    <string name="drag_order_folders">Ordem própria nas pastas</string>
+    <string name="drag_order_folders_about">Toque e segure um app em uma pasta aberta da gaveta e arraste-o para outro lugar da pasta</string>
     <string name="sort_updated">Atualizados recentemente</string>
     <string name="group_icons_labels">Ícones e rótulos</string>
     <string name="folder_glass_blur_title">Desfoque do vidro</string>
@@ -1635,6 +1640,7 @@
     <string name="search_bar_place_keywords">posição, local, topo, em cima, embaixo, mover a barra de pesquisa</string>
     <string name="lock_layout_keywords">impedir que os ícones se movam, manter os ícones no lugar, travar ícones, reorganizar, congelar, stop icons moving</string>
     <string name="drawer_sort_keywords">mais usados, ordem dos apps, ordem dos aplicativos, most used</string>
+    <string name="drag_order_keywords">reordenar apps, mover apps, arrastar e soltar, ordem personalizada</string>
     <string name="drawer_keyboard_keywords">impedir o teclado de abrir, teclado abre automaticamente, teclado abre sozinho, aparece, aparecendo, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">manter a gaveta aberta, a gaveta continua aberta, keep drawer open</string>
     <string name="default_launcher_keywords">app de início, app de início padrão, definir como padrão, home app</string>

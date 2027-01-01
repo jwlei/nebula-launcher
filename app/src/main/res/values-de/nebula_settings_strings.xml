@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Reihenfolge</string>
     <string name="drawer_sort_button">Sortiertaste</string>
     <string name="drawer_sort_drag">Eigene · Zum Anordnen die Apps im Drawer ziehen</string>
+    <string name="drawer_sort_drag_off">Eigene · Zum Anordnen „Eigene Reihenfolge durch Ziehen“ einschalten</string>
+    <string name="drag_order">Eigene Reihenfolge durch Ziehen</string>
+    <string name="drag_order_about">Halte eine App im Drawer und zieh sie an die gewünschte Stelle. Die Sortierung wird dann zu „Eigene“. Wenn aus, kannst du Apps weiterhin in Ordner, Tabs und das Dock ziehen.</string>
+    <string name="drag_order_folders">Eigene Reihenfolge in Ordnern</string>
+    <string name="drag_order_folders_about">Halte eine App in einem geöffneten Drawer-Ordner und zieh sie an eine andere Stelle im Ordner</string>
     <string name="sort_updated">Zuletzt aktualisiert</string>
     <string name="group_icons_labels">Icons und Beschriftungen</string>
     <string name="folder_glass_blur_title">Unschärfe des Glases</string>
@@ -1619,6 +1624,7 @@
     <string name="search_bar_place_keywords">position, platz, oben, unten, suchleiste verschieben</string>
     <string name="lock_layout_keywords">verschieben verhindern, icons nicht verschieben, icons fixieren, neu anordnen, einfrieren, stop icons moving</string>
     <string name="drawer_sort_keywords">meistgenutzt, am häufigsten genutzt, app-reihenfolge, reihenfolge der apps, most used</string>
+    <string name="drag_order_keywords">apps neu anordnen, apps verschieben, ziehen und ablegen, drag and drop</string>
     <string name="drawer_keyboard_keywords">tastatur nicht öffnen, tastatur öffnet sich automatisch, tastatur öffnet sich von selbst, poppt auf, aufpoppen, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">drawer offen lassen, drawer bleibt offen, keep drawer open</string>
     <string name="default_launcher_keywords">start-app, standard-start-app, als standard festlegen, home app</string>

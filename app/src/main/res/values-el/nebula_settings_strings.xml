@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Σειρά</string>
     <string name="drawer_sort_button">Κουμπί ταξινόμησης</string>
     <string name="drawer_sort_drag">Προσαρμοσμένη · Σύρετε τις εφαρμογές στο συρτάρι για να τις τακτοποιήσετε</string>
+    <string name="drawer_sort_drag_off">Προσαρμοσμένη · Για τακτοποίηση, ενεργοποιήστε το «Δική σας σειρά με σύρσιμο»</string>
+    <string name="drag_order">Δική σας σειρά με σύρσιμο</string>
+    <string name="drag_order_about">Κρατήστε πατημένη μια εφαρμογή στο συρτάρι και σύρετέ την εκεί που θέλετε. Η Σειρά ταξινόμησης γίνεται τότε Προσαρμοσμένη. Όταν είναι ανενεργό, μπορείτε ακόμα να σύρετε εφαρμογές σε φακέλους, καρτέλες και στο Dock.</string>
+    <string name="drag_order_folders">Δική σας σειρά σε φακέλους</string>
+    <string name="drag_order_folders_about">Κρατήστε πατημένη μια εφαρμογή σε ανοιχτό φάκελο του συρταριού και σύρετέ την σε άλλη θέση στον φάκελο</string>
     <string name="sort_updated">Πιο πρόσφατες ενημερώσεις</string>
     <string name="group_icons_labels">Εικονίδια και ετικέτες</string>
     <string name="folder_glass_blur_title">Θόλωμα γυαλιού</string>
@@ -1619,6 +1624,7 @@
     <string name="search_bar_place_keywords">θέση, τοποθεσία, πάνω, κάτω, μετακίνηση γραμμής αναζήτησης, position</string>
     <string name="lock_layout_keywords">να μην μετακινούνται τα εικονίδια, εικονίδια στη θέση τους, κλείδωμα εικονιδίων, αναδιάταξη, πάγωμα, stop icons moving</string>
     <string name="drawer_sort_keywords">πιο συχνές, πιο χρησιμοποιημένες, σειρά εφαρμογών, most used</string>
+    <string name="drag_order_keywords">αναδιάταξη εφαρμογών, μετακίνηση εφαρμογών, μεταφορά και απόθεση, drag and drop</string>
     <string name="drawer_keyboard_keywords">να μην ανοίγει το πληκτρολόγιο, το πληκτρολόγιο ανοίγει αυτόματα, το πληκτρολόγιο ανοίγει μόνο του, εμφανίζεται, πετάγεται, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">να μένει ανοιχτό το συρτάρι, ανοιχτό συρτάρι, keep drawer open</string>
     <string name="default_launcher_keywords">εφαρμογή αρχικής οθόνης, προεπιλεγμένη εφαρμογή αρχικής οθόνης, ορισμός ως προεπιλογή, home app</string>

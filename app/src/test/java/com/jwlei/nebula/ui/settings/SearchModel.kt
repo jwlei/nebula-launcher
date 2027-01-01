@@ -319,6 +319,8 @@ internal object SearchModel {
     ) + ownLabels() + listOf(
         label(R.string.group_drawer_order),
         row(R.string.drawer_sort),
+        toggle(R.string.drag_order, R.string.drag_order_about),
+        toggle(R.string.drag_order_folders, R.string.drag_order_folders_about),
         toggle(R.string.drawer_sort_button, R.string.drawer_sort_buttons_summary),
         row(R.string.index_button_side).waitsOn(R.string.drawer_sort_button) { false }
             .searchableBy(R.string.drawer_sort_button).searchableBy(R.string.sort_place_keywords).nested(),

@@ -60,6 +60,7 @@ internal object SearchWords {
         R.string.drawer_frequent_row to listOf(R.string.drawer_favorites_row),
         R.string.smart_folders_keywords to listOf(R.string.smart_folders_tabs),
         R.string.drawer_sort_keywords to listOf(R.string.drawer_sort),
+        R.string.drag_order_keywords to listOf(R.string.drag_order, R.string.drag_order_folders),
         R.string.drawer_keyboard_keywords to listOf(R.string.drawer_auto_keyboard),
         R.string.drawer_home_closes_keywords to listOf(R.string.drawer_home_closes),
         R.string.scroller_style_keywords to listOf(R.string.scroller_style),

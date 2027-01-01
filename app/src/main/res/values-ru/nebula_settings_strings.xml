@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Порядок</string>
     <string name="drawer_sort_button">Кнопка сортировки</string>
     <string name="drawer_sort_drag">Свой порядок · расставьте приложения перетаскиванием</string>
+    <string name="drawer_sort_drag_off">Свой порядок · чтобы расставить приложения, включите «Свой порядок перетаскиванием»</string>
+    <string name="drag_order">Свой порядок перетаскиванием</string>
+    <string name="drag_order_about">Удерживайте приложение в меню и перетащите его куда хотите. Порядок сортировки станет «Свой порядок». Если отключить, приложения по-прежнему можно перетаскивать в папки, вкладки и на док-панель.</string>
+    <string name="drag_order_folders">Свой порядок в папках</string>
+    <string name="drag_order_folders_about">Удерживайте приложение в открытой папке меню и перетащите его в другое место папки</string>
     <string name="sort_updated">Недавно обновлённые</string>
     <string name="group_icons_labels">Иконки и подписи</string>
     <string name="folder_glass_blur_title">Размытие стекла</string>
@@ -1651,6 +1656,7 @@
     <string name="search_bar_place_keywords">положение, расположение, место, сверху, снизу, вверху, внизу, переместить строку поиска, position</string>
     <string name="lock_layout_keywords">запретить перемещение иконок, чтобы иконки не двигались, закрепить иконки, переставить, заморозить, stop icons moving</string>
     <string name="drawer_sort_keywords">часто используемые, самые используемые, порядок приложений, most used</string>
+    <string name="drag_order_keywords">переставить приложения, переместить приложения, перетаскивание, drag and drop</string>
     <string name="drawer_keyboard_keywords">не открывать клавиатуру, клавиатура открывается автоматически, клавиатура открывается сама, всплывает, выскакивает, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">не закрывать меню приложений, меню приложений остаётся открытым, keep drawer open</string>
     <string name="default_launcher_keywords">главное приложение, главное приложение по умолчанию, приложение главного экрана, сделать по умолчанию, home app</string>

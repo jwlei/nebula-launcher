@@ -25,8 +25,9 @@ import kotlin.math.abs
 // drawer's top (HomeDropMark), the drag leaves for the home screen; held as
 // long over another tab, an app goes to that tab's list (TabMove). What a drop
 // does is the drawer's (onDrop).
-// Under letters (AppDrawerAdapter.headed) every row has its place already:
-// none makes room, and the held one goes everywhere else it otherwise could.
+// Under letters (AppDrawerAdapter.headed) every row has its place already, and
+// with Custom order by dragging off (Ways.arranges) each keeps it: none makes
+// room, and the held one goes everywhere else it otherwise could.
 @Suppress("TooManyFunctions")
 class DrawerReorderDrag(
     private val rows: DrawerDragRows,
@@ -40,7 +41,9 @@ class DrawerReorderDrag(
 
     // Where a held item goes besides along the list: the drawer dock, the home
     // screen (at the drawer's top), or another tab; tabs is null where it can't.
-    class Ways(val dock: Dock, val home: HomeDropMark, val tabs: Tabs?)
+    // arranges: whether the rows make room for it, for an order of the
+    // person's own (DrawerExtras.dragOrder).
+    class Ways(val dock: Dock, val home: HomeDropMark, val tabs: Tabs?, val arranges: Boolean)
 
     // view: the dock while it shows. cellFor: the cell a drop on it takes,
     // on the screen; null with no room for it.
@@ -49,6 +52,7 @@ class DrawerReorderDrag(
     private val dock = ways.dock
     private val home = ways.home
     private val tabs = ways.tabs
+    private val arranges = ways.arranges
 
     // A tab an app can be moved to or from: All (group null) or a group's.
     class TabSpot(val view: View, val index: Int, val group: DrawerGroup?)
@@ -215,7 +219,8 @@ class DrawerReorderDrag(
         val at = heldAt()
         when {
             at == RecyclerView.NO_POSITION -> Unit
-            under == null -> positionOf(key?.let(rows::placeWithout)).let { if (it >= 0) moveHeld(at, it) }
+            under == null ->
+                positionOf(key?.let(rows::placeWithout)).let { if (makesRoom() && it >= 0) moveHeld(at, it) }
             // A letter, a header or itself.
             position == RecyclerView.NO_POSITION || position == at -> clearMerge()
             isMiddle(under, x, y) && joins(at, position) && !changedTab() -> aimMerge(position)
@@ -228,8 +233,10 @@ class DrawerReorderDrag(
 
     // The private space's apps stay in their section, and the others out of it.
     private fun takesPlaceOf(at: Int, position: Int): Boolean =
-        !adapter.headed && isPrivate(at) == isPrivate(position) &&
+        makesRoom() && isPrivate(at) == isPrivate(position) &&
             DrawerDragLanding.follows(at, position, rows.going)
+
+    private fun makesRoom(): Boolean = arranges && !adapter.headed
 
     private fun joins(at: Int, position: Int): Boolean =
         DrawerDragLanding.joins(tabs?.listsFolders() != false, adapter.appAt(at), adapter.appAt(position))
@@ -244,13 +251,13 @@ class DrawerReorderDrag(
     }
 
     // A tab shown mid-drag lists its own apps: one the held app is not in
-    // takes it where the finger is. Under letters it waits at the end, where
-    // its gap is out of the way: its letter places it once it is let go.
+    // takes it where the finger is. Where no row makes room it waits at the
+    // end, its gap out of the way: the tab's order places it once it is let go.
     private fun restart() {
         val app = heldApp
         inserted = heldAt() == RecyclerView.NO_POSITION && app != null && changedTab()
         if (inserted && app != null) {
-            val under = rows.under(lastX, lastY).takeUnless { adapter.headed }?.let(rows::keyOf)
+            val under = rows.under(lastX, lastY).takeIf { makesRoom() }?.let(rows::keyOf)
             ownMove = true
             adapter.insertShown(app, positionOf(under).takeIf { it >= 0 } ?: adapter.itemCount)
             ownMove = false

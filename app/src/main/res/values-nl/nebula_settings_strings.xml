@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Volgorde</string>
     <string name="drawer_sort_button">Sorteerknop</string>
     <string name="drawer_sort_drag">Aangepast · Sleep apps in de app-lade om ze te ordenen</string>
+    <string name="drawer_sort_drag_off">Aangepast · Zet Eigen volgorde door te slepen aan om apps te ordenen</string>
+    <string name="drag_order">Eigen volgorde door te slepen</string>
+    <string name="drag_order_about">Houd een app in de app-lade vast en sleep die naar de gewenste plek. De sorteervolgorde wordt dan Aangepast. Als dit uitstaat, kun je apps nog steeds naar mappen, tabbladen en het dock slepen.</string>
+    <string name="drag_order_folders">Eigen volgorde in mappen</string>
+    <string name="drag_order_folders_about">Houd een app in een open map in de app-lade vast en sleep die naar een andere plek in de map</string>
     <string name="sort_updated">Nieuwste update</string>
     <string name="group_icons_labels">Iconen en labels</string>
     <string name="folder_glass_blur_title">Glasvervaging</string>
@@ -1618,6 +1623,7 @@
     <string name="search_bar_place_keywords">positie, locatie, boven, onder, zoekbalk verplaatsen</string>
     <string name="lock_layout_keywords">iconen niet verplaatsen, iconen op hun plek houden, herschikken, vastzetten</string>
     <string name="drawer_sort_keywords">meest gebruikt, app-volgorde, volgorde van apps</string>
+    <string name="drag_order_keywords">apps herschikken, apps verplaatsen, slepen en neerzetten, aangepaste volgorde</string>
     <string name="drawer_keyboard_keywords">toetsenbord niet openen, toetsenbord opent automatisch, toetsenbord verschijnt</string>
     <string name="drawer_home_closes_keywords">app-lade open houden, app-lade blijft open</string>
     <string name="default_launcher_keywords">start-app, home-app, standaard start-app, als standaard instellen</string>

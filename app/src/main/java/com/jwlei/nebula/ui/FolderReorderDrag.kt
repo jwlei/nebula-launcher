@@ -44,8 +44,18 @@ class FolderReorderDrag(
         val card: View,
         val grid: RecyclerView,
         val layer: DragLayer,
+        // False: no app makes room, and one is only taken out of the folder.
+        val arranges: Boolean = true,
         val held: ((Boolean) -> Unit)? = null
-    )
+    ) {
+        companion object {
+            // In a folder's card, root being its window's content.
+            fun inCard(root: ViewGroup, arranges: Boolean = true) = Place(
+                root.findViewById(R.id.folderCard), root.findViewById(R.id.folderGrid), reorderLayerOver(root),
+                arranges
+            )
+        }
+    }
 
     constructor(
         root: ViewGroup,
@@ -53,10 +63,7 @@ class FolderReorderDrag(
         prefs: () -> LauncherPrefs,
         leavesWindow: Boolean,
         onReordered: (List<String>) -> Unit
-    ) : this(
-        Place(root.findViewById(R.id.folderCard), root.findViewById(R.id.folderGrid), reorderLayerOver(root)),
-        adapter, prefs, leavesWindow, onReordered
-    )
+    ) : this(Place.inCard(root), adapter, prefs, leavesWindow, onReordered)
 
     private val card: View = place.card
     private val grid: RecyclerView = place.grid
@@ -164,7 +171,7 @@ class FolderReorderDrag(
     private fun aim() {
         val id = itemId ?: return
         val from = adapter.positionOf(id)
-        val to = if (inside) slotAt(grid, lastX, lastY) else -1
+        val to = if (inside && place.arranges) slotAt(grid, lastX, lastY) else -1
         val next = if (from >= 0 && to >= 0 && to != from) to else -1
         if (next == target) return
         target = next

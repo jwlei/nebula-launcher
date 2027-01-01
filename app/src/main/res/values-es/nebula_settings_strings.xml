@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Orden</string>
     <string name="drawer_sort_button">Botón de orden</string>
     <string name="drawer_sort_drag">Personalizado · Arrastra las apps en el cajón para colocarlas</string>
+    <string name="drawer_sort_drag_off">Personalizado · Para colocar las apps, activa Orden propio al arrastrar</string>
+    <string name="drag_order">Orden propio al arrastrar</string>
+    <string name="drag_order_about">Mantén pulsada una app en el cajón y arrástrala adonde quieras. El orden pasa entonces a Personalizado. Si se desactiva, puedes seguir arrastrando apps a carpetas, pestañas y el dock.</string>
+    <string name="drag_order_folders">Orden propio en carpetas</string>
+    <string name="drag_order_folders_about">Mantén pulsada una app en una carpeta abierta del cajón y arrástrala a otro lugar de la carpeta</string>
     <string name="sort_updated">Últimas actualizadas</string>
     <string name="group_icons_labels">Iconos y etiquetas</string>
     <string name="folder_glass_blur_title">Desenfoque del cristal</string>
@@ -1635,6 +1640,7 @@
     <string name="search_bar_place_keywords">posición, ubicación, arriba, abajo, mover la barra de búsqueda</string>
     <string name="lock_layout_keywords">evitar que los iconos se muevan, mantener los iconos en su sitio, fijar iconos, reorganizar, congelar, stop icons moving</string>
     <string name="drawer_sort_keywords">más usadas, orden de las apps, orden de aplicaciones, most used</string>
+    <string name="drag_order_keywords">reordenar apps, mover apps, arrastrar y soltar, orden personalizado</string>
     <string name="drawer_keyboard_keywords">evitar que se abra el teclado, el teclado se abre automáticamente, el teclado se abre solo, aparece, sale solo, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">mantener el cajón abierto, el cajón sigue abierto, keep drawer open</string>
     <string name="default_launcher_keywords">app de inicio, app de inicio predeterminada, establecer como predeterminado, home app</string>

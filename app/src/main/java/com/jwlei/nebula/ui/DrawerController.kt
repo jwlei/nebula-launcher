@@ -3636,7 +3636,10 @@ class DrawerController(
             inTopRow(anchor) -> TopRowDrag(topRowCells, root, home, ::offerUndoUnpin)
             anchor.isDescendantOf(rows.area) ->
                 DrawerReorderDrag(
-                    rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
+                    rows, adapter, root, DrawerReorderDrag.Ways(
+                        dock, home, reorderTabs,
+                        arranges = DrawerExtras.of(viewModel.state.value.prefs).dragOrder
+                    ), ::onReorderDrop
                 )
             inDock -> DrawerDockDrag(
                 DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home) { key, column ->

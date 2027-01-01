@@ -710,7 +710,7 @@ class LayoutEditTest {
     // Set rather than asked for: skipped for a lock another test left on, these
     // once went unrun on every CI run.
     private fun unlockDrawer() = runBlocking {
-        graph.preferences.updateDrawerExtras { it.copy(locked = false) }
+        graph.preferences.updateDrawerExtras { it.copy(locked = false, dragOrder = true) }
     }
 
     private fun movesByItsAction(style: DrawerStyle) {

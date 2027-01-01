@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Sorrend</string>
     <string name="drawer_sort_button">Rendezőgomb</string>
     <string name="drawer_sort_drag">Egyéni · Húzással rendezheti az alkalmazásokat a fiókban</string>
+    <string name="drawer_sort_drag_off">Egyéni · A rendezéshez kapcsolja be az Egyéni sorrend húzással beállítást</string>
+    <string name="drag_order">Egyéni sorrend húzással</string>
+    <string name="drag_order_about">Tartson lenyomva egy alkalmazást a fiókban, és húzza oda, ahová szeretné. A rendezési sorrend ekkor Egyéni lesz. Kikapcsolva továbbra is húzhat alkalmazásokat mappákba, lapokra és a dokkolóra.</string>
+    <string name="drag_order_folders">Egyéni sorrend mappákban</string>
+    <string name="drag_order_folders_about">Tartson lenyomva egy alkalmazást a fiók egyik nyitott mappájában, és húzza a mappa egy másik helyére</string>
     <string name="sort_updated">Legutóbb frissített</string>
     <string name="group_icons_labels">Ikonok és feliratok</string>
     <string name="folder_glass_blur_title">Üveg elmosása</string>
@@ -1618,6 +1623,7 @@
     <string name="search_bar_place_keywords">pozíció, elhelyezés, felül, alul, keresősáv áthelyezése</string>
     <string name="lock_layout_keywords">ikonok rögzítése, ikonok a helyükön, átrendezés, befagyasztás</string>
     <string name="drawer_sort_keywords">leggyakrabban használt, alkalmazások sorrendje, sorrend</string>
+    <string name="drag_order_keywords">alkalmazások átrendezése, alkalmazások áthelyezése, fogd és vidd, saját sorrend</string>
     <string name="drawer_keyboard_keywords">billentyűzet letiltása, billentyűzet automatikus megnyitása, felugrik, megjelenik</string>
     <string name="drawer_home_closes_keywords">fiók nyitva tartása, a fiók nyitva marad</string>
     <string name="default_launcher_keywords">kezdőalkalmazás, alapértelmezett kezdőalkalmazás, beállítás alapértelmezettként</string>

@@ -6,6 +6,11 @@
     <string name="group_drawer_order">順序</string>
     <string name="drawer_sort_button">並べ替えボタン</string>
     <string name="drawer_sort_drag">カスタム · ドロワーでアプリをドラッグして並べ替えます</string>
+    <string name="drawer_sort_drag_off">カスタム · 並べ替えるには「ドラッグで自由に並べ替え」をオンにします</string>
+    <string name="drag_order">ドラッグで自由に並べ替え</string>
+    <string name="drag_order_about">ドロワーでアプリを長押しし、好きな場所へドラッグします。並び順は「カスタム」になります。オフでも、アプリをフォルダ、タブ、ドックへドラッグできます。</string>
+    <string name="drag_order_folders">フォルダ内で自由に並べ替え</string>
+    <string name="drag_order_folders_about">ドロワーで開いたフォルダのアプリを長押しし、フォルダ内の別の場所へドラッグします</string>
     <string name="sort_updated">更新が新しい順</string>
     <string name="group_icons_labels">アイコンとラベル</string>
     <string name="folder_glass_blur_title">ガラスのぼかし</string>
@@ -1603,6 +1608,7 @@
     <string name="search_bar_place_keywords">位置, 場所, 上, 下, 検索バーを移動, position</string>
     <string name="lock_layout_keywords">アイコンが動かないようにする, アイコンを固定, 並べ替え, フリーズ, stop icons moving</string>
     <string name="drawer_sort_keywords">よく使う, 使用頻度, アプリの順番, アプリの並び順, most used</string>
+    <string name="drag_order_keywords">アプリの並べ替え, アプリの移動, ドラッグ＆ドロップ, 自分の順番</string>
     <string name="drawer_keyboard_keywords">キーボードを開かない, キーボードが自動で開く, キーボードが勝手に開く, 勝手に出る, 出てくる, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">ドロワーを開いたままにする, ドロワーが閉じない, keep drawer open</string>
     <string name="default_launcher_keywords">ホームアプリ, デフォルトのホームアプリ, デフォルトに設定, 既定に設定, home app</string>

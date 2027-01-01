@@ -6,6 +6,11 @@
     <string name="group_drawer_order">顺序</string>
     <string name="drawer_sort_button">排序按钮</string>
     <string name="drawer_sort_drag">自定义 · 在抽屉中拖动应用即可排列</string>
+    <string name="drawer_sort_drag_off">自定义 · 要排列应用，请开启“拖动自定义顺序”</string>
+    <string name="drag_order">拖动自定义顺序</string>
+    <string name="drag_order_about">在抽屉中按住应用，拖到想要的位置，排序方式随即变为“自定义”。关闭后，仍可将应用拖入文件夹、标签页和 Dock 栏。</string>
+    <string name="drag_order_folders">文件夹内自定义顺序</string>
+    <string name="drag_order_folders_about">在抽屉中打开的文件夹里按住应用，拖到文件夹内的其他位置</string>
     <string name="sort_updated">最近更新</string>
     <string name="group_icons_labels">图标和名称</string>
     <string name="folder_glass_blur_title">玻璃模糊</string>
@@ -1603,6 +1608,7 @@
     <string name="search_bar_place_keywords">位置, 顶部, 底部, 上方, 下方, 移动搜索栏, position</string>
     <string name="lock_layout_keywords">防止图标移动, 固定图标, 图标不动, 重新排列, 冻结, stop icons moving</string>
     <string name="drawer_sort_keywords">最常用, 应用顺序, 应用排序, most used</string>
+    <string name="drag_order_keywords">重新排列应用, 移动应用, 拖放, 自定义排序</string>
     <string name="drawer_keyboard_keywords">不弹出键盘, 键盘自动打开, 键盘自动弹出, 弹出, 禁止键盘弹出, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">保持抽屉打开, 抽屉不关闭, keep drawer open</string>
     <string name="default_launcher_keywords">主屏幕应用, 默认主屏幕应用, 默认桌面, 设为默认, home app</string>

@@ -8000,7 +8000,9 @@ class LauncherActivity :
         group: DrawerGroup
     ): FolderReorderDrag? {
         val content = popup?.contentView.takeUnless { drawerLocked } as? ViewGroup ?: return null
-        return FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }, leavesWindow = true) { order ->
+        val arranges = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).dragOrderInFolders
+        val place = FolderReorderDrag.Place.inCard(content, arranges)
+        return FolderReorderDrag(place, adapter, { viewModel.state.value.prefs }, leavesWindow = true) { order ->
             viewModel.reorderDrawerFolder(group.id, order)
         }
     }

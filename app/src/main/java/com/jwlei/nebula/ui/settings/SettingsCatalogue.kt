@@ -1136,6 +1136,20 @@ object SettingsCatalogue {
                     { it.drawer.drawerSort }, { EnumLabels.of(it) },
                     subtitle = { context.getString(DrawerRowValues.sort(it)) }
                 ) { viewModel.set(Pref.drawerSort, it) },
+                // Nebula: who wants no order of their own drags apps about
+                // without making one (#73).
+                SettingItem.Toggle(
+                    R.string.drag_order,
+                    get = { com.jwlei.nebula.data.DrawerExtras.of(it).dragOrder },
+                    set = { on -> viewModel.editDrawerExtras { copy(dragOrder = on) } },
+                    subtitle = R.string.drag_order_about
+                ),
+                SettingItem.Toggle(
+                    R.string.drag_order_folders,
+                    get = { com.jwlei.nebula.data.DrawerExtras.of(it).dragOrderInFolders },
+                    set = { on -> viewModel.editDrawerExtras { copy(dragOrderInFolders = on) } },
+                    subtitle = R.string.drag_order_folders_about
+                ),
                 SettingItem.Toggle(
                     R.string.drawer_sort_button,
                     get = { it.drawer.drawerSortButtons },

@@ -6,6 +6,11 @@
     <string name="drawer_sort_button">Sorteringsknapp</string>
     <!-- Sort order's value while it is Custom. -->
     <string name="drawer_sort_drag">Egendefinert · Dra appene i skuffen for å ordne dem</string>
+    <string name="drawer_sort_drag_off">Egendefinert · Slå på Egen rekkefølge ved å dra for å ordne appene</string>
+    <string name="drag_order">Egen rekkefølge ved å dra</string>
+    <string name="drag_order_about">Hold på en app i skuffen og dra den dit du vil ha den. Sorteringsrekkefølgen blir da Egendefinert. Når dette er av, kan du fortsatt dra apper til mapper, faner og dokken.</string>
+    <string name="drag_order_folders">Egen rekkefølge i mapper</string>
+    <string name="drag_order_folders_about">Hold på en app i en åpen mappe i skuffen og dra den til en annen plass i mappen</string>
     <string name="sort_updated">Sist oppdatert</string>
     <string name="group_icons_labels">Ikoner og etiketter</string>
 
@@ -1687,6 +1692,7 @@
     <string name="search_bar_place_keywords">posisjon, plass, øverst, nederst, oppe, nede, flytt søkefeltet</string>
     <string name="lock_layout_keywords">hindre at ikoner flyttes, hold ikoner på plass, flytte ikoner, omorganisere, fryse</string>
     <string name="drawer_sort_keywords">mest brukt, rekkefølge på apper, sortere apper</string>
+    <string name="drag_order_keywords">omorganisere apper, flytte apper, dra og slipp, egendefinert rekkefølge</string>
     <string name="drawer_keyboard_keywords">tastaturet åpnes automatisk, tastaturet spretter opp, ikke åpne tastaturet, stopp tastaturet</string>
     <string name="drawer_home_closes_keywords">hold skuffen åpen, skuffen forblir åpen, behold skuffen åpen</string>
     <string name="default_launcher_keywords">launcher, standard launcher, hjem-app, standardapp, home app</string>

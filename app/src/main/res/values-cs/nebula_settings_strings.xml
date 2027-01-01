@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Pořadí</string>
     <string name="drawer_sort_button">Tlačítko řazení</string>
     <string name="drawer_sort_drag">Vlastní · Aplikace uspořádáte přetažením v nabídce</string>
+    <string name="drawer_sort_drag_off">Vlastní · K uspořádání zapněte Vlastní pořadí přetažením</string>
+    <string name="drag_order">Vlastní pořadí přetažením</string>
+    <string name="drag_order_about">Podržte aplikaci v nabídce a přetáhněte ji, kam chcete. Pořadí řazení se pak změní na Vlastní. Po vypnutí můžete aplikace dál přetahovat do složek, karet a doku.</string>
+    <string name="drag_order_folders">Vlastní pořadí ve složkách</string>
+    <string name="drag_order_folders_about">Podržte aplikaci v otevřené složce v nabídce a přetáhněte ji na jiné místo ve složce</string>
     <string name="sort_updated">Naposledy aktualizované</string>
     <string name="group_icons_labels">Ikony a popisky</string>
     <string name="folder_glass_blur_title">Rozostření skla</string>
@@ -1650,6 +1655,7 @@
     <string name="search_bar_place_keywords">pozice, umístění, nahoře, dole, přesunout vyhledávací pole</string>
     <string name="lock_layout_keywords">zabránit přesouvání ikon, ponechat ikony na místě, přeuspořádat, zmrazit, zamknout</string>
     <string name="drawer_sort_keywords">nejpoužívanější, pořadí aplikací, seřadit aplikace</string>
+    <string name="drag_order_keywords">přeuspořádat aplikace, přetáhnout, přesunout aplikace, vlastní pořadí</string>
     <string name="drawer_keyboard_keywords">zakázat otevírání klávesnice, klávesnice se otevírá sama, vyskakuje klávesnice</string>
     <string name="drawer_home_closes_keywords">nechat nabídku otevřenou, nabídka aplikací zůstane otevřená</string>
     <string name="default_launcher_keywords">domovská aplikace, výchozí domovská aplikace, nastavit jako výchozí</string>

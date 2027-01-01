@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Kolejność</string>
     <string name="drawer_sort_button">Przycisk sortowania</string>
     <string name="drawer_sort_drag">Własna · Przeciągaj aplikacje w menu, aby je ułożyć</string>
+    <string name="drawer_sort_drag_off">Własna · Aby układać aplikacje, włącz Własna kolejność przez przeciąganie</string>
+    <string name="drag_order">Własna kolejność przez przeciąganie</string>
+    <string name="drag_order_about">Przytrzymaj aplikację w menu i przeciągnij ją tam, gdzie chcesz. Kolejność sortowania zmieni się wtedy na Własna. Po wyłączeniu nadal możesz przeciągać aplikacje do folderów, zakładek i docka.</string>
+    <string name="drag_order_folders">Własna kolejność w folderach</string>
+    <string name="drag_order_folders_about">Przytrzymaj aplikację w otwartym folderze w menu i przeciągnij ją w inne miejsce folderu</string>
     <string name="sort_updated">Ostatnio zaktualizowane</string>
     <string name="group_icons_labels">Ikony i etykiety</string>
     <string name="folder_glass_blur_title">Rozmycie szkła</string>
@@ -1651,6 +1656,7 @@
     <string name="search_bar_place_keywords">pozycja, położenie, miejsce, góra, dół, na górze, na dole, przenieś pasek wyszukiwania, position</string>
     <string name="lock_layout_keywords">blokada przesuwania ikon, zatrzymaj ikony na miejscu, nie przesuwaj ikon, przestawianie, zamroź, stop icons moving</string>
     <string name="drawer_sort_keywords">najczęściej używane, kolejność aplikacji, most used</string>
+    <string name="drag_order_keywords">zmiana kolejności aplikacji, przenoszenie aplikacji, przeciągnij i upuść</string>
     <string name="drawer_keyboard_keywords">nie otwieraj klawiatury, klawiatura otwiera się automatycznie, klawiatura sama się otwiera, wyskakuje, wyskakująca klawiatura, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">nie zamykaj menu aplikacji, menu aplikacji pozostaje otwarte, keep drawer open</string>
     <string name="default_launcher_keywords">aplikacja ekranu głównego, domyślna aplikacja ekranu głównego, ustaw jako domyślny, home app</string>

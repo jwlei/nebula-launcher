@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Ordine</string>
     <string name="drawer_sort_button">Pulsante di ordinamento</string>
     <string name="drawer_sort_drag">Personalizzato · Trascina le app nel cassetto per disporle</string>
+    <string name="drawer_sort_drag_off">Personalizzato · Per disporre le app, attiva Ordine personalizzato trascinando</string>
+    <string name="drag_order">Ordine personalizzato trascinando</string>
+    <string name="drag_order_about">Tieni premuta un’app nel cassetto e trascinala dove vuoi. L’ordinamento diventa quindi Personalizzato. Se è disattivata, puoi comunque trascinare le app in cartelle, schede e dock.</string>
+    <string name="drag_order_folders">Ordine personalizzato nelle cartelle</string>
+    <string name="drag_order_folders_about">Tieni premuta un’app in una cartella aperta del cassetto e trascinala in un altro punto della cartella</string>
     <string name="sort_updated">Aggiornate di recente</string>
     <string name="group_icons_labels">Icone ed etichette</string>
     <string name="folder_glass_blur_title">Sfocatura del vetro</string>
@@ -1635,6 +1640,7 @@
     <string name="search_bar_place_keywords">posizione, collocazione, in alto, in basso, sposta la barra di ricerca</string>
     <string name="lock_layout_keywords">non far spostare le icone, tieni ferme le icone, blocca icone, riordinare, congela, stop icons moving</string>
     <string name="drawer_sort_keywords">più usate, ordine delle app, ordine app, most used</string>
+    <string name="drag_order_keywords">riordinare le app, spostare le app, trascina e rilascia, ordine proprio</string>
     <string name="drawer_keyboard_keywords">non aprire la tastiera, la tastiera si apre automaticamente, la tastiera si apre da sola, compare, spunta, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">tenere aperto il cassetto, il cassetto resta aperto, keep drawer open</string>
     <string name="default_launcher_keywords">app home, app home predefinita, imposta come predefinito, home app</string>

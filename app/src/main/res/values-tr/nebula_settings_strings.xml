@@ -6,6 +6,11 @@
     <string name="group_drawer_order">Sıra</string>
     <string name="drawer_sort_button">Sıralama düğmesi</string>
     <string name="drawer_sort_drag">Özel · Dizmek için uygulamaları çekmecede sürükleyin</string>
+    <string name="drawer_sort_drag_off">Özel · Uygulamaları dizmek için Sürükleyerek özel sıralama\'yı açın</string>
+    <string name="drag_order">Sürükleyerek özel sıralama</string>
+    <string name="drag_order_about">Çekmecede bir uygulamayı basılı tutup istediğiniz yere sürükleyin. Sıralama düzeni Özel olur. Kapalıyken uygulamaları yine klasörlere, sekmelere ve dock\'a sürükleyebilirsiniz.</string>
+    <string name="drag_order_folders">Klasörlerde özel sıralama</string>
+    <string name="drag_order_folders_about">Çekmecedeki açık bir klasörde bir uygulamayı basılı tutup klasörde başka bir yere sürükleyin</string>
     <string name="sort_updated">En son güncellenen</string>
     <string name="group_icons_labels">Simgeler ve etiketler</string>
     <string name="folder_glass_blur_title">Cam bulanıklığı</string>
@@ -1619,6 +1624,7 @@
     <string name="search_bar_place_keywords">konum, yer, üst, alt, üstte, altta, arama çubuğunu taşı, position</string>
     <string name="lock_layout_keywords">simgelerin taşınmasını engelle, simgeleri yerinde tut, simgeleri sabitle, yeniden düzenle, dondur, stop icons moving</string>
     <string name="drawer_sort_keywords">en çok kullanılan, uygulama sırası, uygulamaların sırası, most used</string>
+    <string name="drag_order_keywords">uygulamaları yeniden sırala, uygulamaları taşı, sürükle bırak</string>
     <string name="drawer_keyboard_keywords">klavye açılmasın, klavye otomatik açılıyor, klavye kendiliğinden açılıyor, beliriyor, stop keyboard opening</string>
     <string name="drawer_home_closes_keywords">çekmeceyi açık tut, çekmece açık kalsın, keep drawer open</string>
     <string name="default_launcher_keywords">ana ekran uygulaması, varsayılan ana ekran uygulaması, varsayılan olarak ayarla, home app</string>

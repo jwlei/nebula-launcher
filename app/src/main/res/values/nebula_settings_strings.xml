@@ -9,6 +9,13 @@
     <string name="drawer_sort_button">Sort button</string>
     <!-- Sort order's value while it is Custom. -->
     <string name="drawer_sort_drag">Custom · Drag apps in the drawer to arrange them</string>
+    <!-- The same while Custom order by dragging (drag_order) is off. -->
+    <string name="drawer_sort_drag_off">Custom · To arrange apps, turn on Custom order by dragging</string>
+    <!-- App drawer > Order, two switches: whether apps dragged in the app drawer, and in its open folders, take another place there, for an order of one's own. -->
+    <string name="drag_order">Custom order by dragging</string>
+    <string name="drag_order_about">Hold an app in the drawer and drag it to where you want it. Sort order then becomes Custom. When this is off, you can still drag apps into folders, tabs and the dock.</string>
+    <string name="drag_order_folders">Custom order in folders</string>
+    <string name="drag_order_folders_about">Hold an app in an open drawer folder and drag it to another place in the folder</string>
     <!-- An app order, beside Newest installed: by when each app was last updated or installed. -->
     <string name="sort_updated">Last updated</string>
     <string name="group_icons_labels">Icons and labels</string>
@@ -2120,6 +2127,7 @@
     <string name="search_bar_place_keywords">position, location, top, bottom, move search bar</string>
     <string name="lock_layout_keywords">stop icons moving, keep icons in place, rearrange, freeze</string>
     <string name="drawer_sort_keywords">most used, app order, order of apps</string>
+    <string name="drag_order_keywords">reorder apps, rearrange apps, drag and drop, move apps, own order</string>
     <string name="drawer_keyboard_keywords">stop keyboard opening, keyboard opens automatically, pops up, popping up</string>
     <string name="drawer_home_closes_keywords">keep drawer open, drawer stays open, home returns to the drawer</string>
     <string name="default_launcher_keywords">home app, default home app, set as default</string>
