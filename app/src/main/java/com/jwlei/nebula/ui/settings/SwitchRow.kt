@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isGone
 import com.jwlei.nebula.R
+import com.jwlei.nebula.ui.breakAnewIn
 import com.jwlei.nebula.ui.isWhole
 
 // Nebula: a switch's row. Where the title or what is under it would
@@ -17,14 +18,16 @@ internal class SwitchRow(context: Context, attrs: AttributeSet) : LinearLayout(c
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val pill = findViewById<NestPillView>(R.id.settingNest)
         pill.measureAnew(brief = false)
+        texts().forEach { it.breakAnewIn(this) }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         if (pill.isGone || wordsWhole()) return
         pill.measureAnew(brief = true)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
-    private fun wordsWhole(): Boolean =
-        TEXTS.all { id -> findViewById<TextView>(id).let { it.isGone || isWhole(it) } }
+    private fun texts(): List<TextView> = TEXTS.map { findViewById(it) }
+
+    private fun wordsWhole(): Boolean = texts().all { it.isGone || isWhole(it) }
 
     private companion object {
         val TEXTS = listOf(R.id.settingTitle, R.id.settingSubtitle)

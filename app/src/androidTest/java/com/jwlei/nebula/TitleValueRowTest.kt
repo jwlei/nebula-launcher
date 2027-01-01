@@ -36,10 +36,12 @@ class TitleValueRowTest {
 
     // The settings rows with the longest titles and values of the Theme tab.
     private val titles = listOf(
-        R.string.theme_mode, R.string.launcher_palette, R.string.accent_color, R.string.themes, R.string.presets
+        R.string.theme_mode, R.string.launcher_palette, R.string.accent_color, R.string.themes, R.string.presets,
+        R.string.new_app_dot_fades
     )
     private val values = listOf(
-        R.string.theme_system, R.string.palette_from_preset, R.string.accent_system, R.string.theme_default_name
+        R.string.theme_system, R.string.palette_from_preset, R.string.accent_system, R.string.theme_default_name,
+        R.string.new_app_dot_day
     )
 
     @Test
@@ -107,7 +109,8 @@ class TitleValueRowTest {
     }
 
     // The Dock page's Expandable dock and what is under it, and Let items
-    // overlap with its choices: titles wrap, but only between words.
+    // overlap with its choices: titles wrap, but only between words. The dot's
+    // texts too: words that break beside the pill's number and fit without it.
     @Test
     fun theExpandableDocksRowsKeepTheirWordsWhole() = eachPhone { context, width ->
         val whole = width - 2 * GUTTER_DP
@@ -118,7 +121,7 @@ class TitleValueRowTest {
             row.settingSubtitle.setText(subtitle)
             row.settingSubtitle.isVisible = true
             // The switch the others are under has all the width, and its pill.
-            val head = title == R.string.dock_expandable
+            val head = title in listOf(R.string.dock_expandable, R.string.new_app_dot_fades)
             row.settingNest.root.isVisible = head
             row.settingNestDivider.isVisible = head
             // Closed, it says how many: Rows when expanded and the four after it.
@@ -146,7 +149,8 @@ class TitleValueRowTest {
         R.string.dock_expandable to R.string.dock_expandable_all_rows,
         R.string.dock_expandable to R.string.dock_expandable_by_gesture,
         R.string.dock_swipe_expands to R.string.dock_swipe_expands_summary,
-        R.string.dock_close_on_launch to R.string.dock_close_on_launch_summary
+        R.string.dock_close_on_launch to R.string.dock_close_on_launch_summary,
+        R.string.new_app_dot_fades to R.string.new_app_dot_day
     )
     private val bars = listOf(
         R.string.dock_rows, R.string.dock_expanded_rows, R.string.dock_behind_dim, R.string.dock_behind_blur,
@@ -194,16 +198,23 @@ class TitleValueRowTest {
         assertEquals("", found.joinToString("\n"))
     }
 
+    // Again and again, as a list does with a row that is on screen when something near it
+    // changes: what fitted the first time must the next time too.
     private fun layOut(context: Context, root: View, widthDp: Int) {
         val density = context.resources.displayMetrics.density
-        val width = (widthDp * density).toInt()
-        root.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
-        root.layout(0, 0, width, root.measuredHeight)
+        val width = MeasureSpec.makeMeasureSpec((widthDp * density).toInt(), MeasureSpec.EXACTLY)
+        val tall = MeasureSpec.makeMeasureSpec(TALL_PX, MeasureSpec.AT_MOST)
+        listOf(tall, MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED).forEach { height ->
+            root.forceLayout()
+            root.measure(width, height)
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        }
     }
 
     private companion object {
         const val NARROW_DP = 320
         const val USUAL_DP = 411
+        const val TALL_PX = 10_000
 
         // What a row two levels under another gives up, or more.
         const val NESTED_DP = 32

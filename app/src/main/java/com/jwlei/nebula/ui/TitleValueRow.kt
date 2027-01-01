@@ -63,6 +63,7 @@ class TitleValueRow(context: Context, attrs: AttributeSet) : ViewGroup(context, 
 
     // False where the two don't fit side by side.
     private fun measureBeside(room: Int): Boolean {
+        (listOfNotNull(titleText()) + ends).forEach { it.breakAnewIn(this) }
         ends.forEach { measureEnd(it, room, MeasureSpec.AT_MOST) }
         val left = room - ends.sumOf(::widthWithMargins)
         head.measure(exactly(left.coerceAtLeast(0)), ANY)
@@ -137,6 +138,12 @@ private fun measureEnd(view: View, room: Int, mode: Int) {
         if (own.height > 0) exactly(own.height) else ANY
     )
 }
+
+// Before a row measures a text and asks isWhole: a view remembers the size it
+// had at a width and doesn't break its lines again, so they would be read as
+// another width left them. With what the text is in, up to the row.
+internal fun View.breakAnewIn(row: View) =
+    generateSequence(this) { it.parent as? View }.takeWhile { it !== row }.forEach(View::forceLayout)
 
 internal fun isWhole(view: TextView): Boolean {
     val layout = view.layout ?: return true
