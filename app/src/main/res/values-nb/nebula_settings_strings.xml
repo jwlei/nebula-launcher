@@ -805,7 +805,13 @@
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="badge_style_sender">Avsenderens bilde eller appsymbol</string>
     <string name="badge_style_number">Tall</string>
-    <string name="badges_new_apps">En nyinstallert app har en prikk til du åpner den, også når dette er av</string>
+    <string name="new_app_dot">Prikk på nye apper</string>
+    <string name="new_app_dot_summary">En nyinstallert app har en prikk til du åpner den, også når Varselmerker er av</string>
+    <string name="new_app_dot_fades">Prikken forsvinner</string>
+    <string name="new_app_dot_hour">Etter 1 time</string>
+    <string name="new_app_dot_day">Etter 1 dag</string>
+    <string name="new_app_dot_week">Etter 1 uke</string>
+    <string name="new_app_dot_never">Aldri</string>
     <string name="badge_pops">Animer varselprikker</string>
     <string name="badge_pops_summary">Et merke som kommer mens du ser ikonet, vokser frem, og krymper bort når det forsvinner</string>
     <string name="badge_number_color">Farge på tallet i merket</string>

@@ -819,7 +819,13 @@
     <string name="badge_corner">Eckenradius der Badges</string>
     <string name="badge_style_sender">Bild des Absenders oder App-Symbol</string>
     <string name="badge_style_number">Zahl</string>
-    <string name="badges_new_apps">Eine neu installierte App hat einen Punkt, bis du sie öffnest, auch wenn dies aus ist</string>
+    <string name="new_app_dot">Punkt auf neuen Apps</string>
+    <string name="new_app_dot_summary">Eine neu installierte App hat einen Punkt, bis du sie öffnest, auch wenn „Benachrichtigungs-Badges“ aus ist</string>
+    <string name="new_app_dot_fades">Punkt verschwindet</string>
+    <string name="new_app_dot_hour">Nach 1 Stunde</string>
+    <string name="new_app_dot_day">Nach 1 Tag</string>
+    <string name="new_app_dot_week">Nach 1 Woche</string>
+    <string name="new_app_dot_never">Nie</string>
     <string name="badge_pops">Benachrichtigungs-Badges animieren</string>
     <string name="badge_pops_summary">Kommt ein Badge hinzu, während du das Icon siehst, wächst es heran und schrumpft beim Verschwinden wieder weg</string>
     <string name="badge_number_color">Farbe der Badge-Zahl</string>

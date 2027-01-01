@@ -117,6 +117,7 @@ class StoredEnumNamesTest {
             "MEDIA_PLAY_PAUSE MEDIA_NEXT MEDIA_PREVIOUS VOLUME_PANEL SHOW_ALARMS LOCKED_APPS EXPAND_DOCK " +
             "LONG_PRESS OPEN_CHOSEN_FOLDER",
         DragWaits.entries to "QUICK NORMAL SLOW",
+        NewAppDot.entries to "HOUR DAY WEEK NEVER",
         // SearchBarConfig
         SearchBarPlacement.entries to "NONE DOCK_ABOVE DOCK_BELOW PERSISTENT TOP WIDGET",
         SearchBarChip.entries to "VOICE ASSISTANT DATE PLAY_STORE SETTINGS LENS",

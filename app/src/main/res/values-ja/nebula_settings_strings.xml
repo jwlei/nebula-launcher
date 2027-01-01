@@ -813,7 +813,13 @@
     <string name="badge_corner">バッジの角の丸み</string>
     <string name="badge_style_sender">送信者の画像またはアプリの記号</string>
     <string name="badge_style_number">数字</string>
-    <string name="badges_new_apps">新しくインストールしたアプリには、これがオフでも、開くまでドットが付きます</string>
+    <string name="new_app_dot">新しいアプリのドット</string>
+    <string name="new_app_dot_summary">新しくインストールしたアプリには、「通知バッジ」がオフでも、開くまでドットが付きます</string>
+    <string name="new_app_dot_fades">ドットが消えるまで</string>
+    <string name="new_app_dot_hour">1時間</string>
+    <string name="new_app_dot_day">1日</string>
+    <string name="new_app_dot_week">1週間</string>
+    <string name="new_app_dot_never">消えない</string>
     <string name="badge_pops">通知バッジをアニメーション表示</string>
     <string name="badge_pops_summary">アイコンが見えているときに付いたバッジは拡大しながら現れ、消えるときは縮小します</string>
     <string name="badge_number_color">バッジの数字の色</string>

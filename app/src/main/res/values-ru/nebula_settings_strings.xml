@@ -831,7 +831,13 @@
     <string name="badge_corner">Радиус углов бейджей</string>
     <string name="badge_style_sender">Фото отправителя или символ приложения</string>
     <string name="badge_style_number">Число</string>
-    <string name="badges_new_apps">У недавно установленного приложения есть точка, пока вы его не откроете, даже если это выключено</string>
+    <string name="new_app_dot">Точка на новых приложениях</string>
+    <string name="new_app_dot_summary">У недавно установленного приложения есть точка, пока вы его не откроете, даже если параметр «Бейджи уведомлений» выключен</string>
+    <string name="new_app_dot_fades">Точка исчезает</string>
+    <string name="new_app_dot_hour">Через 1 час</string>
+    <string name="new_app_dot_day">Через 1 день</string>
+    <string name="new_app_dot_week">Через 1 неделю</string>
+    <string name="new_app_dot_never">Никогда</string>
     <string name="badge_pops">Анимировать точки уведомлений</string>
     <string name="badge_pops_summary">Если иконка видна на экране, новый бейдж плавно вырастает, а исчезая — сжимается</string>
     <string name="badge_number_color">Цвет числа на бейдже</string>

@@ -825,7 +825,13 @@
     <string name="badge_corner">Radio de las esquinas de las insignias</string>
     <string name="badge_style_sender">Imagen del remitente o símbolo de la app</string>
     <string name="badge_style_number">Número</string>
-    <string name="badges_new_apps">Una app recién instalada tiene un punto hasta que la abras, aunque esto esté desactivado</string>
+    <string name="new_app_dot">Punto en apps nuevas</string>
+    <string name="new_app_dot_summary">Una app recién instalada tiene un punto hasta que la abras, aunque “Insignias de notificación” esté desactivado</string>
+    <string name="new_app_dot_fades">El punto desaparece</string>
+    <string name="new_app_dot_hour">Después de 1 hora</string>
+    <string name="new_app_dot_day">Después de 1 día</string>
+    <string name="new_app_dot_week">Después de 1 semana</string>
+    <string name="new_app_dot_never">Nunca</string>
     <string name="badge_pops">Animar las insignias de notificación</string>
     <string name="badge_pops_summary">Si una insignia llega mientras ves su icono, aparece creciendo; al irse, se encoge</string>
     <string name="badge_number_color">Color del número de las insignias</string>

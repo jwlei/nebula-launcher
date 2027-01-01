@@ -1063,7 +1063,14 @@
     <string name="badge_style_sender">Sender\'s picture or app symbol</string>
     <string name="badge_style_number">Number</string>
     <!-- Under Badge style, for any of the styles. -->
-    <string name="badges_new_apps">A newly installed app has a dot until you open it, even with this off</string>
+    <string name="new_app_dot">Dot on new apps</string>
+    <string name="new_app_dot_summary">A newly installed app has a dot until you open it, with Notification badges off too</string>
+    <!-- Under Dot on new apps: when the dot goes away if the app is not opened. The four after it are its choices. -->
+    <string name="new_app_dot_fades">New app dot fades</string>
+    <string name="new_app_dot_hour">After 1 hour</string>
+    <string name="new_app_dot_day">After 1 day</string>
+    <string name="new_app_dot_week">After 1 week</string>
+    <string name="new_app_dot_never">Never</string>
     <string name="badge_pops">Animate notification dots</string>
     <string name="badge_pops_summary">A badge that arrives while you see its icon grows in, and shrinks away when it goes</string>
     <string name="badge_number_color">Badge number color</string>

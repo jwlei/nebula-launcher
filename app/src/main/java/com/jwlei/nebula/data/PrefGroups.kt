@@ -469,7 +469,11 @@ data class BadgePrefs(
     // A thin dark ring around every badge (Outline).
     val badgeOutline: Boolean = true,
     // The badge centred near the icon's corner, half outside it (#250).
-    val badgeOnCorner: Boolean = false
+    val badgeOnCorner: Boolean = false,
+    // Nebula: the dot on an app not opened since it was installed, and how
+    // long it stays (NewApps.dotted). No notification, so not under badges.
+    val newAppDot: Boolean = true,
+    val newAppDotFades: NewAppDot = NewAppDot.DAY
 )
 
 // Widgets on the home screen.

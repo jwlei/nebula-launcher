@@ -106,7 +106,8 @@ internal class TabBarPage(
             set = { viewModel.set(Pref.drawerHideAllTab, it) },
             subtitle = R.string.drawer_hide_all_tab_about
         ).hiddenWhen(tabRows.noOwnTabs).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
-        NewAppsRow.of(context, viewModel, rows).waitsOn(R.string.drawer_tab_bar_shown, tabsOff)
+        NewAppsRow.of(context, viewModel, rows).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+        SeeAlso(context, actions).row(NewAppDotRows.shown(viewModel), R.string.settings_section_icons)
         // Swipe between tabs, and past the last. Whether a tab's apps also
         // stay in All is the tab's own choice (Keep apps in main app tab).
     )

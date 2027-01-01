@@ -43,16 +43,20 @@ object NewApps {
 
     fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
 
-    // The dot on an app not opened since it came (UsageKeys.unopened, "key=when"):
-    // a day at most, as one opened from elsewhere, or a keyboard, never is here.
-    private const val DOT_MS = 24L * 60 * 60 * 1000
-
-    fun unopened(marks: Set<String>, now: Long): Set<String> =
-        marks.filterTo(HashSet()) { now - (it.substringAfterLast('=').toLongOrNull() ?: 0L) < DOT_MS }
+    // The keys of the apps with a dot, of those not opened since they came
+    // (UsageKeys.unopened, "key=when"). Every mark is kept until its app is
+    // opened or uninstalled, so a change of the setting counts for it too.
+    fun dotted(marks: Set<String>, badge: BadgePrefs, now: Long): Set<String> =
+        if (!badge.newAppDot) {
+            emptySet()
+        } else {
+            marks.filter { now - (it.substringAfterLast('=').toLongOrNull() ?: 0L) < badge.newAppDotFades.ms }
+                .mapTo(HashSet()) { it.substringBeforeLast('=') }
+        }
 
     fun marked(marks: Set<String>, apps: List<LaunchableApp>, now: Long): Set<String> {
         val keys = apps.filterNot { it.privateSpace }.map(::keyOf)
-        return opened(unopened(marks, now), keys.toSet()) + keys.map { "$it=$now" }
+        return opened(marks, keys.toSet()) + keys.map { "$it=$now" }
     }
 
     fun opened(marks: Set<String>, keys: Set<String>): Set<String> =

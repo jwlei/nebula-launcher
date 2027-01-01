@@ -119,7 +119,7 @@ internal object SearchWords {
         R.string.redraw_icons_keywords to listOf(R.string.redraw_icons),
         R.string.badge_keywords to listOf(
             R.string.badges, R.string.badge_style, R.string.badge_number_color,
-            R.string.badge_outline_named, R.string.badge_pops
+            R.string.badge_outline_named, R.string.badge_pops, R.string.new_app_dot
         ),
         R.string.badge_pops_keywords to listOf(R.string.badge_pops),
         // Long-press menu and gestures.

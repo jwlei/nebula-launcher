@@ -819,7 +819,13 @@
     <string name="badge_corner">Ακτίνα γωνίας ένδειξης</string>
     <string name="badge_style_sender">Εικόνα αποστολέα ή σύμβολο εφαρμογής</string>
     <string name="badge_style_number">Αριθμός</string>
-    <string name="badges_new_apps">Μια νέα εφαρμογή έχει μια κουκκίδα μέχρι να την ανοίξετε, ακόμα κι αν αυτό είναι ανενεργό</string>
+    <string name="new_app_dot">Κουκκίδα στις νέες εφαρμογές</string>
+    <string name="new_app_dot_summary">Μια νέα εφαρμογή έχει μια κουκκίδα μέχρι να την ανοίξετε, ακόμα κι αν η ρύθμιση «Ενδείξεις ειδοποιήσεων» είναι ανενεργή</string>
+    <string name="new_app_dot_fades">Η κουκκίδα σβήνει</string>
+    <string name="new_app_dot_hour">Μετά από 1 ώρα</string>
+    <string name="new_app_dot_day">Μετά από 1 ημέρα</string>
+    <string name="new_app_dot_week">Μετά από 1 εβδομάδα</string>
+    <string name="new_app_dot_never">Ποτέ</string>
     <string name="badge_pops">Κίνηση ενδείξεων ειδοποιήσεων</string>
     <string name="badge_pops_summary">Μια ένδειξη που φτάνει ενώ βλέπετε το εικονίδιό της εμφανίζεται μεγαλώνοντας, και μικραίνει ώσπου να χαθεί όταν φεύγει</string>
     <string name="badge_number_color">Χρώμα αριθμού ένδειξης</string>

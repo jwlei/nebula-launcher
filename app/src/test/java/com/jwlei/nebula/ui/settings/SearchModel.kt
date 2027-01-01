@@ -518,7 +518,7 @@ internal object SearchModel {
         toggle(R.string.label_single_line),
         row(R.string.reset_hidden_labels),
         label(R.string.group_badges),
-        toggle(R.string.badges, R.string.badges_new_apps),
+        toggle(R.string.badges),
         row(R.string.badge_style).waitsOn(R.string.badges, badgesOff).nested(),
         toggle(R.string.badge_pops, R.string.badge_pops_summary).waitsOn(R.string.badges, badgesOff).nested(),
         row(R.string.badged_apps).waitsOn(R.string.badges, badgesOff).nested(),
@@ -530,7 +530,9 @@ internal object SearchModel {
         toggle(R.string.badge_on_corner, R.string.badge_on_corner_summary)
             .waitsOn(R.string.badges, badgesOff).nested(),
         row(R.string.badge_size).waitsOn(R.string.badges, badgesOff).nested(),
-        row(R.string.badge_test).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff)
+        row(R.string.badge_test).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
+        toggle(R.string.new_app_dot, R.string.new_app_dot_summary),
+        row(R.string.new_app_dot_fades).waitsOn(R.string.new_app_dot) { !it.badge.newAppDot }.nested()
     )
 
     private val popup: List<SettingItem> = listOf(

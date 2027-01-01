@@ -812,7 +812,13 @@
     <string name="badge_corner">標記圓角半徑</string>
     <string name="badge_style_sender">傳送者相片或應用程式符號</string>
     <string name="badge_style_number">數字</string>
-    <string name="badges_new_apps">新安裝的應用程式會顯示圓點，直到你開啟為止，即使關閉此項也一樣</string>
+    <string name="new_app_dot">新應用程式圓點</string>
+    <string name="new_app_dot_summary">新安裝的應用程式會顯示圓點，直到你開啟為止，即使「通知標記」已關閉也一樣</string>
+    <string name="new_app_dot_fades">圓點消失時間</string>
+    <string name="new_app_dot_hour">1 小時後</string>
+    <string name="new_app_dot_day">1 天後</string>
+    <string name="new_app_dot_week">1 週後</string>
+    <string name="new_app_dot_never">永不</string>
     <string name="badge_pops">通知圓點動畫</string>
     <string name="badge_pops_summary">圖示在畫面上時，新標記會以放大效果出現，消失時則會縮小</string>
     <string name="badge_number_color">標記數字顏色</string>

@@ -825,7 +825,13 @@
     <string name="badge_corner">Rayon des coins des pastilles</string>
     <string name="badge_style_sender">Photo de l’expéditeur ou symbole de l’appli</string>
     <string name="badge_style_number">Nombre</string>
-    <string name="badges_new_apps">Une appli tout juste installée a un point jusqu’à son ouverture, même si ceci est désactivé</string>
+    <string name="new_app_dot">Point sur les nouvelles applis</string>
+    <string name="new_app_dot_summary">Une appli tout juste installée a un point jusqu’à son ouverture, même si « Pastilles de notification » est désactivé</string>
+    <string name="new_app_dot_fades">Le point disparaît</string>
+    <string name="new_app_dot_hour">Après 1 heure</string>
+    <string name="new_app_dot_day">Après 1 jour</string>
+    <string name="new_app_dot_week">Après 1 semaine</string>
+    <string name="new_app_dot_never">Jamais</string>
     <string name="badge_pops">Animer les pastilles de notification</string>
     <string name="badge_pops_summary">Une pastille qui arrive pendant que vous voyez son icône apparaît en grandissant, et rétrécit quand elle disparaît</string>
     <string name="badge_number_color">Couleur du nombre des pastilles</string>

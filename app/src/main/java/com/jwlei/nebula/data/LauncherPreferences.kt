@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.jwlei.nebula.ui.LabelConfig
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -380,14 +381,25 @@ class LauncherPreferences(private val context: Context) {
         .onStart { emit(emptySet()) }
         .distinctUntilChanged()
 
-    // Nebula: the keys of the new apps not opened yet, which have a dot.
-    val unopenedFlow: Flow<Set<String>> = context.nebulaUsageStore.data
-        .map { usage ->
-            NewApps.unopened(usage[UsageKeys.unopened].orEmpty(), System.currentTimeMillis())
-                .mapTo(HashSet()) { it.substringBeforeLast('=') }.toSet()
-        }
+    // Nebula: the keys of the new apps not opened yet, which have a dot. Its
+    // time is looked at again whenever seen emits: no timer runs for it.
+    fun unopenedFlow(seen: Flow<Long>): Flow<Set<String>> = combine(
+        context.nebulaUsageStore.data.map { it[UsageKeys.unopened].orEmpty() }.distinctUntilChanged(),
+        flow.map { it.badge }.distinctUntilChanged(),
+        seen
+    ) { marks, badge, _ -> NewApps.dotted(marks, badge, System.currentTimeMillis()) }
         .onStart { emit(emptySet()) }
         .distinctUntilChanged()
+
+    // Nebula: an uninstalled package's apps are on neither.
+    suspend fun forgetNewApps(packageName: String, userSerial: Long) {
+        editNewApps { NewApps.without(it, packageName, userSerial) }
+        context.nebulaUsageStore.edit { usage ->
+            val before = usage[UsageKeys.unopened].orEmpty()
+            val after = NewApps.without(before, packageName, userSerial)
+            if (after != before) usage[UsageKeys.unopened] = after
+        }
+    }
 
     suspend fun editNewApps(change: (Set<String>) -> Set<String>) {
         context.nebulaUsageStore.edit { prefs ->

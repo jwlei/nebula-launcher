@@ -818,7 +818,13 @@
     <string name="badge_corner">Jelvény sarkainak sugara</string>
     <string name="badge_style_sender">Feladó képe vagy az alkalmazás szimbóluma</string>
     <string name="badge_style_number">Szám</string>
-    <string name="badges_new_apps">Az újonnan telepített alkalmazásokon pont látható az első megnyitásig, akkor is, ha ez ki van kapcsolva</string>
+    <string name="new_app_dot">Pont az új alkalmazásokon</string>
+    <string name="new_app_dot_summary">Az újonnan telepített alkalmazásokon pont látható az első megnyitásig, akkor is, ha ki van kapcsolva: „Értesítési jelvények”</string>
+    <string name="new_app_dot_fades">A pont eltűnik</string>
+    <string name="new_app_dot_hour">1 óra után</string>
+    <string name="new_app_dot_day">1 nap után</string>
+    <string name="new_app_dot_week">1 hét után</string>
+    <string name="new_app_dot_never">Soha</string>
     <string name="badge_pops">Értesítési pontok animálása</string>
     <string name="badge_pops_summary">Ha az ikon éppen látható, az érkező jelvény megnő, eltűnéskor pedig összezsugorodik</string>
     <string name="badge_number_color">Jelvény számának színe</string>

@@ -64,13 +64,36 @@ class NewAppsTest {
     }
 
     @Test
-    fun aNewAppHasADotUntilItIsOpenedOrADayHasPassed() {
-        val day = 24L * 60 * 60 * 1000
-        val marks = NewApps.marked(emptySet(), listOf(app("a", 1), app("b", 1)), now = day)
-        assertEquals(setOf("0/a/Main=$day", "0/b/Main=$day"), marks)
-        assertEquals(setOf("0/b/Main=$day"), NewApps.opened(marks, setOf("0/a/Main")))
-        assertEquals(marks, NewApps.unopened(marks, now = 2 * day - 1))
-        assertEquals(emptySet<String>(), NewApps.unopened(marks, now = 2 * day))
+    fun aNewAppHasADotUntilItIsOpenedOrItsTimeHasPassed() {
+        val hour = 60L * 60 * 1000
+        val marks = NewApps.marked(emptySet(), listOf(app("a", 1), app("b", 1)), now = hour)
+        assertEquals(setOf("0/a/Main=$hour", "0/b/Main=$hour"), marks)
+        assertEquals(setOf("0/b/Main=$hour"), NewApps.opened(marks, setOf("0/a/Main")))
+        val both = setOf("0/a/Main", "0/b/Main")
+        mapOf(NewAppDot.HOUR to 1, NewAppDot.DAY to 24, NewAppDot.WEEK to 7 * 24).forEach { (fades, hours) ->
+            val badge = BadgePrefs(newAppDotFades = fades)
+            val end = hour + hours * hour
+            assertEquals("$fades", both, NewApps.dotted(marks, badge, now = end - 1))
+            assertEquals("$fades", emptySet<String>(), NewApps.dotted(marks, badge, now = end))
+        }
+        assertEquals(both, NewApps.dotted(marks, BadgePrefs(newAppDotFades = NewAppDot.NEVER), now = 9000 * hour))
+    }
+
+    @Test
+    fun turnedOffNoneHasADotAndOnAgainTheUnopenedOnesDo() {
+        val marks = NewApps.marked(setOf("0/a/Main=5"), listOf(app("b", 6)), now = 6)
+        assertEquals(emptySet<String>(), NewApps.dotted(marks, BadgePrefs(newAppDot = false), now = 7))
+        assertEquals(setOf("0/a/Main", "0/b/Main"), NewApps.dotted(marks, BadgePrefs(), now = 7))
+    }
+
+    // The setting can be made longer later, so a mark past its time stays.
+    @Test
+    fun aLongerTimeBringsBackTheDotOfAnAppStillUnopened() {
+        val later = NewAppDot.DAY.ms + 5
+        val marks = NewApps.marked(setOf("0/a/Main=5"), listOf(app("b", later)), now = later)
+        assertEquals(setOf("0/b/Main"), NewApps.dotted(marks, BadgePrefs(), now = later))
+        val week = BadgePrefs(newAppDotFades = NewAppDot.WEEK)
+        assertEquals(setOf("0/a/Main", "0/b/Main"), NewApps.dotted(marks, week, now = later))
     }
 
     @Test

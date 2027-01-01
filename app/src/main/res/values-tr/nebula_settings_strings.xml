@@ -819,7 +819,13 @@
     <string name="badge_corner">Rozet köşe yarıçapı</string>
     <string name="badge_style_sender">Gönderenin resmi veya uygulama simgesi</string>
     <string name="badge_style_number">Sayı</string>
-    <string name="badges_new_apps">Yeni yüklenen bir uygulamada, bu kapalıyken de siz açana kadar nokta bulunur</string>
+    <string name="new_app_dot">Yeni uygulamalarda nokta</string>
+    <string name="new_app_dot_summary">Yeni yüklenen bir uygulamada, Bildirim rozetleri kapalıyken de siz açana kadar nokta bulunur</string>
+    <string name="new_app_dot_fades">Nokta kaybolur</string>
+    <string name="new_app_dot_hour">1 saat sonra</string>
+    <string name="new_app_dot_day">1 gün sonra</string>
+    <string name="new_app_dot_week">1 hafta sonra</string>
+    <string name="new_app_dot_never">Hiçbir zaman</string>
     <string name="badge_pops">Bildirim rozetlerini canlandır</string>
     <string name="badge_pops_summary">Simgesi ekrandayken gelen rozet büyüyerek belirir, giderken küçülerek kaybolur</string>
     <string name="badge_number_color">Rozet sayısı rengi</string>

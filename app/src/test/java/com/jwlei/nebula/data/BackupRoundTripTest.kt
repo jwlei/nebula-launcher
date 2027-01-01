@@ -103,7 +103,9 @@ class BackupRoundTripTest {
         badge = BadgePrefs(
             badges = true,
             badgeStyle = "DYNAMIC",
-            badgeApps = setOf("0/com.a/com.a.Main")
+            badgeApps = setOf("0/com.a/com.a.Main"),
+            newAppDot = false,
+            newAppDotFades = NewAppDot.WEEK
         ),
         gestures = GesturePrefs(
             lockMethod = LockMethod.DEVICE_ADMIN,

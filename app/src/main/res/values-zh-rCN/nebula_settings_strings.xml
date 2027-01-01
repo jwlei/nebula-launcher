@@ -813,7 +813,13 @@
     <string name="badge_corner">角标圆角半径</string>
     <string name="badge_style_sender">发送者头像或应用标志</string>
     <string name="badge_style_number">数字</string>
-    <string name="badges_new_apps">新安装的应用在打开之前会显示圆点，即使此项已关闭</string>
+    <string name="new_app_dot">新应用圆点</string>
+    <string name="new_app_dot_summary">新安装的应用在打开之前会显示圆点，即使“通知角标”已关闭</string>
+    <string name="new_app_dot_fades">圆点消失时间</string>
+    <string name="new_app_dot_hour">1 小时后</string>
+    <string name="new_app_dot_day">1 天后</string>
+    <string name="new_app_dot_week">1 周后</string>
+    <string name="new_app_dot_never">永不</string>
     <string name="badge_pops">通知角标动画</string>
     <string name="badge_pops_summary">图标在屏幕上可见时，角标出现会逐渐放大，消失会逐渐缩小</string>
     <string name="badge_number_color">角标数字颜色</string>

@@ -831,7 +831,13 @@
     <string name="badge_corner">Promień zaokrąglenia plakietki</string>
     <string name="badge_style_sender">Zdjęcie nadawcy lub symbol aplikacji</string>
     <string name="badge_style_number">Liczba</string>
-    <string name="badges_new_apps">Nowo zainstalowana aplikacja ma kropkę, dopóki jej nie otworzysz, nawet gdy to jest wyłączone</string>
+    <string name="new_app_dot">Kropka na nowych aplikacjach</string>
+    <string name="new_app_dot_summary">Nowo zainstalowana aplikacja ma kropkę, dopóki jej nie otworzysz, nawet gdy opcja „Plakietki powiadomień” jest wyłączona</string>
+    <string name="new_app_dot_fades">Kropka znika</string>
+    <string name="new_app_dot_hour">Po 1 godzinie</string>
+    <string name="new_app_dot_day">Po 1 dniu</string>
+    <string name="new_app_dot_week">Po 1 tygodniu</string>
+    <string name="new_app_dot_never">Nigdy</string>
     <string name="badge_pops">Animuj plakietki powiadomień</string>
     <string name="badge_pops_summary">Gdy widzisz ikonę, nowa plakietka na niej rośnie, a znikająca się kurczy</string>
     <string name="badge_number_color">Kolor liczby na plakietce</string>

@@ -138,6 +138,10 @@ class LauncherViewModel(
     // Bumped when the icon pack changes so the workspace redraws cached icons.
     private val iconGeneration = MutableStateFlow(0)
 
+    // Nebula: when the screen last came in sight; a new app's dot may be past
+    // its time then.
+    private val shownAt = MutableStateFlow(0L)
+
     // Nebula: and the apps whose icons alone changed: an update or an Edit had
     // every home page, the dock and the drawer built again.
     private val iconChanges = MutableStateFlow(IconChanges())
@@ -186,7 +190,8 @@ class LauncherViewModel(
         combine(listedAppsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
         combine(
-            iconGeneration, iconChanges, combine(preferences.newAppsFlow, preferences.unopenedFlow, ::Pair), ::Triple
+            iconGeneration, iconChanges,
+            combine(preferences.newAppsFlow, preferences.unopenedFlow(shownAt), ::Pair), ::Triple
         )
     ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes, new) ->
         LauncherUiState(
@@ -519,7 +524,7 @@ class LauncherViewModel(
                     dropFromDrawerDock(change.packageName, change.userSerial)
                     dropFromTopRow(change.packageName, change.userSerial)
                     dropDrawerShortcuts(change.packageName, change.userSerial)
-                    editNewApps { NewApps.without(it, change.packageName, change.userSerial) }
+                    persist { preferences.forgetNewApps(change.packageName, change.userSerial) }
                 }
                 is AppChange.Added -> {
                     maybeAutoAddToHome(change.packageName, change.userSerial)
@@ -821,6 +826,7 @@ class LauncherViewModel(
     // Nebula: the screen comes in sight or leaves it: what the phone reported
     // of its apps meanwhile is caught up on then, in one scan.
     fun onShown(shown: Boolean) {
+        if (shown) shownAt.value = System.currentTimeMillis()
         val waited = rescans.shown(shown) ?: return
         if (waited.scan) requestRefresh(immediate = false)
         viewModelScope.launch(Dispatchers.Default) { rescans.redraws(waited)?.let { redrawIconsOf(it) } }

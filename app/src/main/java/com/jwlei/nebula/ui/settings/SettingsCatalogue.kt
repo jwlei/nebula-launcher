@@ -1982,8 +1982,7 @@ object SettingsCatalogue {
                     set = { enabled ->
                         viewModel.set(Pref.badges, enabled)
                         if (enabled) actions.onBadgesEnabled()
-                    },
-                    subtitle = R.string.badges_new_apps
+                    }
                 ),
                 rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badge.badges }.nested(),
                 rows.choice(
@@ -2082,8 +2081,8 @@ object SettingsCatalogue {
                         context.getString(if (badged) R.string.badge_test_summary else R.string.badge_test_not_badged)
                     },
                     onClick = actions.postTestBadge
-                ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
-            )
+                ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff)
+            ) + NewAppDotRows.all(viewModel, rows)
         ),
         // Nebula: the popup menu's look and behaviour on one page (P2), in
         // the main list; Theme's Popup menu row opens it too.

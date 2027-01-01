@@ -818,7 +818,13 @@
     <string name="badge_corner">Hoekradius van badge</string>
     <string name="badge_style_sender">Foto van afzender of app-symbool</string>
     <string name="badge_style_number">Getal</string>
-    <string name="badges_new_apps">Een pas geïnstalleerde app heeft een stip tot je hem opent, ook als dit uit staat</string>
+    <string name="new_app_dot">Stip op nieuwe apps</string>
+    <string name="new_app_dot_summary">Een pas geïnstalleerde app heeft een stip tot je hem opent, ook als Meldingsbadges uit staat</string>
+    <string name="new_app_dot_fades">Stip verdwijnt</string>
+    <string name="new_app_dot_hour">Na 1 uur</string>
+    <string name="new_app_dot_day">Na 1 dag</string>
+    <string name="new_app_dot_week">Na 1 week</string>
+    <string name="new_app_dot_never">Nooit</string>
     <string name="badge_pops">Meldingsstippen animeren</string>
     <string name="badge_pops_summary">Een badge die verschijnt terwijl je het icoon ziet, groeit in beeld en krimpt weg als hij verdwijnt</string>
     <string name="badge_number_color">Kleur van getal in badge</string>

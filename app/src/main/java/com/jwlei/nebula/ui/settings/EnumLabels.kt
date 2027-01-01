@@ -132,6 +132,14 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(fades: com.jwlei.nebula.data.NewAppDot): Int = when (fades) {
+        com.jwlei.nebula.data.NewAppDot.HOUR -> R.string.new_app_dot_hour
+        com.jwlei.nebula.data.NewAppDot.DAY -> R.string.new_app_dot_day
+        com.jwlei.nebula.data.NewAppDot.WEEK -> R.string.new_app_dot_week
+        com.jwlei.nebula.data.NewAppDot.NEVER -> R.string.new_app_dot_never
+    }
+
+    @StringRes
     fun of(animation: LaunchAnimation): Int = when (animation) {
         LaunchAnimation.SYSTEM -> R.string.anim_system
         LaunchAnimation.ADAPTIVE_ICON -> R.string.anim_adaptive_icon
