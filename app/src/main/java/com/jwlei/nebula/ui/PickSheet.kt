@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.CheckedTextView
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -17,12 +18,14 @@ import com.jwlei.nebula.databinding.SheetPickBinding
 // Nebula: a short list to pick from, on a sheet in the settings colours
 // (PickerLook), in place of a plain dialog: one, which a tap picks, or any
 // number, kept until Save. With icons, each row shows its own beside its
-// label (a null keeps the room, so the labels line up).
+// label (a null keeps the room, so the labels line up). With headings, by the
+// row each stands over, the rows below one are a card of their own.
 class PickSheet(
     private val look: PickerLook,
     private val title: CharSequence,
     private val labels: List<CharSequence>,
-    private val icons: List<PickIcon?> = emptyList()
+    private val icons: List<PickIcon?> = emptyList(),
+    private val headings: Map<Int, CharSequence> = emptyMap()
 ) {
 
     // A row's icon: as drawn (an app's own icon), or a glyph in the sheet's
@@ -58,11 +61,13 @@ class PickSheet(
 
     // ticked is left as it is; Save hands over the ticks as they are then.
     // Nebula: confirm, the button's word where Save isn't it (Next);
-    // needsOne, no going on with nothing ticked.
+    // needsOne, no going on with nothing ticked. note: a line under the title,
+    // about the ticks as they are.
     fun many(
         ticked: BooleanArray,
         @StringRes confirm: Int = R.string.save,
         needsOne: Boolean = false,
+        note: ((BooleanArray) -> CharSequence?)? = null,
         onSave: (BooleanArray) -> Unit
     ) {
         val sheet = Sheets.open(context)
@@ -72,6 +77,14 @@ class PickSheet(
             views.pickSave.isEnabled = allowed
             views.pickSave.alpha = if (allowed) 1f else DISABLED_ALPHA
         }
+        // Once there, its room stays, so the rows don't move back and forth.
+        fun say() {
+            val said = note?.invoke(ticks)
+            views.pickNote.text = said
+            if (said != null) views.pickNote.isVisible = true
+        }
+        views.pickNote.setTextColor(look.muted)
+        say()
         labels.indices.forEach { index ->
             val row = row(index, look.card)
             val label = label(row)
@@ -83,6 +96,7 @@ class PickSheet(
                 ticks[index] = !ticks[index]
                 label.isChecked = ticks[index]
                 allowSave()
+                say()
             }
         }
         views.pickButtons.isVisible = true
@@ -100,7 +114,15 @@ class PickSheet(
         Sheets.guardEdits(sheet)
     }
 
+    private fun heading(text: CharSequence) {
+        val view = LayoutInflater.from(context).inflate(R.layout.item_pick_heading, views.pickList, false) as TextView
+        view.text = text
+        view.setTextColor(look.muted)
+        views.pickList.addView(view)
+    }
+
     private fun row(index: Int, fill: Int): View {
+        headings[index]?.let(::heading)
         val row = LayoutInflater.from(context).inflate(R.layout.row_folder_check, views.pickList, false)
         val iconView = row.findViewById<ImageView>(R.id.folderCheckIcon)
         iconView.isVisible = icons.isNotEmpty()
@@ -113,10 +135,11 @@ class PickSheet(
         }
         label(row).apply {
             text = labels[index]
-            maxLines = 2
+            maxLines = MOST_LINES
             setTextColor(look.ink)
         }
-        row.background = look.row(index == 0, index == labels.lastIndex, fill, lined = index > 0)
+        val first = index == 0 || index in headings
+        row.background = look.row(first, index == labels.lastIndex || index + 1 in headings, fill, lined = !first)
         views.pickList.addView(row)
         return row
     }
@@ -133,6 +156,9 @@ class PickSheet(
 
     private companion object {
         const val GLYPH_INSET_DP = 8
+
+        // Two of a name, and two of what is said under it.
+        const val MOST_LINES = 4
         const val DISABLED_ALPHA = 0.38f
     }
 }

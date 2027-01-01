@@ -1505,6 +1505,14 @@
     <string name="group_hide_in_tab_about">Quando desativado, eles também aparecem ao lado da pasta</string>
     <string name="group_in_list_too">também em Todos</string>
     <string name="group_shown_in">Mostrada em</string>
+    <string name="shown_in_title">Mostrar %1$s em</string>
+    <string name="shown_in_only">Só em %1$s</string>
+    <string name="shown_in_also">Também em %1$s</string>
+    <string name="shown_in_left_out">Não em %1$s, porque ali não aparece o que está em %2$s</string>
+    <string name="shown_in_nowhere">Não aparece em nenhuma aba</string>
+    <string name="shown_in_place">Em %1$s</string>
+    <string name="shown_in_tab">aba %1$s</string>
+    <string name="shown_in_folder">pasta %1$s</string>
     <string name="group_where">Onde aparece</string>
     <string name="group_to_tab">Transformar em aba</string>
     <string name="group_to_folder">Transformar em pasta</string>

@@ -1473,6 +1473,14 @@
     <string name="group_hide_in_tab_about">オフにすると、フォルダの外にも表示されます</string>
     <string name="group_in_list_too">「すべて」にも表示</string>
     <string name="group_shown_in">表示場所</string>
+    <string name="shown_in_title">%1$sの表示場所</string>
+    <string name="shown_in_only">%1$sのみに表示</string>
+    <string name="shown_in_also">%1$sにも表示</string>
+    <string name="shown_in_left_out">%2$sの中身は%1$sに表示されないため、%1$sにはありません</string>
+    <string name="shown_in_nowhere">どのタブにも表示されていません</string>
+    <string name="shown_in_place">%1$sに表示</string>
+    <string name="shown_in_tab">%1$sタブ</string>
+    <string name="shown_in_folder">%1$sフォルダ</string>
     <string name="group_where">表示する場所</string>
     <string name="group_to_tab">タブに変更</string>
     <string name="group_to_folder">フォルダに変更</string>

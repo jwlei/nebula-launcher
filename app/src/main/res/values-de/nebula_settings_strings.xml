@@ -1489,6 +1489,14 @@
     <string name="group_hide_in_tab_about">Wenn aus, sind sie auch neben dem Ordner zu sehen</string>
     <string name="group_in_list_too">auch in „Alle“</string>
     <string name="group_shown_in">Angezeigt in</string>
+    <string name="shown_in_title">%1$s zeigen in</string>
+    <string name="shown_in_only">Nur in %1$s</string>
+    <string name="shown_in_also">Auch in %1$s</string>
+    <string name="shown_in_left_out">Nicht in %1$s, weil %1$s auslässt, was in %2$s ist</string>
+    <string name="shown_in_nowhere">In keinem Tab zu sehen</string>
+    <string name="shown_in_place">In %1$s</string>
+    <string name="shown_in_tab">Tab %1$s</string>
+    <string name="shown_in_folder">Ordner %1$s</string>
     <string name="group_where">Wo er zu sehen ist</string>
     <string name="group_to_tab">In einen Tab umwandeln</string>
     <string name="group_to_folder">In einen Ordner umwandeln</string>

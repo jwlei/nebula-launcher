@@ -1489,6 +1489,14 @@
     <string name="group_hide_in_tab_about">Όταν είναι ανενεργό, εμφανίζονται και δίπλα στον φάκελο</string>
     <string name="group_in_list_too">και στην καρτέλα «Όλες»</string>
     <string name="group_shown_in">Εμφάνιση σε</string>
+    <string name="shown_in_title">%1$s: εμφάνιση σε</string>
+    <string name="shown_in_only">Μόνο σε: %1$s</string>
+    <string name="shown_in_also">Και σε: %1$s</string>
+    <string name="shown_in_left_out">Όχι σε: %1$s, γιατί εκεί παραλείπεται ό,τι βρίσκεται σε: %2$s</string>
+    <string name="shown_in_nowhere">Δεν εμφανίζεται σε καμία καρτέλα</string>
+    <string name="shown_in_place">Σε: %1$s</string>
+    <string name="shown_in_tab">καρτέλα %1$s</string>
+    <string name="shown_in_folder">φάκελος %1$s</string>
     <string name="group_where">Πού εμφανίζεται</string>
     <string name="group_to_tab">Μετατροπή σε καρτέλα</string>
     <string name="group_to_folder">Μετατροπή σε φάκελο</string>

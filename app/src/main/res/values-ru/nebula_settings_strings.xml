@@ -1521,6 +1521,14 @@
     <string name="group_hide_in_tab_about">Если отключить, они видны и рядом с папкой</string>
     <string name="group_in_list_too">есть и на вкладке «Все»</string>
     <string name="group_shown_in">Где показывать</string>
+    <string name="shown_in_title">Где показывать: %1$s</string>
+    <string name="shown_in_only">Только на вкладке «%1$s»</string>
+    <string name="shown_in_also">И на вкладке «%1$s»</string>
+    <string name="shown_in_left_out">Нет на вкладке «%1$s»: там не видно того, что содержит «%2$s»</string>
+    <string name="shown_in_nowhere">Не видно ни на одной вкладке</string>
+    <string name="shown_in_place">Где: %1$s</string>
+    <string name="shown_in_tab">вкладка «%1$s»</string>
+    <string name="shown_in_folder">папка «%1$s»</string>
     <string name="group_where">Где видно</string>
     <string name="group_to_tab">Сделать вкладкой</string>
     <string name="group_to_folder">Сделать папкой</string>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: over a card of rows in a list to pick from (ui/PickSheet). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/EditLabel" />

@@ -1971,6 +1971,16 @@
     <string name="group_hide_in_tab_about">When off, they also show beside the folder</string>
     <string name="group_in_list_too">also in All</string>
     <string name="group_shown_in">Shown in</string>
+    <!-- The list that row opens, for an app or a folder: its title, with the app's or folder's name; then, in a line under the title that follows the ticks, whether it is in the tab All too (%1$s is that tab's name, which the user can change; %2$s the tab or folder that keeps it out of All). shown_in_nowhere is also said of a folder in the list, as is shown_in_place, where %1$s is one or more places joined as a list: "All and Media". -->
+    <string name="shown_in_title">Show %1$s in</string>
+    <string name="shown_in_only">Only in %1$s</string>
+    <string name="shown_in_also">Also in %1$s</string>
+    <string name="shown_in_left_out">Not in %1$s, because %1$s leaves out what is in %2$s</string>
+    <string name="shown_in_nowhere">Not shown in any tab</string>
+    <string name="shown_in_place">In %1$s</string>
+    <!-- The places an app is in, as the value of the row Shown in, joined as a list: "Media tab and Music folder". -->
+    <string name="shown_in_tab">%1$s tab</string>
+    <string name="shown_in_folder">%1$s folder</string>
     <!-- The card on a tab's or folder's page with the places it and its apps show in. -->
     <string name="group_where">Where it shows</string>
     <!-- At the foot of a folder's page and of a tab's: turns it into the other, its apps kept. -->

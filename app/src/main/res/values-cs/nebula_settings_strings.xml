@@ -1520,6 +1520,14 @@
     <string name="group_hide_in_tab_about">Po vypnutí se zobrazují i vedle složky</string>
     <string name="group_in_list_too">také na kartě Vše</string>
     <string name="group_shown_in">Zobrazuje se v</string>
+    <string name="shown_in_title">Kde zobrazit %1$s</string>
+    <string name="shown_in_only">Jen na kartě %1$s</string>
+    <string name="shown_in_also">Také na kartě %1$s</string>
+    <string name="shown_in_left_out">Není na kartě %1$s, protože ta vynechává, co obsahuje %2$s</string>
+    <string name="shown_in_nowhere">Nezobrazuje se na žádné kartě</string>
+    <string name="shown_in_place">Kde: %1$s</string>
+    <string name="shown_in_tab">karta %1$s</string>
+    <string name="shown_in_folder">složka %1$s</string>
     <string name="group_where">Kde se zobrazuje</string>
     <string name="group_to_tab">Změnit na kartu</string>
     <string name="group_to_folder">Změnit na složku</string>

@@ -14,6 +14,18 @@
         style="@style/SheetTitle"
         android:paddingBottom="@dimen/space_sm" />
 
+    <!-- About the ticks as they are. Two lines at once, so that a longer one
+         doesn't move the rows from under the finger. -->
+    <TextView
+        android:id="@+id/pickNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:minLines="2"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:textSize="@dimen/text_secondary"
+        android:visibility="gone" />
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -1472,6 +1472,14 @@
     <string name="group_hide_in_tab_about">關閉時，這些應用程式也會顯示在資料夾旁邊</string>
     <string name="group_in_list_too">也在「全部」中</string>
     <string name="group_shown_in">顯示於</string>
+    <string name="shown_in_title">%1$s的顯示位置</string>
+    <string name="shown_in_only">僅在%1$s中顯示</string>
+    <string name="shown_in_also">也在%1$s中顯示</string>
+    <string name="shown_in_left_out">不在%1$s中，因為%1$s不顯示%2$s裡的內容</string>
+    <string name="shown_in_nowhere">未在任何分頁中顯示</string>
+    <string name="shown_in_place">位於%1$s</string>
+    <string name="shown_in_tab">%1$s分頁</string>
+    <string name="shown_in_folder">%1$s資料夾</string>
     <string name="group_where">顯示在哪裡</string>
     <string name="group_to_tab">改為分頁</string>
     <string name="group_to_folder">改為資料夾</string>

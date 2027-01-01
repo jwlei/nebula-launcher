@@ -1,101 +1,50 @@
 package com.jwlei.nebula.ui
 
 import android.content.Context
-import android.view.View
-import com.jwlei.nebula.R
+import androidx.core.view.isVisible
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerGroupType
 import com.jwlei.nebula.data.GroupPick
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.databinding.SheetAppEditBinding
 
-// The Edit sheet's Drawer groups row for an app opened from the drawer: the
-// drawer tabs and folders, ticked where the app is in one, so a long-press
-// can put an app in a folder without going through the folder's Select
-// apps (#169). The tick list's Save writes the groups that changed.
-class DrawerGroupsPick(
-    private val context: Context,
-    private val viewModel: LauncherViewModel,
-    private val app: LaunchableApp
-) {
-    private val groups = listed(viewModel.drawerGroups())
-    private val saved = groups.map { viewModel.isPicked(GroupPick.App(app), it) }.toBooleanArray()
-    private val ticks = saved.copyOf()
+// Which drawer tabs and folders an app is in (ShownInPick), from its Edit page
+// and from its menu in the drawer, so a long-press can put an app in a folder
+// without going through the folder's Select apps (#169).
+object DrawerGroupsPick {
 
-    fun bind(binding: SheetAppEditBinding) {
-        if (groups.isEmpty()) return
-        binding.drawerCard.visibility = View.VISIBLE
-        binding.drawerGroupsRow.visibility = View.VISIBLE
-        render(binding)
+    // The list's order, as the Drawer groups page lists them: the
+    // tabs in the tab bar's order, then the folders in theirs (#571).
+    // Tabs and folders share one stored order, so the drawer's own list
+    // had them interleaved.
+    fun listed(groups: List<DrawerGroup>): List<DrawerGroup> =
+        groups.filter { it.type == DrawerGroupType.TAB } + groups.filter { it.type == DrawerGroupType.FOLDER }
+
+    // The Edit page's Shown in row. Only for an app opened from the drawer; a
+    // private space app has no drawer groups. Nebula: in a locked drawer it
+    // waits for the unlock.
+    fun forSheet(
+        context: Context,
+        viewModel: LauncherViewModel,
+        app: LaunchableApp,
+        fromDrawer: Boolean,
+        binding: SheetAppEditBinding
+    ) {
+        val groups = viewModel.drawerGroups()
+        if (!fromDrawer || app.privateSpace || groups.isEmpty()) return
+        listOf(binding.drawerLabel, binding.drawerCard, binding.drawerGroupsRow).forEach { it.isVisible = true }
+        val pick = ShownInPick(context, viewModel, GroupPick.App(app), listed(groups))
+        fun render() {
+            binding.drawerGroupsValue.text = pick.value()
+        }
+        render()
         val lock = SheetLock(context, viewModel)
-        lock.markValue(binding.drawerGroupsRow, binding.drawerGroupsValue)
-        binding.drawerGroupsRow.setOnClickListener { row ->
-            lock.ask(row) {
-                showTicks { pending ->
-                    pending.copyInto(ticks)
-                    save()
-                    render(binding)
-                }
-            }
-        }
+        lock.mark(binding.drawerGroupsRow, binding.drawerGroupsEnd)
+        binding.drawerGroupsRow.setOnClickListener { row -> lock.ask(row) { pick.show(::render) } }
     }
 
-    // The tick list, one row per drawer tab and folder. Save hands back the
-    // ticks; Cancel leaves everything as it was.
-    private fun showTicks(onOk: (BooleanArray) -> Unit) {
-        val labels = groups.map { group ->
-            val type = context.getString(
-                if (group.type == DrawerGroupType.TAB) R.string.group_type_tab else R.string.folder
-            )
-            "${group.name} · $type"
-        }
-        val look = PickerLook.of(context, viewModel.state.value.prefs)
-        PickSheet(look, context.getString(R.string.drawer_tabs_folders), labels).many(ticks, onSave = onOk)
-    }
-
-    companion object {
-        // The tick list's order, as the Drawer groups page lists them: the
-        // tabs in the tab bar's order, then the folders in theirs (#571).
-        // Tabs and folders share one stored order, so the drawer's own list
-        // had them interleaved.
-        fun listed(groups: List<DrawerGroup>): List<DrawerGroup> =
-            groups.filter { it.type == DrawerGroupType.TAB } + groups.filter { it.type == DrawerGroupType.FOLDER }
-
-        // Only for an app opened from the drawer; a private space app has
-        // no drawer groups. Nebula: in a locked drawer it waits for the unlock.
-        fun forSheet(
-            context: Context,
-            viewModel: LauncherViewModel,
-            app: LaunchableApp,
-            fromDrawer: Boolean,
-            binding: SheetAppEditBinding
-        ) {
-            if (fromDrawer && !app.privateSpace) DrawerGroupsPick(context, viewModel, app).bind(binding)
-        }
-
-        // The drawer menu's Drawer groups row (#533): the same tick list,
-        // saved on OK, with no Edit sheet in between.
-        fun pickNow(context: Context, viewModel: LauncherViewModel, app: LaunchableApp) {
-            val pick = DrawerGroupsPick(context, viewModel, app)
-            if (pick.groups.isEmpty()) return
-            pick.showTicks { pending ->
-                pending.copyInto(pick.ticks)
-                pick.save()
-            }
-        }
-    }
-
-    private fun save() {
-        groups.indices.filter { ticks[it] != saved[it] }.forEach { i ->
-            viewModel.setGroupMembership(groups[i].id, mapOf(GroupPick.App(app) to ticks[i]))
-        }
-        ticks.copyInto(saved)
-    }
-
-    private fun render(binding: SheetAppEditBinding) {
-        val names = groups.indices.filter { ticks[it] }.map { groups[it].name }
-        // Nebula: joined as the language joins a list (ListWords).
-        binding.drawerGroupsValue.text =
-            if (names.isEmpty()) context.getString(R.string.option_none) else ListWords.join(context, names)
-    }
+    // The drawer menu's Drawer groups row (#533): the same list, with no Edit
+    // page in between.
+    fun pickNow(context: Context, viewModel: LauncherViewModel, app: LaunchableApp) =
+        ShownInPick(context, viewModel, GroupPick.App(app), listed(viewModel.drawerGroups())).show()
 }

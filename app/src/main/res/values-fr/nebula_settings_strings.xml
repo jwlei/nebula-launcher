@@ -1505,6 +1505,14 @@
     <string name="group_hide_in_tab_about">Si désactivé, elles s’affichent aussi à côté du dossier</string>
     <string name="group_in_list_too">aussi dans Tout</string>
     <string name="group_shown_in">Affiché dans</string>
+    <string name="shown_in_title">Afficher %1$s dans</string>
+    <string name="shown_in_only">Seulement dans %1$s</string>
+    <string name="shown_in_also">Aussi dans %1$s</string>
+    <string name="shown_in_left_out">Pas dans %1$s, qui laisse de côté ce que contient %2$s</string>
+    <string name="shown_in_nowhere">N’apparaît dans aucun onglet</string>
+    <string name="shown_in_place">Dans %1$s</string>
+    <string name="shown_in_tab">onglet %1$s</string>
+    <string name="shown_in_folder">dossier %1$s</string>
     <string name="group_where">Où l’afficher</string>
     <string name="group_to_tab">Transformer en onglet</string>
     <string name="group_to_folder">Transformer en dossier</string>

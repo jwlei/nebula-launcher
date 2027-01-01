@@ -1521,6 +1521,14 @@
     <string name="group_hide_in_tab_about">Po wyłączeniu są widoczne także obok folderu</string>
     <string name="group_in_list_too">też w zakładce Wszystkie</string>
     <string name="group_shown_in">Pokazuj w</string>
+    <string name="shown_in_title">Gdzie pokazywać: %1$s</string>
+    <string name="shown_in_only">Tylko w: %1$s</string>
+    <string name="shown_in_also">Także w: %1$s</string>
+    <string name="shown_in_left_out">Nie ma w: %1$s, bo nie widać tam tego, co zawiera %2$s</string>
+    <string name="shown_in_nowhere">Nie widać w żadnej zakładce</string>
+    <string name="shown_in_place">W: %1$s</string>
+    <string name="shown_in_tab">zakładka %1$s</string>
+    <string name="shown_in_folder">folder %1$s</string>
     <string name="group_where">Gdzie jest widoczny</string>
     <string name="group_to_tab">Zmień w zakładkę</string>
     <string name="group_to_folder">Zmień w folder</string>

@@ -36,7 +36,7 @@ import com.jwlei.nebula.data.DrawerTarget
 import com.jwlei.nebula.data.FolderCopy
 import com.jwlei.nebula.data.FolderFromDrawer
 import com.jwlei.nebula.data.FolderMove
-import com.jwlei.nebula.data.FolderPlaces
+import com.jwlei.nebula.data.DrawerPlaces
 import com.jwlei.nebula.data.GroupPick
 import com.jwlei.nebula.data.HiddenLabels
 import com.jwlei.nebula.data.IconPack
@@ -2067,11 +2067,16 @@ class LauncherViewModel(
     // Every key a TAB-type group takes out of the All/Personal list: its
     // apps', and its drawer folders' (TabFolders).
     // None while the tab bar is hidden: those tabs can't be opened (#327).
-    fun isolatedTabKeys(): Set<String> {
-        if (!drawerTabBarShown()) return emptySet()
-        return drawerGroups()
-            .filter { it.type == DrawerGroupType.TAB && leavesMainList(it) }
-            .flatMapTo(mutableSetOf()) { it.members }
+    fun isolatedTabKeys(): Set<String> = drawerPlaces().isolated
+
+    // Nebula: what each of the drawer's lists shows, by how it is set now.
+    fun drawerPlaces(): DrawerPlaces {
+        val prefs = state.value.prefs
+        val rules = DrawerPlaces.Rules(
+            tabBar = drawerTabBarShown(), allHidden = DrawerTabSet.hidesAll(prefs, drawerTabGroups().isNotEmpty()),
+            allHidesFolders = allHidesFolders(), allHidesFolderApps = allHidesFolderApps()
+        )
+        return DrawerPlaces(drawerGroups(), rules)
     }
 
     // Nebula: All stands beside tabs of the user's (AllList).
@@ -2086,20 +2091,12 @@ class LauncherViewModel(
 
     // The apps the main list has in its folders alone. With All's folders
     // hidden, one on no tab is out of sight: its apps stay in the list.
-    fun leftToFolders(): Set<String> {
-        val groups = drawerGroups()
-        val tabs = allBesideTabs()
-        val unseen = allHidesFolders()
-        return AllList.leftToFolders(groups, tabs) {
-            val reached = !unseen || it.type == DrawerGroupType.TAB || FolderPlaces.onTab(it, groups)
-            reached && hidesFromAll(it)
-        }
-    }
+    fun leftToFolders(): Set<String> = drawerPlaces().leftToFolders
 
     // Whether the main list leaves a row out: an app or folder a tab took
     // out of it, an app left to its folder, or a folder inside another.
     fun offMainList(): (GroupPick) -> Boolean {
-        val off = isolatedTabKeys() + leftToFolders() + TabFolders.nestedKeys(drawerFolderGroups(), ::leavesMainList)
+        val off = drawerPlaces().offMainList
         return { memberKey(it) in off }
     }
 

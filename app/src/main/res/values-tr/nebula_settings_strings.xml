@@ -1489,6 +1489,14 @@
     <string name="group_hide_in_tab_about">Kapalıyken klasörün yanında da görünürler</string>
     <string name="group_in_list_too">Tümü sekmesinde de var</string>
     <string name="group_shown_in">Gösterildiği yer</string>
+    <string name="shown_in_title">%1$s nerede gösterilsin</string>
+    <string name="shown_in_only">Yalnızca şurada: %1$s</string>
+    <string name="shown_in_also">Şurada da: %1$s</string>
+    <string name="shown_in_left_out">%1$s içinde yok, çünkü %2$s içindekiler orada gösterilmez</string>
+    <string name="shown_in_nowhere">Hiçbir sekmede gösterilmiyor</string>
+    <string name="shown_in_place">Şurada: %1$s</string>
+    <string name="shown_in_tab">%1$s sekmesi</string>
+    <string name="shown_in_folder">%1$s klasörü</string>
     <string name="group_where">Nerede görünür</string>
     <string name="group_to_tab">Sekmeye dönüştür</string>
     <string name="group_to_folder">Klasöre dönüştür</string>

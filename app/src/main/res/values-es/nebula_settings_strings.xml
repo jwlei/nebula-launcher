@@ -1505,6 +1505,14 @@
     <string name="group_hide_in_tab_about">Si se desactiva, también se muestran junto a la carpeta</string>
     <string name="group_in_list_too">también en Todas</string>
     <string name="group_shown_in">Se muestra en</string>
+    <string name="shown_in_title">Mostrar %1$s en</string>
+    <string name="shown_in_only">Solo en %1$s</string>
+    <string name="shown_in_also">También en %1$s</string>
+    <string name="shown_in_left_out">No en %1$s, porque ahí no se muestra lo que hay en %2$s</string>
+    <string name="shown_in_nowhere">No se muestra en ninguna pestaña</string>
+    <string name="shown_in_place">En %1$s</string>
+    <string name="shown_in_tab">pestaña %1$s</string>
+    <string name="shown_in_folder">carpeta %1$s</string>
     <string name="group_where">Dónde se muestra</string>
     <string name="group_to_tab">Convertir en pestaña</string>
     <string name="group_to_folder">Convertir en carpeta</string>

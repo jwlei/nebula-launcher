@@ -18,11 +18,15 @@ object AllList {
     }
 
     // The members of the folders whose apps are left out. hides: as above.
-    fun leftToFolders(groups: List<DrawerGroup>, tabs: Boolean, hides: (DrawerGroup) -> Boolean): Set<String> {
+    fun leftToFolders(groups: List<DrawerGroup>, tabs: Boolean, hides: (DrawerGroup) -> Boolean): Set<String> =
+        closing(groups, tabs, hides).flatMapTo(mutableSetOf()) { it.members }
+
+    // Those folders.
+    fun closing(groups: List<DrawerGroup>, tabs: Boolean, hides: (DrawerGroup) -> Boolean): List<DrawerGroup> {
         val folders = groups.filter { it.type == DrawerGroupType.FOLDER }
-        val closing = folders.filter(hides)
-        val ids = if (tabs) withInner(closing, folders) + onHidingTabs(groups, hides) else closing.map { it.id }.toSet()
-        return folders.filter { it.id in ids }.flatMapTo(mutableSetOf()) { it.members }
+        val own = folders.filter(hides)
+        val ids = if (tabs) withInner(own, folders) + onHidingTabs(groups, hides) else own.map { it.id }.toSet()
+        return folders.filter { it.id in ids }
     }
 
     // The folders on a tab that hides its apps from All, which takes theirs

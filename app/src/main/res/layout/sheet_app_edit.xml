@@ -728,27 +728,56 @@
             </com.jwlei.nebula.ui.TitleValueRow>
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/drawerLabel"
+                android:visibility="gone"
+                style="@style/EditLabel"
+                android:text="@string/settings_section_drawer" />
+
             <LinearLayout
                 android:id="@+id/drawerCard"
-                android:layout_marginTop="@dimen/space_lg"
                 android:visibility="gone"
                 style="@style/EditCard">
 
             <!-- The drawer tabs and folders the app is in; only for an app
                  edited from the drawer, with groups to pick from. -->
-            <com.jwlei.nebula.ui.TitleValueRow
+            <LinearLayout
                 android:id="@+id/drawerGroupsRow"
                 style="@style/SheetRow"
                 android:visibility="gone">
 
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/drawer_tabs_folders" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/drawerGroupsValue"
-                    style="@style/SheetRowValue" />
-            </com.jwlei.nebula.ui.TitleValueRow>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/group_shown_in"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/drawerGroupsValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xxs"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
+
+                <!-- The arrow, or a padlock while the drawer is locked (SheetLock). -->
+                <ImageView
+                    android:id="@+id/drawerGroupsEnd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_ms"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_row_chevron" />
+            </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

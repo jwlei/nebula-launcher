@@ -3,6 +3,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.group_folder_in` appears to be unused"
+        errorLine1="    &lt;string name=&quot;group_folder_in&quot;>Folder in %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="638"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.tab_style_classic` appears to be unused"
         errorLine1="    &lt;string name=&quot;tab_style_classic&quot;>Classic&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">

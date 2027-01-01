@@ -1488,6 +1488,14 @@
     <string name="group_hide_in_tab_about">Als dit uitstaat, staan ze ook naast de map</string>
     <string name="group_in_list_too">ook in Alle</string>
     <string name="group_shown_in">Getoond in</string>
+    <string name="shown_in_title">%1$s tonen in</string>
+    <string name="shown_in_only">Alleen in %1$s</string>
+    <string name="shown_in_also">Ook in %1$s</string>
+    <string name="shown_in_left_out">Niet in %1$s, omdat %1$s weglaat wat in %2$s staat</string>
+    <string name="shown_in_nowhere">Op geen enkel tabblad te zien</string>
+    <string name="shown_in_place">In %1$s</string>
+    <string name="shown_in_tab">tabblad %1$s</string>
+    <string name="shown_in_folder">map %1$s</string>
     <string name="group_where">Waar te zien</string>
     <string name="group_to_tab">Omzetten naar tabblad</string>
     <string name="group_to_folder">Omzetten naar map</string>

@@ -1523,6 +1523,14 @@
     <string name="group_hide_in_tab_about">Når den er av, vises de også ved siden av mappen</string>
     <string name="group_in_list_too">også i Alle</string>
     <string name="group_shown_in">Vises i</string>
+    <string name="shown_in_title">Vis %1$s i</string>
+    <string name="shown_in_only">Bare i %1$s</string>
+    <string name="shown_in_also">Også i %1$s</string>
+    <string name="shown_in_left_out">Ikke i %1$s, fordi %1$s utelater det som er i %2$s</string>
+    <string name="shown_in_nowhere">Vises ikke i noen fane</string>
+    <string name="shown_in_place">I %1$s</string>
+    <string name="shown_in_tab">fanen %1$s</string>
+    <string name="shown_in_folder">mappen %1$s</string>
     <string name="group_where">Hvor den vises</string>
     <string name="group_to_tab">Gjør om til fane</string>
     <string name="group_to_folder">Gjør om til mappe</string>

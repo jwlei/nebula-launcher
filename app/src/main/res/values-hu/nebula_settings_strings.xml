@@ -1488,6 +1488,14 @@
     <string name="group_hide_in_tab_about">Kikapcsolva a mappa mellett is láthatók</string>
     <string name="group_in_list_too">az Összes lapon is</string>
     <string name="group_shown_in">Megjelenítés itt</string>
+    <string name="shown_in_title">%1$s megjelenítése itt</string>
+    <string name="shown_in_only">Csak itt: %1$s</string>
+    <string name="shown_in_also">Itt is: %1$s</string>
+    <string name="shown_in_left_out">Itt nem: %1$s, mert kihagyja, ami itt van: %2$s</string>
+    <string name="shown_in_nowhere">Egyik lapon sem látható</string>
+    <string name="shown_in_place">Itt: %1$s</string>
+    <string name="shown_in_tab">%1$s lap</string>
+    <string name="shown_in_folder">%1$s mappa</string>
     <string name="group_where">Hol látható</string>
     <string name="group_to_tab">Átalakítás lappá</string>
     <string name="group_to_folder">Átalakítás mappává</string>

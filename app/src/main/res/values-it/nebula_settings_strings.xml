@@ -1505,6 +1505,14 @@
     <string name="group_hide_in_tab_about">Se è disattivata, compaiono anche accanto alla cartella</string>
     <string name="group_in_list_too">anche in “Tutte”</string>
     <string name="group_shown_in">Mostrata in</string>
+    <string name="shown_in_title">Mostra %1$s in</string>
+    <string name="shown_in_only">Solo in %1$s</string>
+    <string name="shown_in_also">Anche in %1$s</string>
+    <string name="shown_in_left_out">Non in %1$s, perché lì non compare ciò che è in %2$s</string>
+    <string name="shown_in_nowhere">Non compare in nessuna scheda</string>
+    <string name="shown_in_place">In %1$s</string>
+    <string name="shown_in_tab">scheda %1$s</string>
+    <string name="shown_in_folder">cartella %1$s</string>
     <string name="group_where">Dove compare</string>
     <string name="group_to_tab">Trasforma in scheda</string>
     <string name="group_to_folder">Trasforma in cartella</string>
