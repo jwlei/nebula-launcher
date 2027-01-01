@@ -158,7 +158,12 @@ internal class IconPickerPage(
     private fun packRow(pack: IconPack, found: List<Found>): View {
         val row = ItemIconPackRowBinding.inflate(inflater, views.iconPackRows, false)
         row.packName.text = pack.label
-        row.root.contentDescription = context.getString(R.string.icon_pack_all_icons, pack.label)
+        // Its icons are on the row to see, so they are not counted.
+        val inUse = note(pack, icons = 0)
+        row.packNote.text = inUse
+        row.packNote.isVisible = inUse != null
+        row.root.contentDescription =
+            listOfNotNull(context.getString(R.string.icon_pack_all_icons, pack.label), inUse).joinToString()
         row.root.background = look.row(first = true, last = true, fill = look.card, lined = false)
         row.root.setOnClickListener { offer.openPack(pack) }
         // The strip takes its own touches to scroll; beside its icons a tap

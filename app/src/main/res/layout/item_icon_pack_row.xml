@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: one icon pack in Change icon (ui/IconPickerPage), on one line: its
-     name, which with the arrow opens the whole pack, and its icons for the app,
+     name, which with the arrow opens the whole pack, whether it is the one in
+     use, and its icons for the app,
      each one tap away and scrolling sideways when they don't fit. For a folder,
      whose apps have an icon each; one app has cards (item_icon_pack_card). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -15,16 +16,30 @@
     android:paddingStart="@dimen/space_md"
     android:paddingEnd="@dimen/space_sm">
 
-    <TextView
-        android:id="@+id/packName"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="2"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:paddingVertical="@dimen/space_xs"
-        android:textColor="@color/textPrimary"
-        android:textSize="@dimen/text_secondary" />
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical"
+        android:paddingVertical="@dimen/space_xs">
+
+        <TextView
+            android:id="@+id/packName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_secondary" />
+
+        <TextView
+            android:id="@+id/packNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorAccentOnRaised"
+            android:textSize="@dimen/text_caption" />
+    </LinearLayout>
 
     <HorizontalScrollView
         android:id="@+id/packStrip"
