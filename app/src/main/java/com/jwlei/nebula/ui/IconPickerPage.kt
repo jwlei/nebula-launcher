@@ -25,8 +25,8 @@ import kotlinx.coroutines.withContext
 // Nebula: Change icon as a page of its own (#18): a card for each icon pack
 // with its icon for the app, one tap away, the packs used last first. A folder
 // has many apps, so there each pack is a row of their icons. The packs with
-// none come after, and the icons that are no pack's are at the foot. The cards
-// come as the packs are read, one after another.
+// none come after, then Transparent, and the other icons that are no pack's are
+// at the foot. The cards come as the packs are read, one after another.
 internal class IconPickerPage(
     private val context: Context,
     private val scope: CoroutineScope,
@@ -34,7 +34,7 @@ internal class IconPickerPage(
     private val offer: Offer
 ) {
     // An icon that is no pack's: its glyph, its name under it and in full.
-    // asCard: among the packs', its glyph as it is drawn.
+    // asCard: a card after the packs', its glyph as it is drawn.
     class Source(
         val glyph: Int,
         val label: Int,
@@ -65,9 +65,9 @@ internal class IconPickerPage(
 
     // A folder's apps fill a row.
     private val rowed = offer.apps.size > 1
-    private val across = with(colors.resources.configuration) { IconPackCards.across(screenWidthDp, fontScale) }
-    private val cards = IconPackCards(views.iconPackRows, look, inflater, if (rowed) 1 else across)
-    private val without = IconPackCards(views.iconPacksWithout, look, inflater, across)
+    private val cards = IconPackCards(views.iconPackRows, look, inflater)
+    private val without = IconPackCards(views.iconPacksWithout, look, inflater)
+    private val last = IconPackCards(views.iconCardsLast, look, inflater)
 
     fun show() {
         offer.sources.filterNot { it.asCard }.forEach { views.iconSources.addView(sourceTile(it).root) }
@@ -88,8 +88,8 @@ internal class IconPickerPage(
     private suspend fun fill() {
         val (recent, others) = offer.packs.partition { it.packageName in offer.recent }
         recent.sortedBy { offer.recent.indexOf(it.packageName) }.forEach { addPack(it) }
-        offer.sources.filter { it.asCard }.forEach(::addSource)
         others.forEach { addPack(it) }
+        offer.sources.filter { it.asCard }.forEach(::addSource)
     }
 
     private suspend fun addPack(pack: IconPack) {
@@ -119,7 +119,7 @@ internal class IconPickerPage(
     }
 
     // One tap puts it on: there is nothing behind it for an arrow to open.
-    private fun addSource(source: Source) = cards.add(
+    private fun addSource(source: Source) = last.add(
         IconPackCards.Card(
             context.getString(source.label), icon = AppCompatResources.getDrawable(colors, source.glyph),
             run = source.run

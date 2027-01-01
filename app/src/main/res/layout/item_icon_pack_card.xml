@@ -4,10 +4,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="0dp"
-    android:layout_height="match_parent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:layout_margin="3dp"
-    android:layout_weight="1"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="48dp"
@@ -18,7 +17,7 @@
         android:id="@+id/cardIcon"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginVertical="@dimen/space_ms"
+        android:layout_marginVertical="@dimen/space_xs"
         android:layout_marginEnd="@dimen/space_ms"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter" />
@@ -51,7 +50,7 @@
 
     <ImageView
         android:id="@+id/cardAll"
-        android:layout_width="40dp"
+        android:layout_width="48dp"
         android:layout_height="match_parent"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:scaleType="center"

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: Change icon, a page of its own (ui/IconPickerPage): a card for each
      icon pack with its icon for the app, the ones used last first, then the
-     packs with none. The icons that are no pack's stay at the foot, by the
-     thumb. -->
+     packs with none, and Transparent last. The other icons that are no pack's
+     stay at the foot, by the thumb. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -73,6 +73,15 @@
                 android:text="@string/icon_pack_none_installed"
                 android:textColor="@color/textSecondary"
                 android:textSize="@dimen/text_body"
+                android:visibility="gone" />
+
+            <!-- Transparent, after every pack. -->
+            <LinearLayout
+                android:id="@+id/iconCardsLast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="5dp"
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
