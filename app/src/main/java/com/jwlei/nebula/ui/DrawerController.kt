@@ -4131,7 +4131,7 @@ class DrawerController(
     // Whether the view is one of the dock's cells, or in one: an app is in
     // the list too, and only its dock icon has gestures to edit.
     fun inDock(view: View): Boolean =
-        generateSequence(view as android.view.ViewParent?) { it.parent }.any { it === dockRow.view }
+        generateSequence(view.parent) { it.parent }.any { it === dockRow.view }
 
     var dockItems: DockItems? = null
 
@@ -4346,7 +4346,7 @@ class DrawerController(
     }
 
     // Nebula: whether the view is one of the top rows' cells (TopRowMenu).
-    fun inTopRow(view: View): Boolean = generateSequence(view as android.view.ViewParent?) { it.parent }
+    fun inTopRow(view: View): Boolean = generateSequence(view.parent) { it.parent }
         .any { it === binding.drawerFrequentRow || it === topRows.more }
 
     // Nebula: as many top rows as leave the list the room of two of its own
