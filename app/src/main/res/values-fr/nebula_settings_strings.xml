@@ -491,7 +491,7 @@
     <string name="preview_enlarge">Agrandir l’aperçu</string>
     <string name="preview_make_smaller">Réduire l’aperçu</string>
     <string name="preview_auto_collapse">Replier les aperçus au défilement</string>
-    <string name="preview_fold_hint">Les aperçus se replient quand vous faites défiler. Désactivez cela dans Paramètres de l’appli.</string>
+    <string name="preview_fold_hint">Les aperçus se replient quand vous faites défiler. Désactivez cela dans Paramètres généraux.</string>
     <string name="preview_auto_collapse_summary">Faire défiler une page replie son aperçu en une bande. Rouvrez-le et il reste ouvert.</string>
     <string name="drawer_dock">Dock du tiroir</string>
     <string name="drawer_dock_icon_scale">Taille des icônes</string>
@@ -525,7 +525,7 @@
     <string name="section_home_summary">Grille, widgets, barre de recherche et fond d’écran</string>
     <string name="section_drawer_summary">Disposition, barre de recherche, onglets, dossiers et dock</string>
     <string name="section_search_summary">Ce que trouve la recherche, moteur web et barres de recherche</string>
-    <string name="launcher_settings">Paramètres de l’appli</string>
+    <string name="launcher_settings">Paramètres généraux</string>
     <string name="section_launcher_subtitle">Langue, lanceur par défaut, redémarrage, comportement et apparence des paramètres</string>
     <string name="group_app_behavior">Comportement de l’appli</string>
     <string name="undo_offer">Proposer Annuler après une suppression</string>
@@ -746,7 +746,7 @@
     <string name="locked_look_padlock">Cadenas</string>
     <string name="locked_look_dim">Estompées</string>
     <string name="locked_look_both">Estompées avec cadenas</string>
-    <string name="locked_look_unmarked">Aucun changement</string>
+    <string name="locked_look_unmarked">Comme sans verrouillage</string>
     <string name="locked_look_hidden">Masquées</string>
     <string name="padlock_place">Position du cadenas</string>
     <string name="padlock_in_place">Là où vous avez appuyé</string>

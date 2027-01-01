@@ -494,7 +494,7 @@
     <string name="preview_enlarge">Увеличить предпросмотр</string>
     <string name="preview_make_smaller">Уменьшить предпросмотр</string>
     <string name="preview_auto_collapse">Сворачивать предпросмотр при прокрутке</string>
-    <string name="preview_fold_hint">Предпросмотр сворачивается при прокрутке. Это можно отключить на странице «Настройки приложения».</string>
+    <string name="preview_fold_hint">Предпросмотр сворачивается при прокрутке. Это можно отключить на странице «Общие настройки».</string>
     <string name="preview_auto_collapse_summary">При прокрутке страницы предпросмотр сворачивается в полоску. Если развернуть его снова, он останется открытым.</string>
     <string name="drawer_dock">Док-панель меню</string>
     <string name="drawer_dock_icon_scale">Размер иконок</string>
@@ -529,7 +529,7 @@
     <string name="section_home_summary">Сетка, виджеты, строка поиска и обои</string>
     <string name="section_drawer_summary">Макет, строка поиска, вкладки, папки и док-панель</string>
     <string name="section_search_summary">Что находит поиск, поисковая система и строки поиска</string>
-    <string name="launcher_settings">Настройки приложения</string>
+    <string name="launcher_settings">Общие настройки</string>
     <string name="section_launcher_subtitle">Язык, лаунчер по умолчанию, перезапуск, поведение и вид настроек</string>
     <string name="group_app_behavior">Поведение приложения</string>
     <string name="undo_offer">Показывать «Отменить» после удаления</string>
@@ -751,7 +751,7 @@
     <string name="locked_look_padlock">Замок</string>
     <string name="locked_look_dim">Приглушённые</string>
     <string name="locked_look_both">Приглушённые с замком</string>
-    <string name="locked_look_unmarked">Без изменений</string>
+    <string name="locked_look_unmarked">Как без блокировки</string>
     <string name="locked_look_hidden">Скрытые</string>
     <string name="padlock_place">Положение замка</string>
     <string name="padlock_in_place">Где вы нажали</string>

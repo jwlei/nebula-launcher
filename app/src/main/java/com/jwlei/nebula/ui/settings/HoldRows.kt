@@ -7,7 +7,7 @@ import com.jwlei.nebula.ui.DragWaits
 import com.jwlei.nebula.ui.HoldDelay
 import com.jwlei.nebula.ui.LauncherViewModel
 
-// Nebula: App settings' Touch and hold: how long a hold takes to open a
+// Nebula: General settings' Touch and hold: how long a hold takes to open a
 // menu and to start a drag, and the waits of a drag (HoldDelay). Gestures and
 // Long-press menu lead here too (SeeAlso).
 internal class HoldRows(

@@ -487,7 +487,7 @@
     <string name="preview_enlarge">Voorbeeld vergroten</string>
     <string name="preview_make_smaller">Voorbeeld verkleinen</string>
     <string name="preview_auto_collapse">Voorbeelden inklappen bij scrollen</string>
-    <string name="preview_fold_hint">Voorbeelden klappen in als je scrolt. Je kunt dat uitzetten bij App-instellingen.</string>
+    <string name="preview_fold_hint">Voorbeelden klappen in als je scrolt. Je kunt dat uitzetten bij Algemene instellingen.</string>
     <string name="preview_auto_collapse_summary">Als je op een pagina scrolt, klapt het voorbeeld in tot een strook. Klap je het weer uit, dan blijft het open.</string>
     <string name="drawer_dock">Dock in de app-lade</string>
     <string name="drawer_dock_icon_scale">Icoongrootte</string>
@@ -520,7 +520,7 @@
     <string name="section_home_summary">Raster, widgets, zoekbalk en achtergrond</string>
     <string name="section_drawer_summary">Indeling, zoekbalk, tabbladen, mappen en dock</string>
     <string name="section_search_summary">Wat zoeken vindt, zoekmachine en zoekbalken</string>
-    <string name="launcher_settings">App-instellingen</string>
+    <string name="launcher_settings">Algemene instellingen</string>
     <string name="section_launcher_subtitle">Taal, standaardlauncher, opnieuw starten, gedrag en look van Instellingen</string>
     <string name="group_app_behavior">Gedrag van de app</string>
     <string name="undo_offer">Ongedaan maken tonen na weghalen</string>
@@ -740,7 +740,7 @@
     <string name="locked_look_padlock">Hangslot</string>
     <string name="locked_look_dim">Gedimd</string>
     <string name="locked_look_both">Gedimd met hangslot</string>
-    <string name="locked_look_unmarked">Geen verandering</string>
+    <string name="locked_look_unmarked">Zoals ontgrendeld</string>
     <string name="locked_look_hidden">Verborgen</string>
     <string name="padlock_place">Positie van hangslot</string>
     <string name="padlock_in_place">Waar je drukte</string>

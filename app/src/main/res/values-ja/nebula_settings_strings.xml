@@ -485,7 +485,7 @@
     <string name="preview_enlarge">プレビューを拡大</string>
     <string name="preview_make_smaller">プレビューを縮小</string>
     <string name="preview_auto_collapse">スクロール時にプレビューをたたむ</string>
-    <string name="preview_fold_hint">スクロールするとプレビューがたたまれます。「アプリの設定」でオフにできます。</string>
+    <string name="preview_fold_hint">スクロールするとプレビューがたたまれます。「全般設定」でオフにできます。</string>
     <string name="preview_auto_collapse_summary">ページをスクロールすると、プレビューが細い帯にたたまれます。もう一度開くと、開いたままになります。</string>
     <string name="drawer_dock">ドロワーのドック</string>
     <string name="drawer_dock_icon_scale">アイコンサイズ</string>
@@ -517,7 +517,7 @@
     <string name="section_home_summary">グリッド、ウィジェット、検索バー、壁紙</string>
     <string name="section_drawer_summary">レイアウト、検索バー、タブ、フォルダ、ドック</string>
     <string name="section_search_summary">検索対象、ウェブ検索エンジン、検索バー</string>
-    <string name="launcher_settings">アプリの設定</string>
+    <string name="launcher_settings">全般設定</string>
     <string name="section_launcher_subtitle">言語、デフォルトのランチャー、再起動、動作、設定画面の外観</string>
     <string name="group_app_behavior">アプリの動作</string>
     <string name="undo_offer">削除後に「元に戻す」を表示</string>
@@ -736,7 +736,7 @@
     <string name="locked_look_padlock">南京錠</string>
     <string name="locked_look_dim">薄く表示</string>
     <string name="locked_look_both">薄く表示と南京錠</string>
-    <string name="locked_look_unmarked">変更なし</string>
+    <string name="locked_look_unmarked">ロック解除時と同じ</string>
     <string name="locked_look_hidden">非表示</string>
     <string name="padlock_place">南京錠の位置</string>
     <string name="padlock_in_place">押した場所</string>

@@ -488,7 +488,7 @@
     <string name="preview_enlarge">Μεγέθυνση προεπισκόπησης</string>
     <string name="preview_make_smaller">Σμίκρυνση προεπισκόπησης</string>
     <string name="preview_auto_collapse">Σύμπτυξη προεπισκοπήσεων κατά την κύλιση</string>
-    <string name="preview_fold_hint">Οι προεπισκοπήσεις συμπτύσσονται όταν κάνετε κύλιση. Απενεργοποιήστε το στο Ρυθμίσεις εφαρμογής.</string>
+    <string name="preview_fold_hint">Οι προεπισκοπήσεις συμπτύσσονται όταν κάνετε κύλιση. Απενεργοποιήστε το στο Γενικές ρυθμίσεις.</string>
     <string name="preview_auto_collapse_summary">Με την κύλιση μιας σελίδας, η προεπισκόπησή της συμπτύσσεται σε λωρίδα. Αν την ανοίξετε ξανά, μένει ανοιχτή.</string>
     <string name="drawer_dock">Dock συρταριού</string>
     <string name="drawer_dock_icon_scale">Μέγεθος εικονιδίων</string>
@@ -521,7 +521,7 @@
     <string name="section_home_summary">Πλέγμα, γραφικά στοιχεία, γραμμή αναζήτησης και ταπετσαρία</string>
     <string name="section_drawer_summary">Διάταξη, γραμμή αναζήτησης, καρτέλες, φάκελοι και Dock</string>
     <string name="section_search_summary">Τι βρίσκει η αναζήτηση, μηχανή ιστού και γραμμές αναζήτησης</string>
-    <string name="launcher_settings">Ρυθμίσεις εφαρμογής</string>
+    <string name="launcher_settings">Γενικές ρυθμίσεις</string>
     <string name="section_launcher_subtitle">Γλώσσα, προεπιλεγμένη εφαρμογή εκκίνησης, επανεκκίνηση, συμπεριφορά και Εμφάνιση ρυθμίσεων</string>
     <string name="group_app_behavior">Συμπεριφορά εφαρμογής</string>
     <string name="undo_offer">Εμφάνιση Αναίρεσης μετά την αφαίρεση</string>
@@ -741,7 +741,7 @@
     <string name="locked_look_padlock">Λουκέτο</string>
     <string name="locked_look_dim">Αχνές</string>
     <string name="locked_look_both">Αχνές με λουκέτο</string>
-    <string name="locked_look_unmarked">Καμία αλλαγή</string>
+    <string name="locked_look_unmarked">Όπως ξεκλείδωτες</string>
     <string name="locked_look_hidden">Κρυφές</string>
     <string name="padlock_place">Θέση λουκέτου</string>
     <string name="padlock_in_place">Εκεί που πατήσατε</string>

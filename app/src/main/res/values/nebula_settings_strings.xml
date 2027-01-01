@@ -630,7 +630,7 @@
     <string name="preview_enlarge">Enlarge the preview</string>
     <string name="preview_make_smaller">Make the preview smaller</string>
     <string name="preview_auto_collapse">Fold previews on scroll</string>
-    <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in App settings.</string>
+    <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in General settings.</string>
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip. Open it again and it stays open.</string>
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
@@ -674,9 +674,9 @@
     <string name="section_home_summary">Grid, widgets, search bar and wallpaper</string>
     <string name="section_drawer_summary">Layout, search bar, tabs, folders and dock</string>
     <string name="section_search_summary">What search finds, web engine and search bars</string>
-    <string name="launcher_settings">App settings</string>
+    <string name="launcher_settings">General settings</string>
     <string name="section_launcher_subtitle">Language, default launcher, restart, behavior and Settings look</string>
-    <!-- App settings: its group with Show Undo after removing and Fold previews on scroll. The seconds are UndoBar.DURATION_MS. -->
+    <!-- General settings: its group with Show Undo after removing and Fold previews on scroll. The seconds are UndoBar.DURATION_MS. -->
     <string name="group_app_behavior">App behavior</string>
     <string name="undo_offer">Show Undo after removing</string>
     <string name="undo_offer_summary">An Undo button shows for 4 seconds when you remove something from the home screen, feed, favorites or drawer dock. When off, these removals have no Undo.</string>
@@ -687,7 +687,7 @@
     <string name="hold_to_reset">Hold to reset a setting</string>
     <string name="hold_to_reset_summary">Hold a setting to put it back to its default. An Undo button shows for 4 seconds.</string>
     <string name="hold_to_reset_keywords">long press, long-press, press and hold, default, restore</string>
-    <!-- App settings: its group about Lock home (lock_home) and Lock drawer (lock_drawer). -->
+    <!-- General settings: its group about Lock home (lock_home) and Lock drawer (lock_drawer). -->
     <string name="group_locks">Locks</string>
     <!-- Under Locks: where the two lock buttons are, first on the main list or first on this page. The names are lock_home, lock_drawer and launcher_settings. -->
     <string name="lock_buttons_hide">Hide lock buttons from the top of Settings</string>
@@ -701,7 +701,7 @@
     <string name="both_unlocked">Home and drawer are unlocked</string>
     <string name="both_unlocked_until_launch">Home and drawer unlocked until you leave Nebula or turn off the screen</string>
     <string name="relock_both_summary">After you unlock them from the home screen or the drawer, both lock again when you leave Nebula or the screen turns off</string>
-    <!-- App settings: how long holds take. Under it Hold to open menus and Hold to drag, two bars, and Waits while dragging. -->
+    <!-- General settings: how long holds take. Under it Hold to open menus and Hold to drag, two bars, and Waits while dragging. -->
     <string name="group_hold">Touch and hold</string>
     <string name="hold_menu">Hold to open menus</string>
     <!-- The first step of Hold to open menus: the phone's own time. -->
@@ -951,7 +951,7 @@
     <string name="locked_look_padlock">Padlock</string>
     <string name="locked_look_dim">Dimmed</string>
     <string name="locked_look_both">Dimmed and padlock</string>
-    <string name="locked_look_unmarked">No change</string>
+    <string name="locked_look_unmarked">Same as unlocked</string>
     <string name="locked_look_hidden">Hidden</string>
     <!-- Under Locks: where the padlock that you hold to unlock shows: where the long-press menu was, or the middle of the screen (folder_grow_center). -->
     <string name="padlock_place">Padlock position</string>

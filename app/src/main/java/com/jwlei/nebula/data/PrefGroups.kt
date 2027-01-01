@@ -704,11 +704,11 @@ data class LabsPrefs(
     val labsBigGrid: Boolean = false
 )
 
-// App settings: how Settings itself works, and the two locks.
+// General settings: how Settings itself works, and the two locks.
 @Serializable
 data class AppPrefs(
     // Lock home and Lock drawer (ui/settings/LockButtons) first on Settings'
-    // main list; off, first on the App settings page instead.
+    // main list; off, first on the General settings page instead.
     val lockButtonsOnTop: Boolean = true,
     // Lock home and Lock drawer are one lock, with one Relock automatically
     // (ui/OneLock).

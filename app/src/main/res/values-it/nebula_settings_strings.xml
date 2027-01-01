@@ -491,7 +491,7 @@
     <string name="preview_enlarge">Ingrandisci l’anteprima</string>
     <string name="preview_make_smaller">Rimpicciolisci l’anteprima</string>
     <string name="preview_auto_collapse">Comprimi le anteprime allo scorrimento</string>
-    <string name="preview_fold_hint">Le anteprime si comprimono quando scorri. Puoi disattivarlo in “Impostazioni dell’app”.</string>
+    <string name="preview_fold_hint">Le anteprime si comprimono quando scorri. Puoi disattivarlo in “Impostazioni generali”.</string>
     <string name="preview_auto_collapse_summary">Quando scorri una pagina, la sua anteprima si riduce a una striscia. Se la riapri, resta aperta.</string>
     <string name="drawer_dock">Dock del cassetto</string>
     <string name="drawer_dock_icon_scale">Dimensione delle icone</string>
@@ -525,7 +525,7 @@
     <string name="section_home_summary">Griglia, widget, barra di ricerca e sfondo</string>
     <string name="section_drawer_summary">Layout, barra di ricerca, schede, cartelle e dock</string>
     <string name="section_search_summary">Cosa trova la ricerca, motore web e barre di ricerca</string>
-    <string name="launcher_settings">Impostazioni dell’app</string>
+    <string name="launcher_settings">Impostazioni generali</string>
     <string name="section_launcher_subtitle">Lingua, launcher predefinito, riavvio, comportamento e aspetto delle impostazioni</string>
     <string name="group_app_behavior">Comportamento dell’app</string>
     <string name="undo_offer">Mostra “Annulla” dopo la rimozione</string>
@@ -746,7 +746,7 @@
     <string name="locked_look_padlock">Lucchetto</string>
     <string name="locked_look_dim">Attenuate</string>
     <string name="locked_look_both">Attenuate con lucchetto</string>
-    <string name="locked_look_unmarked">Nessuna modifica</string>
+    <string name="locked_look_unmarked">Come da sbloccate</string>
     <string name="locked_look_hidden">Nascoste</string>
     <string name="padlock_place">Posizione del lucchetto</string>
     <string name="padlock_in_place">Dove hai premuto</string>

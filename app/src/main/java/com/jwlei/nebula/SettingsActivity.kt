@@ -1502,7 +1502,7 @@ class SettingsActivity : AppCompatActivity() {
             add(lockButtons)
             add(blurWarning())
             // Nebula: only while another launcher is the default; it is
-            // always in App settings.
+            // always in General settings.
             add(
                 SettingItem.SectionLink(
                     R.string.default_launcher,

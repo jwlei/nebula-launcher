@@ -29,7 +29,7 @@ import com.jwlei.nebula.ui.PillToast
 // by.
 class LockButtons(
     private val viewModel: LauncherViewModel,
-    // Whether this pair is the main list's, or App settings'.
+    // Whether this pair is the main list's, or General settings'.
     private val onMainList: Boolean
 ) : SettingItem() {
     override val title: Int = 0

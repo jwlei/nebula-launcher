@@ -494,7 +494,7 @@
     <string name="preview_enlarge">Powiększ podgląd</string>
     <string name="preview_make_smaller">Zmniejsz podgląd</string>
     <string name="preview_auto_collapse">Zwijaj podglądy podczas przewijania</string>
-    <string name="preview_fold_hint">Podglądy zwijają się podczas przewijania. Możesz to wyłączyć na stronie „Ustawienia aplikacji”.</string>
+    <string name="preview_fold_hint">Podglądy zwijają się podczas przewijania. Możesz to wyłączyć na stronie „Ustawienia ogólne”.</string>
     <string name="preview_auto_collapse_summary">Przewijanie strony zwija jej podgląd do paska. Gdy go rozwiniesz, pozostanie otwarty.</string>
     <string name="drawer_dock">Dock w menu aplikacji</string>
     <string name="drawer_dock_icon_scale">Rozmiar ikon</string>
@@ -529,7 +529,7 @@
     <string name="section_home_summary">Siatka, widżety, pasek wyszukiwania i tapeta</string>
     <string name="section_drawer_summary">Układ, pasek wyszukiwania, zakładki, foldery i dock</string>
     <string name="section_search_summary">Wyniki, wyszukiwarka internetowa i paski wyszukiwania</string>
-    <string name="launcher_settings">Ustawienia aplikacji</string>
+    <string name="launcher_settings">Ustawienia ogólne</string>
     <string name="section_launcher_subtitle">Język, domyślny launcher, restart, zachowanie i wygląd ustawień</string>
     <string name="group_app_behavior">Zachowanie aplikacji</string>
     <string name="undo_offer">Pokazuj „Cofnij” po usunięciu</string>
@@ -751,7 +751,7 @@
     <string name="locked_look_padlock">Kłódka</string>
     <string name="locked_look_dim">Przyciemnione</string>
     <string name="locked_look_both">Przyciemnione z kłódką</string>
-    <string name="locked_look_unmarked">Bez zmian</string>
+    <string name="locked_look_unmarked">Jak po odblokowaniu</string>
     <string name="locked_look_hidden">Ukryte</string>
     <string name="padlock_place">Pozycja kłódki</string>
     <string name="padlock_in_place">W miejscu naciśnięcia</string>

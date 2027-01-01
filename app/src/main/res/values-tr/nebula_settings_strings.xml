@@ -488,7 +488,7 @@
     <string name="preview_enlarge">Önizlemeyi büyüt</string>
     <string name="preview_make_smaller">Önizlemeyi küçült</string>
     <string name="preview_auto_collapse">Kaydırınca önizlemeleri kapat</string>
-    <string name="preview_fold_hint">Kaydırdığınızda önizlemeler kapanır. Bunu Uygulama ayarları sayfasından kapatabilirsiniz.</string>
+    <string name="preview_fold_hint">Kaydırdığınızda önizlemeler kapanır. Bunu Genel ayarlar sayfasından kapatabilirsiniz.</string>
     <string name="preview_auto_collapse_summary">Bir sayfayı kaydırınca önizlemesi ince bir şeride küçülür. Yeniden açarsanız açık kalır.</string>
     <string name="drawer_dock">Çekmece dock\'u</string>
     <string name="drawer_dock_icon_scale">Simge boyutu</string>
@@ -521,7 +521,7 @@
     <string name="section_home_summary">Izgara, widget\'lar, arama çubuğu ve duvar kağıdı</string>
     <string name="section_drawer_summary">Düzen, arama çubuğu, sekmeler, klasörler ve dock</string>
     <string name="section_search_summary">Arama sonuçları, web arama motoru ve arama çubukları</string>
-    <string name="launcher_settings">Uygulama ayarları</string>
+    <string name="launcher_settings">Genel ayarlar</string>
     <string name="section_launcher_subtitle">Dil, varsayılan başlatıcı, yeniden başlatma, davranış ve Ayarların görünümü</string>
     <string name="group_app_behavior">Uygulama davranışı</string>
     <string name="undo_offer">Kaldırdıktan sonra Geri al\'ı göster</string>
@@ -741,7 +741,7 @@
     <string name="locked_look_padlock">Asma kilit</string>
     <string name="locked_look_dim">Soluk</string>
     <string name="locked_look_both">Soluk ve asma kilitli</string>
-    <string name="locked_look_unmarked">Değişiklik yok</string>
+    <string name="locked_look_unmarked">Kilit açıkkenki gibi</string>
     <string name="locked_look_hidden">Gizli</string>
     <string name="padlock_place">Asma kilit konumu</string>
     <string name="padlock_in_place">Bastığınız yerde</string>

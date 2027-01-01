@@ -493,7 +493,7 @@
     <string name="preview_enlarge">Zvětšit náhled</string>
     <string name="preview_make_smaller">Zmenšit náhled</string>
     <string name="preview_auto_collapse">Sbalovat náhledy při posouvání</string>
-    <string name="preview_fold_hint">Náhledy se při posouvání sbalují. Vypnete to na stránce Nastavení aplikace.</string>
+    <string name="preview_fold_hint">Náhledy se při posouvání sbalují. Vypnete to na stránce Obecná nastavení.</string>
     <string name="preview_auto_collapse_summary">Posouváním stránky se její náhled sbalí do proužku. Když ho znovu otevřete, zůstane otevřený.</string>
     <string name="drawer_dock">Dok nabídky</string>
     <string name="drawer_dock_icon_scale">Velikost ikon</string>
@@ -528,7 +528,7 @@
     <string name="section_home_summary">Mřížka, widgety, vyhledávací pole a tapeta</string>
     <string name="section_drawer_summary">Rozvržení, vyhledávací pole, karty, složky a dok</string>
     <string name="section_search_summary">Co vyhledávání najde, internetový vyhledávač a vyhledávací pole</string>
-    <string name="launcher_settings">Nastavení aplikace</string>
+    <string name="launcher_settings">Obecná nastavení</string>
     <string name="section_launcher_subtitle">Jazyk, výchozí launcher, restart, chování a vzhled Nastavení</string>
     <string name="group_app_behavior">Chování aplikace</string>
     <string name="undo_offer">Zobrazit Zpět po odebrání</string>
@@ -750,7 +750,7 @@
     <string name="locked_look_padlock">Zámek</string>
     <string name="locked_look_dim">Ztlumené</string>
     <string name="locked_look_both">Ztlumené se zámkem</string>
-    <string name="locked_look_unmarked">Beze změny</string>
+    <string name="locked_look_unmarked">Jako odemčené</string>
     <string name="locked_look_hidden">Skryté</string>
     <string name="padlock_place">Pozice zámku</string>
     <string name="padlock_in_place">Kde jste stiskli</string>

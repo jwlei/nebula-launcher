@@ -508,7 +508,7 @@
     <string name="preview_enlarge">Forstørr forhåndsvisningen</string>
     <string name="preview_make_smaller">Gjør forhåndsvisningen mindre</string>
     <string name="preview_auto_collapse">Fold sammen forhåndsvisninger ved rulling</string>
-    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Appinnstillinger.</string>
+    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Generelle innstillinger.</string>
     <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe. Åpner du den igjen, blir den stående åpen.</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
@@ -535,7 +535,7 @@
     <string name="section_home_summary">Rutenett, moduler, søkefelt og bakgrunn</string>
     <string name="section_drawer_summary">Oppsett, søkefelt, faner, mapper og dokk</string>
     <string name="section_search_summary">Hva søket finner, søkemotor og søkefelt</string>
-    <string name="launcher_settings">Appinnstillinger</string>
+    <string name="launcher_settings">Generelle innstillinger</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>
@@ -713,7 +713,7 @@
     <string name="locked_look_padlock">Hengelås</string>
     <string name="locked_look_dim">Nedtonet</string>
     <string name="locked_look_both">Nedtonet med hengelås</string>
-    <string name="locked_look_unmarked">Ingen endring</string>
+    <string name="locked_look_unmarked">Som ulåst</string>
     <string name="locked_look_hidden">Skjult</string>
     <string name="padlock_place">Plassering av hengelåsen</string>
     <string name="padlock_in_place">Der du trykket</string>

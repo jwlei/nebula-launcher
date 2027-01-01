@@ -487,7 +487,7 @@
     <string name="preview_enlarge">Előnézet nagyítása</string>
     <string name="preview_make_smaller">Előnézet kicsinyítése</string>
     <string name="preview_auto_collapse">Előnézetek összecsukása görgetéskor</string>
-    <string name="preview_fold_hint">Az előnézetek görgetéskor összecsukódnak. Ezt a Alkalmazásbeállítások oldalon kapcsolhatja ki.</string>
+    <string name="preview_fold_hint">Az előnézetek görgetéskor összecsukódnak. Ezt az Általános beállítások oldalon kapcsolhatja ki.</string>
     <string name="preview_auto_collapse_summary">Az oldal görgetésekor az előnézet egy sávvá csukódik össze. Ha újra megnyitja, nyitva marad.</string>
     <string name="drawer_dock">Fiók dokkolója</string>
     <string name="drawer_dock_icon_scale">Ikonméret</string>
@@ -520,7 +520,7 @@
     <string name="section_home_summary">Rács, modulok, keresősáv és háttérkép</string>
     <string name="section_drawer_summary">Elrendezés, keresősáv, lapok, mappák és dokkoló</string>
     <string name="section_search_summary">Mit talál a keresés, webes kereső és keresősávok</string>
-    <string name="launcher_settings">Alkalmazásbeállítások</string>
+    <string name="launcher_settings">Általános beállítások</string>
     <string name="section_launcher_subtitle">Nyelv, alapértelmezett indító, újraindítás, viselkedés és a Beállítások megjelenése</string>
     <string name="group_app_behavior">Alkalmazás viselkedése</string>
     <string name="undo_offer">Visszavonás felajánlása eltávolítás után</string>
@@ -740,7 +740,7 @@
     <string name="locked_look_padlock">Lakat</string>
     <string name="locked_look_dim">Halványítva</string>
     <string name="locked_look_both">Halványítva, lakattal</string>
-    <string name="locked_look_unmarked">Nincs változás</string>
+    <string name="locked_look_unmarked">Mint feloldva</string>
     <string name="locked_look_hidden">Rejtve</string>
     <string name="padlock_place">Lakat helye</string>
     <string name="padlock_in_place">Ahol megnyomta</string>

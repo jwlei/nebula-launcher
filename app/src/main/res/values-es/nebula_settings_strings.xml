@@ -491,7 +491,7 @@
     <string name="preview_enlarge">Ampliar la vista previa</string>
     <string name="preview_make_smaller">Reducir la vista previa</string>
     <string name="preview_auto_collapse">Plegar las vistas previas al desplazarse</string>
-    <string name="preview_fold_hint">Las vistas previas se pliegan al desplazarte. Puedes desactivarlo en Ajustes de la app.</string>
+    <string name="preview_fold_hint">Las vistas previas se pliegan al desplazarte. Puedes desactivarlo en Ajustes generales.</string>
     <string name="preview_auto_collapse_summary">Al desplazarte por una página, su vista previa se pliega en una franja. Si la vuelves a abrir, se queda abierta.</string>
     <string name="drawer_dock">Dock del cajón</string>
     <string name="drawer_dock_icon_scale">Tamaño de los iconos</string>
@@ -525,7 +525,7 @@
     <string name="section_home_summary">Cuadrícula, widgets, barra de búsqueda y fondo de pantalla</string>
     <string name="section_drawer_summary">Diseño, barra de búsqueda, pestañas, carpetas y dock</string>
     <string name="section_search_summary">Qué encuentra la búsqueda, motor web y barras de búsqueda</string>
-    <string name="launcher_settings">Ajustes de la app</string>
+    <string name="launcher_settings">Ajustes generales</string>
     <string name="section_launcher_subtitle">Idioma, launcher predeterminado, reinicio, comportamiento y aspecto de los ajustes</string>
     <string name="group_app_behavior">Comportamiento de la app</string>
     <string name="undo_offer">Mostrar Deshacer al quitar algo</string>
@@ -746,7 +746,7 @@
     <string name="locked_look_padlock">Candado</string>
     <string name="locked_look_dim">Atenuadas</string>
     <string name="locked_look_both">Atenuadas y con candado</string>
-    <string name="locked_look_unmarked">Sin cambios</string>
+    <string name="locked_look_unmarked">Igual que sin bloqueo</string>
     <string name="locked_look_hidden">Ocultas</string>
     <string name="padlock_place">Posición del candado</string>
     <string name="padlock_in_place">Donde has pulsado</string>

@@ -39,7 +39,7 @@ internal object LockRows {
         subtitle = lock.summary
     ).nested(level = 0, partOf = lock.row).keptAt { open(lock) }
 
-    // App settings' Locks: what both locks share. shown: the link to Show
+    // General settings' Locks: what both locks share. shown: the link to Show
     // locked actions, on the long-press menu's page (shown).
     fun group(
         viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows, shown: SettingItem
@@ -61,7 +61,7 @@ internal object LockRows {
 
     // How the menus show what the locks block, or that they leave it out
     // (LockableAction). On the long-press menu's page, whose preview shows it;
-    // App settings' Locks leads there (SeeAlso).
+    // General settings' Locks leads there (SeeAlso).
     fun shown(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem = rows.choice(
         R.string.popup_locked_rows, LockedLook.entries, { it.menu.lockedLook }, { EnumLabels.of(it) },
         onPick = { viewModel.set(Pref.lockedLook, it) }
