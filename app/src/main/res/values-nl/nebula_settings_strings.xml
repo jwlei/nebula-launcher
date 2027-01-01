@@ -446,7 +446,8 @@
     <string name="popup_more_shortcuts">Meer snelkoppelingen</string>
     <string name="manage_shortcuts">Snelkoppelingen beheren</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d getoond, %2$d verborgen</string>
-    <string name="shortcuts_scope">De snelkoppelingen die je ziet als je %1$s ingedrukt houdt. Ze zijn voor elk icoon van de app hetzelfde, en verborgen snelkoppelingen verschijnen niet in zoekresultaten.</string>
+    <string name="shortcuts_scope">De snelkoppelingen die je ziet als je %1$s ingedrukt houdt. Ze zijn voor elk icoon van de app hetzelfde. Verborgen snelkoppelingen en die je zelf toevoegt, verschijnen niet in zoekresultaten.</string>
+    <string name="shortcut_add">Snelkoppeling toevoegen</string>
     <string name="shortcuts_in_menu">Getoond in het menu</string>
     <string name="shortcuts_under_more">Onder ‘%1$s’</string>
     <string name="shortcuts_hidden">Verborgen</string>

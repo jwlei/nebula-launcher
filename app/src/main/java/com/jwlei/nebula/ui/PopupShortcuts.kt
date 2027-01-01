@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import android.content.pm.ShortcutInfo
+import com.jwlei.nebula.data.AddedShortcut
 import com.jwlei.nebula.data.ShortcutMenu
 
 internal object PopupShortcuts {
@@ -21,9 +22,15 @@ internal object PopupShortcuts {
         // Nebula: the user's own choice and order of them (Manage shortcuts).
         menu: ShortcutMenu = ShortcutMenu()
     ): Listed<T> {
-        val sorted = menu.arranged(sorted(shortcuts, manifest, rank, id), id)
-        return Listed(sorted.take(MAX_SHORTCUTS), sorted.drop(MAX_SHORTCUTS))
+        return listed(menu.arranged(sorted(shortcuts, manifest, rank, id), id))
     }
+
+    // Nebula: an app's menu: its own and those added to it (#74). added: those
+    // of the menu's that may show now.
+    fun of(shortcuts: List<ShortcutInfo>, menu: ShortcutMenu, added: List<AddedShortcut>): Listed<MenuShortcut> =
+        listed(menu.arranged(added.map(MenuShortcut::Added) + sorted(shortcuts).map(MenuShortcut::Own)) { it.id })
+
+    private fun <T> listed(all: List<T>) = Listed(all.take(MAX_SHORTCUTS), all.drop(MAX_SHORTCUTS))
 
     // Nebula: the whole list in that order, for the add sheet.
     fun sorted(shortcuts: List<ShortcutInfo>): List<ShortcutInfo> =

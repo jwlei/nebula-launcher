@@ -466,7 +466,8 @@
     <string name="popup_more_shortcuts">Flere snarveier</string>
     <string name="manage_shortcuts">Administrer snarveier</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d vises, %2$d skjult</string>
-    <string name="shortcuts_scope">Snarveiene du får når du holder på %1$s. De er de samme på alle ikonene til appen, og de skjulte dukker ikke opp i søk.</string>
+    <string name="shortcuts_scope">Snarveiene du får når du holder på %1$s. De er de samme på alle ikonene til appen. De skjulte og de du legger til selv, dukker ikke opp i søk.</string>
+    <string name="shortcut_add">Legg til snarvei</string>
     <string name="shortcuts_in_menu">Vises i menyen</string>
     <string name="shortcuts_under_more">Under «%1$s»</string>
     <string name="shortcuts_hidden">Skjult</string>

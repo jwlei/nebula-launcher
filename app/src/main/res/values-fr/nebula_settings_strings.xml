@@ -450,7 +450,8 @@
     <string name="popup_more_shortcuts">Plus de raccourcis</string>
     <string name="manage_shortcuts">Gérer les raccourcis</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Affichés : %1$d, masqués : %2$d</string>
-    <string name="shortcuts_scope">Les raccourcis qui s’affichent quand vous maintenez %1$s. Ils sont les mêmes pour toutes les icônes de l’appli, et ceux qui sont masqués n’apparaissent pas dans la recherche.</string>
+    <string name="shortcuts_scope">Les raccourcis qui s’affichent quand vous maintenez %1$s. Ils sont les mêmes pour toutes les icônes de l’appli. Ceux qui sont masqués et ceux que vous ajoutez n’apparaissent pas dans la recherche.</string>
+    <string name="shortcut_add">Ajouter un raccourci</string>
     <string name="shortcuts_in_menu">Affichés dans le menu</string>
     <string name="shortcuts_under_more">Sous « %1$s »</string>
     <string name="shortcuts_hidden">Masqués</string>

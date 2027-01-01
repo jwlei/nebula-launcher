@@ -53,6 +53,39 @@ class ShortcutMenusTest {
     }
 
     @Test
+    fun `an added one comes first, and can be dragged among the app's own`() {
+        val menu = ShortcutMenu(order = listOf("bo")).adding("nebula://action/RECENTS", "Recents")
+        val id = menu.added.single().id
+        assertEquals(listOf(id, "bo", "compose", "scan", "ada"), menu.list(listOf(id) + published))
+        val dragged = menu.copy(order = listOf("compose", id))
+        assertEquals(listOf("compose", id, "scan", "ada", "bo"), dragged.list(listOf(id) + published))
+    }
+
+    @Test
+    fun `an added one is not new to an app whose new ones are hidden`() {
+        val menu = ShortcutMenu().hidingNew(true, published).adding("com.maps|home@0", "Home")
+        assertFalse(menu.hides(menu.added.single().id))
+    }
+
+    @Test
+    fun `two that open the same are two, and removing one leaves no trace of it`() {
+        val one = ShortcutMenu().adding("com.maps|home@0", "Home")
+        val two = one.adding("com.maps|home@0", "Home")
+        assertEquals(2, two.added.map { it.id }.distinct().size)
+        assertEquals(one, two.dropping(two.added.first().id))
+        assertEquals(ShortcutMenu(), one.dropping(one.added.single().id))
+    }
+
+    @Test
+    fun `reset shows and orders the app's own again and keeps the added ones`() {
+        val menu = ShortcutMenu(order = listOf("bo")).hiding(ada).adding("com.maps|home@0", "Home")
+        assertEquals(ShortcutMenu(added = menu.added), menu.asPublished())
+        // With nothing but added ones there is nothing to reset.
+        val onlyAdded = ShortcutMenu().adding("com.maps|home@0", "Home")
+        assertEquals(onlyAdded, onlyAdded.asPublished())
+    }
+
+    @Test
     fun `each app in each profile has its own, and none is kept for one set back`() {
         val menus = ShortcutMenus().with(0, "com.mail", ShortcutMenu().hiding(ada))
         assertTrue(menus.of(0, "com.mail").hides("ada"))

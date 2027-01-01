@@ -65,6 +65,8 @@ class ActionPickerSheet private constructor(
 
     enum class Lists {
         ALL,
+        // Nebula: the same with no Nothing: a shortcut to add to a menu (#74).
+        TARGETS,
         // Only the Apps list, with no tabs: a feed card's apps and shortcuts.
         APPS,
         // Only the given actions, with no tabs, no Nothing and no
@@ -87,6 +89,7 @@ class ActionPickerSheet private constructor(
         val icon: Drawable? by lazy(LazyThreadSafetyMode.NONE, icon)
     }
 
+    private val tabbed = lists == Lists.ALL || lists == Lists.TARGETS
     private val sheet = Sheets.open(context)
     private val adapter = RowAdapter(context.getColor(R.color.textPrimary))
 
@@ -109,7 +112,7 @@ class ActionPickerSheet private constructor(
         val search = LayoutInflater.from(context).inflate(R.layout.sheet_picker_search, root, false) as EditText
         root.addView(search)
         if (lists != Lists.APPS) search.setHint(R.string.search_hint)
-        if (lists != Lists.ALL) {
+        if (!tabbed) {
             val rows by lazy { if (lists == Lists.APPS) appRows() else launcherRows() }
             showSearchable(root, search, list, null) { query ->
                 if (query.isEmpty()) rows else found(listOf(rows), query)[0].orEmpty()
@@ -231,7 +234,7 @@ class ActionPickerSheet private constructor(
         // Any app's exported activity, picked from the same list as the add
         // sheet's launcher group opens.
         val owner = OpenDialogs.ownerOf(context) as? ComponentActivity
-        val screens = owner?.takeIf { lists == Lists.ALL }?.let { host ->
+        val screens = owner?.takeIf { tabbed }?.let { host ->
             val name = context.getString(R.string.app_screens)
             val names = listOf(name, context.getString(R.string.add_category_activities))
             Row(name, names, icon = { tile(GestureAction.LAUNCH_INTENT) }) {
@@ -429,6 +432,14 @@ class ActionPickerSheet private constructor(
             actions: List<GestureAction>,
             onPick: (ActionPick) -> Unit
         ) = ActionPickerSheet(dressed(context, viewModel), viewModel, actions, Lists.ALL, onPick).show(title)
+
+        fun showTargets(
+            context: Context,
+            viewModel: LauncherViewModel,
+            title: CharSequence,
+            actions: List<GestureAction>,
+            onPick: (ActionPick) -> Unit
+        ) = ActionPickerSheet(dressed(context, viewModel), viewModel, actions, Lists.TARGETS, onPick).show(title)
 
         // Apps alone, with icons: tapping one offers it or one of its own
         // shortcuts, as the gesture picker's Apps tab does.

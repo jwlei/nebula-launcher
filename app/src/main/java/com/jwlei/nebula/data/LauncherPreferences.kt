@@ -95,6 +95,7 @@ class LauncherPreferences(private val context: Context) {
             write(Pref.gestureBindings) { it.gestures.gestureBindings }
             write(Pref.homeButtonAction) { it.gestures.homeButtonAction }
             write(Pref.homeScreens) { it.home.homeScreens }
+            write(Pref.shortcutMenus) { it.privacy.shortcutMenus }
             editDrawerExtras(prefs) { DrawerExtras.of(after) }
         }
 

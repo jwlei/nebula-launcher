@@ -7,25 +7,28 @@ import com.jwlei.nebula.data.ShortcutMenus
 
 // Nebula (#69): an app's shortcuts for Manage shortcuts: those its menu lists,
 // in order, and the hidden ones, those it doesn't publish right now among them.
+// One with a target is the user's own (#74).
 internal class ShortcutRows(val shown: List<Row>, val hidden: List<Row>) {
 
-    data class Row(val id: String, val label: String, val shown: Boolean)
+    data class Row(val id: String, val label: String, val shown: Boolean, val target: String? = null)
 
     companion object {
 
         // published: each one's id and name, in the app's own order.
         fun of(menu: ShortcutMenu, published: List<Pair<String, String>>): ShortcutRows {
             val names = published.toMap()
+            val targets = menu.added.associate { it.id to it.target }
             val picked = menu.hidden.map { Row(it.id, names[it.id] ?: it.label, shown = false) }
             val kept = picked.mapTo(HashSet()) { it.id }
             val new = published.filter { (id, _) -> menu.hides(id) && id !in kept }
             return ShortcutRows(
-                menu.arranged(published) { it.first }.map { (id, label) -> Row(id, label, shown = true) },
+                menu.arranged(menu.added.map { it.id to it.label } + published) { it.first }
+                    .map { (id, label) -> Row(id, label, shown = true, target = targets[id]) },
                 picked + new.map { (id, label) -> Row(id, label, shown = false) }
             )
         }
 
-        // null where the app has none to manage, or they wait for a lock: a
+        // null where they wait for a lock: a
         // private app's (PackageLock), and a private space's, whose names
         // aren't to be kept outside it.
         fun of(viewModel: LauncherViewModel, prefs: LauncherPrefs, app: LaunchableApp): ShortcutRows? {
@@ -34,7 +37,6 @@ internal class ShortcutRows(val shown: List<Row>, val hidden: List<Row>) {
                 viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial)
             ).map { it.id to ShortcutsPage.labelOf(it) }
             return of(ShortcutMenus.of(prefs).of(app.userSerial, app.packageName), published)
-                .takeIf { it.shown.isNotEmpty() || it.hidden.isNotEmpty() }
         }
     }
 }

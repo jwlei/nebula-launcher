@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: Add shortcut on Manage shortcuts, a card of its own. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/SheetRow"
+    android:layout_marginTop="@dimen/space_ms"
+    android:drawablePadding="@dimen/space_md"
+    android:fontFamily="sans-serif-medium"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="@dimen/space_md"
+    android:text="@string/shortcut_add"
+    android:textColor="@color/textPrimary"
+    android:textSize="@dimen/text_body"
+    app:drawableStartCompat="@drawable/ic_menu_add"
+    app:drawableTint="@color/textSecondary" />

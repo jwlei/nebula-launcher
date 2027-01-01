@@ -585,7 +585,8 @@
     <!-- An app's shortcuts: which its long-press menu lists, and their order. -->
     <string name="manage_shortcuts">Manage shortcuts</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d shown, %2$d hidden</string>
-    <string name="shortcuts_scope">The shortcuts you get by holding %1$s. Every icon of the app has the same ones, and hidden ones don\'t show up in search.</string>
+    <string name="shortcuts_scope">The shortcuts you get by holding %1$s. Every icon of the app has the same ones. Search leaves out the hidden ones and those you add.</string>
+    <string name="shortcut_add">Add shortcut</string>
     <string name="shortcuts_in_menu">Shown in the menu</string>
     <string name="shortcuts_under_more">Under “%1$s”</string>
     <string name="shortcuts_hidden">Hidden</string>

@@ -453,7 +453,8 @@
     <string name="popup_more_shortcuts">Więcej skrótów</string>
     <string name="manage_shortcuts">Zarządzaj skrótami</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Widoczne: %1$d, ukryte: %2$d</string>
-    <string name="shortcuts_scope">Skróty, które pojawiają się po przytrzymaniu ikony %1$s. Są takie same dla wszystkich ikon aplikacji, a ukryte nie pojawiają się w wyszukiwaniu.</string>
+    <string name="shortcuts_scope">Skróty, które pojawiają się po przytrzymaniu ikony %1$s. Są takie same dla wszystkich ikon aplikacji. Ukryte i dodane przez Ciebie nie pojawiają się w wyszukiwaniu.</string>
+    <string name="shortcut_add">Dodaj skrót</string>
     <string name="shortcuts_in_menu">Widoczne w menu</string>
     <string name="shortcuts_under_more">W sekcji „%1$s”</string>
     <string name="shortcuts_hidden">Ukryte</string>

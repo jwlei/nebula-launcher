@@ -20,6 +20,7 @@ import com.jwlei.nebula.data.HiddenShortcut
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.ShortcutMenu
 import com.jwlei.nebula.data.ShortcutMenus
+import com.jwlei.nebula.databinding.ItemShortcutAddBinding
 import com.jwlei.nebula.databinding.ItemShortcutBinding
 import com.jwlei.nebula.databinding.ItemShortcutDynamicBinding
 import com.jwlei.nebula.databinding.ItemShortcutLabelBinding
@@ -28,7 +29,8 @@ import com.jwlei.nebula.databinding.PageShortcutsBinding
 // Nebula (#69): Manage shortcuts, a page over an app's Edit: its shortcuts as
 // its menu lists them, the first few apart from those folded under More
 // shortcuts, and the hidden ones. Dragged into order, hidden and shown with the
-// eye; each change is stored as it is made.
+// eye; each change is stored as it is made. Add shortcut puts one of the user's
+// own among them, which is removed in place of hidden (#74).
 internal class ShortcutsPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -53,7 +55,7 @@ internal class ShortcutsPage(
         binding.shortcutList.layoutManager = LinearLayoutManager(colors)
         binding.shortcutList.adapter = adapter
         reorder.attachToRecyclerView(binding.shortcutList)
-        binding.shortcutsReset.setOnClickListener { change(ShortcutMenu(), R.string.edit_reset_done) }
+        binding.shortcutsReset.setOnClickListener { change(menu.asPublished(), R.string.edit_reset_done) }
         showReset()
         val page = Sheets.open(colors)
         page.setContentView(binding.root)
@@ -61,15 +63,20 @@ internal class ShortcutsPage(
         page.show()
     }
 
-    private fun showReset() {
-        binding.shortcutsReset.isInvisible = menu == ShortcutMenu()
+    private fun addOne() {
+        val picker = OpenDialogs.ownerOf(context) as? TargetPicker ?: return
+        picker.pickShortcutTarget { label, target -> change(menu.adding(target, label)) }
     }
 
-    private fun entries(): List<Entry> = entries(ShortcutRows.of(menu, published.map { it.id to labelOf(it) }))
+    private fun showReset() {
+        binding.shortcutsReset.isInvisible = menu == menu.asPublished()
+    }
 
-    private fun entries(now: ShortcutRows): List<Entry> = buildList {
+    private fun entries(): List<Entry> = buildList {
+        val now = ShortcutRows.of(menu, published.map { it.id to labelOf(it) })
         add(Entry.Note)
         add(Entry.Dynamic)
+        add(Entry.Add)
         if (now.shown.isNotEmpty()) add(Entry.Label(R.string.shortcuts_in_menu))
         now.shown.forEachIndexed { at, row ->
             if (at == PopupShortcuts.MAX_SHORTCUTS) add(Entry.Label(R.string.shortcuts_under_more))
@@ -116,10 +123,11 @@ internal class ShortcutsPage(
 
     private fun paint(row: View, at: Int) {
         val entry = rows.getOrNull(at)
-        if (entry !is Entry.One && entry != Entry.Dynamic) return
-        // Dynamic shortcuts is a card of its own.
-        val first = entry == Entry.Dynamic || rows.getOrNull(at - 1) !is Entry.One
-        val last = entry == Entry.Dynamic || rows.getOrNull(at + 1) !is Entry.One
+        // Dynamic shortcuts and Add shortcut are each a card of its own.
+        val alone = entry == Entry.Dynamic || entry == Entry.Add
+        if (entry !is Entry.One && !alone) return
+        val first = alone || rows.getOrNull(at - 1) !is Entry.One
+        val last = alone || rows.getOrNull(at + 1) !is Entry.One
         row.background = look.row(first, last, look.card, lined = !first)
     }
 
@@ -136,6 +144,7 @@ internal class ShortcutsPage(
         data class Label(@StringRes val text: Int) : Entry
         data class One(val row: ShortcutRows.Row) : Entry
         data object Dynamic : Entry
+        data object Add : Entry
     }
 
     private class Changes(private val was: List<Entry>, private val now: List<Entry>) : DiffUtil.Callback() {
@@ -156,6 +165,7 @@ internal class ShortcutsPage(
         override fun getItemViewType(position: Int): Int = when (rows[position]) {
             is Entry.One -> ONE
             Entry.Dynamic -> DYNAMIC
+            Entry.Add -> ADD
             else -> LABEL
         }
 
@@ -165,6 +175,7 @@ internal class ShortcutsPage(
                 when (viewType) {
                     ONE -> ItemShortcutBinding.inflate(inflater, parent, false)
                     DYNAMIC -> ItemShortcutDynamicBinding.inflate(inflater, parent, false)
+                    ADD -> ItemShortcutAddBinding.inflate(inflater, parent, false)
                     else -> ItemShortcutLabelBinding.inflate(inflater, parent, false)
                 }
             )
@@ -175,6 +186,7 @@ internal class ShortcutsPage(
             when (val entry = rows[position]) {
                 is Entry.One -> bindOne(holder, views as ItemShortcutBinding, entry.row)
                 Entry.Dynamic -> bindDynamic(views as ItemShortcutDynamicBinding)
+                Entry.Add -> views.root.setOnClickListener { addOne() }
                 Entry.Note -> (views as ItemShortcutLabelBinding).label(
                     context.getString(R.string.shortcuts_scope, app.label), heading = false
                 )
@@ -195,13 +207,27 @@ internal class ShortcutsPage(
         private fun bindOne(holder: Holder, views: ItemShortcutBinding, row: ShortcutRows.Row) {
             val own = byId[row.id]
             views.shortcutIcon.setImageDrawable(
-                own?.let { catalog.shortcutIcon(it, standIn = { catalog.iconFor(app) }) } ?: catalog.iconFor(app)
+                row.target?.let { AddedShortcuts.icon(context, viewModel, it)?.ownCopy() }
+                    ?: own?.let { catalog.shortcutIcon(it, standIn = { catalog.iconFor(app) }) }
+                    ?: catalog.iconFor(app)
             )
             views.shortcutName.text = row.label
-            views.shortcutGone.isVisible = own == null
+            views.shortcutGone.isVisible = own == null && row.target == null
             val alpha = if (row.shown) 1f else HIDDEN_ALPHA
             views.shortcutIcon.alpha = alpha
             views.shortcutName.alpha = alpha
+            if (row.target == null) bindEye(views, row) else bindRemove(views, row)
+            // Its room stays, so the eyes stand in one line.
+            views.shortcutHandle.isInvisible = !row.shown
+            views.shortcutHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) reorder.startDrag(holder)
+                false
+            }
+            // The same moves for a screen reader, which cannot drag.
+            MoveActions.set(views.shortcutHandle) { delta -> move(row.id, delta).also { if (it) store() } }
+        }
+
+        private fun bindEye(views: ItemShortcutBinding, row: ShortcutRows.Row) {
             views.shortcutEye.setImageResource(if (row.shown) R.drawable.ic_menu_show else R.drawable.ic_menu_hide)
             views.shortcutEye.contentDescription =
                 context.getString(if (row.shown) R.string.shortcut_hide else R.string.shortcut_show, row.label)
@@ -212,14 +238,12 @@ internal class ShortcutsPage(
                     change(menu.showing(row.id))
                 }
             }
-            // Its room stays, so the eyes stand in one line.
-            views.shortcutHandle.isInvisible = !row.shown
-            views.shortcutHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) reorder.startDrag(holder)
-                false
-            }
-            // The same moves for a screen reader, which cannot drag.
-            MoveActions.set(views.shortcutHandle) { delta -> move(row.id, delta).also { if (it) store() } }
+        }
+
+        private fun bindRemove(views: ItemShortcutBinding, row: ShortcutRows.Row) {
+            views.shortcutEye.setImageResource(R.drawable.ic_menu_remove_item)
+            views.shortcutEye.contentDescription = context.getString(R.string.list_favorite_remove, row.label)
+            views.shortcutEye.setOnClickListener { change(menu.dropping(row.id), R.string.item_removed) }
         }
 
         private fun bindDynamic(views: ItemShortcutDynamicBinding) {
@@ -278,6 +302,7 @@ internal class ShortcutsPage(
         private const val LABEL = 0
         private const val ONE = 1
         private const val DYNAMIC = 2
+        private const val ADD = 3
         private const val HIDDEN_ALPHA = 0.5f
 
         fun labelOf(shortcut: ShortcutInfo): String =

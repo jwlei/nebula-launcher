@@ -33,7 +33,7 @@ internal abstract class BoundTargets {
 
     // The settings', as far as they are the home screen's in mode: that
     // style's own gestures, the ones all styles share where it runs those
-    // (StyleGestures.onHome), and the drawer dock's.
+    // (StyleGestures.onHome), the drawer dock's, and the shortcuts added to apps' menus.
     fun settings(prefs: LauncherPrefs, mode: LauncherMode): LauncherPrefs {
         val own = ownGestures(HomeScreens.of(prefs), mode)
         val runsSharedHome = own.home.isEmpty() && mode != LauncherMode.LIST
@@ -50,6 +50,7 @@ internal abstract class BoundTargets {
             }
             .withHome { copy(homeScreens = screens(prefs.home.homeScreens, mode)) }
             .withDrawer { copy(drawerExtras = extras(prefs.drawer.drawerExtras)) }
+            .withPrivacy { copy(shortcutMenus = ShortcutMenus.followed(prefs.privacy.shortcutMenus, ::followed)) }
     }
 
     private fun ownGestures(screens: HomeScreens, mode: LauncherMode): ModeGestures =

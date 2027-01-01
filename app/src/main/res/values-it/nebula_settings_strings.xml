@@ -450,7 +450,8 @@
     <string name="popup_more_shortcuts">Altre scorciatoie</string>
     <string name="manage_shortcuts">Gestisci scorciatoie</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Visibili: %1$d, nascoste: %2$d</string>
-    <string name="shortcuts_scope">Le scorciatoie che compaiono tenendo premuto %1$s. Sono le stesse per tutte le icone dell’app, e quelle nascoste non compaiono nella ricerca.</string>
+    <string name="shortcuts_scope">Le scorciatoie che compaiono tenendo premuto %1$s. Sono le stesse per tutte le icone dell’app. Quelle nascoste e quelle che aggiungi tu non compaiono nella ricerca.</string>
+    <string name="shortcut_add">Aggiungi scorciatoia</string>
     <string name="shortcuts_in_menu">Mostrate nel menu</string>
     <string name="shortcuts_under_more">In “%1$s”</string>
     <string name="shortcuts_hidden">Nascoste</string>

@@ -453,7 +453,8 @@
     <string name="popup_more_shortcuts">Другие ярлыки</string>
     <string name="manage_shortcuts">Управление ярлыками</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Показано: %1$d, скрыто: %2$d</string>
-    <string name="shortcuts_scope">Ярлыки, которые появляются при удержании «%1$s». Они одинаковы для всех иконок приложения, а скрытые не появляются в поиске.</string>
+    <string name="shortcuts_scope">Ярлыки, которые появляются при удержании «%1$s». Они одинаковы для всех иконок приложения. Скрытые и добавленные вами не появляются в поиске.</string>
+    <string name="shortcut_add">Добавить ярлык</string>
     <string name="shortcuts_in_menu">Показаны в меню</string>
     <string name="shortcuts_under_more">В разделе «%1$s»</string>
     <string name="shortcuts_hidden">Скрыты</string>

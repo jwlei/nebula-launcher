@@ -446,7 +446,8 @@
     <string name="popup_more_shortcuts">További parancsikonok</string>
     <string name="manage_shortcuts">Parancsikonok kezelése</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d látható, %2$d elrejtve</string>
-    <string name="shortcuts_scope">A parancsikonok, amelyek a(z) %1$s nyomva tartásakor jelennek meg. Az alkalmazás minden ikonjánál ugyanazok, és az elrejtettek a keresésben sem jelennek meg.</string>
+    <string name="shortcuts_scope">A parancsikonok, amelyek a(z) %1$s nyomva tartásakor jelennek meg. Az alkalmazás minden ikonjánál ugyanazok. Az elrejtettek és az Ön által hozzáadottak nem jelennek meg a keresésben.</string>
+    <string name="shortcut_add">Parancsikon hozzáadása</string>
     <string name="shortcuts_in_menu">A menüben látható</string>
     <string name="shortcuts_under_more">Itt: „%1$s”</string>
     <string name="shortcuts_hidden">Elrejtve</string>

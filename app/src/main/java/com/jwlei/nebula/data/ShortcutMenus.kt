@@ -29,11 +29,27 @@ data class ShortcutMenus(val apps: Map<String, ShortcutMenu> = emptyMap()) {
 
         fun of(prefs: LauncherPrefs): ShortcutMenus = decode(prefs.privacy.shortcutMenus)
 
-        // The stored text with each app's key as `to` has it; as it was with none changed.
-        fun moved(stored: String, to: (String) -> String): String {
+        // The stored text with each app's key as `to` has it, and what the added
+        // ones open as `target` has it; as it was with none changed.
+        fun moved(stored: String, to: (String) -> String, target: (String) -> String): String =
+            edited(stored) { (app, menu) -> to(app) to menu.withAdded { it.copy(target = target(it.target)) } }
+
+        // The same with what each added one opens, and its name, as `follow` has
+        // them. holder: which one it is, the same each time.
+        fun followed(stored: String, follow: (holder: String, GesturePick) -> GesturePick): String =
+            edited(stored) { (app, menu) ->
+                app to menu.withAdded {
+                    val pick = follow("$app/${it.id}", GesturePick(it.target, it.label))
+                    it.copy(target = pick.target ?: it.target, label = pick.label ?: it.label)
+                }
+            }
+
+        private fun edited(
+            stored: String, edit: (Map.Entry<String, ShortcutMenu>) -> Pair<String, ShortcutMenu>
+        ): String {
             val menus = decode(stored)
-            val moved = ShortcutMenus(menus.apps.mapKeys { to(it.key) })
-            return if (moved == menus) stored else moved.encode()
+            val next = ShortcutMenus(menus.apps.entries.associate(edit))
+            return if (next == menus) stored else next.encode()
         }
 
         private fun key(userSerial: Long, packageName: String) = "$userSerial/$packageName"
@@ -45,6 +61,12 @@ data class ShortcutMenus(val apps: Map<String, ShortcutMenu> = emptyMap()) {
 @Serializable
 data class HiddenShortcut(val id: String = "", val label: String = "")
 
+// One the user added to an app's menu (#74). target: what it opens, as an icon's
+// swipe keeps it (launchTarget). Its id is its own, not made from the target:
+// that changes as a page is moved or a backup restored, and the order goes by id.
+@Serializable
+data class AddedShortcut(val id: String = "", val target: String = "", val label: String = "")
+
 @Serializable
 data class ShortcutMenu(
     val hidden: List<HiddenShortcut> = emptyList(),
@@ -53,11 +75,14 @@ data class ShortcutMenu(
     // Any not in `known` is hidden, without being written down: a messaging app
     // goes through a sender a day.
     val hideNew: Boolean = false,
-    val known: List<String> = emptyList()
+    val known: List<String> = emptyList(),
+    val added: List<AddedShortcut> = emptyList()
 ) {
-    fun hides(id: String): Boolean = hidden.any { it.id == id } || (hideNew && id !in known)
+    fun hides(id: String): Boolean =
+        hidden.any { it.id == id } || (hideNew && id !in known && added.none { it.id == id })
 
-    // The ones to list out of what the app publishes, which is in its own order.
+    // The ones to list out of what the app publishes, which is in its own order,
+    // with the added ones before them where the menu lists those.
     fun <T> arranged(published: List<T>, id: (T) -> String): List<T> {
         val listed = published.filterNot { hides(id(it)) }
         if (order.isEmpty()) return listed
@@ -74,4 +99,25 @@ data class ShortcutMenu(
     // on: what the app publishes now is not new.
     fun hidingNew(on: Boolean, published: List<String>): ShortcutMenu =
         copy(hideNew = on, known = if (on) published.filterNot(::hides) else emptyList())
+
+    // First in the menu, where it is seen: last, it could land under More shortcuts.
+    fun adding(target: String, label: String): ShortcutMenu {
+        val id = generateSequence(1) { it + 1 }.map { "$ADDED$it" }.first { id -> added.none { it.id == id } }
+        return copy(
+            added = listOf(AddedShortcut(id, target, label)) + added,
+            // With no order of the user's, the added ones come first as it is.
+            order = if (order.isEmpty()) order else listOf(id) + order
+        )
+    }
+
+    fun dropping(id: String): ShortcutMenu = copy(added = added.filterNot { it.id == id }, order = order - id)
+
+    fun withAdded(to: (AddedShortcut) -> AddedShortcut): ShortcutMenu = copy(added = added.map(to))
+
+    // Reset: as the app has them. The added ones are the user's own, and stay.
+    fun asPublished(): ShortcutMenu = ShortcutMenu(added = added)
+
+    companion object {
+        private const val ADDED = "nebula:added:"
+    }
 }

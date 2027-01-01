@@ -146,6 +146,7 @@ import com.jwlei.nebula.ui.IconActionPlan.Kind as ActionKind
 import com.jwlei.nebula.ui.PopupRows
 import com.jwlei.nebula.ui.MenuNotifications
 import com.jwlei.nebula.ui.NotificationLine
+import com.jwlei.nebula.ui.MenuShortcut
 import com.jwlei.nebula.ui.PopupShortcuts
 import com.jwlei.nebula.ui.HomeOrientation
 import com.jwlei.nebula.ui.WallpaperScrollMode
@@ -222,7 +223,8 @@ class LauncherActivity :
     WorkspacePagerAdapter.Host,
     LiveDragController.Host,
     WidgetController.Host,
-    com.jwlei.nebula.ui.VoiceSearch.Host {
+    com.jwlei.nebula.ui.VoiceSearch.Host,
+    com.jwlei.nebula.ui.TargetPicker {
 
     private lateinit var binding: ActivityLauncherBinding
     private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph, home = true) }
@@ -6013,13 +6015,12 @@ class LauncherActivity :
             // A private app's shortcuts (a chat's names) wait for the unlock.
             !com.jwlei.nebula.ui.PackageLock.hides(viewModel.state.value.prefs, userSerial, packageName)
         ) {
-            PopupShortcuts.select(
-                viewModel.appCatalog().appShortcuts(packageName, userSerial),
-                manifest = { it.isDeclaredInManifest },
-                rank = { it.rank },
-                id = { it.id },
-                menu = com.jwlei.nebula.data.ShortcutMenus.of(viewModel.state.value.prefs).of(userSerial, packageName)
-            )
+            val (prefs, catalog) = viewModel.state.value.prefs to viewModel.appCatalog()
+            val own = com.jwlei.nebula.data.ShortcutMenus.of(prefs).of(userSerial, packageName)
+            val added = own.added.filterNot {
+                com.jwlei.nebula.ui.AddedShortcuts.waits(prefs, it, catalog.ownSerial)
+            }
+            PopupShortcuts.of(catalog.appShortcuts(packageName, userSerial), own, added)
         } else {
             PopupShortcuts.Listed(emptyList(), emptyList())
         }
@@ -6032,22 +6033,37 @@ class LauncherActivity :
     // Nebula: their rows: the first few as they are, the rest folded under one.
     private fun addShortcutRows(
         menu: NebulaPopupMenu,
-        shortcuts: PopupShortcuts.Listed<ShortcutInfo>,
+        shortcuts: PopupShortcuts.Listed<MenuShortcut>,
         held: HeldShortcut,
         appEdit: com.jwlei.nebula.data.AppOverride? = null,
-        launch: (ShortcutInfo) -> Unit
+        launch: (MenuShortcut) -> Unit
     ) {
         val users = getSystemService(android.os.UserManager::class.java)
-        fun row(shortcut: ShortcutInfo) = NebulaPopupMenu.Shortcut(
-            shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-            icon = { menuShortcutIcon(shortcut, appEdit) },
-            onLongPress = shortcutHold(
-                menu, shortcut, users?.getSerialNumberForUser(shortcut.userHandle) ?: 0L, held
-            ),
-            onClick = { launch(shortcut) }
-        )
+        fun row(shortcut: MenuShortcut) = when (shortcut) {
+            is MenuShortcut.Own -> NebulaPopupMenu.Shortcut(
+                shortcut.info.shortLabel ?: shortcut.info.longLabel ?: shortcut.id,
+                icon = { menuShortcutIcon(shortcut.info, appEdit) },
+                onLongPress = shortcutHold(
+                    menu, shortcut.info, users?.getSerialNumberForUser(shortcut.info.userHandle) ?: 0L, held
+                ),
+                onClick = { launch(shortcut) }
+            )
+            // Nothing of the app's to drag out or hide: Manage shortcuts removes it.
+            is MenuShortcut.Added -> NebulaPopupMenu.Shortcut(
+                shortcut.shortcut.label,
+                icon = { com.jwlei.nebula.ui.AddedShortcuts.icon(this, viewModel, shortcut.shortcut.target) },
+                onLongPress = null,
+                onClick = { launch(shortcut) }
+            )
+        }
         shortcuts.first.forEach { menu.addShortcut(row(it)) }
         menu.foldShortcuts(getString(R.string.popup_more_shortcuts), shortcuts.more.map(::row))
+    }
+
+    // userSerial: the profile of the app whose menu it is in.
+    private fun launchMenuShortcut(shortcut: MenuShortcut, userSerial: Long, anchor: View? = null) = when (shortcut) {
+        is MenuShortcut.Own -> launchShortcut(shortcut.info.`package`, shortcut.id, userSerial, anchor)
+        is MenuShortcut.Added -> launchTarget(shortcut.shortcut.target, shortcut.shortcut.label, userSerial)
     }
 
     // Nebula: Pin to favorites, Unpin from favorites and Don't suggest.
@@ -6160,7 +6176,7 @@ class LauncherActivity :
         // came from closes as after any launch from them.
         val shortcuts = menuShortcuts(extras, app.packageName, app.userSerial)
         addShortcutRows(menu, shortcuts, HeldShortcut(drags = !desktopLocked && !app.privateSpace)) { shortcut ->
-            launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
+            launchMenuShortcut(shortcut, app.userSerial, anchor)
             closeSource()
         }
         more(menu)
@@ -6564,7 +6580,7 @@ class LauncherActivity :
                 item.packageName?.let { pkg ->
                     val shortcuts = menuShortcuts(homeExtras(), pkg, item.userSerial)
                     addShortcutRows(menu, shortcuts, HeldShortcut(drags = !locked), item.appEdit) { shortcut ->
-                        launchShortcut(pkg, shortcut.id, item.userSerial)
+                        launchMenuShortcut(shortcut, item.userSerial)
                     }
                 }
             }
@@ -7121,46 +7137,58 @@ class LauncherActivity :
             viewModel,
             getString(pickerTitle(gesture)),
             actions
+        ) { pick -> savePick(pick, onPicked) }
+    }
+
+    // Nebula (#74): for a shortcut added to an app's menu, what a swipe can open.
+    override fun pickShortcutTarget(onPicked: (label: String, target: String) -> Unit) {
+        com.jwlei.nebula.ui.ActionPickerSheet.showTargets(
+            this, viewModel, getString(R.string.shortcut_add), com.jwlei.nebula.gesture.ActionShortcut.homeChoices
         ) { pick ->
-            fun save(target: String?, label: String?) = onPicked(label, target)
-            when (pick) {
-                com.jwlei.nebula.ui.ActionPick.None -> save(null, null)
-                is com.jwlei.nebula.ui.ActionPick.Action ->
-                    save(com.jwlei.nebula.gesture.ActionShortcut.encode(pick.action), pick.label)
-                is com.jwlei.nebula.ui.ActionPick.FolderItem ->
-                    save(
-                        com.jwlei.nebula.gesture.ActionShortcut.encode(
-                            GestureAction.LAUNCH_FOLDER_ITEM, pick.index.toString()
-                        ),
-                        pick.label
-                    )
-                is com.jwlei.nebula.ui.ActionPick.Page -> {
-                    val page = pick.index.toString()
-                    val target = com.jwlei.nebula.gesture.ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, page)
-                    save(target, pick.label)
-                }
-                is com.jwlei.nebula.ui.ActionPick.Folder ->
-                    save(
-                        com.jwlei.nebula.gesture.ActionShortcut.encode(GestureAction.OPEN_CHOSEN_FOLDER, pick.target),
-                        pick.label
-                    )
-                // With the app's profile: a swipe can open a work app from a
-                // personal icon, and used to open its personal copy.
-                is com.jwlei.nebula.ui.ActionPick.App -> {
-                    val component = ComponentName(pick.app.packageName, pick.app.className).flattenToString()
-                    save("$component@${pick.app.userSerial}", pick.app.label)
-                }
-                is com.jwlei.nebula.ui.ActionPick.Shortcut ->
-                    save("${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}", pick.label)
-                // Launched as a shortcut screen's intent is (launchSwipeAction).
-                is com.jwlei.nebula.ui.ActionPick.Activity -> save(pick.intentUri, pick.label)
-                is com.jwlei.nebula.ui.ActionPick.Legacy -> {
-                    pendingSwipeShortcut = onPicked
-                    val create = Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component)
-                    runLogged("open shortcut creator") { createSwipeShortcutLauncher.launch(create) }.onFailure {
-                        pendingSwipeShortcut = null
-                        PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
-                    }
+            savePick(pick) { label, target -> if (target != null) onPicked(label.orEmpty(), target) }
+        }
+    }
+
+    // What was picked as the target that is stored (launchTarget), with its name.
+    private fun savePick(pick: com.jwlei.nebula.ui.ActionPick, onPicked: (String?, String?) -> Unit) {
+        fun save(target: String?, label: String?) = onPicked(label, target)
+        when (pick) {
+            com.jwlei.nebula.ui.ActionPick.None -> save(null, null)
+            is com.jwlei.nebula.ui.ActionPick.Action ->
+                save(com.jwlei.nebula.gesture.ActionShortcut.encode(pick.action), pick.label)
+            is com.jwlei.nebula.ui.ActionPick.FolderItem ->
+                save(
+                    com.jwlei.nebula.gesture.ActionShortcut.encode(
+                        GestureAction.LAUNCH_FOLDER_ITEM, pick.index.toString()
+                    ),
+                    pick.label
+                )
+            is com.jwlei.nebula.ui.ActionPick.Page -> {
+                val page = pick.index.toString()
+                val target = com.jwlei.nebula.gesture.ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, page)
+                save(target, pick.label)
+            }
+            is com.jwlei.nebula.ui.ActionPick.Folder ->
+                save(
+                    com.jwlei.nebula.gesture.ActionShortcut.encode(GestureAction.OPEN_CHOSEN_FOLDER, pick.target),
+                    pick.label
+                )
+            // With the app's profile: a swipe can open a work app from a
+            // personal icon, and used to open its personal copy.
+            is com.jwlei.nebula.ui.ActionPick.App -> {
+                val component = ComponentName(pick.app.packageName, pick.app.className).flattenToString()
+                save("$component@${pick.app.userSerial}", pick.app.label)
+            }
+            is com.jwlei.nebula.ui.ActionPick.Shortcut ->
+                save("${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}", pick.label)
+            // Launched as a shortcut screen's intent is (launchSwipeAction).
+            is com.jwlei.nebula.ui.ActionPick.Activity -> save(pick.intentUri, pick.label)
+            is com.jwlei.nebula.ui.ActionPick.Legacy -> {
+                pendingSwipeShortcut = onPicked
+                val create = Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component)
+                runLogged("open shortcut creator") { createSwipeShortcutLauncher.launch(create) }.onFailure {
+                    pendingSwipeShortcut = null
+                    PillToast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -7366,7 +7394,7 @@ class LauncherActivity :
             val shortcuts = menuShortcuts(homeExtras(), pkg, member.userSerial)
             addShortcutRows(menu, shortcuts, HeldShortcut(drags = !locked, barHost), member.appEdit) { shortcut ->
                 closeFolder()
-                launchShortcut(pkg, shortcut.id, member.userSerial)
+                launchMenuShortcut(shortcut, member.userSerial)
             }
         }
         return menu
@@ -8967,30 +8995,28 @@ class LauncherActivity :
     }
 
     private fun launchSwipeAction(item: LauncherItem, action: String?, label: String?) {
-        action ?: return
+        launchTarget(action ?: return, label, item.userSerial)
+    }
+
+    // userSerial: the profile for a target that names none.
+    private fun launchTarget(action: String, label: String?, userSerial: Long) {
         // A launcher-action uri runs through the shared action dispatcher.
-        com.jwlei.nebula.gesture.ActionShortcut.decode(action)?.let {
-            actions.run(it)
-            return
-        }
-        // An intent an app's shortcut screen made (a direct dial, a route).
-        if (com.jwlei.nebula.ui.CreatedShortcuts.isIntentUri(action)) {
-            launchIntentUri(action, null)
-            return
-        }
+        val bound = com.jwlei.nebula.gesture.ActionShortcut.decode(action)
         // Shortcut targets are stored "pkg|shortcutId"; anything else is a
         // flattened component, as written before shortcuts were supported.
         // Either carries its app's profile ("@serial"); older ones don't,
         // and open in the swiped icon's.
         val (target, storedSerial) = com.jwlei.nebula.data.LaunchTarget.parse(action)
-        val serial = storedSerial ?: item.userSerial
-        if (target.contains('|')) {
-            launchShortcut(target.substringBefore('|'), target.substringAfter('|'), serial)
-            return
+        val serial = storedSerial ?: userSerial
+        when {
+            bound != null -> actions.run(bound)
+            // An intent an app's shortcut screen made (a direct dial, a route).
+            com.jwlei.nebula.ui.CreatedShortcuts.isIntentUri(action) -> launchIntentUri(action, null)
+            target.contains('|') -> launchShortcut(target.substringBefore('|'), target.substringAfter('|'), serial)
+            else -> ComponentName.unflattenFromString(target)?.let {
+                launchApp(LaunchableApp(it.packageName, it.className, label.orEmpty(), serial))
+            }
         }
-        val component = ComponentName.unflattenFromString(target) ?: return
-        val app = LaunchableApp(component.packageName, component.className, label.orEmpty(), serial)
-        launchApp(app)
     }
 
     override fun onCanvasTap(page: Int, cellX: Int, cellY: Int, workspaceX: Float, workspaceY: Float) {

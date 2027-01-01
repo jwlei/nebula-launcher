@@ -62,7 +62,7 @@
     <ID>ForEachOnRange:SearchResultsAdapter.kt$SearchResultsAdapter.RowHolder$root.childCount - 1 downTo 0</ID>
     <ID>ForEachOnRange:WorkspacePagerAdapter.kt$WorkspacePagerAdapter$0 until pageCount</ID>
     <ID>LargeClass:DrawerController.kt$DrawerController</ID>
-    <ID>LargeClass:LauncherActivity.kt$LauncherActivity : AppCompatActivityHostHostHostHost</ID>
+    <ID>LargeClass:LauncherActivity.kt$LauncherActivity : AppCompatActivityHostHostHostHostTargetPicker</ID>
     <ID>LargeClass:LauncherRepository.kt$LauncherRepository</ID>
     <ID>LargeClass:LauncherViewModel.kt$LauncherViewModel : AndroidViewModel</ID>
     <ID>LargeClass:LiveDragController.kt$LiveDragController</ID>
@@ -585,7 +585,6 @@
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$override fun handleDropToDock(payload: DragPayload, rank: Int, merge: Boolean): Boolean</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$private fun drawerPullAllowed(ev: MotionEvent): Boolean</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$private fun feedPullAllowed(x: Float, y: Float): Boolean</ID>
-    <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$private fun launchSwipeAction(item: LauncherItem, action: String?, label: String?)</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$private fun launchWithAnimation(item: View?, launch: (Rect?, android.os.Bundle?) -&gt; Boolean)</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$private fun pressOnItem(rawX: Float, rawY: Float): Boolean</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$private fun trackDrawerPull(ev: MotionEvent): Boolean</ID>
@@ -629,7 +628,7 @@
     <ID>TooManyFunctions:IconRenderer.kt$IconRenderer</ID>
     <ID>TooManyFunctions:IconShape.kt$IconShape</ID>
     <ID>TooManyFunctions:ItemIcons.kt$ItemIcons</ID>
-    <ID>TooManyFunctions:LauncherActivity.kt$LauncherActivity : AppCompatActivityHostHostHostHost</ID>
+    <ID>TooManyFunctions:LauncherActivity.kt$LauncherActivity : AppCompatActivityHostHostHostHostTargetPicker</ID>
     <ID>TooManyFunctions:LauncherActivity.kt$LauncherActivity$&lt;no name provided&gt; : Host</ID>
     <ID>TooManyFunctions:LauncherPreferences.kt$LauncherPreferences</ID>
     <ID>TooManyFunctions:LauncherRepository.kt$LauncherRepository</ID>

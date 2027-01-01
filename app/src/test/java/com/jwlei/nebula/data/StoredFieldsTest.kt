@@ -180,6 +180,7 @@ class StoredFieldsTest {
             Holder(ShortcutMenus.serializer()),
             Holder(ShortcutMenu.serializer()),
             Holder(HiddenShortcut.serializer()),
+            Holder(AddedShortcut.serializer()),
             Holder(DrawerDock.serializer()),
             Holder(DrawerShortcut.serializer()),
             Holder(DockGesture.serializer(), """{"target":"a"}"""),

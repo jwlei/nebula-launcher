@@ -450,7 +450,8 @@
     <string name="popup_more_shortcuts">Más accesos directos</string>
     <string name="manage_shortcuts">Gestionar accesos directos</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Visibles: %1$d, ocultos: %2$d</string>
-    <string name="shortcuts_scope">Los accesos directos que aparecen al mantener pulsado %1$s. Son los mismos en todos los iconos de la app, y los ocultos no aparecen en la búsqueda.</string>
+    <string name="shortcuts_scope">Los accesos directos que aparecen al mantener pulsado %1$s. Son los mismos en todos los iconos de la app. Los ocultos y los que añades tú no aparecen en la búsqueda.</string>
+    <string name="shortcut_add">Añadir acceso directo</string>
     <string name="shortcuts_in_menu">Visibles en el menú</string>
     <string name="shortcuts_under_more">En «%1$s»</string>
     <string name="shortcuts_hidden">Ocultos</string>

@@ -444,7 +444,8 @@
     <string name="popup_more_shortcuts">更多快捷方式</string>
     <string name="manage_shortcuts">管理快捷方式</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">显示 %1$d 个，隐藏 %2$d 个</string>
-    <string name="shortcuts_scope">长按“%1$s”时出现的快捷方式。该应用的所有图标都相同，隐藏的快捷方式也不会出现在搜索中。</string>
+    <string name="shortcuts_scope">长按“%1$s”时出现的快捷方式。该应用的所有图标都相同。隐藏的和您添加的快捷方式不会出现在搜索中。</string>
+    <string name="shortcut_add">添加快捷方式</string>
     <string name="shortcuts_in_menu">显示在菜单中</string>
     <string name="shortcuts_under_more">在“%1$s”下</string>
     <string name="shortcuts_hidden">已隐藏</string>

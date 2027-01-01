@@ -19,6 +19,13 @@ class ShortcutRowsTest {
     }
 
     @Test
+    fun `an app that offers none lists what was added to it`() {
+        val rows = ShortcutRows.of(ShortcutMenu().adding("com.maps|home@0", "Home"), emptyList())
+        assertEquals(listOf("Home" to "com.maps|home@0"), rows.shown.map { it.label to it.target })
+        assertEquals(emptyList(), rows.hidden)
+    }
+
+    @Test
     fun `one hidden for being new is listed as hidden, once`() {
         val menu = ShortcutMenu(
             hidden = listOf(HiddenShortcut("ada", "Ada")), order = listOf("new"), hideNew = true, known = listOf("new")

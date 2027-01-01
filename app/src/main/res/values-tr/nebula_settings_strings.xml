@@ -447,7 +447,8 @@
     <string name="popup_more_shortcuts">Diğer kısayollar</string>
     <string name="manage_shortcuts">Kısayolları yönet</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d görünür, %2$d gizli</string>
-    <string name="shortcuts_scope">%1$s simgesini basılı tuttuğunuzda çıkan kısayollar. Uygulamanın tüm simgelerinde aynıdır ve gizlenenler aramada çıkmaz.</string>
+    <string name="shortcuts_scope">%1$s simgesini basılı tuttuğunuzda çıkan kısayollar. Uygulamanın tüm simgelerinde aynıdır. Gizlenenler ve sizin ekledikleriniz aramada çıkmaz.</string>
+    <string name="shortcut_add">Kısayol ekle</string>
     <string name="shortcuts_in_menu">Menüde gösterilen</string>
     <string name="shortcuts_under_more">“%1$s” altında</string>
     <string name="shortcuts_hidden">Gizli</string>

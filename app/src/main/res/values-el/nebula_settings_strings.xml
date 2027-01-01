@@ -447,7 +447,8 @@
     <string name="popup_more_shortcuts">Περισσότερες συντομεύσεις</string>
     <string name="manage_shortcuts">Διαχείριση συντομεύσεων</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Ορατές: %1$d, κρυφές: %2$d</string>
-    <string name="shortcuts_scope">Οι συντομεύσεις που εμφανίζονται όταν πατάτε παρατεταμένα την εφαρμογή %1$s. Είναι ίδιες σε όλα τα εικονίδιά της και οι κρυφές δεν εμφανίζονται στην αναζήτηση.</string>
+    <string name="shortcuts_scope">Οι συντομεύσεις που εμφανίζονται όταν πατάτε παρατεταμένα την εφαρμογή %1$s. Είναι ίδιες σε όλα τα εικονίδιά της. Οι κρυφές και όσες προσθέτετε εσείς δεν εμφανίζονται στην αναζήτηση.</string>
+    <string name="shortcut_add">Προσθήκη συντόμευσης</string>
     <string name="shortcuts_in_menu">Ορατές στο μενού</string>
     <string name="shortcuts_under_more">Στο «%1$s»</string>
     <string name="shortcuts_hidden">Κρυφές</string>

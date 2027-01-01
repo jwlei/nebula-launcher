@@ -447,7 +447,8 @@
     <string name="popup_more_shortcuts">Weitere Verknüpfungen</string>
     <string name="manage_shortcuts">Verknüpfungen verwalten</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">%1$d angezeigt, %2$d ausgeblendet</string>
-    <string name="shortcuts_scope">Die Verknüpfungen, die beim Halten von %1$s erscheinen. Sie sind bei jedem Icon der App gleich, und ausgeblendete erscheinen nicht in der Suche.</string>
+    <string name="shortcuts_scope">Die Verknüpfungen, die beim Halten von %1$s erscheinen. Sie sind bei jedem Icon der App gleich. Ausgeblendete und selbst hinzugefügte erscheinen nicht in der Suche.</string>
+    <string name="shortcut_add">Verknüpfung hinzufügen</string>
     <string name="shortcuts_in_menu">Im Menü angezeigt</string>
     <string name="shortcuts_under_more">Unter „%1$s“</string>
     <string name="shortcuts_hidden">Ausgeblendet</string>

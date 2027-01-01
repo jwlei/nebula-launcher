@@ -28,6 +28,8 @@ class PageTargetsTest {
 
     private fun swipe(page: Int) = setOf(GestureDefaults.encode(Gesture.PINCH_OUT, binding(page)))
 
+    private fun menu(page: Int) = ShortcutMenu().adding(jump(page), "Page ${page + 1}")
+
     private fun LauncherModel.opens() = items.map { it.intentUri }
 
     @Test
@@ -64,9 +66,11 @@ class PageTargetsTest {
             ),
             drawer = DrawerPrefs(
                 drawerExtras = DrawerExtras(dock = dock).encode()
-            )
+            ),
+            privacy = PrivacyPrefs(shortcutMenus = ShortcutMenus().with(0, "p", menu(2)).encode())
         )
         val after = moving(from = 2, to = 0).settings(prefs, LauncherMode.GRID)
+        assertEquals(menu(0), ShortcutMenus.of(after).of(0, "p"))
         assertEquals(swipe(0) + "SWIPE_UP:OPEN_DRAWER", after.gestures.gestureBindings)
         assertEquals(GestureDefaults.encodeBinding(binding(2)), after.gestures.homeButtonAction)
         assertEquals(

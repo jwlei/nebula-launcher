@@ -450,7 +450,8 @@
     <string name="popup_more_shortcuts">Mais atalhos</string>
     <string name="manage_shortcuts">Gerenciar atalhos</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Visíveis: %1$d, ocultos: %2$d</string>
-    <string name="shortcuts_scope">Os atalhos que aparecem ao manter %1$s pressionado. Eles são os mesmos em todos os ícones do app, e os ocultos não aparecem na pesquisa.</string>
+    <string name="shortcuts_scope">Os atalhos que aparecem ao manter %1$s pressionado. Eles são os mesmos em todos os ícones do app. Os ocultos e os que você adiciona não aparecem na pesquisa.</string>
+    <string name="shortcut_add">Adicionar atalho</string>
     <string name="shortcuts_in_menu">Visíveis no menu</string>
     <string name="shortcuts_under_more">Em “%1$s”</string>
     <string name="shortcuts_hidden">Ocultos</string>

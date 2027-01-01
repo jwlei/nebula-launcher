@@ -452,7 +452,8 @@
     <string name="popup_more_shortcuts">Další zástupci</string>
     <string name="manage_shortcuts">Spravovat zástupce</string>
     <string name="manage_shortcuts_count" tools:ignore="PluralsCandidate">Zobrazeno: %1$d, skryto: %2$d</string>
-    <string name="shortcuts_scope">Zástupci, které uvidíte po podržení ikony %1$s. Všechny ikony aplikace mají stejné a skryté se neobjevují ve vyhledávání.</string>
+    <string name="shortcuts_scope">Zástupci, které uvidíte po podržení ikony %1$s. Všechny ikony aplikace mají stejné. Skrytí zástupci a ti, které přidáte, se neobjevují ve vyhledávání.</string>
+    <string name="shortcut_add">Přidat zástupce</string>
     <string name="shortcuts_in_menu">Zobrazené v nabídce</string>
     <string name="shortcuts_under_more">V části „%1$s“</string>
     <string name="shortcuts_hidden">Skryté</string>
