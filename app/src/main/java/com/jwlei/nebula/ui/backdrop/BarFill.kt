@@ -7,7 +7,11 @@ import kotlin.math.abs
 // only what is drawn on it goes: along each line across a bar, anything
 // brighter or darker than its surroundings and shorter than most of the bar
 // takes the colour beside it (an opening and a closing, as image editors call
-// them). A bar the phone paints solid hides the wallpaper, and takes the part
+// them). The clock and icons are all light or all dark, so that is asked once for
+// the bar: asked for each line, two stars on one had the sky between them filled
+// with their light (#70). What is taken off is then evened out with what is
+// round it, as each line alone ends in a colour of its own and shows as a streak.
+// A bar the phone paints solid hides the wallpaper, and takes the part
 // next to it, mirrored. A gesture handle is GestureHandle's. Pure, on ARGB ints, for a plain unit test.
 object BarFill {
 
@@ -44,8 +48,11 @@ object BarFill {
     }
 
     private fun paint(pixels: IntArray, strip: Strip) {
-        val bare = Array(strip.lines) { bare(pixels, strip, it) }
+        val lines = Array(strip.lines) { Line(pixels, strip, it) }
+        val light = lines.sumOf { it.lightness } >= lines.sumOf { it.darkness }
+        val bare = Array(strip.lines) { lines[it].bare(light) }
         val covered = covered(pixels, strip, bare)
+        if (!covered) even(lines, bare)
         for (line in 0 until strip.lines) for (into in 0 until strip.thickness) {
             pixels[strip.at(line, into)] = if (covered) {
                 pixels[strip.at(line, (2 * strip.thickness - 1 - into).coerceAtMost(strip.depth - 1))]
@@ -55,31 +62,62 @@ object BarFill {
         }
     }
 
-    // One line of the bar without what is drawn on it.
-    private fun bare(pixels: IntArray, strip: Strip, line: Int): IntArray {
-        val length = minOf(strip.depth, 2 * strip.thickness)
-        val reach = (strip.thickness * REACH).toInt().coerceAtLeast(1)
-        val whole = IntArray(length) { pixels[strip.at(line, it)] }
-        val light = IntArray(length) { OPAQUE }
-        val dark = IntArray(length) { OPAQUE }
-        for (shift in CHANNELS) {
-            val values = pastEdge(IntArray(length) { whole[it] ushr shift and CHANNEL }, 2 * reach)
-            val opened = around(around(values, reach, ::minOf), reach, ::maxOf)
-            val closed = around(around(values, reach, ::maxOf), reach, ::minOf)
-            for (i in 0 until length) {
-                light[i] = light[i] or (opened[i + 2 * reach] shl shift)
-                dark[i] = dark[i] or (closed[i + 2 * reach] shl shift)
+    // One line across the bar: as it is, and with what is light or what is dark
+    // on it taken off.
+    private class Line(pixels: IntArray, strip: Strip, line: Int) {
+        private val length = minOf(strip.depth, 2 * strip.thickness)
+        private val whole = IntArray(length) { pixels[strip.at(line, it)] }
+        private val noLight = IntArray(length) { OPAQUE }
+        private val noDark = IntArray(length) { OPAQUE }
+        private val bar = 0 until strip.thickness
+
+        init {
+            val reach = (strip.thickness * REACH).toInt().coerceAtLeast(1)
+            for (shift in CHANNELS) {
+                val values = pastEdge(IntArray(length) { whole[it] ushr shift and CHANNEL }, 2 * reach)
+                val opened = around(around(values, reach, ::minOf), reach, ::maxOf)
+                val closed = around(around(values, reach, ::maxOf), reach, ::minOf)
+                for (i in 0 until length) {
+                    noLight[i] = noLight[i] or (opened[i + 2 * reach] shl shift)
+                    noDark[i] = noDark[i] or (closed[i + 2 * reach] shl shift)
+                }
             }
         }
-        // What is drawn across one line is all light or all dark: the one that
-        // stands out more. Doing both would also shift the wallpaper beside it.
-        val bar = 0 until strip.thickness
-        val clean = if (bar.maxOf { apart(whole[it], light[it]) } >= bar.maxOf { apart(whole[it], dark[it]) }) {
-            light
-        } else {
-            dark
+
+        // How far what is light on it, or dark, stands out. Squared, so that a
+        // clock on a few lines outweighs the wallpaper's own grain on them all.
+        val lightness = most(noLight)
+        val darkness = most(noDark)
+
+        // Which pixels were drawn on, once bare was asked.
+        var drawn = BooleanArray(0)
+            private set
+
+        fun bare(light: Boolean): IntArray {
+            val clean = if (light) noLight else noDark
+            drawn = BooleanArray(bar.count()) { apart(whole[it], clean[it]) > DETAIL }
+            return IntArray(drawn.size) { if (drawn[it]) clean[it] else whole[it] }
         }
-        return IntArray(strip.thickness) { if (apart(whole[it], clean[it]) > DETAIL) clean[it] else whole[it] }
+
+        private fun most(clean: IntArray): Long = bar.maxOf { apart(whole[it], clean[it]) }.toLong().let { it * it }
+    }
+
+    // Each pixel that was drawn on takes the middle colour of those round it.
+    private fun even(lines: Array<Line>, bare: Array<IntArray>) {
+        val before = Array(bare.size) { bare[it].copyOf() }
+        for (line in bare.indices) for (into in bare[line].indices) {
+            if (lines[line].drawn[into]) bare[line][into] = mean(before, line, into)
+        }
+    }
+
+    private fun mean(bare: Array<IntArray>, line: Int, into: Int): Int {
+        val lines = maxOf(line - EVEN, 0)..minOf(line + EVEN, bare.size - 1)
+        val depths = maxOf(into - EVEN, 0)..minOf(into + EVEN, bare[line].size - 1)
+        val count = lines.count() * depths.count()
+        return CHANNELS.fold(OPAQUE) { color, shift ->
+            val sum = lines.sumOf { l -> depths.sumOf { bare[l][it] ushr shift and CHANNEL } }
+            color or (sum / count shl shift)
+        }
     }
 
     // The line carried on past the screen's edge the way it runs up to it, so
@@ -121,4 +159,6 @@ object BarFill {
     // Less than this from its surroundings is the wallpaper's own detail.
     private const val DETAIL = 10
     private const val SOLID = 2
+    // How many pixels each way a patched one is evened out over.
+    private const val EVEN = 4
 }

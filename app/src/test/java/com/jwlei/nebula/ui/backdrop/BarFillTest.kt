@@ -45,6 +45,31 @@ class BarFillTest {
         assertArrayEquals(IntArray(4 * 40) { grey(180) }, pixels)
     }
 
+    // A white clock on a dark sky, and two stars over each other beside it,
+    // one of them at the screen's edge (#70).
+    @Test
+    fun `the sky between two stars stays dark`() {
+        val pixels = IntArray(20 * 80) { grey(40) }
+        for (y in 12..20) for (x in 2..6) pixels[y * 20 + x] = white
+        for (y in listOf(0, 1, 14)) pixels[y * 20 + 14] = grey(180)
+        BarFill.fill(pixels, 20, BarFill.Bars(top = 35))
+        for (y in 3 until 35) assertEquals("row $y", 40, level(pixels[y * 20 + 14]))
+        for (y in 0 until 35) assertEquals("row $y", 40, level(pixels[y * 20 + 4]))
+    }
+
+    // Each line has a grain of its own; where the clock was they may not each
+    // end in a shade of their own.
+    @Test
+    fun `lines under a clock end in one shade`() {
+        val pixels = IntArray(20 * 80) { grey(60 + if (it % 20 % 2 == 0) 8 else 0) }
+        for (y in 10..22) for (x in 4..15) pixels[y * 20 + x] = white
+        BarFill.fill(pixels, 20, BarFill.Bars(top = 35))
+        for (x in 5..14) {
+            val step = kotlin.math.abs(level(pixels[16 * 20 + x]) - level(pixels[16 * 20 + x - 1]))
+            assertTrue("column $x steps $step", step <= 2)
+        }
+    }
+
     @Test
     fun `buttons on a bar at the side go`() {
         // On its side: 40 wide, 4 tall.

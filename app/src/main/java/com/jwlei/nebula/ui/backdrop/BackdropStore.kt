@@ -38,7 +38,7 @@ object BackdropStore {
 
     // Raised when BarFill paints differently: a picture from before is used
     // until the home screen has taken a new one (BackdropAge.due).
-    const val BAR_FILL = 3
+    const val BAR_FILL = 4
     private const val QUALITY = 100
 
     const val NO_ID = -1
