@@ -125,6 +125,7 @@ class DrawerDockDrag(
     // Home only after a hold on the plate (HomeDropMark).
     override val exitDelayMs: Long get() = HomeDropMark.holdMs
     override val leavesOnRelease: Boolean get() = false
+    override val homeLocked: Boolean get() = home.locked
     override val leavesWindow: Boolean get() = parts.home.open
 
     override fun pictureRect(): RectF? {

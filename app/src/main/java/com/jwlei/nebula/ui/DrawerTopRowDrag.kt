@@ -226,6 +226,7 @@ internal class TopRowDrag(
     // Home only after a hold on the plate (HomeDropMark).
     override val exitDelayMs: Long get() = HomeDropMark.holdMs
     override val leavesOnRelease: Boolean get() = false
+    override val homeLocked: Boolean get() = home.locked
 
     override fun pictureRect(): RectF? {
         val bounds = picture?.bounds ?: return null

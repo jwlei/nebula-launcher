@@ -14,7 +14,7 @@ internal data class PlateContent(val centre: Float, val room: Float, val aside: 
             left < other.right && other.left < right && top < other.bottom && other.top < bottom
     }
 
-    // house: the house and the gap to the words. inset: kept free at the
+    // house: the house, and a padlock if there is one, and the gaps to the words. inset: kept free at the
     // plate's round ends. asideInset: the same beside a cutout, where room is
     // short. margin: kept free beside a cutout.
     data class Sizes(val house: Float, val inset: Float, val asideInset: Float, val margin: Float)

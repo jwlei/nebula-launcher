@@ -436,6 +436,7 @@
     <string name="pin_shortcut_where">Ajouter « %1$s » à</string>
     <string name="add_to_drawer">Ajouter au tiroir</string>
     <string name="added_to_drawer">Ajouté au tiroir d’applis</string>
+    <string name="added_to_home">Ajouté à l’écran d’accueil</string>
     <string name="tray_empty">Appuyez sur des applis ci-dessous pour les choisir</string>
     <string name="tray_take_out">Retirer %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>

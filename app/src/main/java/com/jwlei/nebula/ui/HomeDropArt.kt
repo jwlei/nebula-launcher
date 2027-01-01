@@ -34,6 +34,10 @@ internal abstract class HomeDropArt(private val place: HomeDropPlace) : PlainDra
 
     protected abstract fun drawPlace(canvas: Canvas)
 
+    // rtl: which side of a camera's cutout reading starts from. locked: a
+    // padlock after the words, as Lock home is on.
+    class Signs(val rtl: Boolean, val accent: Int, val locked: Boolean)
+
     protected fun shade(color: Int) = (Color.alpha(color) * entered).toInt()
 
     companion object {
@@ -44,28 +48,37 @@ internal abstract class HomeDropArt(private val place: HomeDropPlace) : PlainDra
         const val EDGE_DP = 1.5f
         private const val FAR = 1e5f
 
-        fun of(context: Context, place: HomeDropPlace, cutouts: List<Box>, rtl: Boolean, accent: Int): HomeDropArt =
+        fun of(context: Context, place: HomeDropPlace, cutouts: List<Box>, signs: Signs): HomeDropArt =
             when (place) {
-                is HomeDropPlace.Plate -> HomeDropPlate(context, place, cutouts, rtl)
-                is HomeDropPlace.EdgeBar -> HomeDropEdge(context, place, cutouts, rtl, accent)
+                is HomeDropPlace.Plate -> HomeDropPlate(context, place, cutouts, signs)
+                is HomeDropPlace.EdgeBar -> HomeDropEdge(context, place, cutouts, signs)
             }
     }
 }
 
-// A house beside the words. most, least: the words' sizes in sp; high: the
-// height they have, which holds them back at a large font size.
-private class HomeWords(private val context: Context, val house: Float, most: Float, least: Float, high: Float) {
+// A house beside the words, and a padlock after them where locked. most, least:
+// the words' sizes in sp; high: the height they have, which holds them back at a
+// large font size.
+private class HomeWords(
+    private val context: Context, private val house: Float, most: Float, least: Float, high: Float, locked: Boolean
+) {
     private val label = context.getString(R.string.settings_section_home)
-    private val lightHouse = house(HomeDropArt.LIGHT)
-    private val darkHouse = house(HomeDropArt.DARK)
+    private val lightHouse = icon(R.drawable.ic_home_house, HomeDropArt.LIGHT)
+    private val darkHouse = icon(R.drawable.ic_home_house, HomeDropArt.DARK)
+    private val lightLock = if (locked) icon(R.drawable.ic_padlock, HomeDropArt.LIGHT) else null
+    private val darkLock = if (locked) icon(R.drawable.ic_padlock, HomeDropArt.DARK) else null
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD }
     private val full = minOf(sp(most), high * TEXT_SHARE)
     private val least = minOf(sp(least), full)
     private var words: CharSequence = label
     private var centre = 0f
 
-    val between = house * BETWEEN_SHARE
-    val wide get() = house + between + text.measureText(words, 0, words.length)
+    private val between = house * BETWEEN_SHARE
+    private val lock = house * LOCK_SHARE
+
+    // What is beside the words, with the gaps to them.
+    val icons = house + between + if (locked) lock + between else 0f
+    val wide get() = icons + text.measureText(words, 0, words.length)
     val left get() = centre - wide / 2
 
     // Beside a cutout the words are made smaller before they are cut.
@@ -79,12 +92,8 @@ private class HomeWords(private val context: Context, val house: Float, most: Fl
     }
 
     fun draw(canvas: Canvas, middle: Float, dark: Boolean, shade: Int) {
-        val top = middle - house / 2
-        (if (dark) darkHouse else lightHouse)?.apply {
-            setBounds(left.toInt(), top.toInt(), (left + house).toInt(), (top + house).toInt())
-            alpha = shade
-            draw(canvas)
-        }
+        (if (dark) darkHouse else lightHouse)?.drawAt(canvas, left, middle, house, shade)
+        (if (dark) darkLock else lightLock)?.drawAt(canvas, left + wide - lock, middle, lock, shade)
         text.color = if (dark) HomeDropArt.DARK else HomeDropArt.LIGHT
         text.alpha = shade
         val baseline = middle - (text.descent() + text.ascent()) / 2
@@ -94,11 +103,20 @@ private class HomeWords(private val context: Context, val house: Float, most: Fl
     private fun sp(value: Float) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, context.resources.displayMetrics)
 
-    private fun house(color: Int): Drawable? =
-        AppCompatResources.getDrawable(context, R.drawable.ic_home_house)?.mutate()?.apply { setTint(color) }
+    private fun Drawable.drawAt(canvas: Canvas, x: Float, middle: Float, size: Float, shade: Int) {
+        val top = middle - size / 2
+        setBounds(x.toInt(), top.toInt(), (x + size).toInt(), (top + size).toInt())
+        alpha = shade
+        draw(canvas)
+    }
+
+    private fun icon(id: Int, color: Int): Drawable? =
+        AppCompatResources.getDrawable(context, id)?.mutate()?.apply { setTint(color) }
 
     private companion object {
         const val BETWEEN_SHARE = 0.36f
+        // Of the house: smaller, as a mark on the words.
+        const val LOCK_SHARE = 0.8f
         // Of a height, the size of words whose tallest letters fit it.
         const val TEXT_SHARE = 0.82f
     }
@@ -111,10 +129,11 @@ private class HomeDropPlate(
     context: Context,
     private val place: HomeDropPlace.Plate,
     cutouts: List<Box>,
-    rtl: Boolean
+    signs: Signs
 ) : HomeDropArt(place) {
-    private val words =
-        HomeWords(context, place.house, place.text, LEAST_TEXT_SP, high = place.box.bottom - place.box.top)
+    private val words = HomeWords(
+        context, place.house, place.text, LEAST_TEXT_SP, high = place.box.bottom - place.box.top, signs.locked
+    )
     private val ground = paint(GROUND)
     private val fill = paint(LIGHT)
     private val edge = edgePaint(context)
@@ -124,12 +143,12 @@ private class HomeDropPlate(
 
     init {
         val sizes = PlateContent.Sizes(
-            house = words.house + words.between,
+            house = words.icons,
             inset = place.radius,
             asideInset = context.dp(ASIDE_INSET_DP),
             margin = context.dp(CUTOUT_MARGIN_DP)
         )
-        words.arrange(PlateContent.place(place.box, cutouts, sizes, rtl))
+        words.arrange(PlateContent.place(place.box, cutouts, sizes, signs.rtl))
     }
 
     override fun drawPlace(canvas: Canvas) {
@@ -164,15 +183,15 @@ private class HomeDropEdge(
     context: Context,
     private val place: HomeDropPlace.EdgeBar,
     cutouts: List<Box>,
-    rtl: Boolean,
-    accent: Int
+    signs: Signs
 ) : HomeDropArt(place) {
     private val words = HomeWords(
-        context, context.dp(HOUSE_DP), TEXT_SP, LEAST_TEXT_SP, high = place.band.bottom - place.band.top
+        context, context.dp(HOUSE_DP), TEXT_SP, LEAST_TEXT_SP, high = place.band.bottom - place.band.top,
+        signs.locked
     )
     private val casing = paint(GROUND)
     private val line = paint(LINE)
-    private val fill = paint(accent)
+    private val fill = paint(signs.accent)
     private val ground = paint(GROUND)
     private val edge = edgePaint(context)
     private val casingWide = context.dp(HomeDropPlace.CASING)
@@ -180,8 +199,8 @@ private class HomeDropEdge(
 
     init {
         val inset = context.dp(CHIP_INSET_DP)
-        val sizes = PlateContent.Sizes(words.house + words.between, inset, inset, context.dp(CUTOUT_MARGIN_DP))
-        words.arrange(PlateContent.place(place.band, cutouts, sizes, rtl))
+        val sizes = PlateContent.Sizes(words.icons, inset, inset, context.dp(CUTOUT_MARGIN_DP))
+        words.arrange(PlateContent.place(place.band, cutouts, sizes, signs.rtl))
         chip = place.band.copy(left = words.left - inset, right = words.left + words.wide + inset)
     }
 

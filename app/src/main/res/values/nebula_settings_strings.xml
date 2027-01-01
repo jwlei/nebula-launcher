@@ -563,6 +563,7 @@
     <string name="pin_shortcut_where">Add “%1$s” to</string>
     <string name="add_to_drawer">Add to drawer</string>
     <string name="added_to_drawer">Added to app drawer</string>
+    <string name="added_to_home">Added to home screen</string>
     <string name="tray_empty">Tap apps below to pick them</string>
     <string name="tray_take_out">Take out %1$s</string>
     <!-- Save, and how many are picked. -->

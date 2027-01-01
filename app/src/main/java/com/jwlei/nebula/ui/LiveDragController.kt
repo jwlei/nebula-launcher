@@ -150,6 +150,10 @@ class LiveDragController(
         fun closeItemSources()
         fun exitEditMode()
 
+        // Nebula: a drawer item was held where it goes home, with Lock home
+        // on: the padlock, and once that is off the item is added.
+        fun addHomeOnceUnlocked(payload: DragPayload)
+
         // Geometry the settle needs: cell size, icon boxes, the dock icon's
         // top inset, the desktop icon base and the pixel padding of an item.
         fun currentCellSizePx(): Pair<Int, Int>
@@ -231,6 +235,10 @@ class LiveDragController(
         // goes: an immersive folder's card is the whole screen, with no
         // edge to be taken past.
         val leavesWindow: Boolean get() = true
+
+        // Nebula: true, the hold that would take it to the home screen asks to
+        // unlock that instead (Host.addHomeOnceUnlocked).
+        val homeLocked: Boolean get() = false
     }
 
     private val context: Context get() = binding.root.context
@@ -367,7 +375,9 @@ class LiveDragController(
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
     private var windowExitPending = false
-    private val windowExit = Runnable { handOffWindowDrag(null) }
+    private val windowExit = Runnable {
+        if (windowDrag?.drag?.homeLocked == true) askHome() else handOffWindowDrag(null)
+    }
     // Payload of the in-flight drag session, for the drop-target bar.
     private var activeDragPayload: DragPayload? = null
 
@@ -576,9 +586,10 @@ class LiveDragController(
                         pendingStays = false
                         val inPlace = beginWindowDrag(inWindow, anchor, payload, ev, window)
                         windowDrag?.stays = stays
+                        val goesHome = !stays && !desktopLocked
                         // No picture to lift (an icon not found in the
                         // view): the menu stays, as after a lift.
-                        if (inPlace || (!stays && beginLiveDrag(anchor, payload, ev, window))) {
+                        if (inPlace || (goesHome && beginLiveDrag(anchor, payload, ev, window))) {
                             // Not a menu the drag came out of: its window
                             // carries the rest of the gesture, and closes
                             // with the drop (releaseDragWindow).
@@ -726,6 +737,14 @@ class LiveDragController(
         if (ev == null) event.recycle()
     }
 
+    // Nebula: held long enough on the way to a locked home screen: the item
+    // goes back, and the padlock comes up.
+    private fun askHome() {
+        val state = windowDrag ?: return
+        callOffWindowDrag(state)
+        host.addHomeOnceUnlocked(state.payload)
+    }
+
     private fun callOffWindowDrag(state: WindowDragState) {
         endWindowDrag()
         state.drag.cancel()
@@ -858,7 +877,8 @@ class LiveDragController(
     // it is held at the drawer's top, which carries it on to the home screen.
     fun armInPlaceDrag(drag: WindowDrag) {
         // Nebula: under a locked desktop arm left the press to its menu. Armed
-        // here after all, to stay in its window; no "locked" is said for that.
+        // here after all: its drag stays in its window, or asks for the lock
+        // itself where it would leave it (homeLocked).
         lockedArm?.let { held ->
             lockedArm = null
             lockedProbeX = Float.NaN
@@ -868,7 +888,7 @@ class LiveDragController(
             pendingDragStartX = Float.NaN
             pendingDragStartY = Float.NaN
             pendingDragPointerId = -1
-            pendingStays = true
+            pendingStays = !drag.homeLocked
         }
         if (pendingDrag == null || pendingDragWindow != null) return
         pendingWindowDrag = drag

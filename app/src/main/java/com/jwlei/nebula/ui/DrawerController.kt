@@ -3595,6 +3595,8 @@ class DrawerController(
     // Nebula: an item held in the list rearranges it (DrawerReorderDrag);
     // null where there is no order to change: a search or Search by index.
     // In a locked drawer it only goes on to the home screen (DrawerHomeDrag).
+    // Whatever is locked, the item lifts, and the place it is let go at says
+    // which lock is asked for: the drawer's in the drawer, home's on the plate.
     // Held in the drawer dock, it moves along the dock, off it, or into a
     // tab (DrawerDockDrag).
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
@@ -3605,11 +3607,13 @@ class DrawerController(
             accent = { Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER).accent },
             hideBar = { dragHidesStatusBar(it) }
         )
-        // Under a locked desktop the drawer still rearranges, but nothing
-        // goes on to the home screen: no way there is shown or taken.
-        val home = HomeDropMark(
-            root, binding.drawerSheet, rows.area, look, open = !viewModel.state.value.prefs.home.desktopLocked
-        )
+        val way = when {
+            !goesHome(anchor, rows.area) -> HomeDropMark.Way.NONE
+            viewModel.state.value.prefs.home.desktopLocked -> HomeDropMark.Way.LOCKED
+            else -> HomeDropMark.Way.OPEN
+        }
+        val home = HomeDropMark(root, binding.drawerSheet, rows.area, look, way)
+        val inDock = anchor.isDescendantOf(dockRow.cellsRow)
         // Nebula: asked once for the drag, not at each step of it.
         val dockRules by lazy(LazyThreadSafetyMode.NONE) {
             DrawerDockPanels.rules(context, viewModel.state.value.prefs)
@@ -3620,8 +3624,7 @@ class DrawerController(
             drawerLocked -> DrawerHomeDrag(root, home) {
                 // Once the drag has ended, which closes the menus.
                 root.post(::refuseMove)
-            }
-                .takeIf { home.open && goesHome(anchor, rows.area) }
+            }.takeIf { home.open || inDock }
             // Nebula: a pinned app moves among the top rows' pins. First: in
             // the list's styles the rows are in the list's own header.
             inTopRow(anchor) -> TopRowDrag(topRowCells, root, home, ::offerUndoUnpin)
@@ -3629,16 +3632,12 @@ class DrawerController(
                 DrawerReorderDrag(
                     rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
                 )
-            anchor.isDescendantOf(dockRow.cellsRow) -> {
-                val stays = DrawerDockDrag.keyOf(dockRow.cellsRow, anchor)?.let(DrawerDockDrag::goesFurther) == false
-                val way = if (stays) HomeDropMark(root, binding.drawerSheet, rows.area, look, open = false) else home
-                DrawerDockDrag(
-                    DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, way) { key, column ->
-                        dockTakes(key, column, dockRules)
-                    },
-                    ::onDockDrop
-                )
-            }
+            inDock -> DrawerDockDrag(
+                DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home) { key, column ->
+                    dockTakes(key, column, dockRules)
+                },
+                ::onDockDrop
+            )
             else -> null
         }
     }

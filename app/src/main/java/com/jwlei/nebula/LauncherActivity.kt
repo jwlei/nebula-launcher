@@ -5892,6 +5892,26 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: held on the drawer's Home screen plate with Lock home on: to the
+    // first free cell once unlocked, as the finger that held it is gone.
+    override fun addHomeOnceUnlocked(payload: DragPayload) {
+        val add = { addHeldToHome(payload) }
+        if (!refusedHome(add)) add()
+    }
+
+    private fun addHeldToHome(payload: DragPayload) {
+        val page = viewModel.state.value.currentPage
+        val spot = com.jwlei.nebula.ui.TappedPlacement.find(viewModel, page) ?: return
+        val undo = com.jwlei.nebula.ui.HeldToHome.add(viewModel, payload, spot) ?: return
+        closeItemSources()
+        val said = if (spot.page == page) {
+            getString(R.string.added_to_home)
+        } else {
+            getString(R.string.added_to_page, spot.page + 1)
+        }
+        showHomeUndo(said, emptyList(), HomePlace.of(viewModel.state.value.model), onUndo = undo)
+    }
+
     private fun drawerFolderMemberActions(
         item: LauncherItem,
         held: Map<String, DrawerGroup>,

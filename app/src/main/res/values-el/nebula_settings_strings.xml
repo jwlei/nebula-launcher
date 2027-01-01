@@ -433,6 +433,7 @@
     <string name="pin_shortcut_where">Προσθήκη «%1$s» σε</string>
     <string name="add_to_drawer">Προσθήκη στο συρτάρι</string>
     <string name="added_to_drawer">Προστέθηκε στο συρτάρι εφαρμογών</string>
+    <string name="added_to_home">Προστέθηκε στην αρχική οθόνη</string>
     <string name="tray_empty">Πατήστε εφαρμογές παρακάτω για να τις επιλέξετε</string>
     <string name="tray_take_out">Αφαίρεση %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>

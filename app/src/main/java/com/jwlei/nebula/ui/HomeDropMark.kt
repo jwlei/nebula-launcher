@@ -22,16 +22,23 @@ import androidx.core.view.isVisible
 // is there a fill spreads from the house and words for as long as the hold
 // takes (the controller's exit delay), so the wait reads as a wait. They are
 // in the middle, or beside a camera's cutout (PlateContent). Drawn in the
-// host's overlay, touching nothing. open: false while nothing may go on to the
-// home screen (a locked desktop): no plate, nowhere counts.
+// host's overlay, touching nothing. way: what the hold does (Way).
 class HomeDropMark(
     private val host: ViewGroup,
     // The drawer, and the list in it.
     private val sheet: ViewGroup,
     private val list: View,
     private val look: Look,
-    val open: Boolean = true
+    private val way: Way = Way.OPEN
 ) {
+
+    // OPEN: the hold takes the icon home. LOCKED, with Lock home on: the plate
+    // wears a padlock, and the hold asks to unlock. NONE: for what can't go on
+    // the home screen, no plate, and nowhere counts.
+    enum class Way { OPEN, LOCKED, NONE }
+
+    val open: Boolean get() = way != Way.NONE
+    val locked: Boolean get() = way == Way.LOCKED
 
     // motion: whether the launcher animates now. accent: the bar's fill.
     // hideBar: takes the status bar off the screen, or puts it back, with
@@ -57,7 +64,8 @@ class HomeDropMark(
         place = measure()
         if (!open) return
         val rtl = host.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val shown = HomeDropArt.of(host.context, place, cutouts(), rtl, look.accent())
+        val signs = HomeDropArt.Signs(rtl, look.accent(), locked)
+        val shown = HomeDropArt.of(host.context, place, cutouts(), signs)
         shown.setBounds(0, place.top.toInt(), host.width, bottom())
         art = shown
         host.overlay.add(shown)
