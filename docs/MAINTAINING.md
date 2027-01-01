@@ -968,6 +968,8 @@ Words that stopped readers on 2026-12-30, and what they became:
 | To hide these choices, turn off the switch Show locked actions | Nebula now shows these choices. If you would rather not see them, turn off the switch Show locked actions | What the switch does before anyone touches it was never said. Three of four readers stopped here |
 | While a lock is off for a moment; keep it there for a moment | After you unlock with the padlock; keep your finger there until the home screen opens | How long is a moment? Name what starts it or ends it. Three of four readers stopped here, on 2027-01-01 |
 | The shortcut got lost before it arrived | The shortcut never showed up on the home screen | Arrived where? All four readers stopped here |
+| Names can be on the left or right of the icons, or above them; a few lines away: set Label position to Left or Right | Set Label position to Left or Right. With Top, the names are above the icons | Two lines about one setting gave different choices. All four readers stopped here, on 2027-01-01 |
+| Search finds these shortcuts too: hold one there to get the same choices | Shortcuts also show up when you search in Nebula. Hold a shortcut in the search results to add it in the same way | Hold what, where, and which choices? Two of four readers stopped here, on 2027-01-01 |
 | Reset puts back the icon's first name and look | Reset puts back the name and look the icon had before you changed anything | First of what? Three of four readers stopped here, on 2027-01-01 |
 
 What's new (`<versionCode>.txt`), in this order:
