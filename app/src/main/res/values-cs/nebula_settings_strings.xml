@@ -437,8 +437,10 @@
     <string name="clock_shadow">Stín</string>
     <string name="clock_shadow_summary">Jako pod popisky ikon</string>
     <string name="clock_alarm">Příští budík</string>
-    <string name="checklist_ungrouped">Není v jiných skupinách</string>
-    <string name="checklist_in_group">V této skupině</string>
+    <string name="checklist_ungrouped">Zatím nezařazené</string>
+    <string name="checklist_in_tab">Na této kartě</string>
+    <string name="checklist_in_list">V tomto seznamu</string>
+    <string name="tabs_folders_intro">Uspořádejte si nabídku aplikací po svém pomocí karet a složek.</string>
     <string name="existing_folder">Existující složka</string>
     <string name="add_to_existing_folder">Přidat do existující složky</string>
     <string name="added_to_folder">Přidáno do složky %1$s</string>
@@ -631,7 +633,8 @@
     <string name="widget_precision_summary">Krok přichytávání widgetů a ikon se změněnou velikostí: %1$s</string>
     <string name="widget_precision_summary_icons">Krok přichytávání widgetů a ikon se změněnou velikostí: %1$s, jako u ostatních ikon</string>
     <string name="folder_style">Styl</string>
-    <string name="folder_style_menu">Styl složky</string>
+    <string name="drawer_folder_settings">Nastavení složky</string>
+    <string name="drawer_tab_settings">Nastavení karty</string>
     <string name="folder_style_custom">Vlastní</string>
     <string name="folder_style_page">Tato složka</string>
     <string name="folder_style_title">Složky · %1$s</string>
@@ -1760,7 +1763,7 @@
     <string name="how_add_widget_line">Podržte prázdné místo na ploše a klepněte na Widgety a zástupci</string>
     <string name="how_add_widget_keywords">nový widget, přidat widget, hodiny, kalendář, baterie, rychlý přehled, přehrávač médií, fotorámeček, počasí</string>
     <string name="how_folder">Vlastní styl jedné složky</string>
-    <string name="how_folder_line">Podržte složku a klepněte na Styl složky</string>
+    <string name="how_folder_line">Podržte složku a klepněte na Vzhled, potom na Styl</string>
     <string name="how_home_page">Výběr domovské stránky</string>
     <string name="how_home_page_line">Podržte prázdné místo na ploše a klepněte na Všechny stránky. V nabídce stránky klepněte na Nastavit jako domovskou stránku.</string>
     <string name="how_home_page_keywords">výchozí stránka, hlavní stránka, úvodní stránka</string>

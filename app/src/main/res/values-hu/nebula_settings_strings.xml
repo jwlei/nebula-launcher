@@ -431,8 +431,10 @@
     <string name="clock_shadow">Árnyék</string>
     <string name="clock_shadow_summary">Mint az ikonfeliratok alatt</string>
     <string name="clock_alarm">Következő ébresztés</string>
-    <string name="checklist_ungrouped">Más csoportban nem szerepel</string>
-    <string name="checklist_in_group">Ebben a csoportban</string>
+    <string name="checklist_ungrouped">Még nincs besorolva</string>
+    <string name="checklist_in_tab">Ezen a lapon</string>
+    <string name="checklist_in_list">Ebben a listában</string>
+    <string name="tabs_folders_intro">Rendezze az alkalmazásfiókot tetszése szerint, lapokkal és mappákkal.</string>
     <string name="existing_folder">Meglévő mappa</string>
     <string name="add_to_existing_folder">Hozzáadás meglévő mappához</string>
     <string name="added_to_folder">Hozzáadva ehhez: %1$s</string>
@@ -623,7 +625,8 @@
     <string name="widget_precision_summary">A modulok és az átméretezett ikonok lépésköze: %1$s</string>
     <string name="widget_precision_summary_icons">A modulok és az átméretezett ikonok lépésköze: %1$s, mint a többi ikoné</string>
     <string name="folder_style">Stílus</string>
-    <string name="folder_style_menu">Mappa stílusa</string>
+    <string name="drawer_folder_settings">Mappa beállításai</string>
+    <string name="drawer_tab_settings">Lap beállításai</string>
     <string name="folder_style_custom">Egyéni</string>
     <string name="folder_style_page">Ez a mappa</string>
     <string name="folder_style_title">Mappák · %1$s</string>
@@ -1718,7 +1721,7 @@
     <string name="how_add_widget_line">Nyomjon meg hosszan egy üres helyet a kezdőképernyőn, és koppintson a Modulok és parancsikonok gombra</string>
     <string name="how_add_widget_keywords">új modul, új widget, óra, naptár, akkumulátor, egy pillantásra, médialejátszó, fotókeret, időjárás</string>
     <string name="how_folder">Egy mappa saját stílusa</string>
-    <string name="how_folder_line">Nyomja meg hosszan a mappát, és koppintson a Mappa stílusa elemre</string>
+    <string name="how_folder_line">Nyomja meg hosszan a mappát, koppintson a Megjelenés, majd a Stílus elemre</string>
     <string name="how_home_page">Kezdőoldal kiválasztása</string>
     <string name="how_home_page_line">Nyomjon meg hosszan egy üres helyet a kezdőképernyőn, és koppintson az Összes oldal gombra. Az oldal menüjében koppintson a Beállítás kezdőoldalként elemre.</string>
     <string name="how_home_page_keywords">alapértelmezett oldal, főoldal, kezdőlap</string>

@@ -450,8 +450,10 @@
     <string name="clock_shadow_summary">Som under ikonetikettene</string>
     <string name="clock_alarm">Neste alarm</string>
 
-    <string name="checklist_ungrouped">Ikke i andre grupper</string>
-    <string name="checklist_in_group">I denne gruppen</string>
+    <string name="checklist_ungrouped">Ikke plassert ennå</string>
+    <string name="checklist_in_tab">I denne fanen</string>
+    <string name="checklist_in_list">I denne listen</string>
+    <string name="tabs_folders_intro">Sorter appskuffen slik du vil, med faner og mapper.</string>
     <string name="existing_folder">Eksisterende mappe</string>
     <string name="add_to_existing_folder">Legg til i eksisterende mappe</string>
     <string name="added_to_folder">Lagt til i %1$s</string>
@@ -597,7 +599,8 @@
     <string name="widget_precision_summary">Moduler og ikoner med endret størrelse festes til %1$s</string>
     <string name="widget_precision_summary_icons">Moduler og ikoner med endret størrelse festes til %1$s, som andre ikoner</string>
     <string name="folder_style">Stil</string>
-    <string name="folder_style_menu">Mappestil</string>
+    <string name="drawer_folder_settings">Mappeinnstillinger</string>
+    <string name="drawer_tab_settings">Faneinnstillinger</string>
     <string name="folder_style_custom">Egendefinert</string>
     <string name="folder_style_page">Denne mappen</string>
     <string name="folder_style_title">Mapper · %1$s</string>
@@ -1796,7 +1799,7 @@
     <string name="how_add_widget_line">Hold på et tomt sted på startskjermen og trykk Moduler og snarveier</string>
     <string name="how_add_widget_keywords">ny modul, widget, klokke, kalender, batteri, mediespiller, bilderamme, vær</string>
     <string name="how_folder">Egen stil for én mappe</string>
-    <string name="how_folder_line">Hold på mappen og trykk Mappestil</string>
+    <string name="how_folder_line">Hold på mappen og trykk Utseende, og så Stil</string>
     <string name="how_home_page">Velg startsiden</string>
     <string name="how_home_page_line">Hold på et tomt sted på startskjermen og trykk Alle sider. Trykk Gjør til startside i menyen til en side.</string>
     <string name="how_home_page_keywords">standardside, hovedside, home page</string>

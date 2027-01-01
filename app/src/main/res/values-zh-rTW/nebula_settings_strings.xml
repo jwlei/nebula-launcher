@@ -428,8 +428,10 @@
     <string name="clock_shadow">陰影</string>
     <string name="clock_shadow_summary">與圖示名稱的陰影相同</string>
     <string name="clock_alarm">下一個鬧鐘</string>
-    <string name="checklist_ungrouped">不在其他群組中</string>
-    <string name="checklist_in_group">在這個群組中</string>
+    <string name="checklist_ungrouped">尚未歸類</string>
+    <string name="checklist_in_tab">在這個分頁中</string>
+    <string name="checklist_in_list">在這個清單中</string>
+    <string name="tabs_folders_intro">使用分頁和資料夾，依自己的方式整理應用程式抽屜。</string>
     <string name="existing_folder">現有資料夾</string>
     <string name="add_to_existing_folder">加到現有資料夾</string>
     <string name="added_to_folder">已加到「%1$s」</string>
@@ -619,7 +621,8 @@
     <string name="widget_precision_summary">小工具和調整過大小的圖示會貼齊%1$s</string>
     <string name="widget_precision_summary_icons">小工具和調整過大小的圖示會和其他圖示一樣貼齊%1$s</string>
     <string name="folder_style">樣式</string>
-    <string name="folder_style_menu">資料夾樣式</string>
+    <string name="drawer_folder_settings">資料夾設定</string>
+    <string name="drawer_tab_settings">分頁設定</string>
     <string name="folder_style_custom">自訂</string>
     <string name="folder_style_page">這個資料夾</string>
     <string name="folder_style_title">資料夾 · %1$s</string>
@@ -1697,7 +1700,7 @@
     <string name="how_add_widget_line">長按主畫面的空白處，然後輕觸「小工具與捷徑」</string>
     <string name="how_add_widget_keywords">新的小工具, 時鐘, 日曆, 行事曆, 電池, 速覽, 媒體播放器, 相框, 天氣</string>
     <string name="how_folder">單一資料夾的專屬樣式</string>
-    <string name="how_folder_line">長按資料夾並輕觸「資料夾樣式」</string>
+    <string name="how_folder_line">長按資料夾並輕觸「外觀」，然後選擇「樣式」</string>
     <string name="how_home_page">選擇首頁</string>
     <string name="how_home_page_line">長按主畫面的空白處，然後輕觸「所有頁面」。在頁面的選單中，輕觸「設為首頁」。</string>
     <string name="how_home_page_keywords">預設頁面, 主要頁面, 起始頁面</string>

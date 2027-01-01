@@ -429,8 +429,10 @@
     <string name="clock_shadow">阴影</string>
     <string name="clock_shadow_summary">与图标名称的阴影相同</string>
     <string name="clock_alarm">下一个闹钟</string>
-    <string name="checklist_ungrouped">不在其他分组中</string>
-    <string name="checklist_in_group">在此分组中</string>
+    <string name="checklist_ungrouped">尚未归类</string>
+    <string name="checklist_in_tab">在此标签页中</string>
+    <string name="checklist_in_list">在此列表中</string>
+    <string name="tabs_folders_intro">使用标签页和文件夹，按自己的方式整理应用抽屉。</string>
     <string name="existing_folder">现有文件夹</string>
     <string name="add_to_existing_folder">添加到现有文件夹</string>
     <string name="added_to_folder">已添加到“%1$s”</string>
@@ -620,7 +622,8 @@
     <string name="widget_precision_summary">微件和调整过大小的图标对齐到%1$s</string>
     <string name="widget_precision_summary_icons">微件和调整过大小的图标对齐到%1$s，与其他图标相同</string>
     <string name="folder_style">样式</string>
-    <string name="folder_style_menu">文件夹样式</string>
+    <string name="drawer_folder_settings">文件夹设置</string>
+    <string name="drawer_tab_settings">标签页设置</string>
     <string name="folder_style_custom">自定义</string>
     <string name="folder_style_page">此文件夹</string>
     <string name="folder_style_title">文件夹 · %1$s</string>
@@ -1698,7 +1701,7 @@
     <string name="how_add_widget_line">长按主屏幕的空白处并点按“微件和快捷方式”</string>
     <string name="how_add_widget_keywords">新微件, 小部件, 时钟, 日历, 电池, 概览, 媒体播放器, 相框, 天气</string>
     <string name="how_folder">单个文件夹的样式</string>
-    <string name="how_folder_line">长按文件夹并点按“文件夹样式”</string>
+    <string name="how_folder_line">长按文件夹并点按“外观”，然后选择“样式”</string>
     <string name="how_home_page">选择主页</string>
     <string name="how_home_page_line">长按主屏幕的空白处并点按“所有页面”。在页面的菜单中点按“设为主页”。</string>
     <string name="how_home_page_keywords">默认页面, 主页面, 首页</string>

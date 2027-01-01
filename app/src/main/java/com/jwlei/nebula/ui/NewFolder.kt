@@ -24,9 +24,11 @@ class NewFolder(private val activity: AppCompatActivity, private val viewModel: 
         val filter = when {
             tab == null -> {
                 val off = viewModel.offMainList()
-                ChecklistFilter.inGroup<LaunchableApp>(activity) { app -> off(GroupPick.App(app)) }
+                ChecklistFilter.inList<LaunchableApp>(activity, tab = viewModel.allBesideTabs()) { app ->
+                    off(GroupPick.App(app))
+                }
             }
-            inTab.isNotEmpty() -> ChecklistFilter.inGroup(activity) { it !in inTab }
+            inTab.isNotEmpty() -> ChecklistFilter.inList(activity, tab = true) { it !in inTab }
             else -> null
         }
         pick(apps, first, filter) { folder, _ -> viewModel.addDrawerFolder(folder, tab?.id) }

@@ -18,9 +18,12 @@ class ChecklistFilter<T> private constructor(
         fun <T> ungrouped(context: Context, elsewhere: (T) -> Boolean) =
             ChecklistFilter(context.getString(R.string.checklist_ungrouped), remembered = true, elsewhere)
 
-        // What the group it is in (a tab, a folder) already holds.
-        fun <T> inGroup(context: Context, outside: (T) -> Boolean) =
-            ChecklistFilter(context.getString(R.string.checklist_in_group), remembered = false, outside)
+        // What the list it is in already holds: a tab's, All's beside tabs, or
+        // else a folder's or the drawer's one list.
+        fun <T> inList(context: Context, tab: Boolean, outside: (T) -> Boolean): ChecklistFilter<T> {
+            val label = if (tab) R.string.checklist_in_tab else R.string.checklist_in_list
+            return ChecklistFilter(context.getString(label), remembered = false, outside)
+        }
 
         // The rows left with those out. A ticked one always stays.
         fun kept(rows: List<Int>, out: Set<Int>, ticked: (Int) -> Boolean): List<Int> =

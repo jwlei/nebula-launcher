@@ -429,8 +429,10 @@
     <string name="clock_shadow">影</string>
     <string name="clock_shadow_summary">アイコンのラベルと同じ影を付けます</string>
     <string name="clock_alarm">次のアラーム</string>
-    <string name="checklist_ungrouped">他のグループに入っていないアプリ</string>
-    <string name="checklist_in_group">このグループ内</string>
+    <string name="checklist_ungrouped">未整理のアプリ</string>
+    <string name="checklist_in_tab">このタブ内</string>
+    <string name="checklist_in_list">このリスト内</string>
+    <string name="tabs_folders_intro">タブとフォルダを使って、アプリドロワーを自由に整理できます。</string>
     <string name="existing_folder">既存のフォルダ</string>
     <string name="add_to_existing_folder">既存のフォルダに追加</string>
     <string name="added_to_folder">%1$sに追加しました</string>
@@ -620,7 +622,8 @@
     <string name="widget_precision_summary">ウィジェットとサイズを変えたアイコンを%1$s単位で配置します</string>
     <string name="widget_precision_summary_icons">ほかのアイコンと同じく、ウィジェットとサイズを変えたアイコンを%1$s単位で配置します</string>
     <string name="folder_style">スタイル</string>
-    <string name="folder_style_menu">フォルダのスタイル</string>
+    <string name="drawer_folder_settings">フォルダの設定</string>
+    <string name="drawer_tab_settings">タブの設定</string>
     <string name="folder_style_custom">カスタム</string>
     <string name="folder_style_page">このフォルダ</string>
     <string name="folder_style_title">フォルダ · %1$s</string>
@@ -1698,7 +1701,7 @@
     <string name="how_add_widget_line">ホーム画面の空いている場所を長押しして「ウィジェット/ショートカット」をタップします</string>
     <string name="how_add_widget_keywords">新しいウィジェット, 時計, カレンダー, バッテリー, スナップショット, メディアプレーヤー, フォトフレーム, 天気</string>
     <string name="how_folder">1つのフォルダのスタイル</string>
-    <string name="how_folder_line">フォルダを長押しして「フォルダのスタイル」をタップします</string>
+    <string name="how_folder_line">フォルダを長押しして「外観」をタップし、「スタイル」を選びます</string>
     <string name="how_home_page">メインページを選ぶ</string>
     <string name="how_home_page_line">ホーム画面の空いている場所を長押しして「すべてのページ」をタップします。ページのメニューで「メインページにする」をタップします。</string>
     <string name="how_home_page_keywords">デフォルトのページ, メインページ, 最初のページ</string>

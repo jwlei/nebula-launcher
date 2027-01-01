@@ -218,7 +218,7 @@ class LockedHomeMenuTest {
         runBlocking { graph.preferences.set(Pref.lockedLook, LockedLook.HIDDEN) }
         waitFor { runBlocking { graph.preferences.snapshot() }.menu.lockedLook == LockedLook.HIDDEN }
         hold(find(By.descContains("Locked folder")))
-        find(By.text(context.getString(R.string.edit)))
+        find(By.text(context.getString(R.string.group_appearance)))
         listOf(R.string.remove, R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
             assertFalse(device.hasObject(By.text(context.getString(row))))
         }

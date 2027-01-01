@@ -438,8 +438,10 @@
     <string name="clock_shadow">Тень</string>
     <string name="clock_shadow_summary">Как у подписей иконок</string>
     <string name="clock_alarm">Следующий будильник</string>
-    <string name="checklist_ungrouped">Вне других групп</string>
-    <string name="checklist_in_group">В этой группе</string>
+    <string name="checklist_ungrouped">Ещё не распределены</string>
+    <string name="checklist_in_tab">В этой вкладке</string>
+    <string name="checklist_in_list">В этом списке</string>
+    <string name="tabs_folders_intro">Упорядочьте меню приложений по-своему с помощью вкладок и папок.</string>
     <string name="existing_folder">Существующая папка</string>
     <string name="add_to_existing_folder">Добавить в существующую папку</string>
     <string name="added_to_folder">Добавлено в «%1$s»</string>
@@ -632,7 +634,8 @@
     <string name="widget_precision_summary">Привязка виджетов и иконок с изменённым размером: %1$s</string>
     <string name="widget_precision_summary_icons">Привязка виджетов и иконок с изменённым размером: %1$s, как у других иконок</string>
     <string name="folder_style">Стиль</string>
-    <string name="folder_style_menu">Стиль папки</string>
+    <string name="drawer_folder_settings">Настройки папки</string>
+    <string name="drawer_tab_settings">Настройки вкладки</string>
     <string name="folder_style_custom">Свой</string>
     <string name="folder_style_page">Эта папка</string>
     <string name="folder_style_title">Папки · %1$s</string>
@@ -1761,7 +1764,7 @@
     <string name="how_add_widget_line">Удерживайте пустое место на главном экране и нажмите «Виджеты и ярлыки»</string>
     <string name="how_add_widget_keywords">новый виджет, часы, календарь, батарея, коротко о главном, медиаплеер, фоторамка, погода</string>
     <string name="how_folder">Свой стиль одной папки</string>
-    <string name="how_folder_line">Удерживайте папку и нажмите «Стиль папки»</string>
+    <string name="how_folder_line">Удерживайте папку и нажмите «Внешний вид», затем «Стиль»</string>
     <string name="how_home_page">Выбрать главную страницу</string>
     <string name="how_home_page_line">Удерживайте пустое место на главном экране и нажмите «Все страницы». В меню страницы нажмите «Сделать главной».</string>
     <string name="how_home_page_keywords">страница по умолчанию, основная страница, начальная страница</string>

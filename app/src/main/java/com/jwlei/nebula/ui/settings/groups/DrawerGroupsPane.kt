@@ -191,17 +191,21 @@ class DrawerGroupsPane(
     }
 
     // Back from a group's page to the list, its typed name saved on the
-    // way; false on the list, which Back leaves as any settings page.
-    fun handleBack(): Boolean {
+    // way; false on the list, which Back leaves as any settings page, and on
+    // the page of the group entered: one with no list behind it.
+    fun handleBack(entered: String? = null): Boolean {
         if (editing == null) return false
         openPage?.commitName()
         activity.getSystemService(InputMethodManager::class.java)
             ?.hideSoftInputFromWindow(binding.root.windowToken, 0)
-        editing = null
-        openName = null
-        awaiting = null
-        refresh()
-        return true
+        val toList = editing != entered
+        if (toList) {
+            editing = null
+            openName = null
+            awaiting = null
+            refresh()
+        }
+        return toList
     }
 
     override fun open(id: String) {

@@ -432,8 +432,10 @@
     <string name="clock_shadow">Schatten</string>
     <string name="clock_shadow_summary">Wie unter den Icon-Beschriftungen</string>
     <string name="clock_alarm">Nächster Wecker</string>
-    <string name="checklist_ungrouped">In keiner anderen Gruppe</string>
-    <string name="checklist_in_group">In dieser Gruppe</string>
+    <string name="checklist_ungrouped">Noch nicht einsortiert</string>
+    <string name="checklist_in_tab">In diesem Tab</string>
+    <string name="checklist_in_list">In dieser Liste</string>
+    <string name="tabs_folders_intro">Ordne den App-Drawer nach deinen Wünschen, mit Tabs und Ordnern.</string>
     <string name="existing_folder">Vorhandener Ordner</string>
     <string name="add_to_existing_folder">Zu vorhandenem Ordner hinzufügen</string>
     <string name="added_to_folder">Zu %1$s hinzugefügt</string>
@@ -624,7 +626,8 @@
     <string name="widget_precision_summary">Widgets und vergrößerte Icons rasten ein: %1$s</string>
     <string name="widget_precision_summary_icons">Widgets und vergrößerte Icons rasten ein: %1$s, wie andere Icons</string>
     <string name="folder_style">Stil</string>
-    <string name="folder_style_menu">Ordnerstil</string>
+    <string name="drawer_folder_settings">Ordnereinstellungen</string>
+    <string name="drawer_tab_settings">Tab-Einstellungen</string>
     <string name="folder_style_custom">Eigener</string>
     <string name="folder_style_page">Dieser Ordner</string>
     <string name="folder_style_title">Ordner · %1$s</string>
@@ -1719,7 +1722,7 @@
     <string name="how_add_widget_line">Eine leere Stelle auf dem Startbildschirm gedrückt halten und auf „Widgets &amp; Verknüpfungen“ tippen</string>
     <string name="how_add_widget_keywords">neues widget, uhr, kalender, akku, auf einen blick, mediaplayer, fotorahmen, wetter</string>
     <string name="how_folder">Eigener Stil eines Ordners</string>
-    <string name="how_folder_line">Den Ordner gedrückt halten und auf „Ordnerstil“ tippen</string>
+    <string name="how_folder_line">Den Ordner gedrückt halten und auf „Aussehen“ tippen, dann „Stil“</string>
     <string name="how_home_page">Startseite auswählen</string>
     <string name="how_home_page_line">Eine leere Stelle auf dem Startbildschirm gedrückt halten und auf „Alle Seiten“ tippen. Im Menü einer Seite auf „Als Startseite festlegen“ tippen.</string>
     <string name="how_home_page_keywords">standardseite, hauptseite, erste seite</string>

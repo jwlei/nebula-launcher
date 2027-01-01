@@ -73,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="@string/group_name">
+                android:hint="@string/edit_name">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/groupNameField"

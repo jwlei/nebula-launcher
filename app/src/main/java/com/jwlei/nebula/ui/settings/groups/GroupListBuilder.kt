@@ -28,7 +28,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val groups = viewModel.drawerGroups()
         if (groups.isEmpty()) {
             return listOf(
-                GroupListRow.Caption(R.string.groups_intro),
+                GroupListRow.Caption(R.string.tabs_folders_intro),
                 GroupListRow.Empty(DrawerGroupType.TAB),
                 GroupListRow.Empty(DrawerGroupType.FOLDER)
             )

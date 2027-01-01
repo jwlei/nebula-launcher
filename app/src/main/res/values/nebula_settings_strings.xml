@@ -564,8 +564,11 @@
     <string name="clock_alarm">Next alarm</string>
 
     <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
-    <string name="checklist_ungrouped">Not in other groups</string>
-    <string name="checklist_in_group">In this group</string>
+    <string name="checklist_ungrouped">Not placed yet</string>
+    <string name="checklist_in_tab">In this tab</string>
+    <string name="checklist_in_list">In this list</string>
+    <!-- Top of Drawer tabs and folders. -->
+    <string name="tabs_folders_intro">Sort the app drawer your way, with tabs and folders.</string>
     <!-- Add to > Existing folder, in an app's drawer menu. -->
     <string name="existing_folder">Existing folder</string>
     <string name="add_to_existing_folder">Add to existing folder</string>
@@ -808,7 +811,9 @@
     <string name="widget_precision_summary_icons">Widgets and resized icons snap to %1$s, like other icons</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
-    <string name="folder_style_menu">Folder style</string>
+    <!-- In a drawer folder's and a drawer tab's long-press menu: its page in Drawer tabs and folders. -->
+    <string name="drawer_folder_settings">Folder settings</string>
+    <string name="drawer_tab_settings">Tab settings</string>
     <string name="folder_style_custom">Custom</string>
     <string name="folder_style_page">This folder</string>
     <string name="folder_style_title">Folders · %1$s</string>
@@ -2240,7 +2245,7 @@
     <string name="how_add_widget_line">Hold an empty spot on the home screen and tap Widgets &amp; shortcuts</string>
     <string name="how_add_widget_keywords">new widget, clock, calendar, battery, at a glance, media player, photo frame, weather</string>
     <string name="how_folder">One folder\'s own style</string>
-    <string name="how_folder_line">Hold the folder and tap Folder style</string>
+    <string name="how_folder_line">Hold the folder and tap Appearance, then Style</string>
     <string name="how_home_page">Choose the home page</string>
     <string name="how_home_page_line">Hold an empty spot on the home screen and tap All pages. In a page\'s menu, tap Make home page.</string>
     <string name="how_home_page_keywords">default page, main page, start page</string>

@@ -505,8 +505,9 @@ class SettingsActivity : AppCompatActivity() {
                 // Nebula: from Changed settings to what led to it (showChanged).
                 if (changed && currentTab == Tab.SETTINGS) trail.back()?.let(::returnTo)
             }
-            // From a group's own page back to the groups.
-            onGroupsPage() && groupsPane?.handleBack() == true -> Unit
+            // From a group's own page back to the groups, or out of Settings
+            // when it was opened from outside.
+            onGroupsPage() && groupsPane?.handleBack(enteredGroup.takeIf { trail.isEmpty }) == true -> Unit
             // Nebula: choices not applied are asked about first.
             onSmartPage() && smartPage.handleBack() -> Unit
             else -> trail.back()?.let(::returnTo) ?: finish()
@@ -860,6 +861,7 @@ class SettingsActivity : AppCompatActivity() {
             val sectionTitle = state.getInt(STATE_SECTION, 0)
             currentSection = sections.firstOrNull { it.title == sectionTitle && sectionTitle != 0 }
             restoredGroup = state.getString(STATE_GROUP)
+            enteredGroup = state.getString(STATE_ENTERED_GROUP)
             smartPage.restore(state.getStringArray(STATE_SMART))
             // Let the list restore its scroll position on the first render.
             shownPage = currentTab to currentSection?.title
@@ -978,7 +980,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // A recreate keeps the intent it was opened with, deep link and all,
         // but it has moved on from there: it restores its own page instead.
-        if (savedInstanceState == null) handleDeepLink(intent)
+        if (savedInstanceState == null) handleDeepLink(intent, outside = true)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -1109,6 +1111,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
+        enteredGroup?.let { outState.putString(STATE_ENTERED_GROUP, it) }
         smartPage.save()?.let { outState.putStringArray(STATE_SMART, it) }
         itemPage?.let { outState.putString(STATE_FOLDER, it.key()) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
@@ -1150,23 +1153,22 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // Pages opened from a row on another page rather than from the root,
-    // and the page above each: where back goes from one opened from outside.
-    private val subPageParents = mapOf(
-        R.string.desktop_search_bar to R.string.settings_section_home,
-        R.string.drawer_search_bar to R.string.settings_section_drawer,
-        R.string.drawer_tabs_folders to R.string.settings_section_drawer,
-        R.string.smart_folders_tabs to R.string.settings_section_drawer,
-        com.jwlei.nebula.ui.settings.FolderStylePage.TITLE to R.string.settings_section_folders,
-        R.string.action_index_search to R.string.settings_section_drawer,
-        R.string.drawer_dock to R.string.settings_section_drawer,
-        com.jwlei.nebula.ui.settings.TabBarPage.TITLE to R.string.settings_section_drawer,
+    // Pages opened from a row on another page rather than from the root.
+    private val subPages = setOf(
+        R.string.desktop_search_bar,
+        R.string.drawer_search_bar,
+        R.string.drawer_tabs_folders,
+        R.string.smart_folders_tabs,
+        com.jwlei.nebula.ui.settings.FolderStylePage.TITLE,
+        R.string.action_index_search,
+        R.string.drawer_dock,
+        com.jwlei.nebula.ui.settings.TabBarPage.TITLE,
         // Nebula: the home screen's widgets, and one widget's own page.
-        R.string.widgets_page to R.string.settings_section_home,
-        com.jwlei.nebula.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page,
-        com.jwlei.nebula.ui.settings.EditModePage.TITLE to R.string.settings_section_home,
-        com.jwlei.nebula.ui.settings.MenuItemsPage.TITLE to R.string.group_popup,
-        com.jwlei.nebula.ui.settings.BadgesPage.TITLE to R.string.settings_section_icons
+        R.string.widgets_page,
+        com.jwlei.nebula.ui.settings.WidgetStylePage.TITLE,
+        com.jwlei.nebula.ui.settings.EditModePage.TITLE,
+        com.jwlei.nebula.ui.settings.MenuItemsPage.TITLE,
+        com.jwlei.nebula.ui.settings.BadgesPage.TITLE
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1450,7 +1452,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun rootItems(): List<SettingItem> {
         val shown = sections.filter {
-            it.items.isNotEmpty() && it.title !in subPageParents && it.title !in LauncherStyleMenu.PAGES
+            it.items.isNotEmpty() && it.title !in subPages && it.title !in LauncherStyleMenu.PAGES
         }
         val key = shown.map { it.title }
         rootList?.let { (titles, rows) -> if (titles == key) return rows }
@@ -2102,7 +2104,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (returning.startsOver()) showFirstPage()
-        handleDeepLink(intent)
+        handleDeepLink(intent, outside = returning.wasLeft)
     }
 
     // Nebula: the main list at its top, as a fresh open shows it (B12).
@@ -2114,10 +2116,33 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsRecycler.scrollToPosition(0)
     }
 
+    // Nebula: the group whose page a link from outside opened.
+    private var enteredGroup: String? = null
+
+    // Nebula: outside: from a menu, a hint or a search over the home screen or
+    // the drawer. Back then returns there and not to the settings above the
+    // page. A link from Settings itself (a drawer folder's Style, in its Edit)
+    // is a step like any row's, back to the group it was on.
+    private fun handleDeepLink(intent: Intent, outside: Boolean) {
+        val group = groupsPane?.editing.takeIf { onGroupsPage() }
+        if (!openLinked(intent)) return
+        if (outside) {
+            trail.clear()
+            enteredGroup = intent.getStringExtra(EXTRA_DRAWER_GROUP)
+        } else {
+            restoredGroup = group
+        }
+    }
+
     // Deep link from the global search overlay: land on the section and flash
-    // the matched row.
-    private fun handleDeepLink(intent: Intent) {
-        intent.getStringExtra(EXTRA_RELOCK)?.let { return showRelock(Lock.valueOf(it)) }
+    // the matched row. False for an intent that names no page.
+    private fun openLinked(intent: Intent): Boolean {
+        val relock = intent.getStringExtra(EXTRA_RELOCK)
+        if (relock != null) showRelock(Lock.valueOf(relock))
+        return relock != null || openLinkedPage(intent)
+    }
+
+    private fun openLinkedPage(intent: Intent): Boolean {
         // A drawer tab's or folder's menu: the Drawer groups page, on that
         // group's own page when it gives one's id (AllTab.ID is All's, "" the
         // list).
@@ -2129,11 +2154,10 @@ class SettingsActivity : AppCompatActivity() {
             group != null -> R.string.drawer_tabs_folders
             else -> intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
         }
-        if (page == 0) return
+        if (page == 0) return false
         navigateTo(page, intent.getIntExtra(EXTRA_HIGHLIGHT_TITLE_RES, 0), flash = group == null)
-        // Nebula: the pages above it are behind it, not what showed before.
-        trail.enter(page, subPageParents::get)
         if (group != null) groupsPane?.show(true, group.ifEmpty { null })
+        return true
     }
 
     // Nebula: a lock's Relock automatically, in the menu of its button: from
@@ -2172,7 +2196,8 @@ class SettingsActivity : AppCompatActivity() {
     // from Theme goes to Settings, whatever was open before.
     private fun tapTab(tab: Tab) {
         themeFromRow = false
-        if (tab == Tab.STYLE) trail.enter(R.string.style_tab, subPageParents::get) else trail.clear()
+        restoredGroup = null
+        if (tab == Tab.STYLE) trail.enterTab() else trail.clear()
         selectTab(tab)
     }
 
@@ -3452,6 +3477,7 @@ class SettingsActivity : AppCompatActivity() {
 
         private const val STATE_SECTION = "settings_section"
         private const val STATE_GROUP = "settings_group"
+        private const val STATE_ENTERED_GROUP = "settings_entered_group"
         private const val STATE_SMART = "settings_smart_groups"
         private const val STATE_FOLDER = "settings_folder"
         private const val STATE_PLACES = "settings_places"

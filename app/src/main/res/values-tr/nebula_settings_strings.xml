@@ -432,8 +432,10 @@
     <string name="clock_shadow">Gölge</string>
     <string name="clock_shadow_summary">Simge etiketlerinin altındaki gibi</string>
     <string name="clock_alarm">Sonraki alarm</string>
-    <string name="checklist_ungrouped">Başka grupta olmayanlar</string>
-    <string name="checklist_in_group">Bu gruptakiler</string>
+    <string name="checklist_ungrouped">Henüz yerleştirilmemiş</string>
+    <string name="checklist_in_tab">Bu sekmede</string>
+    <string name="checklist_in_list">Bu listede</string>
+    <string name="tabs_folders_intro">Uygulama çekmecesini sekmeler ve klasörlerle dilediğiniz gibi düzenleyin.</string>
     <string name="existing_folder">Mevcut klasör</string>
     <string name="add_to_existing_folder">Mevcut klasöre ekle</string>
     <string name="added_to_folder">%1$s klasörüne eklendi</string>
@@ -624,7 +626,8 @@
     <string name="widget_precision_summary">Widget\'ların ve boyutu değiştirilen simgelerin hizalandığı adım: %1$s</string>
     <string name="widget_precision_summary_icons">Widget\'ların ve boyutu değiştirilen simgelerin hizalandığı adım, diğer simgelerdeki gibi: %1$s</string>
     <string name="folder_style">Stil</string>
-    <string name="folder_style_menu">Klasör stili</string>
+    <string name="drawer_folder_settings">Klasör ayarları</string>
+    <string name="drawer_tab_settings">Sekme ayarları</string>
     <string name="folder_style_custom">Özel</string>
     <string name="folder_style_page">Bu klasör</string>
     <string name="folder_style_title">Klasörler · %1$s</string>
@@ -1719,7 +1722,7 @@
     <string name="how_add_widget_line">Ana ekranda boş bir yeri basılı tutup “Widget\'lar &amp; kısayollar” seçeneğine dokunun</string>
     <string name="how_add_widget_keywords">yeni widget, saat, takvim, pil, bir bakışta, medya oynatıcı, fotoğraf çerçevesi, hava durumu</string>
     <string name="how_folder">Bir klasörün kendi stili</string>
-    <string name="how_folder_line">Klasörü basılı tutup “Klasör stili” seçeneğine dokunun</string>
+    <string name="how_folder_line">Klasörü basılı tutup “Görünüm” seçeneğine, ardından “Stil” seçeneğine dokunun</string>
     <string name="how_home_page">Ana sayfayı seç</string>
     <string name="how_home_page_line">Ana ekranda boş bir yeri basılı tutup “Tüm sayfalar” seçeneğine dokunun. Bir sayfanın menüsünde “Ana sayfa yap” seçeneğine dokunun.</string>
     <string name="how_home_page_keywords">varsayılan sayfa, ana sayfa, başlangıç sayfası</string>

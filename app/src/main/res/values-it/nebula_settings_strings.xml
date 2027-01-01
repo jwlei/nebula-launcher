@@ -435,8 +435,10 @@
     <string name="clock_shadow">Ombra</string>
     <string name="clock_shadow_summary">Come sotto le etichette delle icone</string>
     <string name="clock_alarm">Prossima sveglia</string>
-    <string name="checklist_ungrouped">Non in altri gruppi</string>
-    <string name="checklist_in_group">In questo gruppo</string>
+    <string name="checklist_ungrouped">Non ancora collocate</string>
+    <string name="checklist_in_tab">In questa scheda</string>
+    <string name="checklist_in_list">In questo elenco</string>
+    <string name="tabs_folders_intro">Organizza il cassetto delle app a modo tuo, con schede e cartelle.</string>
     <string name="existing_folder">Cartella esistente</string>
     <string name="add_to_existing_folder">Aggiungi a una cartella esistente</string>
     <string name="added_to_folder">Elemento aggiunto a %1$s</string>
@@ -628,7 +630,8 @@
     <string name="widget_precision_summary">I widget e le icone ridimensionate si agganciano a %1$s</string>
     <string name="widget_precision_summary_icons">I widget e le icone ridimensionate si agganciano a %1$s, come le altre icone</string>
     <string name="folder_style">Stile</string>
-    <string name="folder_style_menu">Stile della cartella</string>
+    <string name="drawer_folder_settings">Impostazioni cartella</string>
+    <string name="drawer_tab_settings">Impostazioni scheda</string>
     <string name="folder_style_custom">Personalizzato</string>
     <string name="folder_style_page">Questa cartella</string>
     <string name="folder_style_title">Cartelle · %1$s</string>
@@ -1740,7 +1743,7 @@
     <string name="how_add_widget_line">Tieni premuto un punto vuoto della schermata Home e tocca “Widget e scorciatoie”</string>
     <string name="how_add_widget_keywords">nuovo widget, orologio, calendario, batteria, in breve, lettore multimediale, cornice foto, meteo</string>
     <string name="how_folder">Stile proprio di una cartella</string>
-    <string name="how_folder_line">Tieni premuta la cartella e tocca “Stile della cartella”</string>
+    <string name="how_folder_line">Tieni premuta la cartella e tocca “Aspetto”, poi “Stile”</string>
     <string name="how_home_page">Scegli la pagina principale</string>
     <string name="how_home_page_line">Tieni premuto un punto vuoto della schermata Home e tocca “Tutte le pagine”. Nel menu di una pagina tocca “Imposta come pagina principale”.</string>
     <string name="how_home_page_keywords">pagina predefinita, pagina principale, pagina iniziale</string>

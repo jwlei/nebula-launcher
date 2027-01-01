@@ -3,7 +3,7 @@ package com.jwlei.nebula.ui.settings
 // Nebula: the settings pages behind the one showing, by their titles, for
 // Back to return the way they were opened: a page can be reached from more
 // than one other (a search bar's from Home screen, Search and Theme). One
-// opened from outside Settings has the pages above it behind it instead.
+// opened from outside Settings has none behind it: Back goes back out.
 class PageTrail {
 
     // A search as it was left: what was typed (nothing for the Changed
@@ -44,12 +44,10 @@ class PageTrail {
         if (page != next || search != null) pages.addLast(Step(page, search))
     }
 
-    // page is opened from outside: Back climbs from it to the main list, a
-    // level at a time. parent: the page one is on, null for the main list.
-    fun enter(page: Int, parent: (Int) -> Int?) {
+    // The Theme tab: Back goes to the main list, whatever was open before.
+    fun enterTab() {
         clear()
-        pages.addAll(generateSequence(parent(page), parent).toList().asReversed().map { Step(it) })
-        pages.addFirst(Step(ROOT))
+        pages.addLast(Step(ROOT))
     }
 
     // The page to return to, null for out of Settings.

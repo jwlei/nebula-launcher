@@ -27,20 +27,20 @@ class PageTrailTest {
     }
 
     @Test
-    fun aPageOpenedFromOutsideClimbsALevelAtATime() {
+    fun aPageOpenedFromOutsideHasItsOwnPagesBehindItAndThenTheWayOut() {
         trail.leave(PageTrail.ROOT, SEARCH)
-        trail.enter(SEARCH_BAR, mapOf(SEARCH_BAR to HOME)::get)
+        trail.clear()
+        trail.leave(HOME, SEARCH_BAR)
 
         assertEquals(HOME, trail.back()?.page)
-        assertEquals(PageTrail.ROOT, trail.back()?.page)
         assertNull(trail.back())
     }
 
     // The Theme tab: Back goes to Settings, not out, nor to the page before.
     @Test
-    fun aPageWithNoneAboveItReturnsToTheMainList() {
+    fun theThemeTabReturnsToTheMainList() {
         trail.leave(PageTrail.ROOT, SEARCH)
-        trail.enter(HOME) { null }
+        trail.enterTab()
 
         assertEquals(PageTrail.ROOT, trail.back()?.page)
         assertNull(trail.back())

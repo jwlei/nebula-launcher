@@ -6267,8 +6267,9 @@ class LauncherActivity :
 
     // A drawer folder long-pressed: Add to Home puts a copy of it on the
     // home screen (a drag does too, where it lands); Select apps picks its
-    // apps; Edit its sheet, Folder style its Folders page, Group settings its
-    // page in Settings > Drawer groups, and Drawer groups that list.
+    // apps; Appearance is its Edit sheet, whose Style row leads to
+    // its Folders page; Folder settings is its page in Settings > Drawer
+    // groups, and Drawer groups that list.
     // Nebula: source and more, as in showDrawerItemMenu.
     private fun showDrawerFolderMenu(
         anchor: View,
@@ -6287,8 +6288,8 @@ class LauncherActivity :
         // order of its own to Sort.
         val select = onOpenDrawer { showDrawerGroupChecklist(group) }
         menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps, select)
-        // Nebula: Edit and Folder style, as a home folder's menu has them
-        // and in its order, on the one sheet (EditableFolder). In the
+        // Nebula: named for what it holds, beside Folder settings; the sheet is
+        // the one a home folder's Edit opens (EditableFolder). In the
         // drawer's dock the sheet also has what its icon has there: the
         // preview, Hide label, Swipe to open folder, its swipes and double tap.
         val key = DrawerDock.folderKey(group.id)
@@ -6299,13 +6300,12 @@ class LauncherActivity :
             target = { dockGesture(key, it)?.target },
             onEdit = { gesture, onPicked -> editGestureNow(dockGestureItem(key, 0L), gesture, onPicked) }
         ).takeIf { drawer.inDock(anchor) }
-        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+        menu.addRow(getString(R.string.group_appearance), R.drawable.ic_menu_edit) {
             FolderEditSheet.showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto, docked)
         }
-        addFolderStyleRow(menu, com.jwlei.nebula.ui.settings.FolderTarget.Group(group.id))
         // Its group's page in Settings > Drawer groups (tab or folder, apps,
         // Delete), and that list, as a tab's menu has it.
-        menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) {
+        menu.addRow(getString(R.string.drawer_folder_settings), R.drawable.ic_menu_folder_settings) {
             openDrawerGroupSettings(group.id)
         }
         menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
@@ -6314,16 +6314,6 @@ class LauncherActivity :
         more(menu)
         menu.show(anchor, menuTouchX)
         return menu
-    }
-
-    // Nebula: a folder's own page of the Folders settings, a home folder's or
-    // a drawer's, which its Edit sheet's Style row also leads to.
-    private fun addFolderStyleRow(menu: NebulaPopupMenu, target: com.jwlei.nebula.ui.settings.FolderTarget) {
-        menu.addRow(getString(R.string.folder_style_menu), R.drawable.ic_menu_folder_settings) {
-            startActivity(
-                Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_FOLDER, target.key())
-            )
-        }
     }
 
     // Add to Home for a drawer folder or a group tab (#412): a home folder
@@ -6467,8 +6457,8 @@ class LauncherActivity :
         when (item.itemType) {
             ItemType.FOLDER -> {
                 addFolderNotificationRows(menu, notificationSources(item))
-                // Select apps, Sort, Edit, Remove. The icon is changed in
-                // Edit, as an app's is.
+                // Select apps, Sort, Appearance, Remove. The icon is changed in
+                // Appearance, as an app's is in Edit.
                 addRemoveRow(menu) { removeItemWithUndo(item) }
                 menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps, action = onOpenHome {
                     showFolderChecklist(item)
@@ -6478,14 +6468,14 @@ class LauncherActivity :
                 })
                 addResizeRow(menu, item, anchor)
                 addMoveToDrawerRow(menu, item)
-                // Folder Edit: name, icon, Swipe to open folder and the swipe
+                // Appearance: name, icon, Swipe to open folder and the swipe
                 // actions in one sheet, as an app's Edit holds its label, icon
                 // and swipes - and like an app's, it keeps the name and icon
-                // on a locked desktop.
-                menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+                // on a locked desktop. Nebula: its Style row leads to the
+                // folder's own Folders page.
+                menu.addRow(getString(R.string.group_appearance), R.drawable.ic_menu_edit) {
                     editItem(item)
                 }
-                addFolderStyleRow(menu, com.jwlei.nebula.ui.settings.FolderTarget.Placed(item.id))
                 addExportPngRow(menu, anchor, item.label)
             }
             ItemType.WIDGET -> {
@@ -8053,8 +8043,8 @@ class LauncherActivity :
 
     // A drawer tab held, or tapped while it shows, its rows in the order an
     // icon's and a drawer folder's menu have theirs (#241): Add to, what is in
-    // it, Edit, what hides or locks, then the drawer's own rows. A group tab's
-    // Edit is its page in Settings > Drawer groups; the All tab has its hidden
+    // it, Tab settings, what hides or locks, then the drawer's own rows. Tab
+    // settings is its page in Settings > Drawer groups; the All tab has its hidden
     // apps, shown in its list for a moment (Show hidden apps) or picked (Hide
     // apps). Handed back so a drag of the tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): NebulaPopupMenu {
@@ -8065,7 +8055,7 @@ class LauncherActivity :
             addDrawerPlaceRows(this, anchor, group)
         }
         addTabArrangeRows(menu, group)
-        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+        menu.addRow(getString(R.string.drawer_tab_settings), R.drawable.ic_menu_settings) {
             openDrawerGroupSettings(group?.id ?: com.jwlei.nebula.data.AllTab.ID)
         }
         if (group == null) addHiddenAppsRows(menu)

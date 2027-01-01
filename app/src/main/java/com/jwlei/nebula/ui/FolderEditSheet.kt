@@ -110,6 +110,7 @@ object FolderEditSheet {
         binding.clipCards()
         val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
+        binding.editTitle.setText(R.string.group_appearance)
         Sheets.settingsPage(dialog, PickerLook.of(context, viewModel.state.value.prefs), binding.editTitle)
 
         val icon = folder.icon

@@ -435,8 +435,10 @@
     <string name="clock_shadow">Sombra</string>
     <string name="clock_shadow_summary">Como la de las etiquetas de los iconos</string>
     <string name="clock_alarm">Próxima alarma</string>
-    <string name="checklist_ungrouped">En ningún otro grupo</string>
-    <string name="checklist_in_group">En este grupo</string>
+    <string name="checklist_ungrouped">Aún sin colocar</string>
+    <string name="checklist_in_tab">En esta pestaña</string>
+    <string name="checklist_in_list">En esta lista</string>
+    <string name="tabs_folders_intro">Ordena el cajón de aplicaciones a tu manera, con pestañas y carpetas.</string>
     <string name="existing_folder">Carpeta existente</string>
     <string name="add_to_existing_folder">Añadir a una carpeta existente</string>
     <string name="added_to_folder">Se añadió a %1$s</string>
@@ -628,7 +630,8 @@
     <string name="widget_precision_summary">Los widgets y los iconos redimensionados se ajustan a %1$s</string>
     <string name="widget_precision_summary_icons">Los widgets y los iconos redimensionados se ajustan a %1$s, como los demás iconos</string>
     <string name="folder_style">Estilo</string>
-    <string name="folder_style_menu">Estilo de la carpeta</string>
+    <string name="drawer_folder_settings">Ajustes de la carpeta</string>
+    <string name="drawer_tab_settings">Ajustes de la pestaña</string>
     <string name="folder_style_custom">Personalizado</string>
     <string name="folder_style_page">Esta carpeta</string>
     <string name="folder_style_title">Carpetas · %1$s</string>
@@ -1740,7 +1743,7 @@
     <string name="how_add_widget_line">Mantén pulsado un hueco vacío de la pantalla de inicio y toca «Widgets y accesos»</string>
     <string name="how_add_widget_keywords">nuevo widget, reloj, calendario, batería, de un vistazo, reproductor multimedia, marco de fotos, tiempo, clima</string>
     <string name="how_folder">Estilo propio de una carpeta</string>
-    <string name="how_folder_line">Mantén pulsada la carpeta y toca «Estilo de la carpeta»</string>
+    <string name="how_folder_line">Mantén pulsada la carpeta y toca «Apariencia»; después, «Estilo»</string>
     <string name="how_home_page">Elegir la página principal</string>
     <string name="how_home_page_line">Mantén pulsado un hueco vacío de la pantalla de inicio y toca «Todas las páginas». En el menú de una página, toca «Usar como página principal».</string>
     <string name="how_home_page_keywords">página predeterminada, página principal, página de inicio</string>

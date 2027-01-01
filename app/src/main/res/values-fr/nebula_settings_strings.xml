@@ -435,8 +435,10 @@
     <string name="clock_shadow">Ombre</string>
     <string name="clock_shadow_summary">Comme sous les libellés des icônes</string>
     <string name="clock_alarm">Prochaine alarme</string>
-    <string name="checklist_ungrouped">Dans aucun autre groupe</string>
-    <string name="checklist_in_group">Dans ce groupe</string>
+    <string name="checklist_ungrouped">Pas encore rangées</string>
+    <string name="checklist_in_tab">Dans cet onglet</string>
+    <string name="checklist_in_list">Dans cette liste</string>
+    <string name="tabs_folders_intro">Organisez le tiroir d’applications à votre façon, avec des onglets et des dossiers.</string>
     <string name="existing_folder">Dossier existant</string>
     <string name="add_to_existing_folder">Ajouter à un dossier existant</string>
     <string name="added_to_folder">Ajouté à %1$s</string>
@@ -628,7 +630,8 @@
     <string name="widget_precision_summary">Alignement des widgets et des icônes redimensionnées : %1$s</string>
     <string name="widget_precision_summary_icons">Alignement des widgets et des icônes redimensionnées : %1$s, comme les autres icônes</string>
     <string name="folder_style">Style</string>
-    <string name="folder_style_menu">Style de dossier</string>
+    <string name="drawer_folder_settings">Paramètres du dossier</string>
+    <string name="drawer_tab_settings">Paramètres de l’onglet</string>
     <string name="folder_style_custom">Personnalisé</string>
     <string name="folder_style_page">Ce dossier</string>
     <string name="folder_style_title">Dossiers · %1$s</string>
@@ -1740,7 +1743,7 @@
     <string name="how_add_widget_line">Appuyez longuement sur un emplacement vide de l’écran d’accueil et touchez « Widgets et raccourcis »</string>
     <string name="how_add_widget_keywords">nouveau widget, horloge, calendrier, agenda, batterie, en un coup d’œil, lecteur multimédia, cadre photo, météo</string>
     <string name="how_folder">Style propre à un dossier</string>
-    <string name="how_folder_line">Appuyez longuement sur le dossier et touchez « Style de dossier »</string>
+    <string name="how_folder_line">Appuyez longuement sur le dossier et touchez « Apparence », puis « Style »</string>
     <string name="how_home_page">Choisir la page d’accueil</string>
     <string name="how_home_page_line">Appuyez longuement sur un emplacement vide de l’écran d’accueil et touchez « Toutes les pages ». Dans le menu d’une page, touchez « Définir comme page d’accueil ».</string>
     <string name="how_home_page_keywords">page par défaut, page principale, première page</string>

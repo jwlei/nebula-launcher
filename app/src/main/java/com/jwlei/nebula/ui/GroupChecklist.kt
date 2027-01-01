@@ -58,8 +58,10 @@ class GroupChecklist(
         val beside: (GroupPick) -> Boolean = { pick -> around.any { viewModel.isPicked(pick, it) } }
         val others = groups.filter { it.id != group.id }
         return when {
-            folder && around.isEmpty() -> ChecklistFilter.inGroup(context, viewModel.offMainList())
-            picks.any { it is GroupPick.App && beside(it) } -> ChecklistFilter.inGroup(context) { !beside(it) }
+            folder && around.isEmpty() ->
+                ChecklistFilter.inList(context, tab = viewModel.allBesideTabs(), viewModel.offMainList())
+            picks.any { it is GroupPick.App && beside(it) } ->
+                ChecklistFilter.inList(context, tab = around.any { it.type == DrawerGroupType.TAB }) { !beside(it) }
             else -> ChecklistFilter.ungrouped(context) { pick -> others.any { viewModel.isPicked(pick, it) } }
         }
     }

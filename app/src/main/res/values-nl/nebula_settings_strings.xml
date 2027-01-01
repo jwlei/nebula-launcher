@@ -431,8 +431,10 @@
     <string name="clock_shadow">Schaduw</string>
     <string name="clock_shadow_summary">Zoals onder de icoonlabels</string>
     <string name="clock_alarm">Volgend alarm</string>
-    <string name="checklist_ungrouped">Niet in andere groepen</string>
-    <string name="checklist_in_group">In deze groep</string>
+    <string name="checklist_ungrouped">Nog niet ingedeeld</string>
+    <string name="checklist_in_tab">Op dit tabblad</string>
+    <string name="checklist_in_list">In deze lijst</string>
+    <string name="tabs_folders_intro">Deel de app-lade in zoals jij wilt, met tabbladen en mappen.</string>
     <string name="existing_folder">Bestaande map</string>
     <string name="add_to_existing_folder">Aan bestaande map toevoegen</string>
     <string name="added_to_folder">Toegevoegd aan %1$s</string>
@@ -623,7 +625,8 @@
     <string name="widget_precision_summary">Widgets en iconen met gewijzigd formaat klikken vast op %1$s</string>
     <string name="widget_precision_summary_icons">Widgets en iconen met gewijzigd formaat klikken vast op %1$s, net als andere iconen</string>
     <string name="folder_style">Stijl</string>
-    <string name="folder_style_menu">Mapstijl</string>
+    <string name="drawer_folder_settings">Mapinstellingen</string>
+    <string name="drawer_tab_settings">Tabbladinstellingen</string>
     <string name="folder_style_custom">Aangepast</string>
     <string name="folder_style_page">Deze map</string>
     <string name="folder_style_title">Mappen · %1$s</string>
@@ -1718,7 +1721,7 @@
     <string name="how_add_widget_line">Houd een lege plek op het startscherm ingedrukt en tik op Widgets &amp; snelkoppelingen</string>
     <string name="how_add_widget_keywords">nieuwe widget, klok, agenda, kalender, batterij, in één oogopslag, mediaspeler, fotolijst, weer</string>
     <string name="how_folder">Eigen stijl van één map</string>
-    <string name="how_folder_line">Houd de map ingedrukt en tik op Mapstijl</string>
+    <string name="how_folder_line">Houd de map ingedrukt en tik op Weergave, en daarna op Stijl</string>
     <string name="how_home_page">Startpagina kiezen</string>
     <string name="how_home_page_line">Houd een lege plek op het startscherm ingedrukt en tik op Alle pagina\'s. Tik in het menu van een pagina op Als startpagina instellen.</string>
     <string name="how_home_page_keywords">standaardpagina, hoofdpagina, startpagina, beginpagina</string>

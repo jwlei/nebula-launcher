@@ -432,8 +432,10 @@
     <string name="clock_shadow">Σκιά</string>
     <string name="clock_shadow_summary">Όπως στις ετικέτες εικονιδίων</string>
     <string name="clock_alarm">Επόμενο ξυπνητήρι</string>
-    <string name="checklist_ungrouped">Εκτός άλλων ομάδων</string>
-    <string name="checklist_in_group">Σε αυτή την ομάδα</string>
+    <string name="checklist_ungrouped">Χωρίς θέση ακόμη</string>
+    <string name="checklist_in_tab">Σε αυτή την καρτέλα</string>
+    <string name="checklist_in_list">Σε αυτή τη λίστα</string>
+    <string name="tabs_folders_intro">Οργανώστε το συρτάρι εφαρμογών όπως θέλετε, με καρτέλες και φακέλους.</string>
     <string name="existing_folder">Υπάρχων φάκελος</string>
     <string name="add_to_existing_folder">Προσθήκη σε υπάρχοντα φάκελο</string>
     <string name="added_to_folder">Προστέθηκε στο %1$s</string>
@@ -624,7 +626,8 @@
     <string name="widget_precision_summary">Τα γραφικά στοιχεία και τα εικονίδια με αλλαγμένο μέγεθος ευθυγραμμίζονται σε %1$s</string>
     <string name="widget_precision_summary_icons">Τα γραφικά στοιχεία και τα εικονίδια με αλλαγμένο μέγεθος ευθυγραμμίζονται σε %1$s, όπως τα άλλα εικονίδια</string>
     <string name="folder_style">Στυλ</string>
-    <string name="folder_style_menu">Στυλ φακέλου</string>
+    <string name="drawer_folder_settings">Ρυθμίσεις φακέλου</string>
+    <string name="drawer_tab_settings">Ρυθμίσεις καρτέλας</string>
     <string name="folder_style_custom">Προσαρμοσμένο</string>
     <string name="folder_style_page">Αυτός ο φάκελος</string>
     <string name="folder_style_title">Φάκελοι · %1$s</string>
@@ -1719,7 +1722,7 @@
     <string name="how_add_widget_line">Κρατήστε πατημένο ένα κενό σημείο στην αρχική οθόνη και πατήστε «Γραφικά &amp; συντομεύσεις»</string>
     <string name="how_add_widget_keywords">νέο widget, ρολόι, ημερολόγιο, μπαταρία, με μια ματιά, αναπαραγωγή πολυμέσων, κορνίζα, καιρός</string>
     <string name="how_folder">Δικό του στυλ για έναν φάκελο</string>
-    <string name="how_folder_line">Κρατήστε πατημένο τον φάκελο και πατήστε «Στυλ φακέλου»</string>
+    <string name="how_folder_line">Κρατήστε πατημένο τον φάκελο και πατήστε «Εμφάνιση», μετά «Στυλ»</string>
     <string name="how_home_page">Επιλογή αρχικής σελίδας</string>
     <string name="how_home_page_line">Κρατήστε πατημένο ένα κενό σημείο στην αρχική οθόνη και πατήστε «Όλες οι σελίδες». Στο μενού μιας σελίδας πατήστε «Ορισμός ως αρχική σελίδα».</string>
     <string name="how_home_page_keywords">προεπιλεγμένη σελίδα, κύρια σελίδα, πρώτη σελίδα</string>

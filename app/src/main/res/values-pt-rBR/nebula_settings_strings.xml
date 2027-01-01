@@ -435,8 +435,10 @@
     <string name="clock_shadow">Sombra</string>
     <string name="clock_shadow_summary">Como nos rótulos dos ícones</string>
     <string name="clock_alarm">Próximo alarme</string>
-    <string name="checklist_ungrouped">Fora de outros grupos</string>
-    <string name="checklist_in_group">Neste grupo</string>
+    <string name="checklist_ungrouped">Ainda sem lugar</string>
+    <string name="checklist_in_tab">Nesta aba</string>
+    <string name="checklist_in_list">Nesta lista</string>
+    <string name="tabs_folders_intro">Organize a gaveta de apps do seu jeito, com abas e pastas.</string>
     <string name="existing_folder">Pasta existente</string>
     <string name="add_to_existing_folder">Adicionar a uma pasta existente</string>
     <string name="added_to_folder">Adicionado a %1$s</string>
@@ -628,7 +630,8 @@
     <string name="widget_precision_summary">Os widgets e os ícones redimensionados se alinham a %1$s</string>
     <string name="widget_precision_summary_icons">Os widgets e os ícones redimensionados se alinham a %1$s, como os outros ícones</string>
     <string name="folder_style">Estilo</string>
-    <string name="folder_style_menu">Estilo da pasta</string>
+    <string name="drawer_folder_settings">Configurações da pasta</string>
+    <string name="drawer_tab_settings">Configurações da aba</string>
     <string name="folder_style_custom">Personalizado</string>
     <string name="folder_style_page">Esta pasta</string>
     <string name="folder_style_title">Pastas · %1$s</string>
@@ -1740,7 +1743,7 @@
     <string name="how_add_widget_line">Mantenha um espaço vazio da tela inicial pressionado e toque em “Widgets e atalhos”</string>
     <string name="how_add_widget_keywords">novo widget, relógio, calendário, agenda, bateria, resumo, player de mídia, porta-retratos, clima</string>
     <string name="how_folder">Estilo próprio de uma pasta</string>
-    <string name="how_folder_line">Mantenha a pasta pressionada e toque em “Estilo da pasta”</string>
+    <string name="how_folder_line">Mantenha a pasta pressionada e toque em “Aparência” e depois em “Estilo”</string>
     <string name="how_home_page">Escolher a página principal</string>
     <string name="how_home_page_line">Mantenha um espaço vazio da tela inicial pressionado e toque em “Todas as páginas”. No menu de uma página, toque em “Definir como página principal”.</string>
     <string name="how_home_page_keywords">página padrão, página principal, primeira página</string>

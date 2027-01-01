@@ -12,7 +12,8 @@ class SettingsReturn(private val context: Context, private val store: String) {
 
     // Left since it last showed: only then does an opening count as a new
     // visit. A link that reaches Settings while it shows leaves it be.
-    private var wasLeft = false
+    var wasLeft = false
+        private set
 
     // From onStop. A recreate (a turn of the phone, a new theme) passes here
     // too, a moment before it is made again, so it keeps its page.
