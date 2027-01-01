@@ -59,6 +59,13 @@ class HiddenAppsPage(
             set = { viewModel.set(Pref.searchHiddenApps, it) },
             subtitle = R.string.search_hidden_apps_summary
         ).searchableBy(R.string.search_hidden_apps),
+        // Never greyed by the switch over it: Search by index goes by it too.
+        SettingItem.Toggle(
+            R.string.search_hidden_badge,
+            get = { it.search.searchHiddenBadge },
+            set = { viewModel.set(Pref.searchHiddenBadge, it) },
+            subtitle = R.string.search_hidden_badge_summary
+        ).nested(),
         indexApps.alwaysHidden(),
         noticeRow(context.getString(R.string.hidden_apps_note))
     )

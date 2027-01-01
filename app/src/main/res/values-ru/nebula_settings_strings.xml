@@ -592,7 +592,6 @@
     <string name="state_on_with">Вкл. · %1$s</string>
     <string name="drawer_dock_per_tab_state">своя у каждой вкладки</string>
     <string name="drawer_first_tab">Первая вкладка</string>
-    <string name="drawer_tab_set_default">Сделать вкладкой по умолчанию</string>
     <string name="drawer_tabs_swipe">Переключать вкладки свайпом</string>
     <string name="drawer_tabs_swipe_summary">Свайп вбок по списку переключает вкладку</string>
     <string name="drawer_tabs_swipe_pages_summary">Свайп за последнюю страницу вкладки открывает следующую вкладку, а назад с первой — предыдущую</string>
@@ -608,6 +607,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">Скрытых: %1$d · приватных: %2$d</string>
     <string name="choose_hidden_apps">Выбрать скрытые приложения</string>
     <string name="hidden_apps_in_search">Находить скрытые приложения в поиске</string>
+    <string name="search_hidden_badge">Бейдж скрытых приложений в результатах поиска</string>
+    <string name="search_hidden_badge_summary">Перечёркнутый глаз на значках скрытых приложений, в том числе в «Поиске по алфавиту»</string>
     <string name="index_show_hidden">Показывать скрытые приложения в «Поиске по алфавиту»</string>
     <string name="hidden_apps_note">Скрытые приложения исчезают из меню приложений, но остаются установленными. Чтобы открыть такое приложение, включите «Находить скрытые приложения в поиске». Любой, кто откроет эти настройки, сможет увидеть и показать их.</string>
     <string name="no_screen_lock">Нет блокировки экрана</string>

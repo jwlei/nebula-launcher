@@ -588,7 +588,6 @@
     <string name="state_on_with">On · %1$s</string>
     <string name="drawer_dock_per_tab_state">uno per scheda</string>
     <string name="drawer_first_tab">Prima scheda</string>
-    <string name="drawer_tab_set_default">Imposta come scheda predefinita</string>
     <string name="drawer_tabs_swipe">Scorri tra le schede</string>
     <string name="drawer_tabs_swipe_summary">Scorri di lato nell’elenco per cambiare scheda</string>
     <string name="drawer_tabs_swipe_pages_summary">Scorri oltre l’ultima pagina di una scheda per passare alla successiva, o indietro dalla prima</string>
@@ -604,6 +603,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d nascoste · %2$d private</string>
     <string name="choose_hidden_apps">Scegli le app nascoste</string>
     <string name="hidden_apps_in_search">Trova app nascoste nella ricerca</string>
+    <string name="search_hidden_badge">Badge delle app nascoste nei risultati</string>
+    <string name="search_hidden_badge_summary">Mette un occhio barrato sulle icone delle app nascoste, anche in “Cerca per iniziale”</string>
     <string name="index_show_hidden">Mostra app nascoste in “Cerca per iniziale”</string>
     <string name="hidden_apps_note">Le app nascoste spariscono dal cassetto delle app ma restano installate. Per aprirne una, attiva “Trova app nascoste nella ricerca”. Chiunque apra queste impostazioni può vederle e mostrarle.</string>
     <string name="no_screen_lock">Nessun blocco schermo</string>

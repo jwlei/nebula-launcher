@@ -114,6 +114,13 @@ class SearchController(
     // handed to the results on each styling; null, the paused grey alone.
     var decorateIcon: IconDecoration? = null
 
+    // Nebula: and the mark of a hidden one, found by Find hidden apps in search.
+    private fun decorated(icon: android.graphics.drawable.Drawable?, app: LaunchableApp) =
+        decorateIcon?.invoke(icon, app)?.let { if (hiddenMarked(app)) HiddenMark.of(binding.root.context, it) else it }
+
+    private fun hiddenMarked(app: LaunchableApp): Boolean =
+        HiddenMark.inSearch(viewModel.state.value.prefs, viewModel.hiddenKey(app))
+
     // One place the results render. The drawer search is the search
     // window, so there are two: the overlay, and the app drawer's own field
     // with a results list standing in for the drawer's.
@@ -656,7 +663,8 @@ class SearchController(
         // Not in the key: the submit that follows every call rebinds the tiles.
         surface.adapters.forEach {
             it.tileLook = drawerTiles?.invoke()
-            it.decorateIcon = decorateIcon
+            it.decorateIcon = ::decorated
+            it.spokenName = { app -> HiddenMark.spoken(binding.root.context, app.label, hiddenMarked(app)) }
         }
         val key = listOf(
             prefs.colorKey(),

@@ -524,6 +524,9 @@ data class SearchPrefs(
     val searchCalculator: Boolean = true,
     // Apps hidden from the drawer still turn up in search. Off by default.
     val searchHiddenApps: Boolean = false,
+    // Nebula: a hidden app found there, or in Search by index, carries a mark
+    // (HiddenMark).
+    val searchHiddenBadge: Boolean = true,
     // Recent searches: kept and shown in the empty search window (#368).
     val searchHistory: Boolean = true,
     // The recently opened apps in the empty search window (#509).

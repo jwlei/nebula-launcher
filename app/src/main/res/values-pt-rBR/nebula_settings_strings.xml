@@ -588,7 +588,6 @@
     <string name="state_on_with">Ativado · %1$s</string>
     <string name="drawer_dock_per_tab_state">um por aba</string>
     <string name="drawer_first_tab">Primeira aba</string>
-    <string name="drawer_tab_set_default">Definir como aba padrão</string>
     <string name="drawer_tabs_swipe">Deslizar entre abas</string>
     <string name="drawer_tabs_swipe_summary">Deslize para os lados na lista para mudar de aba</string>
     <string name="drawer_tabs_swipe_pages_summary">Deslize além da última página de uma aba para ir à próxima, ou para trás na primeira página</string>
@@ -604,6 +603,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">Ocultos: %1$d · Privados: %2$d</string>
     <string name="choose_hidden_apps">Escolher apps ocultos</string>
     <string name="hidden_apps_in_search">Encontrar apps ocultos na pesquisa</string>
+    <string name="search_hidden_badge">Emblema de app oculto nos resultados</string>
+    <string name="search_hidden_badge_summary">Coloca um olho riscado nos ícones dos apps ocultos, também em Pesquisar por índice</string>
     <string name="index_show_hidden">Mostrar apps ocultos em Pesquisar por índice</string>
     <string name="hidden_apps_note">Os apps ocultos saem da gaveta de apps, mas continuam instalados. Para abrir um deles, ative Encontrar apps ocultos na pesquisa. Qualquer pessoa que abrir estas configurações pode vê-los e mostrá-los.</string>
     <string name="no_screen_lock">Sem bloqueio de tela</string>

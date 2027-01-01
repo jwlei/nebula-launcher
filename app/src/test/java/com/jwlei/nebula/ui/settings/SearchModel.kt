@@ -111,6 +111,7 @@ internal object SearchModel {
         row(R.string.choose_hidden_apps).searchableBy(R.string.hidden_apps),
         toggle(R.string.hidden_apps_in_search, R.string.search_hidden_apps_summary)
             .searchableBy(R.string.search_hidden_apps),
+        toggle(R.string.search_hidden_badge, R.string.search_hidden_badge_summary).nested(),
         row(R.string.choose_private_apps).searchableBy(R.string.locked_apps),
         toggle(R.string.private_apps_in_search, R.string.private_apps_in_search_summary),
         row(R.string.unlock_lasts)

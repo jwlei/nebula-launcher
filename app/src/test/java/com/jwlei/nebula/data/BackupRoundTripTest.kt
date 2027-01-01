@@ -210,6 +210,7 @@ class BackupRoundTripTest {
             searchCards = false,
             searchCalculator = false,
             searchHiddenApps = true,
+            searchHiddenBadge = false,
             searchHistory = false,
             searchRecentApps = false,
             searchPrivateKeyboard = true,

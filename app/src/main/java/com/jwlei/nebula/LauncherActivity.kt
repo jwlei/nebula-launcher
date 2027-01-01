@@ -8074,13 +8074,6 @@ class LauncherActivity :
         if (PopupExtraRow.LOCK in drawerExtras() && viewModel.state.value.prefs.privacy.lockedApps.isNotEmpty()) {
             addLockedAppsRow(menu, anchor)
         }
-        // Nebula: the tab the drawer opens on, stored empty for All.
-        val tabIds = viewModel.drawerTabGroups().map { it.id }
-        if (com.jwlei.nebula.ui.DrawerTabSet.offersDefault(viewModel.state.value.prefs, group?.id, tabIds)) {
-            menu.addRow(getString(R.string.drawer_tab_set_default), R.drawable.ic_pin) {
-                viewModel.set(com.jwlei.nebula.data.Pref.drawerDefaultTab, group?.id.orEmpty())
-            }
-        }
         com.jwlei.nebula.ui.DrawerLock.addRow(menu, this, viewModel)
         menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             openDrawerGroupSettings(null)

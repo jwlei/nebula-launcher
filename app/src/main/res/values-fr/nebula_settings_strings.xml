@@ -588,7 +588,6 @@
     <string name="state_on_with">Activé · %1$s</string>
     <string name="drawer_dock_per_tab_state">un par onglet</string>
     <string name="drawer_first_tab">Premier onglet</string>
-    <string name="drawer_tab_set_default">Définir comme onglet par défaut</string>
     <string name="drawer_tabs_swipe">Balayer entre les onglets</string>
     <string name="drawer_tabs_swipe_summary">Balayez latéralement dans la liste pour changer d’onglet</string>
     <string name="drawer_tabs_swipe_pages_summary">Balayez au-delà de la dernière page d’un onglet pour passer au suivant, ou en arrière depuis sa première page</string>
@@ -604,6 +603,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d masquées · %2$d privées</string>
     <string name="choose_hidden_apps">Choisir les applis masquées</string>
     <string name="hidden_apps_in_search">Trouver les applis masquées dans la recherche</string>
+    <string name="search_hidden_badge">Pastille des applis masquées dans les résultats</string>
+    <string name="search_hidden_badge_summary">Ajoute un œil barré sur les icônes des applis masquées, aussi dans Rechercher par index</string>
     <string name="index_show_hidden">Afficher les applis masquées dans Rechercher par index</string>
     <string name="hidden_apps_note">Les applis masquées quittent le tiroir d’applications mais restent installées. Pour en ouvrir une, activez Trouver les applis masquées dans la recherche. Toute personne qui ouvre ces paramètres peut les voir et les réafficher.</string>
     <string name="no_screen_lock">Aucun verrouillage de l’écran</string>

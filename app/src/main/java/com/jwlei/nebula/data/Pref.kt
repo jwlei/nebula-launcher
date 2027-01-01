@@ -431,6 +431,7 @@ object Pref {
     val searchCards = bool("search_cards")
     val searchCalculator = bool("search_calculator")
     val searchHiddenApps = bool("search_hidden_apps")
+    val searchHiddenBadge = bool("search_hidden_badge")
     val searchHistory = bool("search_history")
     val searchRecentApps = bool("search_recent_apps")
     val searchPrivateKeyboard = bool("search_private_keyboard")

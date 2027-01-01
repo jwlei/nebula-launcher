@@ -583,7 +583,6 @@
     <string name="state_on_with">Aan · %1$s</string>
     <string name="drawer_dock_per_tab_state">één per tabblad</string>
     <string name="drawer_first_tab">Eerste tabblad</string>
-    <string name="drawer_tab_set_default">Als standaardtabblad instellen</string>
     <string name="drawer_tabs_swipe">Vegen tussen tabbladen</string>
     <string name="drawer_tabs_swipe_summary">Veeg zijwaarts in de lijst om van tabblad te wisselen</string>
     <string name="drawer_tabs_swipe_pages_summary">Veeg voorbij de laatste pagina van een tabblad naar het volgende, of terug vanaf de eerste pagina</string>
@@ -599,6 +598,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d verborgen · %2$d privé</string>
     <string name="choose_hidden_apps">Verborgen apps kiezen</string>
     <string name="hidden_apps_in_search">Verborgen apps vinden bij zoeken</string>
+    <string name="search_hidden_badge">Badge op verborgen apps in zoekresultaten</string>
+    <string name="search_hidden_badge_summary">Zet een doorgestreept oog op de pictogrammen van verborgen apps, ook in Zoeken op index</string>
     <string name="index_show_hidden">Verborgen apps tonen in Zoeken op index</string>
     <string name="hidden_apps_note">Verborgen apps verdwijnen uit de app-lade, maar blijven geïnstalleerd. Zet Verborgen apps vinden bij zoeken aan om er een te openen. Iedereen die deze instellingen opent, kan ze zien en weer tonen.</string>
     <string name="no_screen_lock">Geen schermvergrendeling</string>

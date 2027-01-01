@@ -301,6 +301,7 @@ class PrefRegistryTest {
         dock_padding_h:I dock_padding_v:I search_web_provider:S search_web_custom_url:S search_contacts:B
         search_shortcuts:B search_folders:B search_window_mode:S search_apps_one_row:B
         search_contact_cards:B search_cards:B search_calculator:B search_hidden_apps:B
+        search_hidden_badge:B
         search_history:B search_recent_apps:B search_private_keyboard:B search_window_hint:B search_query_shortcuts:B
         search_bar_widget_id:I
         search_bar_widget_provider:S search_chips:S home_search:B home_button_action:S

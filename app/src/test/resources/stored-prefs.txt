@@ -219,6 +219,7 @@ search_contact_cards Boolean = true
 search_cards Boolean = true
 search_calculator Boolean = true
 search_hidden_apps Boolean = false
+search_hidden_badge Boolean = true
 search_history Boolean = true
 search_recent_apps Boolean = true
 search_private_keyboard Boolean = true

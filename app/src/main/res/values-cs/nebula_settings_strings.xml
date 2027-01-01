@@ -591,7 +591,6 @@
     <string name="state_on_with">Zapnuto · %1$s</string>
     <string name="drawer_dock_per_tab_state">samostatný pro každou kartu</string>
     <string name="drawer_first_tab">První karta</string>
-    <string name="drawer_tab_set_default">Nastavit jako výchozí kartu</string>
     <string name="drawer_tabs_swipe">Přepínat karty přejetím</string>
     <string name="drawer_tabs_swipe_summary">Přejetím do strany v seznamu změníte kartu</string>
     <string name="drawer_tabs_swipe_pages_summary">Přejetím za poslední stránku karty přejdete na další kartu, z první stránky zpět na předchozí</string>
@@ -607,6 +606,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">Skryté: %1$d · Soukromé: %2$d</string>
     <string name="choose_hidden_apps">Vybrat skryté aplikace</string>
     <string name="hidden_apps_in_search">Najít skryté aplikace ve vyhledávání</string>
+    <string name="search_hidden_badge">Odznak skrytých aplikací ve výsledcích hledání</string>
+    <string name="search_hidden_badge_summary">Ikony skrytých aplikací mají přeškrtnuté oko, i v Hledání v rejstříku</string>
     <string name="index_show_hidden">Zobrazovat skryté aplikace v Hledání v rejstříku</string>
     <string name="hidden_apps_note">Skryté aplikace zmizí z nabídky aplikací, ale zůstanou nainstalované. Chcete-li některou otevřít, zapněte možnost Najít skryté aplikace ve vyhledávání. Kdokoli, kdo otevře toto nastavení, je může vidět a zobrazit.</string>
     <string name="no_screen_lock">Bez zámku obrazovky</string>

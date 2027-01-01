@@ -119,33 +119,4 @@ class DrawerTabSetTest {
         assertEquals(2, opensOn("social", allAt = 1))
         assertEquals(1, opensOn("social", all = false))
     }
-
-    private fun offersDefault(tab: String?, picked: String, prefs: LauncherPrefs = this.prefs) =
-        DrawerTabSet.offersDefault(prefs.withDrawer { copy(drawerDefaultTab = picked) }, tab, listOf("games", "social"))
-
-    // null is All, as in the drawer.
-    @Test
-    fun aTabsMenuOffersTheDefaultOnlyWhereItIsNotTheDefaultAlready() {
-        assertFalse(offersDefault(null, picked = ""))
-        assertTrue(offersDefault("games", picked = ""))
-        assertTrue(offersDefault(null, picked = "games"))
-        assertFalse(offersDefault("games", picked = "games"))
-        assertTrue(offersDefault("social", picked = "games"))
-    }
-
-    // A picked tab since deleted, or turned into a folder: the drawer opens on All.
-    @Test
-    fun allIsTheDefaultWhileThePickedTabIsGone() {
-        assertFalse(offersDefault(null, picked = "gone"))
-        assertTrue(offersDefault("games", picked = "gone"))
-    }
-
-    @Test
-    fun noTabsMenuOffersTheDefaultWhileThatSettingHasNoSay() {
-        val remembers = prefs.withDrawer { copy(drawerRememberPosition = true) }
-        val off = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }
-        assertFalse(offersDefault("games", picked = "", prefs = remembers))
-        assertFalse(offersDefault(null, picked = "games", prefs = remembers))
-        assertFalse(offersDefault(null, picked = "games", prefs = off))
-    }
 }

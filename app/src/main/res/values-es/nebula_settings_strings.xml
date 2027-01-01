@@ -588,7 +588,6 @@
     <string name="state_on_with">Activado · %1$s</string>
     <string name="drawer_dock_per_tab_state">uno por pestaña</string>
     <string name="drawer_first_tab">Primera pestaña</string>
-    <string name="drawer_tab_set_default">Usar como pestaña predeterminada</string>
     <string name="drawer_tabs_swipe">Deslizar entre pestañas</string>
     <string name="drawer_tabs_swipe_summary">Desliza hacia los lados en la lista para cambiar de pestaña</string>
     <string name="drawer_tabs_swipe_pages_summary">Desliza más allá de la última página de una pestaña para pasar a la siguiente, o hacia atrás desde la primera</string>
@@ -604,6 +603,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">Ocultas: %1$d · Privadas: %2$d</string>
     <string name="choose_hidden_apps">Elegir apps ocultas</string>
     <string name="hidden_apps_in_search">Encontrar apps ocultas en la búsqueda</string>
+    <string name="search_hidden_badge">Insignia de app oculta en los resultados</string>
+    <string name="search_hidden_badge_summary">Pone un ojo tachado en los iconos de las apps ocultas, también en Buscar por índice</string>
     <string name="index_show_hidden">Mostrar las apps ocultas en Buscar por índice</string>
     <string name="hidden_apps_note">Las apps ocultas desaparecen del cajón de aplicaciones, pero siguen instaladas. Para abrir una, activa “Encontrar apps ocultas en la búsqueda”. Cualquiera que abra estos ajustes puede verlas y mostrarlas.</string>
     <string name="no_screen_lock">Sin bloqueo de pantalla</string>

@@ -139,18 +139,22 @@ class DrawerController(
         onMoved = viewModel::arrangeTabs
     )
 
-    private fun newCellAdapter(): AppDrawerAdapter = AppDrawerAdapter(
+    // Nebula: whether an app carries the hidden mark. In the drawer's list while
+    // Show hidden apps is on; in Search by index as in search.
+    private fun hiddenMarked(app: LaunchableApp, inIndex: Boolean): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val key = viewModel.hiddenKey(app)
+        return if (inIndex) {
+            HiddenMark.inSearch(prefs, key)
+        } else {
+            HiddenMark.marks(hiddenAppsShown, prefs.privacy.hiddenApps, key)
+        }
+    }
+
+    private fun newCellAdapter(inIndex: Boolean = false): AppDrawerAdapter = AppDrawerAdapter(
         appCatalog = viewModel.appCatalog(),
-        // Nebula: a hidden app shown by Show hidden apps carries a mark.
         decorateIcon = { icon, app ->
-            val key = viewModel.hiddenKey(app)
-            decorateIcon(icon, app).let {
-                if (HiddenMark.marks(hiddenAppsShown, viewModel.state.value.prefs.privacy.hiddenApps, key)) {
-                    HiddenMark.of(context, it)
-                } else {
-                    it
-                }
-            }
+            decorateIcon(icon, app).let { if (hiddenMarked(app, inIndex)) HiddenMark.of(context, it) else it }
         },
         decorateFolderIcon = { icon, folder ->
             decorateFolderIcon(icon, viewModel.drawerFolderBadgeApps(folder.group, folder.members))
@@ -168,8 +172,7 @@ class DrawerController(
         // "paused" after a greyed one's, and the count its badge shows.
         spokenName = { app ->
             val state = viewModel.state.value
-            val marked = HiddenMark.marks(hiddenAppsShown, state.prefs.privacy.hiddenApps, viewModel.hiddenKey(app))
-            val name = HiddenMark.spoken(context, app.label, marked).toString()
+            val name = HiddenMark.spoken(context, app.label, hiddenMarked(app, inIndex)).toString()
             val paused = state.pausedApps.isPaused(app.userSerial, app.packageName)
             val count = badgeCount(app)
             val said = context.resources.withPaused(name, paused)
@@ -401,9 +404,10 @@ class DrawerController(
     // (Nebula's IndexPiece).
     inner class IndexAppList(private val widthPx: (() -> Int)? = null) {
         private var list: RecyclerView? = null
-        private val adapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
+        private val adapter by lazy { newCellAdapter(inIndex = true).apply { surface = SurfaceId.INDEX } }
         private val width: Int get() = widthPx?.invoke() ?: gridWidthPx(padded = false)
         private var restAt: Int? = null
+        private var marksBy: Pair<Set<String>, Boolean>? = null
         private val restLine by lazy { RestLine(context) { it == restAt } }
 
         // How many apps share a row: a letter's first rows are counted in it
@@ -419,9 +423,15 @@ class DrawerController(
         }
 
         // room: the height its rows share, when they are set on their own.
+        // update: only the rows that changed are drawn again. A row whose app is
+        // the same isn't, and would keep its hidden mark, or lack one: every row
+        // is once what the marks go by has changed.
         fun show(letter: LetterApps, update: Boolean, room: Int): View {
             val apps = letter.items
             val prefs = viewModel.state.value.prefs
+            val marks = prefs.privacy.hiddenApps to prefs.search.searchHiddenBadge
+            val inPlace = update && marks == marksBy
+            marksBy = marks
             val view = list ?: RecyclerView(context).apply {
                 itemAnimator = null
                 isNestedScrollingEnabled = false
@@ -435,9 +445,9 @@ class DrawerController(
             view.invalidate()
             val own = IndexApps.of(prefs)?.over(prefs)
             if (own == null) {
-                showAsDrawer(view, apps, prefs, update)
+                showAsDrawer(view, apps, prefs, inPlace)
             } else {
-                IndexAppsLayout(view, adapter).show(apps, own, width = width, height = room, update = update)
+                IndexAppsLayout(view, adapter).show(apps, own, width = width, height = room, update = inPlace)
             }
             return view
         }
@@ -3232,7 +3242,7 @@ class DrawerController(
             frequentRowKey = null
             dockRow.invalidate()
         }
-        val iconsChanged = marksMoved(state) || state.iconGeneration != lastIconGeneration || pausedChanged
+        val iconsChanged = state.iconGeneration != lastIconGeneration || pausedChanged
         lastIconGeneration = state.iconGeneration
         if (populated && !isVisible && !isPulling) {
             // Closed: nothing shows, so the rebuild waits for an idle moment
@@ -3252,18 +3262,6 @@ class DrawerController(
             needsRefresh = true
             if (state.apps.isNotEmpty()) populateWhenIdle()
         }
-    }
-
-    private var lastHidden: Set<String> = emptySet()
-
-    // Nebula: an app hidden or unhidden while the hidden ones show. In Search
-    // by index it stays in the list, and a row whose app is the same is not
-    // drawn again by itself: it kept its mark (HiddenMark).
-    private fun marksMoved(state: LauncherUiState): Boolean {
-        val hidden = state.prefs.privacy.hiddenApps
-        val moved = hidden != lastHidden
-        lastHidden = hidden
-        return moved && hiddenAppsShown
     }
 
     private var populateQueued = false

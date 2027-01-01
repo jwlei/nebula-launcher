@@ -7,7 +7,6 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrivateSpace
-import com.jwlei.nebula.ui.settings.groups.GroupWaits
 
 // Nebula: which tabs the drawer's bar holds (DrawerTabSlot has their order),
 // the one it opens on, All's name and a group tab's icon. Shared by the
@@ -67,13 +66,6 @@ object DrawerTabSet {
         val group = slots.indexOfFirst { it is DrawerTabSlot.Group && idOf(it.group) == picked }
         return if (group >= 0) group else slots.indexOf(DrawerTabSlot.All).coerceAtLeast(0)
     }
-
-    // Whether a tab's menu has Set as default tab. tab is a group tab's id,
-    // null for All; tabs are the ids of the group tabs there are. Not for the
-    // default tab itself, which is All while none of those is picked, nor
-    // while the Default tab setting has no say (GroupWaits).
-    fun offersDefault(prefs: LauncherPrefs, tab: String?, tabs: List<String>): Boolean =
-        GroupWaits.defaultTab(prefs) == null && prefs.drawer.drawerDefaultTab.takeIf { it in tabs } != tab
 
     // All's name: the user's own, else the phone language's.
     fun allName(context: Context, prefs: LauncherPrefs): String = allName(prefs, context::getString)

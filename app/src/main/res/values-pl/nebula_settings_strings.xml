@@ -592,7 +592,6 @@
     <string name="state_on_with">Wł. · %1$s</string>
     <string name="drawer_dock_per_tab_state">osobny w każdej zakładce</string>
     <string name="drawer_first_tab">Pierwsza zakładka</string>
-    <string name="drawer_tab_set_default">Ustaw jako domyślną zakładkę</string>
     <string name="drawer_tabs_swipe">Zmieniaj zakładki przesunięciem</string>
     <string name="drawer_tabs_swipe_summary">Przesuń listę w bok, aby zmienić zakładkę</string>
     <string name="drawer_tabs_swipe_pages_summary">Przesuń za ostatnią stronę zakładki, aby przejść do następnej, lub przed pierwszą, aby wrócić do poprzedniej</string>
@@ -608,6 +607,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">Ukryte: %1$d · prywatne: %2$d</string>
     <string name="choose_hidden_apps">Wybierz ukryte aplikacje</string>
     <string name="hidden_apps_in_search">Znajduj ukryte aplikacje w wyszukiwaniu</string>
+    <string name="search_hidden_badge">Plakietka ukrytych aplikacji w wynikach</string>
+    <string name="search_hidden_badge_summary">Dodaje przekreślone oko na ikonach ukrytych aplikacji, także w wyszukiwaniu w indeksie</string>
     <string name="index_show_hidden">Pokazuj ukryte aplikacje w wyszukiwaniu w indeksie</string>
     <string name="hidden_apps_note">Ukryte aplikacje znikają z menu aplikacji, ale pozostają zainstalowane. Aby otworzyć taką aplikację, włącz „Znajduj ukryte aplikacje w wyszukiwaniu”. Każdy, kto otworzy te ustawienia, może je zobaczyć i przywrócić.</string>
     <string name="no_screen_lock">Brak blokady ekranu</string>

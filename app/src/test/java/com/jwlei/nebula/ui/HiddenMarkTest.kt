@@ -1,5 +1,8 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withPrivacy
+import com.jwlei.nebula.data.withSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -23,6 +26,17 @@ class HiddenMarkTest {
         assertFalse("an app that is not hidden", marks(shown = true, key = "0/org.mail/Main"))
         assertFalse("the same app in another profile", marks(shown = true, key = "10/org.games/Main"))
         assertFalse("while hidden apps are not shown", marks(shown = false, key = "0/org.games/Main"))
+    }
+
+    // Search and Search by index list hidden apps by switches of their own.
+    @Test
+    fun inSearchAHiddenAppIsMarkedUnlessThatIsOffOrThePadlockShows() {
+        val key = "0/org.games/Main"
+        val prefs = LauncherPrefs().withPrivacy { copy(hiddenApps = hidden) }
+        assertTrue("on to begin with", HiddenMark.inSearch(prefs, key))
+        assertFalse("an app that is not hidden", HiddenMark.inSearch(prefs, "0/org.mail/Main"))
+        assertFalse("switched off", HiddenMark.inSearch(prefs.withSearch { copy(searchHiddenBadge = false) }, key))
+        assertFalse("private too", HiddenMark.inSearch(prefs.withPrivacy { copy(lockedApps = hidden) }, key))
     }
 
     // The All tab's Show hidden apps: nothing but them, in the list's order.

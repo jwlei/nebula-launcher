@@ -579,7 +579,6 @@
     <string name="state_on_with">已開啟 · %1$s</string>
     <string name="drawer_dock_per_tab_state">每個分頁一個</string>
     <string name="drawer_first_tab">第一個分頁</string>
-    <string name="drawer_tab_set_default">設為預設分頁</string>
     <string name="drawer_tabs_swipe">滑動切換分頁</string>
     <string name="drawer_tabs_swipe_summary">在清單中左右滑動即可切換分頁</string>
     <string name="drawer_tabs_swipe_pages_summary">滑過分頁的最後一頁會前往下一個分頁，從第一頁往回滑則會返回上一個分頁</string>
@@ -595,6 +594,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d 個隱藏 · %2$d 個私密</string>
     <string name="choose_hidden_apps">選擇要隱藏的應用程式</string>
     <string name="hidden_apps_in_search">在搜尋中尋找隱藏的應用程式</string>
+    <string name="search_hidden_badge">在搜尋結果中顯示隱藏標記</string>
+    <string name="search_hidden_badge_summary">在隱藏的應用程式圖示上顯示帶斜線的眼睛，索引搜尋中也會顯示</string>
     <string name="index_show_hidden">在索引搜尋中顯示隱藏的應用程式</string>
     <string name="hidden_apps_note">隱藏的應用程式不會出現在應用程式抽屜中，但仍保持安裝。如要開啟，請開啟「在搜尋中尋找隱藏的應用程式」。任何能開啟這些設定的人都可以查看並重新顯示這些應用程式。</string>
     <string name="no_screen_lock">沒有螢幕鎖定</string>

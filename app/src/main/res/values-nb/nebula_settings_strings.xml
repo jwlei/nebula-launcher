@@ -558,7 +558,6 @@
     <string name="drawer_dock_per_tab_state">én per fane</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">Første fane</string>
-    <string name="drawer_tab_set_default">Bruk som standardfane</string>
     <string name="drawer_tabs_swipe">Sveip mellom faner</string>
     <string name="drawer_tabs_swipe_summary">Sveip til siden i listen for å bytte fane</string>
     <string name="drawer_dock_shared_state">lik i alle faner</string>
@@ -573,6 +572,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d skjulte · %2$d private</string>
     <string name="choose_hidden_apps">Velg skjulte apper</string>
     <string name="hidden_apps_in_search">Finn skjulte apper i søk</string>
+    <string name="search_hidden_badge">Vis merke på skjulte apper i søkeresultater</string>
+    <string name="search_hidden_badge_summary">Setter et overstreket øye på ikonene til skjulte apper, også i Søk etter forbokstav</string>
     <string name="index_show_hidden">Vis skjulte apper i Søk etter forbokstav</string>
     <string name="hidden_apps_note">Skjulte apper forsvinner fra appskuffen, men er fortsatt installert. Slå på Finn skjulte apper i søk for å åpne dem. Alle som åpner disse innstillingene, kan se dem og vise dem igjen.</string>
     <string name="no_screen_lock">Ingen skjermlås</string>

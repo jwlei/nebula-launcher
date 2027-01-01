@@ -584,7 +584,6 @@
     <string name="state_on_with">Açık · %1$s</string>
     <string name="drawer_dock_per_tab_state">her sekmeye ayrı</string>
     <string name="drawer_first_tab">İlk sekme</string>
-    <string name="drawer_tab_set_default">Varsayılan sekme yap</string>
     <string name="drawer_tabs_swipe">Sekmeler arasında kaydır</string>
     <string name="drawer_tabs_swipe_summary">Sekme değiştirmek için listede yana kaydırın</string>
     <string name="drawer_tabs_swipe_pages_summary">Sekmenin son sayfasından sonraki sekmeye, ilk sayfasından öncekine kaydırın</string>
@@ -600,6 +599,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d gizli · %2$d özel</string>
     <string name="choose_hidden_apps">Gizli uygulamaları seç</string>
     <string name="hidden_apps_in_search">Aramada gizli uygulamaları bul</string>
+    <string name="search_hidden_badge">Arama sonuçlarında gizli uygulama rozeti</string>
+    <string name="search_hidden_badge_summary">Gizli uygulamaların simgelerine üstü çizili göz ekler. Dizinle ara için de geçerlidir</string>
     <string name="index_show_hidden">Dizinle ara\'da gizli uygulamaları göster</string>
     <string name="hidden_apps_note">Gizli uygulamalar çekmeceden çıkar ama yüklü kalır. Birini açmak için Aramada gizli uygulamaları bul\'u açın. Bu ayarları açan herkes onları görebilir ve gösterebilir.</string>
     <string name="no_screen_lock">Ekran kilidi yok</string>

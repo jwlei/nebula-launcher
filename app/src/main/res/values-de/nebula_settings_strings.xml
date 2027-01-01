@@ -584,7 +584,6 @@
     <string name="state_on_with">An · %1$s</string>
     <string name="drawer_dock_per_tab_state">eins pro Tab</string>
     <string name="drawer_first_tab">Erster Tab</string>
-    <string name="drawer_tab_set_default">Als Standard-Tab festlegen</string>
     <string name="drawer_tabs_swipe">Zwischen Tabs wischen</string>
     <string name="drawer_tabs_swipe_summary">In der Liste seitlich wischen, um den Tab zu wechseln</string>
     <string name="drawer_tabs_swipe_pages_summary">Von der letzten Seite eines Tabs weiter zum nächsten Tab wischen oder von der ersten zurück</string>
@@ -600,6 +599,8 @@
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d ausgeblendet · %2$d privat</string>
     <string name="choose_hidden_apps">Ausgeblendete Apps auswählen</string>
     <string name="hidden_apps_in_search">Ausgeblendete Apps in der Suche finden</string>
+    <string name="search_hidden_badge">Badge für ausgeblendete Apps in Suchergebnissen</string>
+    <string name="search_hidden_badge_summary">Zeigt ein durchgestrichenes Auge auf den Symbolen ausgeblendeter Apps, auch in der Indexsuche</string>
     <string name="index_show_hidden">Ausgeblendete Apps in der Indexsuche anzeigen</string>
     <string name="hidden_apps_note">Ausgeblendete Apps verschwinden aus dem App-Drawer, bleiben aber installiert. Um eine zu öffnen, aktiviere „Ausgeblendete Apps in der Suche finden“. Wer diese Einstellungen öffnet, kann sie sehen und einblenden.</string>
     <string name="no_screen_lock">Keine Displaysperre</string>

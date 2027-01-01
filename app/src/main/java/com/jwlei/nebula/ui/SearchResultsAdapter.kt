@@ -56,6 +56,9 @@ class SearchResultsAdapter(
     // settings' preview), the paused grey alone.
     var decorateIcon: IconDecoration? = null
 
+    // Nebula: an app's name as a screen reader says it, "hidden" after a marked one's.
+    var spokenName: (LaunchableApp) -> CharSequence = { it.label }
+
     private fun decorated(icon: Drawable?, app: LaunchableApp): Drawable? =
         decorateIcon?.invoke(icon, app)
             ?: PausedIcon.of(icon, pausedApps().isPaused(app.userSerial, app.packageName))
@@ -554,7 +557,7 @@ class SearchResultsAdapter(
             binding.topHitLabel.setTextColor(cardTextColor)
             binding.topHitInfo.imageTintList = ColorStateList.valueOf(cardTextColor)
             binding.topHitInfo.setOnClickListener { callbacks.onAppInfo(hit.app) }
-            binding.root.contentDescription = hit.app.label
+            binding.root.contentDescription = spokenName(hit.app)
             // Nebula: the launch finds the icon in the row and grows from it
             // (LaunchIcon).
             binding.root.setOnClickListener { callbacks.onApp(binding.topHitRow, hit.app) }
@@ -645,7 +648,7 @@ class SearchResultsAdapter(
                 // say: the matched letters are what a result is read by.
                 tile.appLabel.setTextColor(tileLabelColor())
                 fitTile(tile)
-                tile.root.contentDescription = app.label
+                tile.root.contentDescription = spokenName(app)
                 tile.root.setOnClickListener { callbacks.onApp(it, app) }
                 tile.root.setOnLongClickListener {
                     callbacks.onAppLongPress(it, app)
