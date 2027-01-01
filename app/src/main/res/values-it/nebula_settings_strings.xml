@@ -1083,7 +1083,6 @@
     <string name="unlock_drawer_done">App, cartelle e schede si possono spostare nel cassetto</string>
     <string name="drawer_locked_toast">Il cassetto è bloccato</string>
     <string name="drawer_unlocked_until_launch">Cassetto sbloccato finché non esci da Nebula o spegni lo schermo</string>
-    <string name="desktop_auto_relock_stays">La Home resta sbloccata</string>
     <string name="index_columns">Colonne di pulsanti</string>
     <string name="color_name_red">Rosso</string>
     <string name="color_name_orange">Arancione</string>

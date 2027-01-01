@@ -630,9 +630,7 @@
     <string name="desktop_unlock">Ontgrendelen</string>
     <string name="desktop_unlocked_toast">Startscherm ontgrendeld</string>
     <string name="desktop_unlocked_until_launch">Startscherm ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
-    <string name="desktop_unlock_hint">Houd het hangslot ingedrukt om wijzigingen op het startscherm toe te staan</string>
     <string name="desktop_auto_relock">Automatisch opnieuw vergrendelen</string>
-    <string name="desktop_auto_relock_on">Het startscherm wordt weer vergrendeld als je Nebula verlaat of het scherm uitgaat</string>
     <string name="page_indicator">Pagina-indicator</string>
     <string name="page_indicator_auto_hide">Pagina-indicator automatisch verbergen</string>
     <string name="page_indicator_auto_hide_summary">Alleen tonen tijdens het wisselen van pagina</string>

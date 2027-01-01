@@ -1073,7 +1073,6 @@
     <string name="unlock_drawer_done">Az alkalmazások, a mappák és a lapok áthelyezhetők a fiókban</string>
     <string name="drawer_locked_toast">A fiók zárolva van</string>
     <string name="drawer_unlocked_until_launch">A fiók a Nebula elhagyásáig vagy a képernyő kikapcsolásáig feloldva marad</string>
-    <string name="desktop_auto_relock_stays">A kezdőképernyő feloldva marad</string>
     <string name="index_columns">Gomboszlopok</string>
     <string name="color_name_red">Piros</string>
     <string name="color_name_orange">Narancssárga</string>

@@ -630,9 +630,7 @@
     <string name="desktop_unlock">Feloldás</string>
     <string name="desktop_unlocked_toast">Kezdőképernyő feloldva</string>
     <string name="desktop_unlocked_until_launch">A kezdőképernyő a Nebula elhagyásáig vagy a képernyő kikapcsolásáig feloldva marad</string>
-    <string name="desktop_unlock_hint">A kezdőképernyő módosításához nyomja meg hosszan a lakatot</string>
     <string name="desktop_auto_relock">Automatikus újrazárolás</string>
-    <string name="desktop_auto_relock_on">A kezdőképernyő újra zárolódik a Nebula elhagyásakor vagy a képernyő kikapcsolásakor</string>
     <string name="page_indicator">Oldaljelző</string>
     <string name="page_indicator_auto_hide">Oldaljelző automatikus elrejtése</string>
     <string name="page_indicator_auto_hide_summary">Csak lapozás közben jelenjen meg</string>

@@ -1073,7 +1073,6 @@
     <string name="unlock_drawer_done">Apps, mappen en tabbladen kunnen in de lade worden verplaatst</string>
     <string name="drawer_locked_toast">Lade is vergrendeld</string>
     <string name="drawer_unlocked_until_launch">Lade ontgrendeld tot je Nebula verlaat of het scherm uitzet</string>
-    <string name="desktop_auto_relock_stays">Het startscherm blijft ontgrendeld</string>
     <string name="index_columns">Kolommen met knoppen</string>
     <string name="color_name_red">Rood</string>
     <string name="color_name_orange">Oranje</string>

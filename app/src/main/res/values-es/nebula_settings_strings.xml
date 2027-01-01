@@ -1083,7 +1083,6 @@
     <string name="unlock_drawer_done">Las apps, las carpetas y las pestañas se pueden mover en el cajón</string>
     <string name="drawer_locked_toast">El cajón está bloqueado</string>
     <string name="drawer_unlocked_until_launch">Cajón desbloqueado hasta que salgas de Nebula o apagues la pantalla</string>
-    <string name="desktop_auto_relock_stays">Inicio sigue desbloqueado</string>
     <string name="index_columns">Columnas de botones</string>
     <string name="color_name_red">Rojo</string>
     <string name="color_name_orange">Naranja</string>

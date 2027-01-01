@@ -150,9 +150,8 @@
             app:tint="@android:color/white" />
     </LinearLayout>
 
-    <!-- With the layout locked: a long-press on the padlock unlocks it, and
-         the switch says whether it locks again by itself (#539). It scrolls
-         where a low window leaves it less than its height. -->
+    <!-- With the layout locked: a long-press on the padlock unlocks it (#539).
+         It scrolls where a low window leaves it less than its height. -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/editLockedPanel"
         android:layout_width="wrap_content"
@@ -163,70 +162,54 @@
         android:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/editLockedContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_md"
             android:paddingVertical="@dimen/space_ms">
 
+            <!-- Nebula: 60dp to look at; the rest is room for its glow,
+                 which reaches into the space round it. -->
+            <com.jwlei.nebula.ui.PadlockButton
+                android:id="@+id/editLockedPadlock"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="-8dp"
+                android:contentDescription="@string/desktop_unlock" />
+
+            <!-- Nebula: a tap on the words leads to Relock automatically, in
+                 place of upstream's switch. -->
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/editLockedWords"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:clipChildren="false"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <!-- Nebula: 60dp to look at; the rest is room for its glow,
-                     which reaches into the space round it. -->
-                <com.jwlei.nebula.ui.PadlockButton
-                    android:id="@+id/editLockedPadlock"
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:layout_margin="-8dp"
-                    android:contentDescription="@string/desktop_unlock" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_md"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/editLockedTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/desktop_locked_toast"
-                        android:textColor="@android:color/white"
-                        android:textSize="@dimen/text_body" />
-
-                    <TextView
-                        android:id="@+id/editLockedHint"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/desktop_unlock_hint"
-                        android:textColor="@color/editQuietText"
-                        android:textSize="@dimen/text_secondary" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Nebula: whether it locks again by itself, and the way to that
-                 setting, in place of upstream's switch. -->
-            <TextView
-                android:id="@+id/editLockedRelock"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginStart="@dimen/space_md"
+                android:layout_weight="1"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
-                android:textColor="@color/editQuietText"
-                android:textSize="@dimen/text_secondary" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/editLockedTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/desktop_locked_toast"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/editLockedHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/editQuietText"
+                    android:textSize="@dimen/text_secondary" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

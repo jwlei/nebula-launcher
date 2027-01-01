@@ -1092,7 +1092,6 @@
     <string name="unlock_drawer_done">Aplikacje, foldery i zakładki można przenosić w menu aplikacji</string>
     <string name="drawer_locked_toast">Menu aplikacji jest zablokowane</string>
     <string name="drawer_unlocked_until_launch">Menu aplikacji odblokowane do wyjścia z Nebuli lub wyłączenia ekranu</string>
-    <string name="desktop_auto_relock_stays">Ekran główny pozostaje odblokowany</string>
     <string name="index_columns">Kolumny przycisków</string>
     <string name="color_name_red">Czerwony</string>
     <string name="color_name_orange">Pomarańczowy</string>

@@ -1092,7 +1092,6 @@
     <string name="unlock_drawer_done">Приложения, папки и вкладки в меню можно перемещать</string>
     <string name="drawer_locked_toast">Меню закреплено</string>
     <string name="drawer_unlocked_until_launch">Меню откреплено, пока вы не выйдете из Nebula или не выключите экран</string>
-    <string name="desktop_auto_relock_stays">Главный экран остаётся откреплённым</string>
     <string name="index_columns">Столбцы кнопок</string>
     <string name="color_name_red">Красный</string>
     <string name="color_name_orange">Оранжевый</string>

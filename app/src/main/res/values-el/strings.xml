@@ -669,9 +669,7 @@
     <string name="desktop_unlocked_toast">Η Αρχική ξεκλειδώθηκε</string>
     <string name="desktop_unlocked_until_launch">Η Αρχική ξεκλειδώθηκε μέχρι να φύγετε από το Nebula ή να σβήσει η οθόνη</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
-    <string name="desktop_unlock_hint">Πατήστε παρατεταμένα το λουκέτο για να επιτρέψετε αλλαγές στην αρχική οθόνη</string>
     <string name="desktop_auto_relock">Αυτόματο επανακλείδωμα</string>
-    <string name="desktop_auto_relock_on">Η Αρχική κλειδώνει ξανά όταν φύγετε από το Nebula ή σβήσει η οθόνη</string>
     <string name="page_indicator">Ένδειξη σελίδας</string>
     <string name="page_indicator_auto_hide">Αυτόματη απόκρυψη ένδειξης σελίδας</string>
     <string name="page_indicator_auto_hide_summary">Εμφάνιση μόνο κατά την αλλαγή σελίδων</string>

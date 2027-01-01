@@ -728,9 +728,7 @@
     <string name="desktop_unlocked_toast">Plocha odemčena</string>
     <string name="desktop_unlocked_until_launch">Plocha zůstane odemčená, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
     <!-- Panel režimu úprav při uzamčeném rozvržení: popis zámku a přepínač automatického opětovného uzamčení s významem každého stavu. -->
-    <string name="desktop_unlock_hint">Dlouhým stiskem zámku povolíte změny plochy</string>
     <string name="desktop_auto_relock">Automaticky znovu zamknout</string>
-    <string name="desktop_auto_relock_on">Plocha se znovu uzamkne po opuštění Nebuly nebo vypnutí obrazovky</string>
     <string name="page_indicator">Indikátor stránky</string>
     <string name="page_indicator_auto_hide">Automaticky skrývat indikátor stránky</string>
     <string name="page_indicator_auto_hide_summary">Zobrazovat pouze při změně stránky</string>

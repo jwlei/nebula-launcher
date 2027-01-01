@@ -1091,7 +1091,6 @@
     <string name="unlock_drawer_done">Aplikace, složky a karty lze v nabídce přesouvat</string>
     <string name="drawer_locked_toast">Nabídka je uzamčena</string>
     <string name="drawer_unlocked_until_launch">Nabídka zůstane odemčená, dokud neopustíte Nebulu nebo nevypnete obrazovku</string>
-    <string name="desktop_auto_relock_stays">Plocha zůstane odemčená</string>
     <string name="index_columns">Sloupce tlačítek</string>
     <string name="color_name_red">Červená</string>
     <string name="color_name_orange">Oranžová</string>

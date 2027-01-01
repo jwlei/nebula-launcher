@@ -100,9 +100,7 @@
     <string name="desktop_unlock">解锁</string>
     <string name="desktop_unlocked_toast">主屏幕已解锁</string>
     <string name="desktop_unlocked_until_launch">主屏幕已解锁，离开 Nebula 或关闭屏幕后重新锁定</string>
-    <string name="desktop_unlock_hint">长按挂锁即可更改主屏幕</string>
     <string name="desktop_auto_relock">自动重新锁定</string>
-    <string name="desktop_auto_relock_on">离开 Nebula 或屏幕关闭后，主屏幕会重新锁定</string>
     <string name="search_recent_searches">最近的搜索</string>
     <string name="search_suggested_apps">建议的应用</string>
     <string name="search_suggested_apps_summary">最近使用的应用，或“窗口”样式中的“常用”“最近”和“新安装/更新”标签页</string>

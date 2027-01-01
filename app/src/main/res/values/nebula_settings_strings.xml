@@ -959,7 +959,7 @@
     <!-- Under Locks: where the padlock that you hold to unlock shows: where the long-press menu was, or the middle of the screen (folder_grow_center). -->
     <string name="padlock_place">Padlock position</string>
     <string name="padlock_in_place">Where you pressed</string>
-    <!-- On the card that comes up when Lock home or Lock drawer stops an action: under a big padlock. Its tick box is Relock automatically (desktop_auto_relock), for this once. -->
+    <!-- On the card that comes up when Lock home or Lock drawer stops an action: under a big padlock. Its tick box is Relock automatically (desktop_auto_relock), for this once. Also beside the padlock in edit mode, with Change after it. -->
     <string name="lock_pad_hold">Hold to unlock</string>
     <string name="popup_items_drawer_bars">Drawer tabs and search bar</string>
     <string name="popup_row_notifications">Notifications</string>
@@ -1423,7 +1423,6 @@
     <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the drawer</string>
     <string name="drawer_locked_toast">Drawer is locked</string>
     <string name="drawer_unlocked_until_launch">Drawer unlocked until you leave Nebula or turn off the screen</string>
-    <string name="desktop_auto_relock_stays">Home stays unlocked</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
     <string name="color_name_red">Red</string>

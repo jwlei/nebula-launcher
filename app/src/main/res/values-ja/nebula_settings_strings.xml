@@ -1065,7 +1065,6 @@
     <string name="unlock_drawer_done">ドロワーでアプリ、フォルダ、タブを移動できます</string>
     <string name="drawer_locked_toast">ドロワーはロックされています</string>
     <string name="drawer_unlocked_until_launch">Nebulaを離れるか画面をオフにするまで、ドロワーのロックを解除しました</string>
-    <string name="desktop_auto_relock_stays">ホームはロック解除のままになります</string>
     <string name="index_columns">ボタンの列数</string>
     <string name="color_name_red">赤</string>
     <string name="color_name_orange">オレンジ</string>

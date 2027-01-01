@@ -1083,7 +1083,6 @@
     <string name="unlock_drawer_done">Apps, pastas e abas podem ser movidos na gaveta</string>
     <string name="drawer_locked_toast">A gaveta está bloqueada</string>
     <string name="drawer_unlocked_until_launch">Gaveta desbloqueada até você sair do Nebula ou desligar a tela</string>
-    <string name="desktop_auto_relock_stays">A tela inicial continua desbloqueada</string>
     <string name="index_columns">Colunas de botões</string>
     <string name="color_name_red">Vermelho</string>
     <string name="color_name_orange">Laranja</string>

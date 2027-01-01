@@ -1074,7 +1074,6 @@
     <string name="unlock_drawer_done">Uygulamalar, klasörler ve sekmeler çekmecede taşınabilir</string>
     <string name="drawer_locked_toast">Çekmece kilitli</string>
     <string name="drawer_unlocked_until_launch">Nebula\'dan çıkana veya ekranı kapatana kadar çekmecenin kilidi açık</string>
-    <string name="desktop_auto_relock_stays">Ana ekranın kilidi açık kalır</string>
     <string name="index_columns">Düğme sütunları</string>
     <string name="color_name_red">Kırmızı</string>
     <string name="color_name_orange">Turuncu</string>

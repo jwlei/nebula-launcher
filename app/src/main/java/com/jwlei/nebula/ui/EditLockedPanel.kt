@@ -3,6 +3,8 @@ package com.jwlei.nebula.ui
 import android.content.Intent
 import android.text.SpannableStringBuilder
 import android.text.style.UnderlineSpan
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.SettingsActivity
@@ -10,8 +12,8 @@ import com.jwlei.nebula.databinding.ViewEditModeBinding
 import com.jwlei.nebula.ui.settings.Lock
 
 // Edit mode with the layout locked (#539): over the bar of actions, a padlock
-// that a long-press unlocks the layout with, and a line that says whether it
-// locks again by itself. Nebula: the line leads to the setting for that.
+// that a long-press unlocks the layout with. Nebula: the words beside it lead to
+// the setting for whether it locks again by itself.
 class EditLockedPanel(
     private val overlay: ViewEditModeBinding,
     private val viewModel: LauncherViewModel,
@@ -36,7 +38,15 @@ class EditLockedPanel(
                 padlock.reset()
             }
         }
-        overlay.editLockedRelock.setOnClickListener { if (isOpen()) openRelockSetting() }
+        overlay.editLockedHint.text = hint()
+        overlay.editLockedWords.setOnClickListener { if (isOpen()) openRelockSetting() }
+        // Change alone doesn't say what it changes: a screen reader is told.
+        ViewCompat.replaceAccessibilityAction(
+            overlay.editLockedWords,
+            AccessibilityActionCompat.ACTION_CLICK,
+            padlock.context.getString(R.string.desktop_auto_relock),
+            null
+        )
     }
 
     fun show(locked: Boolean, accent: Int) {
@@ -54,7 +64,6 @@ class EditLockedPanel(
             panel.isVisible = true
         }
         overlay.editLockedPadlock.wear(plate = accent, ink = PressScale.contrast(accent))
-        overlay.editLockedRelock.text = relockLine(viewModel.state.value.prefs.home.desktopAutoRelock)
     }
 
     // Lock home's Relock automatically, in the menu of its button in Settings.
@@ -67,11 +76,10 @@ class EditLockedPanel(
         )
     }
 
-    // The whole line takes the tap; Change is underlined to say so.
-    private fun relockLine(relocks: Boolean): CharSequence {
+    // Title and hint take the tap together; Change is underlined to say so.
+    private fun hint(): CharSequence {
         val context = overlay.root.context
-        val said = if (relocks) R.string.desktop_auto_relock_on else R.string.desktop_auto_relock_stays
-        return SpannableStringBuilder(context.getString(said)).append(" · ")
+        return SpannableStringBuilder(context.getString(R.string.lock_pad_hold)).append(" · ")
             .append(context.getString(R.string.group_folder_icon_change), UnderlineSpan(), 0)
     }
 }

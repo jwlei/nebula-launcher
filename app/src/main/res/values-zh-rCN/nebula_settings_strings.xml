@@ -1065,7 +1065,6 @@
     <string name="unlock_drawer_done">可以在抽屉中移动应用、文件夹和标签页</string>
     <string name="drawer_locked_toast">抽屉已锁定</string>
     <string name="drawer_unlocked_until_launch">抽屉已解锁，离开 Nebula 或关闭屏幕后重新锁定</string>
-    <string name="desktop_auto_relock_stays">主屏幕保持解锁状态</string>
     <string name="index_columns">按钮列数</string>
     <string name="color_name_red">红色</string>
     <string name="color_name_orange">橙色</string>

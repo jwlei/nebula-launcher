@@ -1074,7 +1074,6 @@
     <string name="unlock_drawer_done">Apps, Ordner und Tabs lassen sich im Drawer verschieben</string>
     <string name="drawer_locked_toast">Der Drawer ist gesperrt</string>
     <string name="drawer_unlocked_until_launch">Drawer entsperrt, bis du Nebula verlässt oder den Bildschirm ausschaltest</string>
-    <string name="desktop_auto_relock_stays">Home bleibt entsperrt</string>
     <string name="index_columns">Tastenspalten</string>
     <string name="color_name_red">Rot</string>
     <string name="color_name_orange">Orange</string>

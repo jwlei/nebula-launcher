@@ -1074,7 +1074,6 @@
     <string name="unlock_drawer_done">Οι εφαρμογές, οι φάκελοι και οι καρτέλες μπορούν να μετακινηθούν στο συρτάρι</string>
     <string name="drawer_locked_toast">Το συρτάρι είναι κλειδωμένο</string>
     <string name="drawer_unlocked_until_launch">Το συρτάρι ξεκλειδώθηκε μέχρι να φύγετε από το Nebula ή να σβήσει η οθόνη</string>
-    <string name="desktop_auto_relock_stays">Η Αρχική μένει ξεκλείδωτη</string>
     <string name="index_columns">Στήλες κουμπιών</string>
     <string name="color_name_red">Κόκκινο</string>
     <string name="color_name_orange">Πορτοκαλί</string>
