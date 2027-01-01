@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: a stack's widgets in their order (ui/StackOrderSheet). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_md">
+
+    <include layout="@layout/sheet_handle" />
+
+    <TextView
+        style="@style/SheetTitle"
+        android:text="@string/stack_order" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/stackOrderList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

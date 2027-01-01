@@ -465,6 +465,8 @@
 
     <!-- A widget stack: several widgets in one spot (ui/WidgetStackMenu). -->
     <string name="stack_add">Stack another widget</string>
+    <!-- In the stack's menu, and the title of the list it opens: the widgets, dragged into the order they turn in. -->
+    <string name="stack_order">Change widget order</string>
     <string name="stack_remove_one">Take this one out</string>
     <string name="stack_remove">Remove stack</string>
     <string name="widget_stack_title">Widget stack</string>

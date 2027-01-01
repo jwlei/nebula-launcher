@@ -354,6 +354,7 @@
     <string name="font_file_remove">Убрать</string>
     <string name="font_file_unusable">Этот файл нельзя использовать как шрифт</string>
     <string name="stack_add">Добавить виджет в стопку</string>
+    <string name="stack_order">Изменить порядок виджетов</string>
     <string name="stack_remove_one">Вынуть этот виджет</string>
     <string name="stack_remove">Убрать стопку</string>
     <string name="widget_stack_title">Стопка виджетов</string>

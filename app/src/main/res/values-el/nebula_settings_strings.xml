@@ -348,6 +348,7 @@
     <string name="font_file_remove">Αφαίρεση</string>
     <string name="font_file_unusable">Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως γραμματοσειρά</string>
     <string name="stack_add">Στοίβαξη άλλου γραφικού στοιχείου</string>
+    <string name="stack_order">Αλλαγή σειράς</string>
     <string name="stack_remove_one">Εξαγωγή αυτού από τη στοίβα</string>
     <string name="stack_remove">Αφαίρεση στοίβας</string>
     <string name="widget_stack_title">Στοίβα γραφικών στοιχείων</string>

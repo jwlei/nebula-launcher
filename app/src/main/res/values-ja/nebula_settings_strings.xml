@@ -345,6 +345,7 @@
     <string name="font_file_remove">削除</string>
     <string name="font_file_unusable">そのファイルはフォントとして使用できません</string>
     <string name="stack_add">ウィジェットを重ねる</string>
+    <string name="stack_order">ウィジェットの並べ替え</string>
     <string name="stack_remove_one">このウィジェットを取り出す</string>
     <string name="stack_remove">スタックを削除</string>
     <string name="widget_stack_title">ウィジェットスタック</string>

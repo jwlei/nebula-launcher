@@ -347,6 +347,7 @@
     <string name="font_file_remove">Eltávolítás</string>
     <string name="font_file_unusable">Ez a fájl nem használható betűtípusként</string>
     <string name="stack_add">Újabb modul a kötegbe</string>
+    <string name="stack_order">Modulok sorrendje</string>
     <string name="stack_remove_one">Modul kivétele a kötegből</string>
     <string name="stack_remove">Köteg eltávolítása</string>
     <string name="widget_stack_title">Modulköteg</string>

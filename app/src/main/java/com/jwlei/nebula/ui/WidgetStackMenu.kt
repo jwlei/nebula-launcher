@@ -23,6 +23,9 @@ class WidgetStackMenu(
             })
         }
         if (size > 1) {
+            menu.addRow(activity.getString(R.string.stack_order), R.drawable.ic_drag_handle, action = guarded {
+                StackOrderSheet(activity, viewModel, item).show()
+            })
             // The one showing as the menu opens, which its other rows are
             // about too: the stack may have turned by itself by the tap.
             val shown = widgets.shownIn(item)

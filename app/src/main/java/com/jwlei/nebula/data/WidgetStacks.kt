@@ -52,6 +52,12 @@ object WidgetStacks {
     fun only(item: LauncherItem, index: Int): LauncherItem =
         of(item).getOrNull(index)?.let { with(item, listOf(it)) } ?: item
 
+    // Those widgets in that order. Only the ones there now: none is lost or
+    // comes back for being in the order or not, as one added meanwhile, which
+    // goes last.
+    fun ordered(now: List<StackedWidget>, order: List<StackedWidget>): List<StackedWidget> =
+        now.sortedBy { widget -> order.indexOf(widget).takeIf { it >= 0 } ?: order.size }
+
     fun edited(
         model: LauncherModel, itemId: String, edit: (List<StackedWidget>) -> List<StackedWidget>
     ): LauncherModel = model.copy(

@@ -347,6 +347,7 @@
     <string name="font_file_remove">Weghalen</string>
     <string name="font_file_unusable">Dat bestand kan niet als lettertype worden gebruikt</string>
     <string name="stack_add">Nog een widget stapelen</string>
+    <string name="stack_order">Widgetvolgorde wijzigen</string>
     <string name="stack_remove_one">Deze eruit halen</string>
     <string name="stack_remove">Stapel weghalen</string>
     <string name="widget_stack_title">Widgetstapel</string>

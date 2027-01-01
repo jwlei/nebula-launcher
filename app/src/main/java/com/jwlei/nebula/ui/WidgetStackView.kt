@@ -36,6 +36,13 @@ internal object StackSwipe {
     fun turns(dx: Float, velocity: Float, setOut: Float, width: Int, fling: Int): Boolean =
         SwipeTurn.side(dx, if (abs(velocity) >= fling) velocity else 0f, setOut, width / FAR_PART) != 0
 
+    // Where the one showing is now that the same pages are in another order;
+    // null when that isn't what changed.
+    fun <T> followed(was: List<T>, now: List<T>, shown: Int): Int? {
+        val reordered = was != now && was.size == now.size && was.toSet() == now.toSet()
+        return if (reordered) now.indexOf(was[shown]) else null
+    }
+
     private const val FAR_PART = 3f
 }
 

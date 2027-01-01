@@ -351,6 +351,7 @@
     <string name="font_file_remove">Retirer</string>
     <string name="font_file_unusable">Ce fichier ne peut pas servir de police</string>
     <string name="stack_add">Empiler un autre widget</string>
+    <string name="stack_order">Changer l\'ordre des widgets</string>
     <string name="stack_remove_one">Sortir celui-ci</string>
     <string name="stack_remove">Retirer la pile</string>
     <string name="widget_stack_title">Pile de widgets</string>

@@ -354,6 +354,7 @@
     <string name="font_file_remove">Usuń</string>
     <string name="font_file_unusable">Tego pliku nie można użyć jako czcionki</string>
     <string name="stack_add">Dołóż kolejny widżet</string>
+    <string name="stack_order">Zmień kolejność widżetów</string>
     <string name="stack_remove_one">Wyjmij ten widżet</string>
     <string name="stack_remove">Usuń stos</string>
     <string name="widget_stack_title">Stos widżetów</string>

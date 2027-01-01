@@ -823,7 +823,11 @@ class WidgetController(
                 host.onWidgetLongPress(stack, item)
             }
         }
-        stack.show(pages) { shownIn(item) }
+        val was = stack.pages
+        stack.show(pages) {
+            StackSwipe.followed(was, pages, shownIn(item))?.let { shownInStack[item.id] = it }
+            shownIn(item)
+        }
         styleStack(stack, WidgetStacks.style(item))
         scrollSideways(pages, stack.turns && stack.vertical)
         return stack

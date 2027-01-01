@@ -15,6 +15,16 @@ class StackSwipeTest {
     }
 
     @Test
+    fun theOneShowingIsFollowedToItsNewPlace() {
+        assertEquals(0, StackSwipe.followed(listOf("a", "b", "c"), listOf("b", "c", "a"), shown = 1))
+        // One added, one taken out, or nothing moved: no new order.
+        assertEquals(null, StackSwipe.followed(listOf("a", "b"), listOf("b", "a", "c"), shown = 1))
+        assertEquals(null, StackSwipe.followed(listOf("a", "b"), listOf("b"), shown = 1))
+        assertEquals(null, StackSwipe.followed(listOf("a", "b"), listOf("a", "b"), shown = 1))
+        assertEquals(null, StackSwipe.followed(emptyList<String>(), listOf("a", "b"), shown = 0))
+    }
+
+    @Test
     fun farOrFastTurnsAndAFlickBackDoesNot() {
         assertTrue(StackSwipe.turns(dx = -60f, velocity = 0f, setOut = -1f, width = 100, fling = 200))
         assertTrue(StackSwipe.turns(dx = -40f, velocity = 0f, setOut = -1f, width = 100, fling = 200))

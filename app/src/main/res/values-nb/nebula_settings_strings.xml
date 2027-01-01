@@ -362,6 +362,7 @@
     <string name="font_file_unusable">Den filen kan ikke brukes som skrift</string>
 
     <string name="stack_add">Stable en modul til</string>
+    <string name="stack_order">Endre rekkefølgen</string>
     <string name="stack_remove_one">Ta ut denne</string>
     <string name="stack_remove">Fjern stabelen</string>
     <string name="widget_stack_title">Modulstabel</string>

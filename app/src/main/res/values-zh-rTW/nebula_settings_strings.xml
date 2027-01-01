@@ -344,6 +344,7 @@
     <string name="font_file_remove">移除</string>
     <string name="font_file_unusable">該檔案無法當作字型使用</string>
     <string name="stack_add">堆疊其他小工具</string>
+    <string name="stack_order">變更小工具順序</string>
     <string name="stack_remove_one">取出這個小工具</string>
     <string name="stack_remove">移除堆疊</string>
     <string name="widget_stack_title">小工具堆疊</string>

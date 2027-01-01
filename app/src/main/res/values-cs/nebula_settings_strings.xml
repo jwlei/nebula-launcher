@@ -353,6 +353,7 @@
     <string name="font_file_remove">Odebrat</string>
     <string name="font_file_unusable">Tento soubor nelze použít jako písmo</string>
     <string name="stack_add">Přidat do stohu další widget</string>
+    <string name="stack_order">Změnit pořadí widgetů</string>
     <string name="stack_remove_one">Vyjmout tento widget</string>
     <string name="stack_remove">Odebrat stoh</string>
     <string name="widget_stack_title">Stoh widgetů</string>

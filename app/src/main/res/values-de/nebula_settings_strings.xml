@@ -348,6 +348,7 @@
     <string name="font_file_remove">Entfernen</string>
     <string name="font_file_unusable">Diese Datei kann nicht als Schrift verwendet werden</string>
     <string name="stack_add">Weiteres Widget stapeln</string>
+    <string name="stack_order">Widget-Reihenfolge ändern</string>
     <string name="stack_remove_one">Dieses herausnehmen</string>
     <string name="stack_remove">Stapel entfernen</string>
     <string name="widget_stack_title">Widget-Stapel</string>

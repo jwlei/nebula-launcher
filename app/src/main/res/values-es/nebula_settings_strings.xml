@@ -351,6 +351,7 @@
     <string name="font_file_remove">Quitar</string>
     <string name="font_file_unusable">Ese archivo no se puede usar como fuente</string>
     <string name="stack_add">Apilar otro widget</string>
+    <string name="stack_order">Cambiar orden de widgets</string>
     <string name="stack_remove_one">Sacar este de la pila</string>
     <string name="stack_remove">Eliminar pila</string>
     <string name="widget_stack_title">Pila de widgets</string>

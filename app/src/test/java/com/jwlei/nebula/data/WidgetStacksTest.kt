@@ -50,6 +50,17 @@ class WidgetStacksTest {
     }
 
     @Test
+    fun anOrderMovesWidgetsAndNeverAddsOrLosesOne() {
+        val mail = StackedWidget(3, "c/.Mail", "Mail")
+        val turned = WidgetStacks.edited(model(stack), "w") { WidgetStacks.ordered(it, listOf(notes, clock)) }
+        assertEquals(listOf(notes, clock), WidgetStacks.of(turned.items.single()))
+        assertEquals(listOf(2, 1), WidgetStacks.ids(turned.items.single()))
+        // Added and taken out while the list was open.
+        assertEquals(listOf(notes, clock, mail), WidgetStacks.ordered(listOf(clock, mail, notes), listOf(notes, clock)))
+        assertEquals(listOf(clock), WidgetStacks.ordered(listOf(clock), listOf(notes, clock)))
+    }
+
+    @Test
     fun theNextTakesTheFirstsPlaceWhereItWas() {
         val left = WidgetStacks.edited(model(stack), "w") { it - clock }.items.single()
         assertEquals(listOf(notes), WidgetStacks.of(left))

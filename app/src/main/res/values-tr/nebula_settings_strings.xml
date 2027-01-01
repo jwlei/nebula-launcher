@@ -348,6 +348,7 @@
     <string name="font_file_remove">Kaldır</string>
     <string name="font_file_unusable">Bu dosya yazı tipi olarak kullanılamıyor</string>
     <string name="stack_add">Yığına başka widget ekle</string>
+    <string name="stack_order">Widget sırasını değiştir</string>
     <string name="stack_remove_one">Bunu yığından çıkar</string>
     <string name="stack_remove">Yığını kaldır</string>
     <string name="widget_stack_title">Widget yığını</string>

@@ -345,6 +345,7 @@
     <string name="font_file_remove">移除</string>
     <string name="font_file_unusable">该文件无法用作字体</string>
     <string name="stack_add">叠放另一个微件</string>
+    <string name="stack_order">更改微件顺序</string>
     <string name="stack_remove_one">取出此微件</string>
     <string name="stack_remove">移除微件堆叠</string>
     <string name="widget_stack_title">微件堆叠</string>
