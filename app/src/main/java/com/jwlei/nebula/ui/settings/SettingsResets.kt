@@ -52,17 +52,18 @@ class SettingsResets(
         offerOne(anchor, activity.getString(R.string.reset)) { resetOne(row, name) }
 
     // A row held to reset it (HoldToReset): at once, as the bar offers Undo.
-    fun resetHeld(row: SettingItem, name: CharSequence) {
+    // over: a view in the window it is in, for that bar.
+    fun resetHeld(row: SettingItem, name: CharSequence, over: View = host()) {
         if (RowReset.changed(listOf(row), prefs(), defaults).isEmpty()) {
             PillToast.makeText(activity, R.string.reset_row_nothing, Toast.LENGTH_SHORT).show()
         } else {
-            resetOne(row, name)
+            resetOne(row, name, over)
         }
     }
 
-    private fun resetOne(row: SettingItem, name: CharSequence) {
+    private fun resetOne(row: SettingItem, name: CharSequence, over: View = host()) {
         val parts = listOf(name, activity.getString(R.string.option_default))
-        reset(listOf(row), parts.joinToString(activity.getString(R.string.separator)))
+        reset(listOf(row), parts.joinToString(activity.getString(R.string.separator)), over)
     }
 
     private fun confirm(count: Int, onYes: () -> Unit) {
@@ -75,7 +76,7 @@ class SettingsResets(
             .destructive()
     }
 
-    private fun reset(rows: List<SettingItem>, done: String) {
+    private fun reset(rows: List<SettingItem>, done: String, over: View = host()) {
         val before = prefs()
         hold(true)
         activity.lifecycleScope.launch {
@@ -83,7 +84,7 @@ class SettingsResets(
                 hold(false)
                 return@launch
             }
-            PillBar.make(host(), done, UndoBar.DURATION_MS)
+            PillBar.make(over, done, UndoBar.DURATION_MS)
                 .setAction(R.string.undo) {
                     activity.lifecycleScope.launch {
                         RowReset.run(rows, before, ::prefs, updates)

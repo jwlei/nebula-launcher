@@ -1,11 +1,15 @@
 package com.jwlei.nebula
 
 import android.content.Intent
+import android.provider.Settings
 import android.os.SystemClock
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
@@ -19,6 +23,11 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.WorkspaceGeometry
 import com.jwlei.nebula.data.nebulaStore
 import com.jwlei.nebula.fixture.HomeApp
+import com.jwlei.nebula.fixture.MakeShortcutActivity
+import com.jwlei.nebula.ui.DesktopLock
+import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.ShortcutTarget
+import com.jwlei.nebula.ui.dropPendingRelocks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -83,6 +92,7 @@ class LockedHomeMenuTest {
     @After
     fun putTheLayoutBack() {
         device.pressHome()
+        dropPendingRelocks()
         val before = storeBefore ?: return
         runBlocking {
             context.nebulaStore.edit { store ->
@@ -123,6 +133,37 @@ class LockedHomeMenuTest {
         listOf(R.string.remove, R.string.select_apps, R.string.sort, R.string.widget_resize).forEach { row ->
             assertFalse(device.hasObject(By.text(context.getString(row))))
         }
+    }
+
+    // Its app's own screen covers Nebula, which is then left: the lock waits
+    // for the icon, and goes on again the next time.
+    @Test
+    fun aShortcutMadeOnItsAppsScreenIsPlacedOnceUnlocked() {
+        runBlocking { graph.preferences.set(Pref.desktopAutoRelock, true) }
+        find(By.descContains("Locked folder"))
+        onLauncher { DesktopLock.unlock(it.model()) }
+        waitFor { !desktopLocked() }
+        device.waitForIdle()
+        onLauncher {
+            val screen = MakeShortcutActivity::class.java.name
+            it.shortcutPlacer.pick(ShortcutTarget.Create(instrumentation.context.packageName, screen))
+        }
+        find(By.text(MakeShortcutActivity.FINISH)).click()
+        waitFor { runBlocking { graph.repository.modelFlow.first() }.items.any { it.label == MakeShortcutActivity.NAME } }
+
+        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        waitFor { desktopLocked() }
+    }
+
+    private fun desktopLocked() = runBlocking { graph.preferences.snapshot() }.home.desktopLocked
+
+    private fun LauncherActivity.model() = ViewModelProvider(this)[LauncherViewModel::class.java]
+
+    private fun onLauncher(act: (LauncherActivity) -> Unit) = instrumentation.runOnMainSync {
+        act(
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<LauncherActivity>().single()
+        )
     }
 
     private fun staysUntilUnlocked(id: String, icon: () -> UiObject2) {

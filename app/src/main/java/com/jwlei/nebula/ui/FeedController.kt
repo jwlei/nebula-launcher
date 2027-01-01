@@ -981,6 +981,16 @@ internal class FeedRightSwipe(private val touchSlop: Int) {
         // Home's swipe distance, with the feed's stricter horizontal bias.
         private const val SWIPE_SLOP_FACTOR = 3
 
+        // What works on the home screen, so the feed closes for it. Nebula: the
+        // drawer by letter, the Private apps card, a chosen folder and edit
+        // mode (Perform long press) are over it too.
+        val ON_HOME = setOf(
+            GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
+            GestureAction.EXPAND_DOCK, GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE,
+            GestureAction.OPEN_DRAWER, GestureAction.INDEX_SEARCH, GestureAction.LOCKED_APPS,
+            GestureAction.OPEN_CHOSEN_FOLDER, GestureAction.LONG_PRESS
+        )
+
         // Nebula: the swipe that opens the feed, left in a right-to-left
         // language, and nothing where the home pages loop (FeedSwipe).
         fun binding(prefs: LauncherPrefs, rtl: Boolean = false, pages: Int = 2): GestureBinding? {

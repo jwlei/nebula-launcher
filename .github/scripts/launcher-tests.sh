@@ -89,10 +89,20 @@ settle() {
   ready || echo "::warning title=Emulator not ready::Still not ready after two restarts; the tests run anyway."
 }
 
+# Named here rather than after the run alone: one that runs out of time has no
+# second chance to say what failed.
+name_failures() {
+  python3 .github/scripts/failed-tests.py "$1" app/build/outputs/androidTest-results
+}
+
 settle
-tests && exit 0
+if tests; then
+  name_failures warning
+  exit 0
+fi
 
 save first-try
+name_failures warning
 echo "::warning title=Launcher tests retried::The first try failed, so the emulator restarted; the result below is the second try's. The first try's screen and logs are in emulator/first-try of the test-results artifact."
 restart || exit 1
 settle

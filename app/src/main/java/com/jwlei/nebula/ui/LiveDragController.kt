@@ -779,7 +779,9 @@ class LiveDragController(
         // its shortcuts arm with no menu.
         val serviceLongPress = menu != null && window !in fingersIn &&
             context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true
-        activeItemPopup = menu?.invoke()
+        // Nebula: none where a lock left it no row and said so instead: one that
+        // isn't up would take the next press as the one that closes it.
+        activeItemPopup = menu?.invoke()?.takeIf { it.isShowing }
         if (menuAlone) {
             activeItemPopup?.makeModal()
             return

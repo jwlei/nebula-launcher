@@ -792,7 +792,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             max = maxOf(item.maxFor(prefs), current)
             min = minOf(item.minFor(prefs), current)
             binding.settingSeek.max = max - min
-            if (!binding.settingSeek.isPressed) {
+            // Nebula: not by isPressed, which the whole row is, its bar with it,
+            // while it is held to be reset: the bar stayed where it was.
+            if (!binding.settingBarHeader.held) {
                 binding.settingSeek.progress = current - min
             }
             binding.settingValue.text = item.display(current)

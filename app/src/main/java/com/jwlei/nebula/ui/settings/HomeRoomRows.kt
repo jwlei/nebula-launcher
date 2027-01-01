@@ -16,10 +16,10 @@ import com.jwlei.nebula.ui.LauncherViewModel
 internal class HomeRoomRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    openRow: (Int, Int) -> Unit
+    actions: SettingsCatalogue.Actions
 ) {
 
-    private val page = SpacingPage(PreviewKind.HOME, viewModel, openRow)
+    private val page = SpacingPage(PreviewKind.HOME, viewModel, actions)
 
     fun onPage(aboveBar: SettingItem, more: List<SettingItem>): List<SettingItem> =
         SettingsFold.onPage(R.string.home_spacing, listOf(sides, aboveBar, top, bottom) + more) { rows, at ->

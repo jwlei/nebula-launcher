@@ -25,11 +25,11 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 internal class DrawerRoomRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    openRow: (Int, Int) -> Unit,
+    actions: SettingsCatalogue.Actions,
     private val tabs: (LauncherPrefs) -> Boolean
 ) {
 
-    private val page = SpacingPage(PreviewKind.DRAWER, viewModel, openRow)
+    private val page = SpacingPage(PreviewKind.DRAWER, viewModel, actions)
 
     fun onPage(aboveBar: SettingItem, belowBar: SettingItem): List<SettingItem> = SettingsFold.onPage(
         R.string.home_spacing,

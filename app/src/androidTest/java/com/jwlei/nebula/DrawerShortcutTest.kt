@@ -13,6 +13,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerShortcuts
@@ -26,6 +27,7 @@ import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.DrawerTabBar
 import com.jwlei.nebula.ui.ExternalActions
+import com.jwlei.nebula.ui.dropPendingRelocks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -91,6 +93,7 @@ class DrawerShortcutTest {
     fun putTheSettingsBack() {
         context.getSystemService(ShortcutManager::class.java).removeDynamicShortcuts(listOf("found"))
         device.pressHome()
+        dropPendingRelocks()
         runBlocking {
             context.nebulaStore.edit { store ->
                 store.clear()
@@ -272,6 +275,26 @@ class DrawerShortcutTest {
         waitFor { shortcuts().isEmpty() }
     }
 
+    // With nothing left in its menu the lock says so instead: the drawer's,
+    // whatever the home screen's is, and the next tap is its button's.
+    @Test
+    fun oneInALockedDrawersDockUnlocksTheDrawerWithOneTap() {
+        val key = DrawerDock.shortcutKey(0L, context.packageName, ID)
+        runBlocking {
+            preferences.set(Pref.popupLockedRows, false)
+            preferences.set(Pref.desktopLocked, true)
+            preferences.updateDrawerExtras {
+                it.copy(locked = true, dock = DrawerDock(enabled = true, names = mapOf(key to DOCKED)).withAdded(null, key))
+            }
+        }
+        // Shorter than hold: the message is gone again by the end of that.
+        find(By.text(DOCKED)).click(SHORT_HOLD_MS)
+        find(By.text(context.getString(R.string.drawer_locked_toast)))
+        click(By.text(context.getString(R.string.desktop_unlock)))
+        waitFor { !DrawerExtras.of(runBlocking { preferences.snapshot() }).locked }
+        assertTrue("the home screen was unlocked", runBlocking { preferences.snapshot() }.home.desktopLocked)
+    }
+
     @Test
     fun onTheHomeScreenItIsAShortcutAndMovesBack() {
         hold(find(By.text(NAME)))
@@ -328,12 +351,14 @@ class DrawerShortcutTest {
     private companion object {
         // First in the list, so it is in view.
         const val NAME = "Aaa site"
+        const val DOCKED = "Docked site"
         const val FOUND = "Zqxw chat"
         const val ID = "https://example.org/a b?x=1,2"
         const val WAIT_MS = 5_000L
         const val START_MS = 15_000L
         const val POLL_MS = 50L
         const val HOLD_STEPS = 200
+        const val SHORT_HOLD_MS = 1_000L
         const val DRAG_STEPS = 5
     }
 }

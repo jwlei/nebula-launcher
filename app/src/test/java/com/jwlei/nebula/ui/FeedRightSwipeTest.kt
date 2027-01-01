@@ -73,6 +73,14 @@ class FeedRightSwipeTest {
         }
     }
 
+    // Left open, the feed would lie over what they open.
+    @Test
+    fun theFeedClosesForWhatOpensOnTheHomeScreen() {
+        assertTrue(GestureAction.LONG_PRESS in FeedRightSwipe.ON_HOME)
+        assertTrue(GestureAction.OPEN_CHOSEN_FOLDER in FeedRightSwipe.ON_HOME)
+        assertFalse(GestureAction.LAUNCH_APP in FeedRightSwipe.ON_HOME)
+    }
+
     @Test
     fun usesTheRightSwipeTargetOnlyWhenEnabledAndMeaningful() {
         val target = GestureBinding(GestureAction.LAUNCH_APP, "pkg/cls@0", "App")

@@ -27,9 +27,17 @@ internal class Relock {
 
 // Nebula was left (NebulaLeft) or the screen went off: each lock taken off goes
 // on again if its Relock automatically is on. Not on the way to a new widget's
-// setup screen: placing it is what the layout was unlocked for.
+// setup screen or a new shortcut's: placing it is what the layout was unlocked
+// for, and the lock goes on again the next time Nebula is left.
 internal fun relockIfPending(viewModel: LauncherViewModel) {
-    if (viewModel.pendingWidgetAdd != null) return
+    if (viewModel.pendingWidgetAdd != null || viewModel.pendingShortcut != null) return
     DesktopLock.relockIfPending(viewModel)
     DrawerLock.relockIfPending(viewModel)
+}
+
+// For the device tests, which put the stored settings back themselves: a lock
+// still waiting to go on again would be written over those.
+internal fun dropPendingRelocks() {
+    DesktopLock.dropPending()
+    DrawerLock.dropPending()
 }

@@ -15,8 +15,9 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    # Emulator restarts can add about ten minutes: see the script.
-    timeout-minutes: 50
+    # The device tests take about 27 minutes and are tried twice, with an
+    # emulator restart between: see the script.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,7 +42,10 @@ jobs:
       - name: Run unit tests and static checks
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:detekt
       # Tried twice, with an emulator restart between: see the script.
+      # Out of time it has failed, and the steps after it say what did. The
+      # job's own limit would cancel those too.
       - name: Run launcher tests on a disposable emulator
+        timeout-minutes: 75
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
@@ -52,21 +56,10 @@ jobs:
           emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash .github/scripts/launcher-tests.sh
-      # Gradle only says "There were failing tests": name each one in the
-      # run's annotations and print its stack trace here.
+      # Each in the run's annotations, with its stack trace here.
       - name: Show failed tests
         if: failure()
-        run: |
-          python3 - <<'EOF'
-          import glob, xml.etree.ElementTree as ET
-          for path in glob.glob('app/build/**/TEST-*.xml', recursive=True):
-              for case in ET.parse(path).iter('testcase'):
-                  for failure in case.findall('failure') + case.findall('error'):
-                      message = (failure.get('message') or failure.text or '').strip().splitlines()
-                      first = message[0].replace('%', '%25') if message else ''
-                      print(f"::error title={case.get('classname')}.{case.get('name')}::{first}")
-                      print(failure.text)
-          EOF
+        run: python3 .github/scripts/failed-tests.py error app/build
       # Reports, test XML and each test's logcat; also on a pass when the
       # emulator restarted, for what it showed before.
       - name: Upload test results

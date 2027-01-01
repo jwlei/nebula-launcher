@@ -618,7 +618,7 @@ class SettingsActivity : AppCompatActivity() {
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
         adapter.onShowNeeded = ::showNeeded
-        adapter.holdOf = ::holdOf
+        adapter.holdOf = { item, prefs -> holdOf(item, prefs) }
         resets = com.jwlei.nebula.ui.settings.SettingsResets(
             this, viewModel,
             menu = { view, labels, onPick ->
@@ -835,6 +835,7 @@ class SettingsActivity : AppCompatActivity() {
             },
             openSection = { title -> navigateTo(title, 0) },
             openRow = { page, row -> navigateTo(page, row) },
+            holdOf = ::holdOf,
             openItem = { key -> openItemPage(key)?.let { navigateTo(it, 0, flash = false) } },
             showSurface = { page, row ->
                 // Lands on the surface's Colors row without flashing it.
@@ -1909,9 +1910,12 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: a row held resets with Hold to reset a setting on, but for one
     // folder's or widget's own page: its rows are kept outside the prefs, and
     // its menu resets them together (ItemPage).
-    private fun holdOf(item: SettingItem, prefs: com.jwlei.nebula.data.LauncherPrefs): SettingItem.Hold? {
+    // over: as SettingsResets.resetHeld's.
+    private fun holdOf(
+        item: SettingItem, prefs: com.jwlei.nebula.data.LauncherPrefs, over: View = binding.root
+    ): SettingItem.Hold? {
         val row = HoldToReset.target(item, prefs)?.takeIf { shownItemPage == null } ?: return item.hold
-        return SettingItem.Hold(R.string.reset) { resets.resetHeld(row, row.nameIn(this)) }
+        return SettingItem.Hold(R.string.reset) { resets.resetHeld(row, row.nameIn(this), over) }
     }
 
     // Nebula: a hold on a row of the list offers its reset, for the sliders and

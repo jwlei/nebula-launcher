@@ -87,5 +87,7 @@ internal object DrawerLock {
         viewModel.editDrawerExtras { copy(locked = locked) }
     }
 
+    internal fun dropPending() = relock.setByHand()
+
     private const val OVER_DRAWER_ELEVATION_DP = 18
 }

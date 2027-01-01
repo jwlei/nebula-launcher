@@ -707,8 +707,14 @@ class LayoutEditTest {
     @Test
     fun anAppOnADrawerPageMovesByItsScreenReaderAction() = movesByItsAction(DrawerStyle.PAGED_GRID)
 
+    // Set rather than asked for: skipped for a lock another test left on, these
+    // once went unrun on every CI run.
+    private fun unlockDrawer() = runBlocking {
+        graph.preferences.updateDrawerExtras { it.copy(locked = false) }
+    }
+
     private fun movesByItsAction(style: DrawerStyle) {
-        assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        unlockDrawer()
         runBlocking { graph.preferences.set(Pref.drawerStyle, style) }
         openDrawer()
         val later = context.getString(R.string.a11y_move_later)
@@ -769,7 +775,7 @@ class LayoutEditTest {
     fun anAppOnADrawerPageDragsToAnotherPlace() = dragsToAnotherPlace(DrawerStyle.PAGED_GRID)
 
     private fun dragsToAnotherPlace(style: DrawerStyle) {
-        assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        unlockDrawer()
         runBlocking {
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
             graph.preferences.set(Pref.drawerRows, 0)
@@ -803,7 +809,7 @@ class LayoutEditTest {
     fun anAppOnADrawerPageHeldOverATabMovesThere() = movesToATab(DrawerStyle.PAGED_GRID)
 
     private fun movesToATab(style: DrawerStyle) {
-        assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        unlockDrawer()
         val tab = DrawerGroup("Tab fixture", emptySet(), type = DrawerGroupType.TAB, keepInMain = true, id = "tab-fixture")
         runBlocking {
             // No keyboard coming up with the drawer in the middle of the drag.

@@ -1597,10 +1597,9 @@ class LauncherViewModel(
     // widget's own setup screen is up.
     var pendingWidgetAdd: Any? = null
 
-    // Where a shortcut row dragged out of the add sheet was dropped, held
-    // across a recreate while the app's shortcut screen is up
-    // (ShortcutPlacer).
-    var pendingShortcutCell: ShortcutPlacer.DropCell? = null
+    // A shortcut part way through being added, held across a recreate while
+    // the app's shortcut screen is up (ShortcutPlacer).
+    var pendingShortcut: ShortcutPlacer.Pending? = null
 
     fun feedCards(): List<com.jwlei.nebula.feed.FeedCard> = state.value.model.feedCards
 

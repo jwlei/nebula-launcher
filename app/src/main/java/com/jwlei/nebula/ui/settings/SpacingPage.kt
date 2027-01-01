@@ -25,8 +25,8 @@ import kotlinx.coroutines.launch
 internal class SpacingPage(
     private val kind: PreviewKind,
     private val viewModel: LauncherViewModel,
-    // Leads to a row on another page, for one greyed until that is set.
-    private val openRow: (page: Int, row: Int) -> Unit
+    // openRow leads to a row on another page, for one greyed until that is set.
+    private val actions: SettingsCatalogue.Actions
 ) {
 
     // at: the title of the row to land on, 0 for none.
@@ -43,8 +43,9 @@ internal class SpacingPage(
         list.addItemDecoration(cards(page, adapter))
         adapter.onShowNeeded = { needed ->
             page.sheet.dismiss()
-            openRow(needed.page, needed.row)
+            actions.openRow(needed.page, needed.row)
         }
+        adapter.holdOf = { item, prefs -> actions.holdOf(item, prefs, list) }
         previews.attach(page.sample)
         // Under a head that doesn't show, as they are nested under one there.
         val head = SettingItem.Row(0, onClick = {}, visibleIf = { false })

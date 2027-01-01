@@ -10,6 +10,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.NebulaApp
 import android.graphics.Color
+import android.view.View
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.LauncherPreferences
@@ -223,6 +224,9 @@ object SettingsCatalogue {
         // Nebula: a row on another page (the page's title, the row's), flashed
         // as a search landing is.
         val openRow: (Int, Int) -> Unit = { _, _ -> },
+        // Nebula: what a hold on a row does (Hold to reset a setting), on a page
+        // that lists its own over Settings; the view says where Undo shows.
+        val holdOf: (SettingItem, LauncherPrefs, View) -> SettingItem.Hold? = { item, _, _ -> item.hold },
         // Nebula: one widget's own page, by its key (WidgetTarget).
         val openItem: (String) -> Unit = {},
         // Blur: take the wallpaper's picture now (ui/backdrop).
@@ -573,7 +577,7 @@ object SettingsCatalogue {
         val tabRows = DrawerTabRows(context, viewModel)
         val tabOrder = DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs)
         val tabBar = TabBarPage(context, viewModel, actions, rows, tabRows)
-        val drawerRoom = DrawerRoomRows(context, viewModel, actions.openRow, tabRows::showsBar)
+        val drawerRoom = DrawerRoomRows(context, viewModel, actions, tabRows::showsBar)
         val barOrder = DrawerArrangementRow(context, viewModel, tabRows::barMoves).row
         val homeOrder = HomeArrangementRow(context, viewModel).row
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
@@ -635,7 +639,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_layout),
                 // Nebula: what stands where down the screen, and how far apart (I1).
                 homeOrder
-            ) + HomeRoomRows(context, viewModel, actions.openRow).onPage(searchBars.topGap, homeChrome.all) + listOf(
+            ) + HomeRoomRows(context, viewModel, actions).onPage(searchBars.topGap, homeChrome.all) + listOf(
                 SettingItem.Row(
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.home.gridCols, it.home.gridRows) },

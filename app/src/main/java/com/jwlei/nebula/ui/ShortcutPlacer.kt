@@ -41,11 +41,14 @@ class ShortcutPlacer(
         val displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
     )
 
+    // One whose app's own screen is up. cell: as pick's.
+    class Pending(val cell: DropCell?)
+
     private val createShortcutLauncher =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             // The cell goes with the screen it was kept for, answered or not.
-            val cell = viewModel().pendingShortcutCell
-            viewModel().pendingShortcutCell = null
+            val cell = viewModel().pendingShortcut?.cell
+            viewModel().pendingShortcut = null
             if (result.resultCode == Activity.RESULT_OK) {
                 result.data?.let { handleCreateShortcutResult(it, cell) }
             }
@@ -93,11 +96,12 @@ class ShortcutPlacer(
         val intent = Intent(Intent.ACTION_CREATE_SHORTCUT)
             .setClassName(target.packageName, target.activityName)
         // Kept in the view model: a recreate while the app's screen is
-        // up still places its answer where the row was dropped.
-        viewModel().pendingShortcutCell = cell
+        // up still places its answer where the row was dropped, and a lock
+        // taken off for it stays off until then (relockIfPending).
+        viewModel().pendingShortcut = Pending(cell)
         runLogged("open shortcut creator") { createShortcutLauncher.launch(intent) }
             .onFailure {
-                viewModel().pendingShortcutCell = null
+                viewModel().pendingShortcut = null
                 PillToast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             }
     }
@@ -168,7 +172,8 @@ class ShortcutPlacer(
             pin.requestType == LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT
         ) {
             val shortcut = pin.shortcutInfo
-            if (shortcut != null && pin.accept()) {
+            // Android throws at one it finds fault with, as in PinRequestActivity.
+            if (shortcut != null && runLogged("accept created shortcut") { pin.accept() }.getOrDefault(false)) {
                 val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`).toString()
                 val icon = runCatching {
                     launcherApps.getShortcutIconDrawable(shortcut, activity.resources.displayMetrics.densityDpi)

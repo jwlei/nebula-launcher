@@ -1029,7 +1029,7 @@ class LauncherActivity :
     private var wallpaperZoomBroken = false
 
     // Shortcuts picked from the add sheet, placed on the page in view.
-    private val shortcutPlacer = com.jwlei.nebula.ui.ShortcutPlacer(this, ::shortcutItem) { viewModel }
+    internal val shortcutPlacer = com.jwlei.nebula.ui.ShortcutPlacer(this, ::shortcutItem) { viewModel }
 
     // An icon swipe waiting on an app's shortcut screen (the action picker's
     // Shortcuts tab): where its answer goes, its label and its target.
@@ -2264,14 +2264,8 @@ class LauncherActivity :
         } else null
         cancelUnderneath(ev)
         if (swipe != null) {
-            // Reveal home for actions that work on the desktop. Nebula: the
-            // drawer by letter and the Private apps card are over it too.
             when (swipe.action) {
-                GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
-                GestureAction.EXPAND_DOCK,
-                GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE, GestureAction.OPEN_DRAWER,
-                GestureAction.INDEX_SEARCH, GestureAction.LOCKED_APPS, GestureAction.OPEN_CHOSEN_FOLDER ->
-                    feed.close()
+                in FeedRightSwipe.ON_HOME -> feed.close()
                 GestureAction.OPEN_SEARCH, GestureAction.SEARCH_QUERY -> feed.setBehindSearch(true)
                 else -> Unit
             }
@@ -8082,7 +8076,11 @@ class LauncherActivity :
             menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item, action = onOpenDrawer {
                 takeOff(key)
             })
-            if (saysLocked(menu)) return menu
+            // Its rows are all under the drawer's lock, whatever the home screen's is.
+            if (!menu.hasRows) {
+                com.jwlei.nebula.ui.DrawerLock.refused(this@LauncherActivity, viewModel)
+                return menu
+            }
             drag.activeItemPopup = menu
             menu.show(view, menuTouchX)
             return menu
