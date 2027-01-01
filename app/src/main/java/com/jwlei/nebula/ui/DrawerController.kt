@@ -3590,6 +3590,7 @@ class DrawerController(
 
     // Nebula: an item held in the list rearranges it (DrawerReorderDrag);
     // null where there is no order to change: a search or Search by index.
+    // In a locked drawer it only goes on to the home screen (DrawerHomeDrag).
     // Held in the drawer dock, it moves along the dock, off it, or into a
     // tab (DrawerDockDrag).
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
@@ -3611,7 +3612,9 @@ class DrawerController(
         }
         val dock = DrawerReorderDrag.Dock({ dockRow.view }) { dockCellFor(it, dockRules) }
         return when {
-            !canReorder() -> null
+            !listsPlainly() -> null
+            drawerLocked -> DrawerHomeDrag(root, home) { DrawerLock.refused(context, viewModel) }
+                .takeIf { home.open && goesHome(anchor, rows.area) }
             // Nebula: a pinned app moves among the top rows' pins. First: in
             // the list's styles the rows are in the list's own header.
             inTopRow(anchor) -> TopRowDrag(topRowCells, root, home, ::offerUndoUnpin)
@@ -3631,6 +3634,15 @@ class DrawerController(
             }
             else -> null
         }
+    }
+
+    // Nebula: one of the drawer's own that can go on the home screen: all in
+    // the list and the top rows, and in the dock its apps and folders.
+    private fun goesHome(anchor: View, list: View): Boolean = when {
+        inTopRow(anchor) || anchor.isDescendantOf(list) -> true
+        anchor.isDescendantOf(dockRow.cellsRow) ->
+            DrawerDockDrag.keyOf(dockRow.cellsRow, anchor)?.let(DrawerDockDrag::goesFurther) == true
+        else -> false
     }
 
     // The pages, or the list, which an empty tab shows in their place.
@@ -3704,8 +3716,7 @@ class DrawerController(
     // The holder is the list's, or one of its pages'.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
         val key = (holder.bindingAdapter as? AppDrawerAdapter)?.itemKeyAt(holder.bindingAdapterPosition)
-        val locked = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).locked
-        return key.takeIf { !locked && !adapter.headed }
+        return key.takeIf { !drawerLocked && !adapter.headed }
     }
 
     // As a drag's drop would, one place over in the order shown.
@@ -3716,11 +3727,13 @@ class DrawerController(
         return keys != null
     }
 
-    private fun canReorder(): Boolean {
-        val plainList = binding.drawerSearch.text.isNullOrBlank() && !indexShowing
-        val locked = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).locked
-        return isExpanded && plainList && !locked
-    }
+    private fun canReorder(): Boolean = listsPlainly() && !drawerLocked
+
+    // Neither a search nor Search by index over the tab's list.
+    private fun listsPlainly(): Boolean =
+        isExpanded && binding.drawerSearch.text.isNullOrBlank() && !indexShowing
+
+    private val drawerLocked: Boolean get() = DrawerLock.on(viewModel.state.value.prefs)
 
     private fun View.isDescendantOf(ancestor: View): Boolean {
         var at: android.view.ViewParent? = parent

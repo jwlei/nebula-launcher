@@ -800,6 +800,52 @@ class LayoutEditTest {
         assertNotNull("the order the drag made wasn't stored", custom)
     }
 
+    // Locked, nothing moves in the drawer, and the way home is the same hold at
+    // its top: a move alone took the app out.
+    @Test
+    fun anAppInALockedDrawerGoesHomeOnlyFromTheTop() = lockedDragsHome(DrawerStyle.VERTICAL_GRID)
+
+    @Test
+    fun anAppOnALockedDrawersPageGoesHomeOnlyFromTheTop() = lockedDragsHome(DrawerStyle.PAGED_GRID)
+
+    private fun lockedDragsHome(style: DrawerStyle) {
+        runBlocking {
+            graph.preferences.updateDrawerExtras { it.copy(locked = true) }
+            graph.preferences.set(Pref.desktopLocked, false)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerStyle, style)
+        }
+        val stored = runBlocking { graph.preferences.snapshot() }.drawer
+        openDrawer()
+        val rows = drawerRows(style)
+        val app = appsIn(rows).firstOrNull()
+        assumeNotNull("no app in the drawer to hold", app)
+        val from = app!!.visibleCenter
+        val middle = rows.visibleCenter
+        val top = Point(middle.x, 1)
+        val drawer = By.res(appId, "drawerSheet")
+        val down = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, from, down)
+        Thread.sleep(ViewConfiguration.getLongPressTimeout() + SETTLE_MS)
+        glide(from, middle, down)
+        Thread.sleep(HomeDropMark.HOLD_MS * 2)
+        val stayed = device.hasObject(drawer)
+        glide(middle, top, down)
+        var left = false
+        var step = 0
+        val until = SystemClock.uptimeMillis() + WAIT_MS
+        while (!left && SystemClock.uptimeMillis() < until) {
+            touch(MotionEvent.ACTION_MOVE, Point(top.x + step++ % 2, top.y), down)
+            Thread.sleep(STEP_MS)
+            left = !device.hasObject(drawer)
+        }
+        // Called off: where it would land is the home screen's own test.
+        touch(MotionEvent.ACTION_CANCEL, top, down)
+        assertTrue("a move alone left the drawer", stayed)
+        assertTrue("held at the top, it didn't leave", left)
+        assertEquals("the drawer changed", stored, runBlocking { graph.preferences.snapshot() }.drawer)
+    }
+
     // An app held in the drawer over another tab, as long as it is held
     // over the home plate, goes to that tab; let go there, it is in it.
     @Test
