@@ -253,6 +253,7 @@ class PrefRegistryTest {
         folder_preview_style:GRID,STACK,FAN,LINE,RADIAL,RADIAL_DENSE,GRID_3X3
         folder_mode:WINDOW,IMMERSIVE
         folder_scroll:VERTICAL,HORIZONTAL
+        folder_label_at:BELOW,ABOVE,LEFT,RIGHT
         theme_mode:SYSTEM,LIGHT,DARK,AUTO,SCHEDULE
         accent_color:BLUE,INDIGO,PURPLE,PINK,RED,ORANGE,AMBER,GREEN,TEAL,CYAN
         palette_source:SYSTEM,WALLPAPER,CUSTOM
@@ -290,6 +291,7 @@ class PrefRegistryTest {
         folder_preview_style:S folder_prioritize_first:B folder_columns:I
         folder_close_on_launch:B folder_icon_scale:F folder_match_desktop:B
         folder_show_name:B folder_show_count:B folder_mode:S folder_shadow:B folder_scroll:S
+        folder_label_at:S
         folder_icon_shape:S folder_icon_outline:B folder_match_window_color:B
         folder_plate_color:S folder_badges:B theme_mode:S theme_schedule_start:I
         theme_schedule_end:I accent_color:S drawer_bg_color:S folder_bg_color:S palette_source:S

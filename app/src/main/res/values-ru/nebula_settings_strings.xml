@@ -623,6 +623,8 @@
     <string name="folder_large_title_summary">Название папки крупными буквами над приложениями</string>
     <string name="folder_show_name_summary">В открытой папке, рядом с кнопкой её меню</string>
     <string name="folder_name_at">Положение названия</string>
+    <string name="folder_label_at">Положение подписи</string>
+    <string name="folder_columns_beside">С подписями слева или справа помещается меньше столбцов</string>
     <string name="folder_labels_summary">Под приложениями в открытой папке</string>
     <string name="folder_corner_square">У папок, открытых от края до края, прямые углы</string>
     <string name="folder_icon_apps">Макет иконки папки</string>

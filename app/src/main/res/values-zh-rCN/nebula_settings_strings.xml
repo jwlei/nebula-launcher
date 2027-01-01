@@ -611,6 +611,8 @@
     <string name="folder_large_title_summary">在应用上方用大字显示文件夹名称</string>
     <string name="folder_show_name_summary">在打开的文件夹中显示，旁边是菜单按钮</string>
     <string name="folder_name_at">名称位置</string>
+    <string name="folder_label_at">图标名称位置</string>
+    <string name="folder_columns_beside">名称在左侧或右侧时，可容纳的列数较少</string>
     <string name="folder_labels_summary">显示在打开的文件夹中的应用下方</string>
     <string name="folder_corner_square">延伸到边缘的文件夹为直角</string>
     <string name="folder_icon_apps">文件夹图标布局</string>

@@ -2,7 +2,6 @@ package com.jwlei.nebula.ui
 
 import android.annotation.SuppressLint
 import android.graphics.drawable.Drawable
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -47,6 +46,11 @@ class FolderMemberAdapter(
     // count. A fixed width (not match_parent) keeps horizontal paging at
     // `columns` tiles per page; 0 falls back to match_parent.
     var cellWidthPx: Int = 0
+
+    // Nebula: the side of its icon a label is on; set before the first bind.
+    var labelAt: FolderLabelAt = FolderLabelAt.BELOW
+
+    val tile: FolderTile get() = FolderTile(iconScale, labelAt)
 
     // Nebula's folder padding, per side of each tile (FolderPopup.cellPadPx),
     // horizontal to vertical, on top of a member tile's own padding.
@@ -142,11 +146,6 @@ class FolderMemberAdapter(
         }
         // Set outright: tiles come from a pool.
         binding.root.minimumHeight = minHeightPx
-        // The grid stretches every tile in a row to the tallest one, and
-        // item_icon centres its content: a one-line label's icon sat lower
-        // than a two-line neighbour's (#346). Icons share the row's top and
-        // labels hang below them, as in the dock.
-        binding.root.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         // Set outright, not added: tiles come from a pool and may still hold
         // another folder's padding.
         val base = parent.resources.getDimensionPixelSize(R.dimen.space_xs)
@@ -177,6 +176,11 @@ class FolderMemberAdapter(
             bindName(item)
             labelPrefs?.let { LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER) }
             labelColor?.let(binding.label::setTextColor)
+            // The grid stretches every tile in a row to the tallest one, and
+            // item_icon centres its content: a one-line label's icon sat lower
+            // than a two-line neighbour's (#346). Icons are level, and labels
+            // hang below them as in the dock, or on the side labelAt says.
+            labelAt.dress(binding.root)
             binding.label.visibility =
                 if (showLabels && item.ownEdit?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

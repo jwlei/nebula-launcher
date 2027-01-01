@@ -619,6 +619,8 @@
     <string name="folder_large_title_summary">Il nome della cartella a caratteri grandi sopra le sue app</string>
     <string name="folder_show_name_summary">Nella cartella aperta, con accanto il pulsante del menu</string>
     <string name="folder_name_at">Posizione del nome</string>
+    <string name="folder_label_at">Posizione dell\'etichetta</string>
+    <string name="folder_columns_beside">Con le etichette a sinistra o a destra ci stanno meno colonne</string>
     <string name="folder_labels_summary">Sotto le app in una cartella aperta</string>
     <string name="folder_corner_square">Le cartelle che si aprono da bordo a bordo hanno gli angoli squadrati</string>
     <string name="folder_icon_apps">Layout dell’icona delle cartelle</string>

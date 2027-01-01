@@ -39,7 +39,7 @@ object FolderPreviewKey {
             prefs.folders.folderPlateColor,
             // The window's columns pick the preview's members.
             prefs.folders.folderColumns, prefs.folders.folderMode, prefs.folders.folderIconScale,
-            prefs.folders.folderMatchDesktop,
+            prefs.folders.folderMatchDesktop, prefs.folders.folderLabels, prefs.folders.folderLabelAt,
             extras.folderPage, extras.folderLooks, extras.folderAppSize, extras.folderIconPlate
         )
     }

@@ -362,6 +362,8 @@ data class FolderPrefs(
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,
+    // Nebula: which side of its icon an app's label is on in an open folder.
+    val folderLabelAt: com.jwlei.nebula.ui.FolderLabelAt = com.jwlei.nebula.ui.FolderLabelAt.BELOW,
     // IconShape name clipping the folder preview plate; "" = the default
     // rounded plate.
     val folderIconShape: String = "",

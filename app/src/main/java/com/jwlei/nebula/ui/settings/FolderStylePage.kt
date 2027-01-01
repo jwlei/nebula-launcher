@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.ui.FolderLabelAt
 import com.jwlei.nebula.ui.FolderSpacing
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelContext
@@ -128,7 +129,13 @@ internal class FolderStylePage(
             .nested(),
         rows.toggle(
             R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }, R.string.folder_labels_summary
-        ) { it.folders.folderLabels }
+        ) { it.folders.folderLabels },
+        rows.choice(
+            R.string.folder_label_at, FolderLabelAt.entries, { context.getString(EnumLabels.of(it)) },
+            own({ it.labelAt }) { l, v -> l.copy(labelAt = v) }
+        ) { context.getString(EnumLabels.of(it.folders.folderLabelAt)) }.hiddenWhen {
+            needsOn(R.string.folder_labels, !(rows.look().labels ?: it.folders.folderLabels))
+        }.nested()
     )
 
     private fun labels(): List<SettingItem> {

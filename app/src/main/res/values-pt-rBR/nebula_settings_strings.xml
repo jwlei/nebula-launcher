@@ -619,6 +619,8 @@
     <string name="folder_large_title_summary">O nome da pasta em letras grandes acima dos apps</string>
     <string name="folder_show_name_summary">Na pasta aberta, com o botão de menu ao lado</string>
     <string name="folder_name_at">Posição do nome</string>
+    <string name="folder_label_at">Posição do rótulo</string>
+    <string name="folder_columns_beside">Com os rótulos à esquerda ou à direita, cabem menos colunas</string>
     <string name="folder_labels_summary">Abaixo dos apps em uma pasta aberta</string>
     <string name="folder_corner_square">As pastas que abrem de borda a borda têm cantos retos</string>
     <string name="folder_icon_apps">Layout do ícone da pasta</string>

@@ -105,6 +105,7 @@ FolderLook.swipeIcon SwipeIcon? = null
 FolderLook.iconPlate Boolean? = null
 FolderLook.iconApps FolderArrangement? = null
 FolderLook.iconAppSize Int? = null
+FolderLook.labelAt String? = null
 
 FolderArrangement.style String = "GRID"
 FolderArrangement.firstLarger Boolean = false

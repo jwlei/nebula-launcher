@@ -614,6 +614,8 @@
     <string name="folder_large_title_summary">De naam van de map in grote letters boven de apps</string>
     <string name="folder_show_name_summary">In de geopende map, met de menuknop ernaast</string>
     <string name="folder_name_at">Positie van naam</string>
+    <string name="folder_label_at">Positie van label</string>
+    <string name="folder_columns_beside">Met labels links of rechts passen er minder kolommen</string>
     <string name="folder_labels_summary">Onder de apps in een geopende map</string>
     <string name="folder_corner_square">Mappen die van rand tot rand openen, hebben rechte hoeken</string>
     <string name="folder_icon_apps">Indeling van mapicoon</string>

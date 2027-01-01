@@ -619,6 +619,8 @@
     <string name="folder_large_title_summary">Le nom du dossier en grandes lettres au-dessus de ses applis</string>
     <string name="folder_show_name_summary">Dans le dossier ouvert, à côté de son bouton de menu</string>
     <string name="folder_name_at">Position du nom</string>
+    <string name="folder_label_at">Position du libellé</string>
+    <string name="folder_columns_beside">Avec les libellés à gauche ou à droite, moins de colonnes tiennent</string>
     <string name="folder_labels_summary">Sous les applis d’un dossier ouvert</string>
     <string name="folder_corner_square">Les dossiers ouverts bord à bord ont des coins carrés</string>
     <string name="folder_icon_apps">Disposition de l’icône du dossier</string>

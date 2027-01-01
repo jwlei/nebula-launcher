@@ -623,6 +623,8 @@
     <string name="folder_large_title_summary">Nazwa folderu dużą czcionką nad aplikacjami</string>
     <string name="folder_show_name_summary">W otwartym folderze, obok przycisku menu</string>
     <string name="folder_name_at">Pozycja nazwy</string>
+    <string name="folder_label_at">Pozycja etykiety</string>
+    <string name="folder_columns_beside">Z etykietami po lewej lub prawej mieści się mniej kolumn</string>
     <string name="folder_labels_summary">Pod aplikacjami w otwartym folderze</string>
     <string name="folder_corner_square">Foldery otwierane od krawędzi do krawędzi mają proste rogi</string>
     <string name="folder_icon_apps">Układ ikony folderu</string>

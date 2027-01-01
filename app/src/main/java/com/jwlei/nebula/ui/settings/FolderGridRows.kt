@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.FolderLabelAt
 import com.jwlei.nebula.ui.FolderLooks
 import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.LauncherViewModel
@@ -28,7 +29,8 @@ internal object FolderGridRows {
         return listOf(
             rows.slider(
                 R.string.folder_columns_named, COLUMNS,
-                own({ it.columnsSet }) { look, v -> look.copy(columns = v) }.saying(followed),
+                own({ it.columnsSet }) { look, v -> look.copy(columns = v) }.saying(followed)
+                    .noted { prefs, look -> columnsNote(context, FolderLooks.prefs(prefs, look)) },
                 { it.folders.folderColumns }, count
             ),
             rows.slider(
@@ -62,6 +64,11 @@ internal object FolderGridRows {
 
     private fun countLabel(context: Context, count: Int): String =
         if (count == FolderLook.AUTO) context.getString(R.string.folder_columns_auto) else count.toString()
+
+    // Labels beside the icons take wide cells, and the columns are held to
+    // those that fit (FolderTile.besideColumns).
+    fun columnsNote(context: Context, prefs: LauncherPrefs): String? =
+        context.getString(R.string.folder_columns_beside).takeIf { FolderLabelAt.of(prefs).beside }
 
     // What Auto is for rows, the same at every value.
     private fun rowsNote(context: Context): String =

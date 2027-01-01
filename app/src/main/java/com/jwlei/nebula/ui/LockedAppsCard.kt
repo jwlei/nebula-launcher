@@ -120,7 +120,10 @@ class LockedAppsCard(
                 }
             },
             onLongPress = { view, item -> appsById[item.id]?.let { hold(view, item.id, it) } }
-        ).apply { decorateIcon = host::decorate }
+        ).apply {
+            labelAt = FolderLabelAt.of(prefs)
+            decorateIcon = host::decorate
+        }
     }
 
     // Held: its menu. All but Lock now are past the lock again if the unlock

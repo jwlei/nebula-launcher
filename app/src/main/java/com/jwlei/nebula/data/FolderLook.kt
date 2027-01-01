@@ -57,7 +57,9 @@ data class FolderLook(
     val iconApps: FolderArrangement? = null,
     // How large it draws them, in percent (ui/FolderAppSize); null follows
     // the Folders page's (DrawerExtras.folderAppSize).
-    val iconAppSize: Int? = null
+    val iconAppSize: Int? = null,
+    // Which side of its icon an app's label is on; null follows the page's.
+    val labelAt: com.jwlei.nebula.ui.FolderLabelAt? = null
 ) {
     // Null while it follows, AUTO for Auto whatever the Folders page says.
     val columnsSet: Int? get() = columns?.coerceIn(AUTO, GridLimits.FOLDER_COLUMNS_BIG)

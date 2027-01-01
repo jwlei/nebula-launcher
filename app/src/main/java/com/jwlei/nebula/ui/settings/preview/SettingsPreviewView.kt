@@ -29,6 +29,7 @@ import com.jwlei.nebula.ui.newApps
 import com.jwlei.nebula.ui.topRowApps
 import com.jwlei.nebula.ui.FolderIconDrawable
 import com.jwlei.nebula.ui.FolderPreviewStyle
+import com.jwlei.nebula.ui.FolderTile
 import com.jwlei.nebula.ui.IconFitRoom
 import com.jwlei.nebula.ui.LabelContext
 import com.jwlei.nebula.ui.LabelStyler
@@ -251,8 +252,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // corners (behind the navigation bar, or not inset).
     // Folder window: its cells, re-sized as the icon size bar moves, the rows
     // they are in, the column count they were laid out for, and the app count by the name.
-    private val folderCells = mutableListOf<View>()
-    private val folderRows = mutableListOf<View>()
+    private val folderCells = mutableListOf<LinearLayout>()
+    private val folderRows = mutableListOf<LinearLayout>()
     private var folderColumnCount = 0
     // Where the card was built with its name.
     private var folderNamePlace: com.jwlei.nebula.ui.FolderNamePlace? = null
@@ -1427,7 +1428,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.jwlei.nebula.ui.ScreenCorners.of(rootWindowInsets)
 
     private fun tickFolder(prefs: LauncherPrefs) {
-        val scale = if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
+        val scale = com.jwlei.nebula.ui.FolderLooks.iconScale(prefs)
         folderBuilt?.let { (viewModel, _) ->
             if (folderLaidOutAnew(prefs, viewModel)) return bind(PreviewKind.FOLDER, prefs, viewModel)
         }
@@ -1442,7 +1443,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (folderColumnCount > 0) {
             // Nebula: held inside the screen with the card's padding, as the window's grid is.
             val cell = com.jwlei.nebula.ui.FolderPopup
-                .gridWidthPx(context, folderColumnCount, scale, padH, cardH) / folderColumnCount
+                .gridWidthPx(context, folderColumnCount, FolderTile.of(prefs), padH, cardH) / folderColumnCount
             val inset = dp(HOME_ITEM_PADDING_DP)
             val tileH = com.jwlei.nebula.ui.FolderPopup.tilePadPx(inset, padH)
             val tileV = com.jwlei.nebula.ui.FolderPopup.tilePadPx(inset, padV)
@@ -1461,6 +1462,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             view.invalidate()
         }
         styleLabels(prefs, visible = prefs.folders.folderLabels, context = LabelContext.FOLDER)
+        placeFolderLabels(prefs)
         folderNameRow?.visibility = if (prefs.folders.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folders.folderShowCount) VISIBLE else GONE
         val glass = com.jwlei.nebula.data.GlassPrefs.folder(prefs)
@@ -1498,6 +1500,13 @@ class SettingsPreviewView @JvmOverloads constructor(
             if (inDrawer && !prefs.drawer.drawerMatchDesktop) prefs.drawer.drawerIconScale
             else prefs.icons.iconScale * desktopDrawnFit(prefs)
         return (dp(ICON_BASE_DP) * scale).toInt()
+    }
+
+    // The apps' labels on the side of their icons the window has them.
+    private fun placeFolderLabels(prefs: LauncherPrefs) {
+        val labelAt = com.jwlei.nebula.ui.FolderLabelAt.of(prefs)
+        folderCells.forEach(labelAt::dress)
+        folderRows.forEach { it.gravity = labelAt.rowGravity }
     }
 
     // Whether the folder's card must be built again: its columns or rows
@@ -2504,7 +2513,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // (FolderPopup). Its top rows: as many as it opens with (FolderSample).
         val scale = if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
         val columns = grid.columns
-        val cell = com.jwlei.nebula.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
+        val cell = com.jwlei.nebula.ui.FolderPopup.gridWidthPx(context, columns, FolderTile.of(prefs)) / columns
         folderColumnCount = columns
         repeat(grid.rows) { rowIndex ->
             val cells = LinearLayout(context).apply {

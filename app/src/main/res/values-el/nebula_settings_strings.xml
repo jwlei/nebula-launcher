@@ -615,6 +615,8 @@
     <string name="folder_large_title_summary">Το όνομα του φακέλου με μεγάλα γράμματα πάνω από τις εφαρμογές του</string>
     <string name="folder_show_name_summary">Στον ανοιχτό φάκελο, με το κουμπί μενού δίπλα του</string>
     <string name="folder_name_at">Θέση ονόματος</string>
+    <string name="folder_label_at">Θέση ετικέτας</string>
+    <string name="folder_columns_beside">Με τις ετικέτες αριστερά ή δεξιά χωράνε λιγότερες στήλες</string>
     <string name="folder_labels_summary">Κάτω από τις εφαρμογές σε ανοιχτό φάκελο</string>
     <string name="folder_corner_square">Οι φάκελοι που ανοίγουν από άκρη σε άκρη έχουν τετράγωνες γωνίες</string>
     <string name="folder_icon_apps">Διάταξη εικονιδίου φακέλου</string>

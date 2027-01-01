@@ -573,7 +573,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             val columns = FolderPopup.columnsFor(
                 context, members.size, look.columns ?: prefs.folders.folderColumns,
                 look.mode(prefs.folders.folderMode) == FolderMode.IMMERSIVE,
-                if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
+                FolderTile.of(prefs)
             )
             return FolderPreviewPick.shown(
                 members, columns, prefs.folders.folderPreviewStyle, prefs.folders.folderPrioritizeFirst,

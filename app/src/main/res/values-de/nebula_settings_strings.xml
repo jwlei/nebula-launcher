@@ -615,6 +615,8 @@
     <string name="folder_large_title_summary">Der Ordnername in großer Schrift über den Apps</string>
     <string name="folder_show_name_summary">Im geöffneten Ordner, mit der Menütaste daneben</string>
     <string name="folder_name_at">Position des Namens</string>
+    <string name="folder_label_at">Position der Beschriftung</string>
+    <string name="folder_columns_beside">Mit Beschriftungen links oder rechts passen weniger Spalten</string>
     <string name="folder_labels_summary">Unter den Apps in einem geöffneten Ordner</string>
     <string name="folder_corner_square">Ordner, die sich von Rand zu Rand öffnen, haben eckige Ecken</string>
     <string name="folder_icon_apps">Layout des Ordner-Icons</string>

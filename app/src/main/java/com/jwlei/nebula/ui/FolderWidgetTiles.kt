@@ -147,7 +147,7 @@ internal class FolderWidgetTiles(
     // longest: the member with the longest name, whose tile takes the most
     // lines: every other is as high or lower.
     private fun fit(shown: FolderMemberAdapter, longest: LauncherItem, box: Box): FolderWidgetGrid {
-        val narrowest = FolderPopup.narrowestCellPx(context, shown.iconScale) + 2 * shown.cellPaddingPx.first
+        val narrowest = shown.tile.narrowestPx(context) + 2 * shown.cellPaddingPx.first
         val least = dp(LEAST_ICON_DP)
         val full = shown.measure(longest, narrowest.coerceAtLeast(1), this)
         val lowest = full.heightPx - (full.iconPx - least).coerceAtLeast(0)

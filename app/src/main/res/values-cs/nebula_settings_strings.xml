@@ -622,6 +622,8 @@
     <string name="folder_large_title_summary">Název složky velkým písmem nad jejími aplikacemi</string>
     <string name="folder_show_name_summary">V otevřené složce, vedle něj tlačítko nabídky</string>
     <string name="folder_name_at">Pozice názvu</string>
+    <string name="folder_label_at">Pozice popisku</string>
+    <string name="folder_columns_beside">S popisky vlevo nebo vpravo se vejde méně sloupců</string>
     <string name="folder_labels_summary">Pod aplikacemi v otevřené složce</string>
     <string name="folder_corner_square">Složky otevírané od okraje k okraji mají ostré rohy</string>
     <string name="folder_icon_apps">Rozvržení ikony složky</string>

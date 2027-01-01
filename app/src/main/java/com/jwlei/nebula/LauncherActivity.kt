@@ -7507,6 +7507,7 @@ class LauncherActivity :
                 reorder?.let(drag::armWindowDrag)
             }
         )
+        adapter.labelAt = com.jwlei.nebula.ui.FolderLabelAt.of(folderPrefs)
         itemIcons.drawFolderTiles(adapter)
         adapter.onFolderTouched = ::onFolderTouched
         // Swipes work in the open folder too, as on the home screen: an
@@ -7831,6 +7832,7 @@ class LauncherActivity :
                 reorder?.let(drag::armWindowDrag)
             }
         )
+        adapter.labelAt = com.jwlei.nebula.ui.FolderLabelAt.of(prefs)
         adapter.onFolderTouched = { item, down ->
             folderPopup.onFolderTouched(held[item.id]?.members?.size ?: 0, down)
         }

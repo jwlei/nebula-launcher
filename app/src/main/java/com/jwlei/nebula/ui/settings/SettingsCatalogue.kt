@@ -1732,7 +1732,8 @@ object SettingsCatalogue {
                     get = { it.folders.folderColumns },
                     set = { viewModel.set(Pref.folderColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
-                    preview = { p, v -> p.withFolders { copy(folderColumns = v) } }
+                    preview = { p, v -> p.withFolders { copy(folderColumns = v) } },
+                    note = { FolderGridRows.columnsNote(context, it) }
                 ),
                 FolderGridRows.rows(context, viewModel)
             ) + FolderScrollRows.page(viewModel, rows) + listOf(
@@ -1778,7 +1779,12 @@ object SettingsCatalogue {
                     get = { it.folders.folderLabels },
                     set = { viewModel.set(Pref.folderLabels, it) },
                     subtitle = R.string.folder_labels_summary
-                )
+                ),
+                rows.choice(
+                    R.string.folder_label_at, com.jwlei.nebula.ui.FolderLabelAt.entries,
+                    { it.folders.folderLabelAt }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.folderLabelAt, it) }
+                    .hiddenWhen { needsOn(R.string.folder_labels, !it.folders.folderLabels) }.nested()
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
                 needsOn(R.string.folder_labels, !it.folders.folderLabels)
             } + listOf(

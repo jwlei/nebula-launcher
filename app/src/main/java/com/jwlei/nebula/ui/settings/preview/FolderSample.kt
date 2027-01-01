@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderPopup
+import com.jwlei.nebula.ui.FolderTile
 import kotlin.math.ceil
 
 // Nebula: how much of an open folder the Folders preview shows: its columns
@@ -33,8 +34,8 @@ internal object FolderSample {
         fit: (columns: Int) -> FolderRowsFit.Rows
     ): Grid {
         val full = opening.mode(prefs.folders.folderMode) == FolderMode.IMMERSIVE
-        val scale = if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
-        val columns = { count: Int -> FolderPopup.columnsFor(context, count, prefs.folders.folderColumns, full, scale) }
+        val tile = FolderTile.of(prefs)
+        val columns = { count: Int -> FolderPopup.columnsFor(context, count, prefs.folders.folderColumns, full, tile) }
         val count = apps ?: appsFor(opening.rows, columns)
         val across = columns(count)
         return Grid(count, across, rows(opening.rows, count, across, fit(across)))

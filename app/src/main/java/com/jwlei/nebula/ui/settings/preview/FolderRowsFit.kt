@@ -17,6 +17,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.PopupFolderBinding
 import com.jwlei.nebula.ui.FolderGridRoom
 import com.jwlei.nebula.ui.FolderLooks
+import com.jwlei.nebula.ui.FolderLabelAt
 import com.jwlei.nebula.ui.FolderMemberAdapter
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderNamePlace
@@ -96,9 +97,10 @@ internal class FolderRowsFit(private val context: Context) {
         val tiles = FolderMemberAdapter(
             catalog, prefs.folders.folderLabels, prefs, FolderLooks.iconScale(prefs), onClick = {}, onLongPress = null
         )
+        tiles.labelAt = FolderLabelAt.of(prefs)
         val padH = FolderPopup.cellPadPx(context, spacing.paddingH)
         tiles.cellPaddingPx = padH to FolderPopup.cellPadPx(context, spacing.paddingV)
-        val grid = FolderPopup.gridWidthPx(context, columns, tiles.iconScale, padH, context.dp(spacing.cardPadH))
+        val grid = FolderPopup.gridWidthPx(context, columns, tiles.tile, padH, context.dp(spacing.cardPadH))
         tiles.cellWidthPx = grid / columns
         val app = LauncherItem(
             id = "", itemType = ItemType.APP, container = ContainerType.FOLDER, label = folder.label

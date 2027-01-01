@@ -57,14 +57,15 @@ class FolderLooksTest {
 
     @Test
     fun itsOwnValuesTakeThePagesPlaceAndTheRestFollow() {
-        val own = FolderLook(paddingH = 10, iconScale = 1.3f, closeOnLaunch = false, scroll = FolderScroll.VERTICAL)
+        val own = FolderLook(paddingH = 10, iconScale = 1.3f, closeOnLaunch = false, labelAt = FolderLabelAt.RIGHT)
         val drawn = FolderLooks.prefs(page, own)
         assertEquals(10, drawn.folders.folderPaddingH)
         assertEquals(1.3f, drawn.folders.folderIconScale)
         assertEquals(false, drawn.folders.folderCloseOnLaunch)
-        assertEquals(FolderScroll.VERTICAL, drawn.folders.folderScroll)
+        assertEquals(FolderLabelAt.RIGHT, drawn.folders.folderLabelAt)
         // Not its own: the page's.
         assertEquals(20, drawn.folders.folderMarginV)
+        assertEquals(FolderScroll.HORIZONTAL, drawn.folders.folderScroll)
         assertEquals(true, drawn.folders.folderShowName)
     }
 

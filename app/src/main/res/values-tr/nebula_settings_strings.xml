@@ -615,6 +615,8 @@
     <string name="folder_large_title_summary">Klasörün adı, uygulamalarının üstünde iri yazıyla</string>
     <string name="folder_show_name_summary">Açık klasörde, yanında menü düğmesiyle</string>
     <string name="folder_name_at">Ad konumu</string>
+    <string name="folder_label_at">Etiket konumu</string>
+    <string name="folder_columns_beside">Etiketler solda veya sağdayken daha az sütun sığar</string>
     <string name="folder_labels_summary">Açık klasördeki uygulamaların altında</string>
     <string name="folder_corner_square">Kenardan kenara açılan klasörlerin köşeleri düzdür</string>
     <string name="folder_icon_apps">Klasör simgesi düzeni</string>

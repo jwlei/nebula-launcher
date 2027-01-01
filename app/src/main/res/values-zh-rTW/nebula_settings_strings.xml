@@ -610,6 +610,8 @@
     <string name="folder_large_title_summary">在應用程式上方以大字顯示資料夾名稱</string>
     <string name="folder_show_name_summary">顯示在開啟的資料夾中，旁邊有選單按鈕</string>
     <string name="folder_name_at">名稱位置</string>
+    <string name="folder_label_at">圖示名稱位置</string>
+    <string name="folder_columns_beside">名稱在左側或右側時，可容納的欄數較少</string>
     <string name="folder_labels_summary">顯示在開啟的資料夾中的應用程式下方</string>
     <string name="folder_corner_square">延伸到邊緣的資料夾會使用直角</string>
     <string name="folder_icon_apps">資料夾圖示排列方式</string>

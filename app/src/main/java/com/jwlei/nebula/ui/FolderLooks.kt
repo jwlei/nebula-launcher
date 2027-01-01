@@ -86,6 +86,7 @@ object FolderLooks {
                     folderIconScale = look.iconScale ?: prefs.folders.folderIconScale,
                     folderMatchDesktop = look.matchIcons ?: prefs.folders.folderMatchDesktop,
                     folderLabels = look.labels ?: prefs.folders.folderLabels,
+                    folderLabelAt = look.labelAt ?: prefs.folders.folderLabelAt,
                     folderCloseOnLaunch = look.closeOnLaunch ?: prefs.folders.folderCloseOnLaunch,
                     folderShowName = look.showName ?: prefs.folders.folderShowName,
                     folderShowCount = look.showCount ?: prefs.folders.folderShowCount,

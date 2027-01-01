@@ -619,6 +619,8 @@
     <string name="folder_large_title_summary">El nombre de la carpeta en letras grandes encima de sus apps</string>
     <string name="folder_show_name_summary">En la carpeta abierta, con su botón de menú al lado</string>
     <string name="folder_name_at">Posición del nombre</string>
+    <string name="folder_label_at">Posición de la etiqueta</string>
+    <string name="folder_columns_beside">Con las etiquetas a la izquierda o a la derecha caben menos columnas</string>
     <string name="folder_labels_summary">Debajo de las apps en una carpeta abierta</string>
     <string name="folder_corner_square">Las carpetas que se abren de borde a borde tienen esquinas rectas</string>
     <string name="folder_icon_apps">Diseño del icono de la carpeta</string>

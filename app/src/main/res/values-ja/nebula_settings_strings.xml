@@ -611,6 +611,8 @@
     <string name="folder_large_title_summary">アプリの上にフォルダ名を大きな文字で表示します</string>
     <string name="folder_show_name_summary">開いたフォルダに、メニューボタンと並べて表示します</string>
     <string name="folder_name_at">名前の位置</string>
+    <string name="folder_label_at">ラベルの位置</string>
+    <string name="folder_columns_beside">ラベルを左または右に置くと、収まる列数が少なくなります</string>
     <string name="folder_labels_summary">開いたフォルダのアプリの下に表示します</string>
     <string name="folder_corner_square">端まで広がる全画面のフォルダでは、角は四角になります</string>
     <string name="folder_icon_apps">フォルダアイコンのレイアウト</string>

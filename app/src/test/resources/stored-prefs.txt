@@ -172,6 +172,7 @@ folder_glass_frost Int = 0
 folder_glass_tint String = ""
 folder_glass_blur Int = 0
 folder_scroll String = "HORIZONTAL"
+folder_label_at String = "BELOW"
 folder_icon_shape String = ""
 folder_icon_outline Boolean = false
 folder_match_window_color Boolean = false

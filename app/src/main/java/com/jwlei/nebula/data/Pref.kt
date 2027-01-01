@@ -380,6 +380,7 @@ object Pref {
     val folderGlassTint = text("folder_glass_tint")
     val folderGlassBlur = int("folder_glass_blur", 0..BG_BLUR_MAX)
     val folderScroll = choice("folder_scroll", FolderScroll.entries)
+    val folderLabelAt = choice("folder_label_at", com.jwlei.nebula.ui.FolderLabelAt.entries)
     val folderIconShape = text("folder_icon_shape")
     val folderIconOutline = bool("folder_icon_outline")
     val folderMatchWindowColor = bool("folder_match_window_color")

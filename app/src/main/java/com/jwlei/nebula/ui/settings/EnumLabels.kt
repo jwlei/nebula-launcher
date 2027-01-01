@@ -126,6 +126,14 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(at: com.jwlei.nebula.ui.FolderLabelAt): Int = when (at) {
+        com.jwlei.nebula.ui.FolderLabelAt.BELOW -> R.string.tab_bar_bottom
+        com.jwlei.nebula.ui.FolderLabelAt.ABOVE -> R.string.tab_bar_top
+        com.jwlei.nebula.ui.FolderLabelAt.LEFT -> R.string.side_left
+        com.jwlei.nebula.ui.FolderLabelAt.RIGHT -> R.string.side_right
+    }
+
+    @StringRes
     fun of(place: com.jwlei.nebula.ui.PadlockPlace): Int = when (place) {
         com.jwlei.nebula.ui.PadlockPlace.IN_PLACE -> R.string.padlock_in_place
         com.jwlei.nebula.ui.PadlockPlace.CENTER -> R.string.folder_grow_center

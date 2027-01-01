@@ -221,6 +221,7 @@ class PrivateSpaceCard(
             },
             onLongPress = { view, item -> appsById[item.id]?.let { host.holdApp(view, it, card) } }
         ).apply {
+            labelAt = FolderLabelAt.of(prefs)
             decorateIcon = host::decorate
             actions = { _, item -> appsById[item.id]?.let { host.appActions(it, card) }.orEmpty() }
         }

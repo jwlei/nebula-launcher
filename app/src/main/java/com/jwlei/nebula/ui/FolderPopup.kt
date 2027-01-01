@@ -275,12 +275,12 @@ class FolderPopup(private val context: Context) {
 
         val immersive = mode == FolderMode.IMMERSIVE
         // A folder's own columns over the setting's.
-        val columns = columnsFor(context, members.size, look.columns ?: columnsOverride, immersive, adapter.iconScale)
+        val columns = columnsFor(context, members.size, look.columns ?: columnsOverride, immersive, adapter.tile)
 
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, cellPadH, cardH)
+        val gridWidth = gridWidthPx(context, columns, adapter.tile, cellPadH, cardH)
         // Before any tile is measured: a tile sizes its icon to the cell, and
         // measured at another folder's width (or none) a row came out taller
         // than the card's, so a folder's own Rows showed a sliver of one more.
@@ -320,6 +320,9 @@ class FolderPopup(private val context: Context) {
             // scrolled, which come to rest anywhere.
             else -> {
                 val cellHeight = measureCellHeight(adapter, members, gridWidth / columns)
+                // Nebula: a page places its tiles by their tops, so for icons level
+                // over or beside other labels each is as high as its cell.
+                if (adapter.labelAt != FolderLabelAt.BELOW) adapter.minHeightPx = cellHeight
                 val most = maxGridHeight() / cellHeight
                 val mostOverDots = maxGridHeight(dots.heightPx) / cellHeight
                 // Pages filled row by row, the order the preview reads.
@@ -840,22 +843,15 @@ class FolderPopup(private val context: Context) {
         private const val HINT_ALPHA = 0x80
         private const val COUNT_ALPHA = 0xB3
 
-        // A member's icon box grows with the folder's icon size
-        // (FolderMemberAdapter), so its cell grows with it, as the drawer's
-        // automatic cell does; a smaller icon keeps the base cell for its
-        // label.
-        private fun cellWidthPx(context: Context, iconScale: Float): Int =
-            (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
-
         // The member grid's width: a cell per column, as wide as the icon
         // size needs plus Nebula's folder padding on both its sides, held
         // inside the screen with the card's own padding (cardPadPx, per
         // side) round it: without that a wide folder's card ran past the
         // screen's right edge, or sat off-centre. The settings preview draws
         // its window at this width too.
-        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, cellPadPx: Int = 0, cardPadPx: Int = 0): Int =
+        fun gridWidthPx(context: Context, columns: Int, tile: FolderTile, cellPadPx: Int = 0, cardPadPx: Int = 0): Int =
             min(
-                columns * (cellWidthPx(context, iconScale) + 2 * cellPadPx),
+                columns * (tile.widthPx(context) + 2 * cellPadPx),
                 context.resources.displayMetrics.widthPixels - context.dp(48) - 2 * cardPadPx
             )
 
@@ -869,26 +865,28 @@ class FolderPopup(private val context: Context) {
         // A tile's padding: its base plus the folder padding, never below 0.
         fun tilePadPx(base: Int, cellPadPx: Int): Int = (base + cellPadPx).coerceAtLeast(0)
 
-        // The narrowest a member's cell gets on Auto; a Folder widget's too.
-        fun narrowestCellPx(context: Context, iconScale: Float): Int =
-            (context.dp(MIN_CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
-
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.
-        fun columnsFor(context: Context, count: Int, columnsOverride: Int, immersive: Boolean, iconScale: Float): Int {
-            if (columnsOverride > 0) return columnsOverride
+        fun columnsFor(context: Context, count: Int, columnsOverride: Int, immersive: Boolean, tile: FolderTile): Int {
             val metrics = context.resources.displayMetrics
-            val fits = (metrics.widthPixels - context.dp(48)) / narrowestCellPx(context, iconScale)
+            val fits = (metrics.widthPixels - context.dp(48)) / tile.narrowestPx(context)
+            val upright = metrics.widthPixels <= metrics.heightPixels
+            val set = if (tile.labelAt.beside) {
+                FolderTile.besideColumns(columnsOverride, count, fits, upright)
+            } else {
+                columnsOverride
+            }
+            if (set > 0) return set
             val portraitColumns = if (immersive) 4 else autoColumns(count, fits)
             // Landscape has width to spare and very little height: the same
             // column count there makes a tall card that has to scroll before
             // it has shown four apps, so the members lay out wider instead.
             // Capped by what the window can actually hold, and never wider
             // than the folder has members to fill.
-            return if (metrics.widthPixels <= metrics.heightPixels) {
+            return if (upright) {
                 portraitColumns
             } else {
-                val fitsWidth = ((metrics.widthPixels - context.dp(48)) / cellWidthPx(context, iconScale))
+                val fitsWidth = ((metrics.widthPixels - context.dp(48)) / tile.widthPx(context))
                     .coerceAtLeast(2)
                 (portraitColumns + LANDSCAPE_EXTRA_COLUMNS)
                     .coerceAtMost(fitsWidth)
@@ -921,13 +919,6 @@ class FolderPopup(private val context: Context) {
 
         fun pagesOf(count: Int, perPage: Int): Int = ceil(count / perPage.coerceAtLeast(1).toFloat()).toInt()
 
-        // Member tile width at the base icon size: the 48dp icon plus room
-        // for a one-line 12sp label.
-        private const val CELL_WIDTH_DP = 76
-
-        // The narrowest cell Auto packs a big folder into, its label
-        // shortened to fit; gridWidthPx narrows the cells to the screen.
-        private const val MIN_CELL_WIDTH_DP = 64
 
         // Auto's columns on the narrowest screen, as before #517.
         private const val MIN_AUTO_COLUMNS = 4

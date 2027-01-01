@@ -614,6 +614,8 @@
     <string name="folder_large_title_summary">A mappa neve nagy betűkkel az alkalmazások felett</string>
     <string name="folder_show_name_summary">A megnyitott mappában, mellette a menügombbal</string>
     <string name="folder_name_at">Név helye</string>
+    <string name="folder_label_at">Felirat helye</string>
+    <string name="folder_columns_beside">Ha a felirat bal vagy jobb oldalon van, kevesebb oszlop fér el</string>
     <string name="folder_labels_summary">Az alkalmazások alatt a megnyitott mappában</string>
     <string name="folder_corner_square">A széltől szélig megnyíló mappák sarkai szögletesek</string>
     <string name="folder_icon_apps">Mappaikon elrendezése</string>

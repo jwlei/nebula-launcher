@@ -177,6 +177,7 @@ class BackupRoundTripTest {
             folderMode = FolderMode.IMMERSIVE,
             folderDim = 100,
             folderScroll = FolderScroll.HORIZONTAL,
+            folderLabelAt = com.jwlei.nebula.ui.FolderLabelAt.RIGHT,
             folderPreviewStyle = FolderPreviewStyle.CAROUSEL,
             folderIconShape = "CIRCLE",
             folderIconOutline = true,
