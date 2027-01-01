@@ -748,9 +748,6 @@
     <string name="was_popup_shape">长按菜单样式</string>
     <string name="was_popup_card_bg">将快捷方式归入一张卡片</string>
     <string name="was_popup_group_shortcuts">快捷方式分组显示</string>
-    <plurals name="folder_own_styles">
-        <item quantity="other">%d 个文件夹有单独的设置</item>
-    </plurals>
     <string name="folder_own_styles_reset">重置有单独设置的文件夹</string>
     <string name="folder_own_styles_reset_done">所有文件夹都已跟随“文件夹”页面的设置</string>
     <string name="style_background_solid">颜色</string>
@@ -1453,11 +1450,11 @@
     <string name="drawer_group_letters_summary">每组应用上方显示字母，组内按排序方式排列</string>
     <string name="drawer_tabs_folders">抽屉标签页与文件夹</string>
     <string name="group_tab_bar">标签栏</string>
-    <string name="group_keep_in_list">在主列表中也保留其中的应用</string>
+    <string name="group_keep_in_list">在“全部”中也保留其中的应用</string>
     <string name="group_keep_in_list_summary">关闭后，这些应用仅在此处显示</string>
-    <string name="group_in_list_too">主列表中也显示</string>
+    <string name="group_in_list_too">“全部”中也显示</string>
     <string name="group_shown_in">显示位置</string>
-    <string name="group_shown_in_list">主列表</string>
+    <string name="group_shown_in_list">所有应用</string>
     <string name="group_all_hidden">已隐藏</string>
     <string name="needs_all_tab_shown">开启“隐藏‘全部’标签页”时不起作用</string>
     <string name="group_folder_letter_hint">文件夹按字母顺序排在应用列表中。如需使用此处的顺序，请在“应用抽屉”页面中将“文件夹位置”设为“列表顶部”。将文件夹向上拖到“标签页”中，即可将其变为标签页。</string>
@@ -1467,7 +1464,7 @@
     <string name="smart_sheet_about">选择要创建的应用类别。每个类别会自动收入属于它的应用，包括你以后安装的应用。</string>
     <string name="smart_make_as">创建为</string>
     <string name="smart_as_folders_hint">文件夹位于应用列表中，其中的应用会从列表中移出。</string>
-    <string name="smart_as_tabs_hint">标签页位于抽屉的标签栏中，其中的应用也会保留在主列表中。</string>
+    <string name="smart_as_tabs_hint">标签页位于抽屉的标签栏中，其中的应用也会保留在“全部”中。</string>
     <string name="smart_categories">应用类别</string>
     <string name="discard_changes_title">要放弃更改吗？</string>
     <string name="discard_changes">放弃</string>
@@ -1492,6 +1489,10 @@
     <string name="letter_place_middle">列表中间</string>
     <string name="letter_place_bottom">列表底部</string>
     <string name="folder_place_after">应用之后</string>
+    <string name="folder_place_bottom">列表底部</string>
+    <string name="all_folders_as_set">按抽屉的设置</string>
+    <string name="all_folders_hidden">隐藏</string>
+    <string name="folder_place_not_all">“全部”除外</string>
     <string name="needs_sort_not_custom">排序方式为“自定义”时不可用</string>
     <string name="was_lock_home_layout">锁定主屏幕布局, 锁定布局</string>
     <string name="was_lock_drawer_order">锁定应用顺序, 锁定抽屉顺序, 锁定应用抽屉</string>

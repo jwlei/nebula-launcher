@@ -8,8 +8,9 @@ import com.jwlei.nebula.ui.theme.Styles
 import kotlin.math.roundToInt
 
 // Nebula: the parts of the drawer's list with an icon in the letter column
-// (DrawerLetters.marks): the folders above the apps, those just installed
-// under them (DrawerLetterList.isNew), and the private space at the end. spoken: what a screen reader calls it.
+// (DrawerLetters.marks): the folders above or below the apps, those just
+// installed (DrawerLetterList.isNew), and the private space at the end.
+// spoken: what a screen reader calls it, and its heading in the list.
 internal enum class SectionMark(@DrawableRes val icon: Int, @StringRes val spoken: Int) {
     FOLDERS(R.drawable.ic_folder, R.string.group_folders_header),
     NEW(R.drawable.ic_section_new, R.string.drawer_new),

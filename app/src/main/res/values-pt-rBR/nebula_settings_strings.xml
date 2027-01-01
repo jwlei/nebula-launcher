@@ -758,11 +758,6 @@
     <string name="was_popup_shape">Estilo do menu de contexto</string>
     <string name="was_popup_card_bg">Agrupar atalhos em um cartão</string>
     <string name="was_popup_group_shortcuts">Agrupar atalhos visualmente</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d pasta tem configurações próprias</item>
-        <item quantity="many">%d pastas têm configurações próprias</item>
-        <item quantity="other">%d pastas têm configurações próprias</item>
-    </plurals>
     <string name="folder_own_styles_reset">Redefinir pastas com configurações próprias</string>
     <string name="folder_own_styles_reset_done">Todas as pastas seguem a página Pastas</string>
     <string name="style_background_solid">Cor</string>
@@ -1487,11 +1482,11 @@
     <string name="drawer_group_letters_summary">Uma letra acima de cada grupo de apps, com a ordem dos apps dentro de cada um</string>
     <string name="drawer_tabs_folders">Abas e pastas da gaveta</string>
     <string name="group_tab_bar">Barra de abas</string>
-    <string name="group_keep_in_list">Manter os apps também na lista principal</string>
+    <string name="group_keep_in_list">Manter os apps também em Todos</string>
     <string name="group_keep_in_list_summary">Quando desativado, eles só aparecem aqui</string>
-    <string name="group_in_list_too">também na lista principal</string>
+    <string name="group_in_list_too">também em Todos</string>
     <string name="group_shown_in">Mostrada em</string>
-    <string name="group_shown_in_list">A lista principal</string>
+    <string name="group_shown_in_list">Todos os apps</string>
     <string name="group_all_hidden">oculta</string>
     <string name="needs_all_tab_shown">Não é usado com Ocultar a aba Todos ativado</string>
     <string name="group_folder_letter_hint">As pastas ficam na letra delas na lista de apps. Para usar a ordem daqui, defina Posição das pastas como No topo da lista na página Gaveta de apps. Arraste uma pasta para Abas, acima, para transformá-la em aba.</string>
@@ -1501,7 +1496,7 @@
     <string name="smart_sheet_about">Escolha as categorias de apps a criar. Cada uma reúne seus apps sozinha, inclusive os que você instalar depois.</string>
     <string name="smart_make_as">Criar como</string>
     <string name="smart_as_folders_hint">As pastas ficam na lista de apps e tiram seus apps dela.</string>
-    <string name="smart_as_tabs_hint">As abas ficam na barra de abas da gaveta. Os apps delas continuam também na lista principal.</string>
+    <string name="smart_as_tabs_hint">As abas ficam na barra de abas da gaveta. Os apps delas continuam também em Todos.</string>
     <string name="smart_categories">Categorias de apps</string>
     <string name="discard_changes_title">Descartar as alterações?</string>
     <string name="discard_changes">Descartar</string>
@@ -1526,6 +1521,10 @@
     <string name="letter_place_middle">No meio da lista</string>
     <string name="letter_place_bottom">Na parte de baixo da lista</string>
     <string name="folder_place_after">Depois dos apps</string>
+    <string name="folder_place_bottom">No fim da lista</string>
+    <string name="all_folders_as_set">Como definido para a gaveta</string>
+    <string name="all_folders_hidden">Ocultas</string>
+    <string name="folder_place_not_all">exceto em Todos</string>
     <string name="needs_sort_not_custom">Não funciona enquanto a ordem dos apps é Personalizada</string>
     <string name="was_lock_home_layout">Bloquear layout da tela inicial, Bloquear layout</string>
     <string name="was_lock_drawer_order">Bloquear ordem dos apps, Bloquear ordem da gaveta, Bloquear gaveta de apps</string>

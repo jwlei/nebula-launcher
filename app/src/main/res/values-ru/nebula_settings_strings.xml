@@ -763,12 +763,6 @@
     <string name="was_popup_shape">Стиль контекстного меню</string>
     <string name="was_popup_card_bg">Ярлыки на общей подложке</string>
     <string name="was_popup_group_shortcuts">Визуально группировать ярлыки</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">У %d папки свои настройки</item>
-        <item quantity="few">У %d папок свои настройки</item>
-        <item quantity="many">У %d папок свои настройки</item>
-        <item quantity="other">У %d папки свои настройки</item>
-    </plurals>
     <string name="folder_own_styles_reset">Сбросить папки со своими настройками</string>
     <string name="folder_own_styles_reset_done">Все папки следуют странице «Папки»</string>
     <string name="style_background_solid">Цвет</string>
@@ -1504,11 +1498,11 @@
     <string name="drawer_group_letters_summary">Буква над каждой группой приложений, внутри — порядок сортировки</string>
     <string name="drawer_tabs_folders">Вкладки и папки меню</string>
     <string name="group_tab_bar">Панель вкладок</string>
-    <string name="group_keep_in_list">Оставлять приложения и в общем списке</string>
+    <string name="group_keep_in_list">Оставлять приложения и на вкладке «Все»</string>
     <string name="group_keep_in_list_summary">Если отключить, они видны только здесь</string>
-    <string name="group_in_list_too">есть и в общем списке</string>
+    <string name="group_in_list_too">есть и на вкладке «Все»</string>
     <string name="group_shown_in">Где показывать</string>
-    <string name="group_shown_in_list">Общий список</string>
+    <string name="group_shown_in_list">Все приложения</string>
     <string name="group_all_hidden">скрыт</string>
     <string name="needs_all_tab_shown">Не используется, пока включено «Скрыть вкладку „Все“»</string>
     <string name="group_folder_letter_hint">Папки стоят в списке приложений на своей букве. Чтобы действовал порядок отсюда, выберите для «Размещение папок» вариант «Вверху списка» на странице «Меню приложений». Перетащите папку вверх, в раздел «Вкладки», чтобы сделать её вкладкой.</string>
@@ -1518,7 +1512,7 @@
     <string name="smart_sheet_about">Выберите категории приложений, которые нужно создать. Каждая сама собирает свои приложения, в том числе установленные позже.</string>
     <string name="smart_make_as">Создать как</string>
     <string name="smart_as_folders_hint">Папки находятся в списке приложений и забирают из него свои приложения.</string>
-    <string name="smart_as_tabs_hint">Вкладки находятся на панели вкладок меню. Их приложения остаются и в общем списке.</string>
+    <string name="smart_as_tabs_hint">Вкладки находятся на панели вкладок меню. Их приложения остаются и на вкладке «Все».</string>
     <string name="smart_categories">Категории приложений</string>
     <string name="discard_changes_title">Сбросить изменения?</string>
     <string name="discard_changes">Сбросить</string>
@@ -1543,6 +1537,10 @@
     <string name="letter_place_middle">В середину списка</string>
     <string name="letter_place_bottom">В низ списка</string>
     <string name="folder_place_after">После приложений</string>
+    <string name="folder_place_bottom">Внизу списка</string>
+    <string name="all_folders_as_set">Как задано для меню приложений</string>
+    <string name="all_folders_hidden">Скрыты</string>
+    <string name="folder_place_not_all">кроме вкладки «Все»</string>
     <string name="needs_sort_not_custom">Недоступно, пока порядок сортировки — «Свой порядок»</string>
     <string name="was_lock_home_layout">Заблокировать макет главного экрана, Заблокировать главный экран, Заблокировать макет, Закрепить макет</string>
     <string name="was_lock_drawer_order">Заблокировать порядок приложений, Заблокировать порядок в меню приложений, Заблокировать меню приложений, Закрепить меню приложений</string>

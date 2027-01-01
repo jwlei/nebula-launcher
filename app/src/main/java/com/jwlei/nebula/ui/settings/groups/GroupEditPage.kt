@@ -110,6 +110,9 @@ class GroupEditPage(
         binding.groupPlaceRow.isVisible = !tab
         if (!tab) places.bind(next)
         bindApps(next)
+        val asksKeep = viewModel.keepIsAsked(next.type)
+        binding.groupKeep.root.isVisible = asksKeep
+        binding.groupKeepDivider.isVisible = asksKeep
         binding.groupKeep.settingSwitch.isChecked = !viewModel.leavesMainList(next)
         binding.groupDefault.root.isVisible = tab
         binding.groupDefault.settingSwitch.isChecked = viewModel.state.value.prefs.drawer.drawerDefaultTab == next.id

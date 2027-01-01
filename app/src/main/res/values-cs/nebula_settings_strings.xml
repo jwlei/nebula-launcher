@@ -762,12 +762,6 @@
     <string name="was_popup_shape">Styl nabídky po dlouhém stisku, Styl vyskakovací nabídky</string>
     <string name="was_popup_card_bg">Seskupit zástupce na kartě</string>
     <string name="was_popup_group_shortcuts">Vizuálně seskupit zástupce</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d složka má vlastní nastavení</item>
-        <item quantity="few">%d složky mají vlastní nastavení</item>
-        <item quantity="many">%d složky má vlastní nastavení</item>
-        <item quantity="other">%d složek má vlastní nastavení</item>
-    </plurals>
     <string name="folder_own_styles_reset">Obnovit složky s vlastním nastavením</string>
     <string name="folder_own_styles_reset_done">Všechny složky se řídí stránkou Složky</string>
     <string name="style_background_solid">Barva</string>
@@ -1503,11 +1497,11 @@
     <string name="drawer_group_letters_summary">Písmeno nad každou skupinou aplikací a uvnitř skupiny pořadí řazení</string>
     <string name="drawer_tabs_folders">Karty a složky nabídky</string>
     <string name="group_tab_bar">Panel karet</string>
-    <string name="group_keep_in_list">Ponechat její aplikace i v hlavním seznamu</string>
+    <string name="group_keep_in_list">Ponechat její aplikace i na kartě Vše</string>
     <string name="group_keep_in_list_summary">Po vypnutí se zobrazují jen zde</string>
-    <string name="group_in_list_too">také v hlavním seznamu</string>
+    <string name="group_in_list_too">také na kartě Vše</string>
     <string name="group_shown_in">Zobrazuje se v</string>
-    <string name="group_shown_in_list">Hlavní seznam</string>
+    <string name="group_shown_in_list">Všechny aplikace</string>
     <string name="group_all_hidden">skryto</string>
     <string name="needs_all_tab_shown">Nepoužívá se při zapnuté možnosti Skrýt kartu Vše</string>
     <string name="group_folder_letter_hint">Složky jsou v seznamu aplikací u svého písmena. Chcete-li použít pořadí zde, nastavte Umístění složek na stránce Nabídka aplikací na Na začátku seznamu. Přetažením složky nahoru do Karet z ní vytvoříte kartu.</string>
@@ -1517,7 +1511,7 @@
     <string name="smart_sheet_about">Vyberte kategorie aplikací, které se mají vytvořit. Každá si své aplikace přidá sama, i ty, které nainstalujete později.</string>
     <string name="smart_make_as">Vytvořit jako</string>
     <string name="smart_as_folders_hint">Složky jsou v seznamu aplikací a jejich aplikace z něj zmizí.</string>
-    <string name="smart_as_tabs_hint">Karty jsou na panelu karet nabídky. Jejich aplikace zůstanou i v hlavním seznamu.</string>
+    <string name="smart_as_tabs_hint">Karty jsou na panelu karet nabídky. Jejich aplikace zůstanou i na kartě Vše.</string>
     <string name="smart_categories">Kategorie aplikací</string>
     <string name="discard_changes_title">Zahodit změny?</string>
     <string name="discard_changes">Zahodit</string>
@@ -1542,6 +1536,10 @@
     <string name="letter_place_middle">Uprostřed seznamu</string>
     <string name="letter_place_bottom">Na konci seznamu</string>
     <string name="folder_place_after">Za aplikacemi</string>
+    <string name="folder_place_bottom">Na konci seznamu</string>
+    <string name="all_folders_as_set">Podle nastavení nabídky aplikací</string>
+    <string name="all_folders_hidden">Skryté</string>
+    <string name="folder_place_not_all">kromě karty Vše</string>
     <string name="needs_sort_not_custom">Nelze, když je pořadí řazení Vlastní</string>
     <string name="was_lock_home_layout">Uzamknout rozvržení plochy, Uzamknout rozvržení</string>
     <string name="was_lock_drawer_order">Uzamknout pořadí aplikací, Uzamknout pořadí nabídky, Uzamknout nabídku aplikací</string>

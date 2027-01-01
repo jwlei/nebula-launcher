@@ -748,9 +748,6 @@
     <string name="was_popup_shape">長押しメニューのスタイル</string>
     <string name="was_popup_card_bg">ショートカットをカードにまとめる</string>
     <string name="was_popup_group_shortcuts">ショートカットを分けて表示</string>
-    <plurals name="folder_own_styles">
-        <item quantity="other">%d個のフォルダに個別の設定があります</item>
-    </plurals>
     <string name="folder_own_styles_reset">個別に設定したフォルダをリセット</string>
     <string name="folder_own_styles_reset_done">すべてのフォルダが「フォルダ」ページの設定に従います</string>
     <string name="style_background_solid">色</string>
@@ -1453,11 +1450,11 @@
     <string name="drawer_group_letters_summary">アプリのグループの上に文字を表示し、グループ内は並び順に従います</string>
     <string name="drawer_tabs_folders">ドロワーのタブとフォルダ</string>
     <string name="group_tab_bar">タブバー</string>
-    <string name="group_keep_in_list">中のアプリをメインの一覧にも残す</string>
+    <string name="group_keep_in_list">中のアプリを「すべて」にも残す</string>
     <string name="group_keep_in_list_summary">オフにすると、ここだけに表示されます</string>
-    <string name="group_in_list_too">メインの一覧にも表示</string>
+    <string name="group_in_list_too">「すべて」にも表示</string>
     <string name="group_shown_in">表示場所</string>
-    <string name="group_shown_in_list">メインの一覧</string>
+    <string name="group_shown_in_list">すべてのアプリ</string>
     <string name="group_all_hidden">非表示</string>
     <string name="needs_all_tab_shown">「「すべて」タブを非表示」がオンの間は使用されません</string>
     <string name="group_folder_letter_hint">フォルダは、アプリ一覧でその名前の文字の位置に表示されます。ここでの順序を使うには、「アプリドロワー」ページで「フォルダの位置」を「一覧の先頭」に設定してください。「タブ」までドラッグするとタブになります。</string>
@@ -1467,7 +1464,7 @@
     <string name="smart_sheet_about">作成するアプリのカテゴリを選んでください。それぞれ、後からインストールしたものも含めて、該当するアプリを自動で取り込みます。</string>
     <string name="smart_make_as">作成する形式</string>
     <string name="smart_as_folders_hint">フォルダはアプリ一覧に置かれ、中のアプリは一覧から外れます。</string>
-    <string name="smart_as_tabs_hint">タブはドロワーのタブバーに置かれます。中のアプリはメインの一覧にも残ります。</string>
+    <string name="smart_as_tabs_hint">タブはドロワーのタブバーに置かれます。中のアプリは「すべて」にも残ります。</string>
     <string name="smart_categories">アプリのカテゴリ</string>
     <string name="discard_changes_title">変更を破棄しますか？</string>
     <string name="discard_changes">破棄</string>
@@ -1492,6 +1489,10 @@
     <string name="letter_place_middle">一覧の中央</string>
     <string name="letter_place_bottom">一覧の下部</string>
     <string name="folder_place_after">アプリの後</string>
+    <string name="folder_place_bottom">一覧の最後</string>
+    <string name="all_folders_as_set">ドロワーの設定に従う</string>
+    <string name="all_folders_hidden">非表示</string>
+    <string name="folder_place_not_all">「すべて」を除く</string>
     <string name="needs_sort_not_custom">並び順が「カスタム」の間は使用できません</string>
     <string name="was_lock_home_layout">ホーム画面のレイアウトをロック, レイアウトをロック</string>
     <string name="was_lock_drawer_order">アプリの順序をロック, ドロワーの順序をロック, アプリドロワーをロック</string>

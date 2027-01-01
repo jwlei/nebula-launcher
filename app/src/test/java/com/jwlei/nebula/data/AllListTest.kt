@@ -1,0 +1,44 @@
+package com.jwlei.nebula.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AllListTest {
+
+    private val stores = folder("Stores", "play", "droidify")
+    private val games = folder("Games", "chess")
+
+    private fun folder(name: String, vararg members: String, keep: Boolean = false) =
+        DrawerGroup(name, members.toSet(), type = DrawerGroupType.FOLDER, keepInMain = keep)
+
+    private fun tab(name: String, vararg members: String, keep: Boolean = true) =
+        DrawerGroup(name, members.toSet(), type = DrawerGroupType.TAB, keepInMain = keep)
+
+    private fun left(tabs: Boolean, vararg groups: DrawerGroup) =
+        AllList.leftToFolders(groups.toList(), tabs) { it.keepInMain == false }
+
+    @Test
+    fun `beside tabs All has every app, in a folder on a tab or on All itself`() {
+        val main = tab("Main", "mail", TabFolders.keyOf(stores.id))
+        assertEquals(emptySet<String>(), left(tabs = true, main, stores, games))
+    }
+
+    @Test
+    fun `with no tabs a folder has its apps to itself`() {
+        assertEquals(setOf("play", "droidify", "chess"), left(tabs = false, stores, games))
+    }
+
+    @Test
+    fun `with no tabs a folder set to keep them leaves its apps in the list`() {
+        assertEquals(setOf("chess"), left(tabs = false, stores.copy(keepInMain = true), games))
+    }
+
+    @Test
+    fun `a tab that keeps its apps to itself keeps those in its folders too`() {
+        val inner = folder("Inner", "secret")
+        val outer = folder("Outer", "hidden", TabFolders.keyOf(inner.id))
+        val alone = tab("Alone", "mail", TabFolders.keyOf(outer.id), keep = false)
+        val off = left(tabs = true, alone, outer, inner, stores)
+        assertEquals(setOf("hidden", "secret", TabFolders.keyOf(inner.id)), off)
+    }
+}

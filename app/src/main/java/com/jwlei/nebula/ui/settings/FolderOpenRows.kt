@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.FolderDirection
 import com.jwlei.nebula.data.FolderGrow
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderOpen
+import com.jwlei.nebula.data.FolderPlaces
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
@@ -14,6 +15,7 @@ import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.ui.FolderLooks
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.ListWords
 import com.jwlei.nebula.ui.editDrawerExtras
 
 // Nebula: how a folder opens, on the Folders page (F3) and on one folder's
@@ -147,16 +149,13 @@ internal object FolderOpenRows {
         null -> if (prefs.folders.folderMode == FolderMode.IMMERSIVE) FolderOpen.FULL_SCREEN else FolderOpen.WINDOW
     }
 
-    // Nebula (F3): how many folders have settings of their own, and a way to
+    // Nebula (F3): which folders have settings of their own, and a way to
     // put them all back to the Folders page's, with Undo. A card alone, as it
     // is about those folders, not the page's groups.
     fun ownStyles(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
         SettingItem.Row(
             R.string.folder_own_styles_reset,
-            subtitle = {
-                val count = viewModel.ownFolderLooks().count
-                context.resources.getQuantityString(R.plurals.folder_own_styles, count, count)
-            },
+            subtitle = { ListWords.join(context, ownNames(context, viewModel)) },
             onClick = {
                 val before = viewModel.ownFolderLooks()
                 viewModel.setOwnFolderLooks(FolderLooks.Owned(emptyMap(), emptyMap()))
@@ -188,4 +187,15 @@ internal object FolderOpenRows {
         FolderDirection.DOWN -> R.string.folder_direction_down
         FolderDirection.ON_ICON -> R.string.folder_opens_on_row
     }
+}
+
+// Nebula: the folders with settings of their own, the home screen's first. A
+// drawer folder is named with the tab or folder it is in, which tells two of
+// one name apart.
+private fun ownNames(context: Context, viewModel: LauncherViewModel): List<String> {
+    val own = viewModel.ownFolderLooks()
+    val groups = viewModel.drawerGroups()
+    val home = viewModel.state.value.model.items.filter { it.id in own.home }.map { it.label }
+    val drawer = groups.filter { it.id in own.drawer }.map { FolderPlaces.fullName(it, groups) }
+    return (home + drawer).map { it.ifBlank { context.getString(R.string.folder) } }
 }

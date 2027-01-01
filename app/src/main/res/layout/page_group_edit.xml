@@ -156,7 +156,8 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- A folder only: the tabs and folders it sits in (#238). -->
+            <!-- A folder's: the tabs and folders it sits in (#238). All's: where
+                 its list has the folders. -->
             <LinearLayout
                 android:id="@+id/groupPlaceRow"
                 android:layout_width="match_parent"
@@ -187,6 +188,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/groupPlaceTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"

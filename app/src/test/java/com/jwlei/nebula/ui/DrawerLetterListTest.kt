@@ -275,6 +275,27 @@ class DrawerLetterListTest {
     }
 
     @Test
+    fun `folders at the bottom come after the last letter under their own heading`() {
+        assertEquals(
+            "[C] Calendar Camera Chrome [M] Maps Music [FOLDERS] Media* Cards*",
+            rows(prefs(DrawerSort.ALPHA, DrawerFolderPlace.BOTTOM))
+        )
+        assertEquals(
+            "Calendar Camera Chrome Maps Music Media* Cards*",
+            rows(prefs(DrawerSort.ALPHA, DrawerFolderPlace.BOTTOM, grouped = false))
+        )
+    }
+
+    @Test
+    fun `folders at the bottom have their mark after the letters`() {
+        val private = Section(SectionMark.PRIVATE, 10)
+        assertEquals(
+            sections + Section(SectionMark.FOLDERS, 8) + private,
+            marked(prefs(DrawerSort.ALPHA, DrawerFolderPlace.BOTTOM), firstFolder = 9)
+        )
+    }
+
+    @Test
     fun `with the icons off there are only letters`() {
         assertEquals(sections, marked(DrawerLetters.with(LauncherPrefs()) { copy(marks = false) }))
     }

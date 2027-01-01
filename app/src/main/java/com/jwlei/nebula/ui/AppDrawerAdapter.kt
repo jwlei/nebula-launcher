@@ -608,7 +608,7 @@ class AppDrawerAdapter(
             .filter { (index, _) -> index < privateStart }
             .filter { (_, item) ->
                 if (atHeadings) item is LetterHeading && item.mark == null
-                else item is Entry || (item is FolderEntry && !foldersFirst)
+                else item is Entry || (item is FolderEntry && !foldersFirst && letterList?.foldersLast != true)
             }
             .map { (index, item) -> index to sectionOf(item) }
         val sections = FastScrollMath.sections(initials)

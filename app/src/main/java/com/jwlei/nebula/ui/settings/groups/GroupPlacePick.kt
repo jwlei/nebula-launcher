@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.DrawerGroupType
 import com.jwlei.nebula.data.FolderPlaces
 import com.jwlei.nebula.data.GroupPick
 import com.jwlei.nebula.databinding.PageGroupEditBinding
+import com.jwlei.nebula.ui.DrawerTabSet
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.ListWords
 import com.jwlei.nebula.ui.PickSheet
@@ -29,7 +30,7 @@ class GroupPlacePick(
             .filter { viewModel.isPicked(pick, it) }
             .map { it.name }
         binding.groupPlaceValue.text = if (names.isEmpty()) {
-            binding.root.context.getString(R.string.group_shown_in_list)
+            DrawerTabSet.allName(binding.root.context, viewModel.state.value.prefs)
         } else {
             // Nebula: joined as the language joins a list.
             ListWords.join(binding.root.context, names)

@@ -511,6 +511,15 @@ object EnumLabels {
         com.jwlei.nebula.ui.DrawerFolderPlace.TOP -> R.string.folder_place_top
         com.jwlei.nebula.ui.DrawerFolderPlace.LETTER_FIRST -> R.string.folder_place_letter_first
         com.jwlei.nebula.ui.DrawerFolderPlace.LETTER_SORTED -> R.string.folder_place_letter_sorted
+        com.jwlei.nebula.ui.DrawerFolderPlace.BOTTOM -> R.string.folder_place_bottom
+    }
+
+    @StringRes
+    fun of(folders: com.jwlei.nebula.ui.AllFolders): Int = when (folders) {
+        com.jwlei.nebula.ui.AllFolders.AS_SET -> R.string.all_folders_as_set
+        com.jwlei.nebula.ui.AllFolders.TOP -> R.string.folder_place_top
+        com.jwlei.nebula.ui.AllFolders.BOTTOM -> R.string.folder_place_bottom
+        com.jwlei.nebula.ui.AllFolders.HIDDEN -> R.string.all_folders_hidden
     }
 
     fun of(sort: DrawerSort): Int = when (sort) {

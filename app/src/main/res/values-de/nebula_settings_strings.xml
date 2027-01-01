@@ -753,10 +753,6 @@
     <string name="was_popup_shape">Stil des Kontextmenüs</string>
     <string name="was_popup_card_bg">Verknüpfungen in einer Karte gruppieren</string>
     <string name="was_popup_group_shortcuts">Verknüpfungen optisch gruppieren</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d Ordner hat eigene Einstellungen</item>
-        <item quantity="other">%d Ordner haben eigene Einstellungen</item>
-    </plurals>
     <string name="folder_own_styles_reset">Ordner mit eigenen Einstellungen zurücksetzen</string>
     <string name="folder_own_styles_reset_done">Alle Ordner folgen der Seite „Ordner“</string>
     <string name="style_background_solid">Farbe</string>
@@ -1470,11 +1466,11 @@
     <string name="drawer_group_letters_summary">Ein Buchstabe über jeder Gruppe von Apps, darin gilt die Sortierung</string>
     <string name="drawer_tabs_folders">Drawer-Tabs und -Ordner</string>
     <string name="group_tab_bar">Tab-Leiste</string>
-    <string name="group_keep_in_list">Apps auch in der Hauptliste behalten</string>
+    <string name="group_keep_in_list">Apps auch in „Alle“ behalten</string>
     <string name="group_keep_in_list_summary">Wenn aus, sind sie nur hier zu sehen</string>
-    <string name="group_in_list_too">auch in der Hauptliste</string>
+    <string name="group_in_list_too">auch in „Alle“</string>
     <string name="group_shown_in">Angezeigt in</string>
-    <string name="group_shown_in_list">Hauptliste</string>
+    <string name="group_shown_in_list">Alle Apps</string>
     <string name="group_all_hidden">ausgeblendet</string>
     <string name="needs_all_tab_shown">Ohne Wirkung, solange der Tab „Alle“ ausgeblendet ist</string>
     <string name="group_folder_letter_hint">Ordner stehen in der App-Liste bei ihrem Buchstaben. Damit die Reihenfolge hier gilt, stelle „Platzierung der Ordner“ auf der Seite „App-Drawer“ auf „Am Anfang der Liste“. Ziehe einen nach oben zu „Tabs“, um daraus einen Tab zu machen.</string>
@@ -1484,7 +1480,7 @@
     <string name="smart_sheet_about">Wähle die App-Kategorien, die erstellt werden sollen. Jede nimmt ihre Apps von selbst auf, auch die, die du später installierst.</string>
     <string name="smart_make_as">Erstellen als</string>
     <string name="smart_as_folders_hint">Ordner liegen in der App-Liste und nehmen ihre Apps aus ihr heraus.</string>
-    <string name="smart_as_tabs_hint">Tabs liegen in der Tab-Leiste des Drawers. Ihre Apps bleiben auch in der Hauptliste.</string>
+    <string name="smart_as_tabs_hint">Tabs liegen in der Tab-Leiste des Drawers. Ihre Apps bleiben auch in „Alle“.</string>
     <string name="smart_categories">App-Kategorien</string>
     <string name="discard_changes_title">Änderungen verwerfen?</string>
     <string name="discard_changes">Verwerfen</string>
@@ -1509,6 +1505,10 @@
     <string name="letter_place_middle">In der Mitte der Liste</string>
     <string name="letter_place_bottom">Am Ende der Liste</string>
     <string name="folder_place_after">Nach den Apps</string>
+    <string name="folder_place_bottom">Am Ende der Liste</string>
+    <string name="all_folders_as_set">Wie für den Drawer eingestellt</string>
+    <string name="all_folders_hidden">Ausgeblendet</string>
+    <string name="folder_place_not_all">außer in „Alle“</string>
     <string name="needs_sort_not_custom">Nicht, solange die Sortierung auf „Eigene“ steht</string>
     <string name="was_lock_home_layout">Startbildschirm-Layout sperren, Startbildschirm sperren, Layout sperren</string>
     <string name="was_lock_drawer_order">App-Reihenfolge sperren, Drawer-Reihenfolge sperren, App-Drawer sperren</string>

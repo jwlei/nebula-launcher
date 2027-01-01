@@ -74,7 +74,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
             group = group,
             members = apps.filter { viewModel.hiddenKey(it) in group.members },
             folders = folders,
-            kept = !viewModel.leavesMainList(group),
+            kept = viewModel.keepIsAsked(group.type) && !viewModel.leavesMainList(group),
             isDefault = isDefault
         )
 
@@ -138,7 +138,8 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         // Nebula: the folders keep this page's order in the drawer's list
         // unless Folder placement puts each at its letter there.
         fun folderHint(prefs: LauncherPrefs): Int {
-            val atLetters = DrawerFolderPlace.of(prefs) != DrawerFolderPlace.TOP &&
+            val outside = setOf(DrawerFolderPlace.TOP, DrawerFolderPlace.BOTTOM)
+            val atLetters = DrawerFolderPlace.of(prefs) !in outside &&
                 DrawerLetters.lettered(prefs) && prefs.drawer.drawerSort != DrawerSort.CUSTOM
             return if (atLetters) R.string.group_folder_letter_hint else R.string.group_folder_hint
         }

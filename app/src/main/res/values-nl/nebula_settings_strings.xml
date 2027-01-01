@@ -752,10 +752,6 @@
     <string name="was_popup_shape">Stijl van contextmenu</string>
     <string name="was_popup_card_bg">Snelkoppelingen op een kaart groeperen</string>
     <string name="was_popup_group_shortcuts">Snelkoppelingen visueel groeperen</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d map heeft eigen instellingen</item>
-        <item quantity="other">%d mappen hebben eigen instellingen</item>
-    </plurals>
     <string name="folder_own_styles_reset">Mappen met eigen instellingen resetten</string>
     <string name="folder_own_styles_reset_done">Elke map volgt de pagina Mappen</string>
     <string name="style_background_solid">Kleur</string>
@@ -1469,11 +1465,11 @@
     <string name="drawer_group_letters_summary">Een letter boven elke groep apps, met daarbinnen de sorteervolgorde</string>
     <string name="drawer_tabs_folders">Tabbladen en mappen</string>
     <string name="group_tab_bar">Tabbladbalk</string>
-    <string name="group_keep_in_list">Apps ook in de hoofdlijst houden</string>
+    <string name="group_keep_in_list">Apps ook in Alle houden</string>
     <string name="group_keep_in_list_summary">Als dit uitstaat, staan ze alleen hier</string>
-    <string name="group_in_list_too">ook in hoofdlijst</string>
+    <string name="group_in_list_too">ook in Alle</string>
     <string name="group_shown_in">Getoond in</string>
-    <string name="group_shown_in_list">De hoofdlijst</string>
+    <string name="group_shown_in_list">Alle apps</string>
     <string name="group_all_hidden">verborgen</string>
     <string name="needs_all_tab_shown">Niet gebruikt zolang Tabblad Alle verbergen aanstaat</string>
     <string name="group_folder_letter_hint">Mappen staan bij hun letter in de app-lijst. Zet Plaats van mappen op Bovenaan de lijst op de pagina App-lade om de volgorde hier te gebruiken. Sleep er een omhoog naar Tabbladen om er een tabblad van te maken.</string>
@@ -1483,7 +1479,7 @@
     <string name="smart_sheet_about">Kies de app-categorieën die je wilt maken. Elke categorie neemt vanzelf de bijbehorende apps op, ook apps die je later installeert.</string>
     <string name="smart_make_as">Maken als</string>
     <string name="smart_as_folders_hint">Mappen staan in de app-lijst en halen hun apps daaruit weg.</string>
-    <string name="smart_as_tabs_hint">Tabbladen staan in de tabbladbalk van de app-lade. De apps blijven ook in de hoofdlijst staan.</string>
+    <string name="smart_as_tabs_hint">Tabbladen staan in de tabbladbalk van de app-lade. De apps blijven ook in Alle staan.</string>
     <string name="smart_categories">App-categorieën</string>
     <string name="discard_changes_title">Wijzigingen weggooien?</string>
     <string name="discard_changes">Weggooien</string>
@@ -1508,6 +1504,10 @@
     <string name="letter_place_middle">Midden in de lijst</string>
     <string name="letter_place_bottom">Onderaan de lijst</string>
     <string name="folder_place_after">Na de apps</string>
+    <string name="folder_place_bottom">Onderaan de lijst</string>
+    <string name="all_folders_as_set">Zoals ingesteld voor de app-lade</string>
+    <string name="all_folders_hidden">Verborgen</string>
+    <string name="folder_place_not_all">behalve in Alle</string>
     <string name="needs_sort_not_custom">Niet zolang de sorteervolgorde op Aangepast staat</string>
     <string name="was_lock_home_layout">Indeling van startscherm vergrendelen, Indeling vergrendelen</string>
     <string name="was_lock_drawer_order">App-volgorde vergrendelen, Volgorde van app-lade vergrendelen, App-lade vergrendelen</string>

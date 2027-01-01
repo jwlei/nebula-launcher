@@ -753,10 +753,6 @@
     <string name="was_popup_shape">Στυλ μενού παρατεταμένου πατήματος</string>
     <string name="was_popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
     <string name="was_popup_group_shortcuts">Οπτική ομαδοποίηση συντομεύσεων</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d φάκελος έχει δικές του ρυθμίσεις</item>
-        <item quantity="other">%d φάκελοι έχουν δικές τους ρυθμίσεις</item>
-    </plurals>
     <string name="folder_own_styles_reset">Επαναφορά φακέλων με δικές τους ρυθμίσεις</string>
     <string name="folder_own_styles_reset_done">Κάθε φάκελος ακολουθεί τη σελίδα Φάκελοι</string>
     <string name="style_background_solid">Χρώμα</string>
@@ -1470,11 +1466,11 @@
     <string name="drawer_group_letters_summary">Ένα γράμμα πάνω από κάθε ομάδα εφαρμογών, με τη σειρά ταξινόμησης μέσα σε καθεμία</string>
     <string name="drawer_tabs_folders">Καρτέλες και φάκελοι συρταριού</string>
     <string name="group_tab_bar">Γραμμή καρτελών</string>
-    <string name="group_keep_in_list">Διατήρηση των εφαρμογών και στην κύρια λίστα</string>
+    <string name="group_keep_in_list">Διατήρηση των εφαρμογών και στην καρτέλα «Όλες»</string>
     <string name="group_keep_in_list_summary">Όταν είναι ανενεργό, εμφανίζονται μόνο εδώ</string>
-    <string name="group_in_list_too">και στην κύρια λίστα</string>
+    <string name="group_in_list_too">και στην καρτέλα «Όλες»</string>
     <string name="group_shown_in">Εμφάνιση σε</string>
-    <string name="group_shown_in_list">Κύρια λίστα</string>
+    <string name="group_shown_in_list">Όλες οι εφαρμογές</string>
     <string name="group_all_hidden">κρυφή</string>
     <string name="needs_all_tab_shown">Δεν χρησιμοποιείται όσο η Απόκρυψη της καρτέλας «Όλες» είναι ενεργή</string>
     <string name="group_folder_letter_hint">Οι φάκελοι βρίσκονται στο γράμμα τους στη λίστα εφαρμογών. Για να ισχύει η σειρά που υπάρχει εδώ, ορίστε τη Θέση φακέλων στο «Στην αρχή της λίστας» στη σελίδα Συρτάρι εφαρμογών. Σύρετε έναν επάνω στις Καρτέλες για να τον κάνετε καρτέλα.</string>
@@ -1484,7 +1480,7 @@
     <string name="smart_sheet_about">Επιλέξτε τις κατηγορίες εφαρμογών που θα δημιουργηθούν. Καθεμία παίρνει μόνη της τις εφαρμογές της, και όσες εγκαταστήσετε αργότερα.</string>
     <string name="smart_make_as">Δημιουργία ως</string>
     <string name="smart_as_folders_hint">Οι φάκελοι βρίσκονται στη λίστα εφαρμογών και βγάζουν τις εφαρμογές τους από αυτήν.</string>
-    <string name="smart_as_tabs_hint">Οι καρτέλες βρίσκονται στη γραμμή καρτελών του συρταριού. Οι εφαρμογές τους μένουν και στην κύρια λίστα.</string>
+    <string name="smart_as_tabs_hint">Οι καρτέλες βρίσκονται στη γραμμή καρτελών του συρταριού. Οι εφαρμογές τους μένουν και στην καρτέλα «Όλες».</string>
     <string name="smart_categories">Κατηγορίες εφαρμογών</string>
     <string name="discard_changes_title">Απόρριψη αλλαγών;</string>
     <string name="discard_changes">Απόρριψη</string>
@@ -1509,6 +1505,10 @@
     <string name="letter_place_middle">Στη μέση της λίστας</string>
     <string name="letter_place_bottom">Στο τέλος της λίστας</string>
     <string name="folder_place_after">Μετά τις εφαρμογές</string>
+    <string name="folder_place_bottom">Στο τέλος της λίστας</string>
+    <string name="all_folders_as_set">Όπως έχει οριστεί για το συρτάρι</string>
+    <string name="all_folders_hidden">Κρυφοί</string>
+    <string name="folder_place_not_all">εκτός από την καρτέλα «Όλες»</string>
     <string name="needs_sort_not_custom">Όχι όσο η σειρά ταξινόμησης είναι Προσαρμοσμένη</string>
     <string name="was_lock_home_layout">Κλείδωμα διάταξης αρχικής οθόνης, Κλείδωμα αρχικής οθόνης, Κλείδωμα διάταξης</string>
     <string name="was_lock_drawer_order">Κλείδωμα σειράς εφαρμογών, Κλείδωμα σειράς συρταριού, Κλείδωμα συρταριού εφαρμογών</string>

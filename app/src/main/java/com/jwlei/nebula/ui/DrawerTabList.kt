@@ -44,23 +44,26 @@ internal class DrawerTabList(
 
     // Its folders: the main list's own (a tab that takes its apps out of there
     // takes its folders too) or the ones a tab holds (TabFolders), each while
-    // it, or a folder in it, has an app. One in the tab's dock is there.
+    // it, or a folder in it, has an app. One in the tab's dock is there. All
+    // can have its folders hidden (AllFolders).
     fun folders(tab: String?): List<DrawerGroup> {
-        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
+        val prefs = viewModel.state.value.prefs
+        val hidden = tab == null && AllFolders.of(prefs, viewModel.allBesideTabs()) == AllFolders.HIDDEN
+        if (hidden) return emptyList()
+        val dock = DrawerExtras.of(prefs).dock
         val held = if (tab == null) viewModel.drawerFoldersFor(null) else group(tab)?.let(viewModel::drawerFoldersFor)
         return held.orEmpty()
             .filterNot { dock.enabled && dock.holds(tab, DrawerDock.folderKey(it.id)) }
             .filter(viewModel::drawerFolderHasContent)
     }
 
-    // The apps beside its folders, in the order of prefs. On the main list a
-    // folder's apps live inside it, unless it keeps them in the main list too,
-    // also while a tab holds the folder. In a tab, the apps its folders show
-    // (inFolders) are in them, not beside them as well.
+    // The apps beside its folders, in the order of prefs. On the main list
+    // that is every app, but for those left to their folders (AllList). In a
+    // tab, the apps its folders show (inFolders) are in them, not beside them
+    // as well.
     fun beside(tab: String?, inFolders: List<LaunchableApp>, prefs: LauncherPrefs): List<LaunchableApp> {
         val left = if (tab == null) {
-            viewModel.drawerFolderGroups().filter(viewModel::leavesMainList)
-                .flatMapTo(mutableSetOf()) { it.members } - peekedKeys
+            viewModel.leftToFolders() - peekedKeys
         } else {
             inFolders.mapTo(mutableSetOf(), viewModel::hiddenKey)
         }

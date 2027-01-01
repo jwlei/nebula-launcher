@@ -804,15 +804,17 @@ class SearchController(
         } else {
             emptyList()
         }
-        // Folder members live inside their folder, as in the drawer.
+        // The apps are the drawer's All list's: every one, or all but those
+        // left to their folders (AllList).
         // A folder inside another (#229) lives inside it too.
         val groups = if (windowMode()) {
             emptyList()
         } else {
             viewModel.drawerFolderGroups().filter { viewModel.drawerFolderHasContent(it) }
         }
-        val inFolders = groups.filter { viewModel.leavesMainList(it) }.flatMapTo(HashSet()) { it.members }
-        val shown = groups.filterNot { com.jwlei.nebula.data.TabFolders.keyOf(it.id) in inFolders }
+        val inFolders = if (windowMode()) emptySet() else viewModel.leftToFolders()
+        val nested = com.jwlei.nebula.data.TabFolders.nestedKeys(groups, viewModel::leavesMainList)
+        val shown = groups.filterNot { com.jwlei.nebula.data.TabFolders.keyOf(it.id) in nested }
         val folders = shown.map { group ->
             SearchResult.Folder(
                 itemId = null, groupId = group.id, label = group.name,

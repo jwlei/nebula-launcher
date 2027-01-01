@@ -18,6 +18,7 @@ import com.jwlei.nebula.data.ShortcutMenu
 import com.jwlei.nebula.data.placeKeeper
 import com.jwlei.nebula.data.imports.withPacks
 import com.jwlei.nebula.data.AutoBackupName
+import com.jwlei.nebula.data.AllList
 import com.jwlei.nebula.data.AllTab
 import com.jwlei.nebula.data.AppCatalog
 import com.jwlei.nebula.data.AppItemEdits
@@ -2066,11 +2067,20 @@ class LauncherViewModel(
             .flatMapTo(mutableSetOf()) { it.members }
     }
 
+    // Nebula: All stands beside tabs of the user's, and has every app (AllList).
+    fun allBesideTabs(): Boolean = drawerTabBarShown() && drawerTabGroups().isNotEmpty()
+
+    // Whether a group's Keep its apps in the main list too does anything: for
+    // a folder not beside tabs, where All has its apps whatever it says.
+    fun keepIsAsked(type: DrawerGroupType): Boolean = type == DrawerGroupType.TAB || !allBesideTabs()
+
+    // The apps the main list has in its folders alone.
+    fun leftToFolders(): Set<String> = AllList.leftToFolders(drawerGroups(), allBesideTabs(), ::leavesMainList)
+
     // Whether the main list leaves a row out: an app or folder a tab took
-    // out of it, or one inside a folder that keeps its contents to itself.
+    // out of it, an app left to its folder, or a folder inside another.
     fun offMainList(): (GroupPick) -> Boolean {
-        val off = isolatedTabKeys() +
-            drawerFolderGroups().filter(::leavesMainList).flatMapTo(mutableSetOf()) { it.members }
+        val off = isolatedTabKeys() + leftToFolders() + TabFolders.nestedKeys(drawerFolderGroups(), ::leavesMainList)
         return { memberKey(it) in off }
     }
 

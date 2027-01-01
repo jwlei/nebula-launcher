@@ -725,10 +725,6 @@
     <string name="was_popup_shape">Stil på hurtigmenyen</string>
     <string name="was_popup_card_bg">Samle snarveier i et kort</string>
     <string name="was_popup_group_shortcuts">Grupper snarveier visuelt</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d mappe har egne innstillinger</item>
-        <item quantity="other">%d mapper har egne innstillinger</item>
-    </plurals>
     <string name="folder_own_styles_reset">Tilbakestill mapper med egne innstillinger</string>
     <string name="folder_own_styles_reset_done">Alle mapper følger Mapper-siden</string>
     <string name="style_background_solid">Farge</string>
@@ -1504,11 +1500,11 @@
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
     <string name="drawer_tabs_folders">Faner og mapper i skuffen</string>
     <string name="group_tab_bar">Fanelinje</string>
-    <string name="group_keep_in_list">Behold appene i hovedlisten også</string>
+    <string name="group_keep_in_list">Behold appene i Alle også</string>
     <string name="group_keep_in_list_summary">Når den er av, vises de bare her</string>
-    <string name="group_in_list_too">også i hovedlisten</string>
+    <string name="group_in_list_too">også i Alle</string>
     <string name="group_shown_in">Vises i</string>
-    <string name="group_shown_in_list">Hovedlisten</string>
+    <string name="group_shown_in_list">Alle apper</string>
     <string name="group_all_hidden">skjult</string>
     <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
@@ -1518,7 +1514,7 @@
     <string name="smart_sheet_about">Velg appkategoriene som skal lages. Hver av dem tar inn appene sine selv, også de du installerer senere.</string>
     <string name="smart_make_as">Lag dem som</string>
     <string name="smart_as_folders_hint">Mapper ligger i applisten og tar appene sine ut av den.</string>
-    <string name="smart_as_tabs_hint">Faner ligger i fanelinjen i skuffen. Appene deres blir også værende i hovedlisten.</string>
+    <string name="smart_as_tabs_hint">Faner ligger i fanelinjen i skuffen. Appene deres blir også værende i Alle.</string>
     <string name="smart_categories">Appkategorier</string>
     <string name="discard_changes_title">Forkaste endringene?</string>
     <string name="discard_changes">Forkast</string>
@@ -1546,6 +1542,10 @@
     <string name="letter_place_bottom">Nederst i listen</string>
     <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
     <string name="folder_place_after">Etter appene</string>
+    <string name="folder_place_bottom">Nederst i listen</string>
+    <string name="all_folders_as_set">Som valgt for appskuffen</string>
+    <string name="all_folders_hidden">Skjult</string>
+    <string name="folder_place_not_all">unntatt i Alle</string>
     <!-- Why Group by letter is greyed. -->
     <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->

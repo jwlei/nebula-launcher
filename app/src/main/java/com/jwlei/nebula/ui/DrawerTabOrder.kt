@@ -96,7 +96,7 @@ data class DrawerTabOrder(
         // The prefs a tab's list goes by. tab: its key
         // (DrawerController.dockTab), null for All.
         fun shown(prefs: LauncherPrefs, tab: String?): LauncherPrefs =
-            if (tab != null) stored(prefs).over(prefs) else prefs
+            if (tab != null) stored(prefs).over(prefs) else AllFolders.over(prefs)
 
         // What stores that sort for the tab, and so for each that shares it,
         // with change beside it.

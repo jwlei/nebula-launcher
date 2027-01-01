@@ -4,14 +4,22 @@ import android.content.res.ColorStateList
 import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.databinding.PageGroupEditBinding
+import com.jwlei.nebula.ui.AllFolders
+import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.PickSheet
+import com.jwlei.nebula.ui.PickerLook
+import com.jwlei.nebula.ui.setAllFolders
 import com.jwlei.nebula.ui.setAllTabName
 import com.jwlei.nebula.ui.settings.DefaultTabPick
+import com.jwlei.nebula.ui.settings.EnumLabels
 import com.jwlei.nebula.ui.settings.NeededRow
 
-// Nebula: the All tab's own page: its name, its tab icon, whether the drawer
+// Nebula: the All tab's own page: its name, its tab icon, where its list has
+// the folders, whether the drawer
 // opens on it and whether the bar leaves it out. A page beside GroupEditPage
 // and not a case of it, which is written around one DrawerGroup: All is none
 // (AllTab), so its page picks no apps, has no type to change and deletes
@@ -50,7 +58,7 @@ internal class AllTabPage(
     }
 
     private fun leaveOutGroupParts() = listOf(
-        binding.groupTypeLabel, binding.groupType, binding.groupTypeHint, binding.groupPlaceRow,
+        binding.groupTypeLabel, binding.groupType, binding.groupTypeHint,
         binding.groupAppsHeader, binding.groupAppsCard,
         binding.groupKeep.root, binding.groupKeepDivider, binding.groupHideLabel.root,
         binding.groupDelete
@@ -58,6 +66,8 @@ internal class AllTabPage(
 
     private fun wireControls() {
         binding.groupIconButton.setOnClickListener { actions.editIcon() }
+        binding.groupPlaceTitle.setText(R.string.folder_place)
+        binding.groupPlaceButton.setOnClickListener { pickFolders() }
         binding.groupResetOrder.setOnClickListener { askResetOrder(null) }
         val default = binding.groupDefault
         // All is the default for want of another, so there is nothing to turn
@@ -80,6 +90,7 @@ internal class AllTabPage(
         name = all.name
         if (!typing()) typedName = name
         binding.groupIconPreview.setImageDrawable(icons.allTab(all))
+        bindFolders(prefs)
         binding.groupResetOrder.isVisible = viewModel.hasDrawerOrder(null)
         // As on the App drawer page: neither means anything until there is a
         // tab to open on, or to show, instead of All.
@@ -92,6 +103,28 @@ internal class AllTabPage(
         )
         waitFor(binding.groupHideAll, GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_about)
         bindDock(null)
+    }
+
+    // While there are any. Dragged, they are where they were put: then only
+    // hiding them does anything, and the row says so.
+    private fun bindFolders(prefs: LauncherPrefs) {
+        val context = binding.root.context
+        val folders = AllFolders.of(prefs, viewModel.allBesideTabs())
+        val dragged = prefs.drawer.drawerSort == DrawerSort.CUSTOM && viewModel.hasDrawerOrder(null)
+        val waits = R.string.needs_sort_not_custom.takeIf { dragged && folders != AllFolders.HIDDEN }
+        binding.groupPlaceRow.isVisible = viewModel.drawerFolderGroups().isNotEmpty()
+        binding.groupPlaceValue.text =
+            listOfNotNull(EnumLabels.of(folders), waits).joinToString("\n") { context.getString(it) }
+    }
+
+    private fun pickFolders() {
+        val context = binding.root.context
+        val prefs = viewModel.state.value.prefs
+        val besideTabs = viewModel.allBesideTabs()
+        val offered = AllFolders.offered(besideTabs)
+        val labels = offered.map { context.getString(EnumLabels.of(it)) }
+        PickSheet(PickerLook.of(context, prefs), context.getString(R.string.folder_place), labels)
+            .one(offered.indexOf(AllFolders.of(prefs, besideTabs))) { viewModel.setAllFolders(offered[it]) }
     }
 
     // An empty name, or the language's own word, leaves the field empty.

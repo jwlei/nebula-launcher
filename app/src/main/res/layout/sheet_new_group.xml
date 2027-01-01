@@ -95,6 +95,7 @@
 
     <!-- Nebula: what the switch does off, as it is for a new tab or folder. -->
     <TextView
+        android:id="@+id/newGroupKeepHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/space_ml"

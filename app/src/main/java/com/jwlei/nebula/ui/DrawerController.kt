@@ -3527,13 +3527,19 @@ class DrawerController(
     // state's. The other tabs' are kept, as a swipe asks for them each frame.
     private fun prefsOf(tab: Any?): LauncherPrefs {
         val prefs = viewModel.state.value.prefs
-        val key = dockKey(tab) ?: return prefs
+        val key = dockKey(tab)
+        if (key == null) {
+            val all = allPrefs?.takeIf { (from, _) -> from === prefs }
+                ?: (prefs to DrawerTabOrder.shown(prefs, null)).also { allPrefs = it }
+            return all.second
+        }
         val kept = otherTabsPrefs?.takeIf { (from, _) -> from === prefs }
             ?: (prefs to DrawerTabOrder.shown(prefs, key)).also { otherTabsPrefs = it }
         return kept.second
     }
 
     private var otherTabsPrefs: Pair<LauncherPrefs, LauncherPrefs>? = null
+    private var allPrefs: Pair<LauncherPrefs, LauncherPrefs>? = null
 
     // Nebula: another tab picked, whose letters take another room: before its
     // apps are laid out in it.

@@ -758,11 +758,6 @@
     <string name="was_popup_shape">Style du menu d’appui long</string>
     <string name="was_popup_card_bg">Regrouper les raccourcis dans une carte</string>
     <string name="was_popup_group_shortcuts">Regrouper visuellement les raccourcis</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d dossier a ses propres réglages</item>
-        <item quantity="many">%d dossiers ont leurs propres réglages</item>
-        <item quantity="other">%d dossiers ont leurs propres réglages</item>
-    </plurals>
     <string name="folder_own_styles_reset">Réinitialiser les dossiers ayant leurs propres réglages</string>
     <string name="folder_own_styles_reset_done">Tous les dossiers suivent la page Dossiers</string>
     <string name="style_background_solid">Couleur</string>
@@ -1487,11 +1482,11 @@
     <string name="drawer_group_letters_summary">Une lettre au-dessus de chaque groupe d’applis, avec l’ordre de tri dans chacun</string>
     <string name="drawer_tabs_folders">Onglets et dossiers du tiroir</string>
     <string name="group_tab_bar">Barre d’onglets</string>
-    <string name="group_keep_in_list">Garder aussi ses applis dans la liste principale</string>
+    <string name="group_keep_in_list">Garder aussi ses applis dans Tout</string>
     <string name="group_keep_in_list_summary">Si désactivé, elles ne s’affichent qu’ici</string>
-    <string name="group_in_list_too">aussi dans la liste principale</string>
+    <string name="group_in_list_too">aussi dans Tout</string>
     <string name="group_shown_in">Affiché dans</string>
-    <string name="group_shown_in_list">La liste principale</string>
+    <string name="group_shown_in_list">Toutes les applis</string>
     <string name="group_all_hidden">masquée</string>
     <string name="needs_all_tab_shown">Non utilisé tant que Masquer l’onglet Tout est activé</string>
     <string name="group_folder_letter_hint">Les dossiers se placent à leur lettre dans la liste des applis. Pour utiliser l’ordre d’ici, réglez Emplacement des dossiers sur En haut de la liste, sur la page Tiroir d’applications. Faites glisser un dossier vers le haut, dans Onglets, pour en faire un onglet.</string>
@@ -1501,7 +1496,7 @@
     <string name="smart_sheet_about">Choisissez les catégories d’applis à créer. Chacune prend ses applis toute seule, y compris celles que vous installerez plus tard.</string>
     <string name="smart_make_as">Les créer en tant que</string>
     <string name="smart_as_folders_hint">Les dossiers se trouvent dans la liste des applis et en retirent leurs applis.</string>
-    <string name="smart_as_tabs_hint">Les onglets se trouvent dans la barre d’onglets du tiroir. Leurs applis restent aussi dans la liste principale.</string>
+    <string name="smart_as_tabs_hint">Les onglets se trouvent dans la barre d’onglets du tiroir. Leurs applis restent aussi dans Tout.</string>
     <string name="smart_categories">Catégories d’applis</string>
     <string name="discard_changes_title">Abandonner les modifications ?</string>
     <string name="discard_changes">Abandonner</string>
@@ -1526,6 +1521,10 @@
     <string name="letter_place_middle">Au milieu de la liste</string>
     <string name="letter_place_bottom">En bas de la liste</string>
     <string name="folder_place_after">Après les applis</string>
+    <string name="folder_place_bottom">En bas de la liste</string>
+    <string name="all_folders_as_set">Comme réglé pour le tiroir</string>
+    <string name="all_folders_hidden">Masqués</string>
+    <string name="folder_place_not_all">sauf dans Tout</string>
     <string name="needs_sort_not_custom">Pas quand l’ordre de tri est Personnalisé</string>
     <string name="was_lock_home_layout">Verrouiller la disposition de l’écran d’accueil, Verrouiller la disposition</string>
     <string name="was_lock_drawer_order">Verrouiller l’ordre des applis, Verrouiller l’ordre du tiroir, Verrouiller le tiroir d’applications</string>

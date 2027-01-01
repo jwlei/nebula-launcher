@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerGroup
@@ -36,11 +37,14 @@ object NewGroupSheet {
             val tab = picked() == DrawerGroupType.TAB
             binding.newGroupTitle.setText(if (tab) R.string.new_tab else R.string.new_folder_group)
             binding.newGroupHint.setText(if (tab) R.string.group_type_tab_hint else R.string.group_type_folder_hint)
+            val asksKeep = viewModel.keepIsAsked(picked())
+            binding.newGroupKeep.isVisible = asksKeep
+            binding.newGroupKeepHint.isVisible = asksKeep
         }
 
         fun create() {
             val name = binding.newGroupName.text?.toString().orEmpty().trim()
-            val keep = binding.newGroupKeep.isChecked
+            val keep = binding.newGroupKeep.isVisible && binding.newGroupKeep.isChecked
             val created = if (name.isEmpty()) null else viewModel.createGroup(name, picked(), keep)
             if (created == null) {
                 binding.newGroupNameLayout.error = context.getString(R.string.group_name_required)

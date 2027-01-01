@@ -758,11 +758,6 @@
     <string name="was_popup_shape">Stile del menu contestuale</string>
     <string name="was_popup_card_bg">Raggruppa le scorciatoie in un riquadro</string>
     <string name="was_popup_group_shortcuts">Raggruppa visivamente le scorciatoie</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d cartella ha impostazioni proprie</item>
-        <item quantity="many">%d di cartelle hanno impostazioni proprie</item>
-        <item quantity="other">%d cartelle hanno impostazioni proprie</item>
-    </plurals>
     <string name="folder_own_styles_reset">Reimposta le cartelle con impostazioni proprie</string>
     <string name="folder_own_styles_reset_done">Tutte le cartelle seguono la pagina “Cartelle”</string>
     <string name="style_background_solid">Colore</string>
@@ -1487,11 +1482,11 @@
     <string name="drawer_group_letters_summary">Una lettera sopra ogni gruppo di app, con l’ordinamento scelto all’interno di ognuno</string>
     <string name="drawer_tabs_folders">Schede e cartelle del cassetto</string>
     <string name="group_tab_bar">Barra delle schede</string>
-    <string name="group_keep_in_list">Mantieni le app anche nell’elenco principale</string>
+    <string name="group_keep_in_list">Mantieni le app anche in “Tutte”</string>
     <string name="group_keep_in_list_summary">Se è disattivata, compaiono solo qui</string>
-    <string name="group_in_list_too">anche nell’elenco principale</string>
+    <string name="group_in_list_too">anche in “Tutte”</string>
     <string name="group_shown_in">Mostrata in</string>
-    <string name="group_shown_in_list">Elenco principale</string>
+    <string name="group_shown_in_list">Tutte le app</string>
     <string name="group_all_hidden">nascosta</string>
     <string name="needs_all_tab_shown">Non usato quando “Nascondi la scheda ‘Tutte’” è attiva</string>
     <string name="group_folder_letter_hint">Le cartelle si trovano sotto la loro lettera nell’elenco delle app. Per usare l’ordine di questa pagina, imposta “Posizione delle cartelle” su “In cima all’elenco” nella pagina “Cassetto delle app”. Trascinane una su, in “Schede”, per trasformarla in una scheda.</string>
@@ -1501,7 +1496,7 @@
     <string name="smart_sheet_about">Scegli le categorie di app da creare. Ognuna raccoglie le proprie app da sola, anche quelle che installerai in seguito.</string>
     <string name="smart_make_as">Creale come</string>
     <string name="smart_as_folders_hint">Le cartelle stanno nell’elenco delle app e ne tolgono le proprie app.</string>
-    <string name="smart_as_tabs_hint">Le schede stanno nella barra delle schede del cassetto. Le loro app restano anche nell’elenco principale.</string>
+    <string name="smart_as_tabs_hint">Le schede stanno nella barra delle schede del cassetto. Le loro app restano anche in “Tutte”.</string>
     <string name="smart_categories">Categorie di app</string>
     <string name="discard_changes_title">Ignorare le modifiche?</string>
     <string name="discard_changes">Ignora</string>
@@ -1526,6 +1521,10 @@
     <string name="letter_place_middle">Al centro dell’elenco</string>
     <string name="letter_place_bottom">In fondo all’elenco</string>
     <string name="folder_place_after">Dopo le app</string>
+    <string name="folder_place_bottom">In fondo all’elenco</string>
+    <string name="all_folders_as_set">Come impostato per il cassetto</string>
+    <string name="all_folders_hidden">Nascoste</string>
+    <string name="folder_place_not_all">tranne in “Tutte”</string>
     <string name="needs_sort_not_custom">Non disponibile se l’ordinamento è “Personalizzato”</string>
     <string name="was_lock_home_layout">Blocca layout della schermata Home, Blocca layout</string>
     <string name="was_lock_drawer_order">Blocca ordine delle app, Blocca ordine del cassetto, Blocca cassetto delle app</string>

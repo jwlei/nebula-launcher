@@ -31,6 +31,9 @@ internal class DrawerLetterList(
 
     val headed: Boolean = DrawerLetters.headed(prefs)
 
+    // The folders are after every app, under no letter.
+    val foldersLast: Boolean = place == DrawerFolderPlace.BOTTOM
+
     // What is read off an item of the list. apps: the app itself, or a folder's own.
     class Reads<T>(
         val name: (T) -> String,
@@ -47,14 +50,16 @@ internal class DrawerLetterList(
     // list's own, which say how many apps the rows that go first hold.
     fun <T : Any> rows(apps: List<T>, folders: List<T>, reads: Reads<T>, columns: Int): Rows? {
         val leading = place == DrawerFolderPlace.LETTER_FIRST && !sort.ranks && folders.isNotEmpty()
-        if (!headed && !leading) return null
-        val (above, among) = folders.partition { place == DrawerFolderPlace.TOP }
+        if (!headed && !leading) return Rows(apps + folders, emptySet()).takeIf { foldersLast && folders.isNotEmpty() }
+        val above = folders.takeIf { place == DrawerFolderPlace.TOP }.orEmpty()
+        val below = folders.takeIf { foldersLast }.orEmpty()
+        val among = folders - above.toSet() - below.toSet()
         val (new, lettered) = apps.partition { headed && isNew(reads.apps(it)) }
         val groups = underLetters(lettered, among, reads, columns)
         return Rows(
-            above + underNew(new) + groups.flatMap { (letter, group) ->
+            above + under(SectionMark.NEW, new) + groups.flatMap { (letter, group) ->
                 if (headed) listOf(LetterHeading(letter, letters.headingSp)) + group.items else group.items
-            },
+            } + under(SectionMark.FOLDERS, below),
             groups.mapNotNull { (_, group) -> group.restAt?.takeIf { letters.line }?.let(group.items::get) }.toSet()
         )
     }
@@ -65,9 +70,10 @@ internal class DrawerLetterList(
     private fun isNew(apps: List<LaunchableApp>): Boolean =
         sort == DrawerSort.INSTALL_DATE && apps.any { now - it.installTime in 0..SearchAppTabs.NEW_WINDOW_MS }
 
-    private fun underNew(items: List<Any>): List<Any> {
+    // Items under a heading that is no letter.
+    private fun under(mark: SectionMark, items: List<Any>): List<Any> {
         if (items.isEmpty()) return items
-        return listOf(LetterHeading(SectionMark.NEW.name, letters.headingSp, SectionMark.NEW)) + items
+        return listOf(LetterHeading(mark.name, letters.headingSp, mark)) + items
     }
 
     private fun <T : Any> underLetters(
@@ -104,7 +110,7 @@ internal class DrawerLetterList(
     }
 
     // The letter column's sections, with those that have an icon: the folders
-    // above every letter, the new apps, and the private space at the end.
+    // above or below every letter, the new apps, and the private space at the end.
     // firstFolder, privateSpace and new: where in the list they start, -1 for
     // nowhere.
     fun marked(
@@ -116,11 +122,14 @@ internal class DrawerLetterList(
         if (!letters.marks) return sections
         // An order dragged by hand can have apps above the folders.
         val firstLetter = sections.firstOrNull()?.position ?: Int.MAX_VALUE
+        val atEnd = foldersLast && firstFolder > (sections.lastOrNull()?.position ?: -1)
         val onTop = place == DrawerFolderPlace.TOP && firstFolder in 0 until firstLetter
         return buildList {
             if (onTop) add(FastScrollMath.Section(SectionMark.FOLDERS, firstFolder))
             if (new >= 0) add(FastScrollMath.Section(SectionMark.NEW, new))
             addAll(sections)
+            // From their heading, where there is one.
+            if (atEnd) add(FastScrollMath.Section(SectionMark.FOLDERS, if (headed) firstFolder - 1 else firstFolder))
             if (privateSpace >= 0) add(FastScrollMath.Section(SectionMark.PRIVATE, privateSpace))
         }
     }

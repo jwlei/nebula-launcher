@@ -966,10 +966,6 @@
     <string name="was_popup_shape">Long-press menu style</string>
     <string name="was_popup_card_bg">Group shortcuts in a card</string>
     <string name="was_popup_group_shortcuts">Visually group shortcuts</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d folder has its own settings</item>
-        <item quantity="other">%d folders have their own settings</item>
-    </plurals>
     <string name="folder_own_styles_reset">Reset folders with their own settings</string>
     <string name="folder_own_styles_reset_done">Every folder follows the Folders page</string>
     <string name="folder_own_styles_keywords" translatable="false">own style, custom folder</string>
@@ -1941,13 +1937,13 @@
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
     <string name="drawer_tabs_folders">Drawer tabs and folders</string>
     <string name="group_tab_bar">Tab bar</string>
-    <!-- A tab's and a folder's own page: whether its apps stay in the main list (the switch, what off does, and its note in the list of tabs and folders), where a folder is shown, and why a switch is greyed. -->
-    <string name="group_keep_in_list">Keep its apps in the main list too</string>
+    <!-- A tab's and a folder's own page: whether its apps stay in All, the tab with every app (the switch, what off does, and its note in the list of tabs and folders), where a folder is shown, and why a switch is greyed. -->
+    <string name="group_keep_in_list">Keep its apps in All too</string>
     <string name="group_keep_in_list_summary">When off, they show only here</string>
-    <string name="group_in_list_too">also in main list</string>
+    <string name="group_in_list_too">also in All</string>
     <string name="group_shown_in">Shown in</string>
-    <string name="group_shown_in_list">The main list</string>
-    <!-- After "The main list" on the All tab's row in the list of tabs and folders, while Hide the All tab is on. -->
+    <string name="group_shown_in_list">Every app</string>
+    <!-- After "Every app" on the All tab's row in the list of tabs and folders, while Hide the All tab is on. -->
     <string name="group_all_hidden">hidden</string>
     <!-- Why Default tab is greyed on the All tab's own page. -->
     <string name="needs_all_tab_shown">Not used while Hide the All tab is on</string>
@@ -1961,7 +1957,7 @@
     <!-- Over the choice between Folders and Tabs on that page. -->
     <string name="smart_make_as">Make them as</string>
     <string name="smart_as_folders_hint">Folders sit in the app list, and take their apps out of it.</string>
-    <string name="smart_as_tabs_hint">Tabs sit in the drawer\'s tab bar. Their apps stay in the main list too.</string>
+    <string name="smart_as_tabs_hint">Tabs sit in the drawer\'s tab bar. Their apps stay in All too.</string>
     <!-- Over that page's list of app categories (Games, Social), each with a switch. -->
     <string name="smart_categories">App categories</string>
     <!-- A question on leaving that page with choices that were not applied, and its button that leaves without them. The other button is Cancel. -->
@@ -1994,6 +1990,11 @@
     <string name="letter_place_bottom">At the bottom of the list</string>
     <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
     <string name="folder_place_after">After the apps</string>
+    <string name="folder_place_bottom">At the bottom of the list</string>
+    <!-- Where the All list has its folders, on its page; folder_place_not_all is after the drawer's own place for them while All has another. -->
+    <string name="all_folders_as_set">As set for the drawer</string>
+    <string name="all_folders_hidden">Hidden</string>
+    <string name="folder_place_not_all">except in All</string>
     <!-- Why Group by letter is greyed. -->
     <string name="needs_sort_not_custom">Not while the sort order is Custom</string>
     <string name="was_drawer_scrollbar" translatable="false">Fast scroller</string>

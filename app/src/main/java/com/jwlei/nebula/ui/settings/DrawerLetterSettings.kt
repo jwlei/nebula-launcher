@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.ui.AllFolders
 import com.jwlei.nebula.ui.DrawerFolderPlace
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerScrollStyle
@@ -77,7 +78,12 @@ internal class DrawerLetterSettings(
 
     private fun folders(): SettingItem = SettingItem.Row(
         R.string.folder_place,
-        subtitle = { text(placeLabel(DrawerFolderPlace.of(it), it)) },
+        subtitle = {
+            // All can have its own (AllFolders), which this then isn't for.
+            val own = DrawerExtras.of(it).allTab.folders != AllFolders.AS_SET
+            listOfNotNull(placeLabel(DrawerFolderPlace.of(it), it), R.string.folder_place_not_all.takeIf { own })
+                .joinToString(" · ", transform = text)
+        },
         onClick = {
             val now = prefs()
             val places = placesOffered(now)
@@ -149,18 +155,20 @@ internal class DrawerLetterSettings(
 
     private fun putFolders(place: DrawerFolderPlace) {
         val then = DrawerFolderPlace.with(prefs(), place)
-        val lead = DrawerLetters.of(then).foldersLead
+        val at = DrawerLetters.of(then)
         write(
             listOf(
                 PrefWrite(Pref.drawerFoldersFirst, then.drawer.drawerFoldersFirst),
-                PartWrite.extras(prefs()) { copy(letters = letters.copy(foldersLead = lead)) }
+                PartWrite.extras(prefs()) {
+                    copy(letters = letters.copy(foldersLead = at.foldersLead, foldersLast = at.foldersLast))
+                }
             )
         )
     }
 
     companion object {
 
-        // With no letters to put a folder at, both places at a letter are after
+        // With no letters to put a folder at, every place but the top is after
         // the apps: offered once, as the one already picked, so a list that gets
         // its letters back has the folders where they were.
         fun placesOffered(prefs: LauncherPrefs): List<DrawerFolderPlace> {

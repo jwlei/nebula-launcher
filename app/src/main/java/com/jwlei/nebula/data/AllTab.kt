@@ -20,7 +20,9 @@ data class AllTab(
     val iconPack: String? = null,
     val iconName: String? = null,
     val iconBase64: String? = null,
-    val iconRaw: Boolean = false
+    val iconRaw: Boolean = false,
+    // Where its list has the folders (ui/AllFolders).
+    val folders: com.jwlei.nebula.ui.AllFolders = com.jwlei.nebula.ui.AllFolders.AS_SET
 ) {
     val hasCustomIcon: Boolean get() = iconName != null || !iconBase64.isNullOrEmpty()
 

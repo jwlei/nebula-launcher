@@ -752,10 +752,6 @@
     <string name="was_popup_shape">Hosszú megnyomás menüjének stílusa</string>
     <string name="was_popup_card_bg">Parancsikonok csoportosítása kártyán</string>
     <string name="was_popup_group_shortcuts">Parancsikonok vizuális csoportosítása</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d mappának saját beállításai vannak</item>
-        <item quantity="other">%d mappának saját beállításai vannak</item>
-    </plurals>
     <string name="folder_own_styles_reset">Saját beállítású mappák visszaállítása</string>
     <string name="folder_own_styles_reset_done">Minden mappa a Mappák oldalt követi</string>
     <string name="style_background_solid">Szín</string>
@@ -1469,11 +1465,11 @@
     <string name="drawer_group_letters_summary">Betű az alkalmazások minden csoportja felett, azon belül a rendezési sorrend érvényes</string>
     <string name="drawer_tabs_folders">Fiók lapjai és mappái</string>
     <string name="group_tab_bar">Lapsáv</string>
-    <string name="group_keep_in_list">Alkalmazások megtartása a fő listában is</string>
+    <string name="group_keep_in_list">Alkalmazások megtartása az Összes lapon is</string>
     <string name="group_keep_in_list_summary">Kikapcsolva csak itt láthatók</string>
-    <string name="group_in_list_too">a fő listában is</string>
+    <string name="group_in_list_too">az Összes lapon is</string>
     <string name="group_shown_in">Megjelenítés itt</string>
-    <string name="group_shown_in_list">A fő lista</string>
+    <string name="group_shown_in_list">Minden alkalmazás</string>
     <string name="group_all_hidden">rejtett</string>
     <string name="needs_all_tab_shown">Nem használatos, amíg Az Összes lap elrejtése be van kapcsolva</string>
     <string name="group_folder_letter_hint">A mappák a betűjüknél jelennek meg az alkalmazáslistában. Az itteni sorrend használatához állítsa a Mappák helye beállítást A lista tetején értékre az Alkalmazásfiók oldalon. Húzzon egyet a Lapok közé, ha lappá szeretné alakítani.</string>
@@ -1483,7 +1479,7 @@
     <string name="smart_sheet_about">Válassza ki a létrehozandó alkalmazáskategóriákat. Mindegyik magától gyűjti be az alkalmazásait, a később telepítetteket is.</string>
     <string name="smart_make_as">Létrehozás módja</string>
     <string name="smart_as_folders_hint">A mappák az alkalmazáslistában jelennek meg, és az alkalmazásaik kikerülnek belőle.</string>
-    <string name="smart_as_tabs_hint">A lapok a fiók lapsávjában jelennek meg. Az alkalmazásaik a fő listában is megmaradnak.</string>
+    <string name="smart_as_tabs_hint">A lapok a fiók lapsávjában jelennek meg. Az alkalmazásaik az Összes lapon is megmaradnak.</string>
     <string name="smart_categories">Alkalmazáskategóriák</string>
     <string name="discard_changes_title">Elveti a módosításokat?</string>
     <string name="discard_changes">Elvetés</string>
@@ -1508,6 +1504,10 @@
     <string name="letter_place_middle">A lista közepén</string>
     <string name="letter_place_bottom">A lista alján</string>
     <string name="folder_place_after">Az alkalmazások után</string>
+    <string name="folder_place_bottom">A lista alján</string>
+    <string name="all_folders_as_set">A fiók beállítása szerint</string>
+    <string name="all_folders_hidden">Rejtve</string>
+    <string name="folder_place_not_all">kivéve az Összes lapon</string>
     <string name="needs_sort_not_custom">Nem használható, amíg a rendezési sorrend Egyéni</string>
     <string name="was_lock_home_layout">Kezdőképernyő elrendezésének zárolása, Elrendezés zárolása</string>
     <string name="was_lock_drawer_order">Alkalmazások sorrendjének zárolása, Fiók sorrendjének zárolása, Alkalmazásfiók zárolása</string>

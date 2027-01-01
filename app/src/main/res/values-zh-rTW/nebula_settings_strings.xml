@@ -747,9 +747,6 @@
     <string name="was_popup_shape">長按選單樣式</string>
     <string name="was_popup_card_bg">將捷徑集中在卡片中</string>
     <string name="was_popup_group_shortcuts">將捷徑分組顯示</string>
-    <plurals name="folder_own_styles">
-        <item quantity="other">%d 個資料夾使用專屬設定</item>
-    </plurals>
     <string name="folder_own_styles_reset">重設使用專屬設定的資料夾</string>
     <string name="folder_own_styles_reset_done">所有資料夾都已跟隨「資料夾」頁面的設定</string>
     <string name="style_background_solid">顏色</string>
@@ -1452,11 +1449,11 @@
     <string name="drawer_group_letters_summary">在每組應用程式上方顯示字母，組內依排序方式排列</string>
     <string name="drawer_tabs_folders">抽屜分頁與資料夾</string>
     <string name="group_tab_bar">分頁列</string>
-    <string name="group_keep_in_list">在主要清單中也保留應用程式</string>
+    <string name="group_keep_in_list">在「全部」中也保留應用程式</string>
     <string name="group_keep_in_list_summary">關閉時，這些應用程式只會顯示在這裡</string>
-    <string name="group_in_list_too">也在主要清單中</string>
+    <string name="group_in_list_too">也在「全部」中</string>
     <string name="group_shown_in">顯示於</string>
-    <string name="group_shown_in_list">主要清單</string>
+    <string name="group_shown_in_list">所有應用程式</string>
     <string name="group_all_hidden">已隱藏</string>
     <string name="needs_all_tab_shown">開啟「隱藏「全部」分頁」時不會使用</string>
     <string name="group_folder_letter_hint">資料夾會顯示在應用程式清單中對應的字母位置。如要使用這裡的順序，請在「應用程式抽屜」頁面將「資料夾位置」設為「清單頂端」。將資料夾向上拖曳到「分頁」，即可變成分頁。</string>
@@ -1466,7 +1463,7 @@
     <string name="smart_sheet_about">選擇要建立的應用程式類別。每個類別會自動收入對應的應用程式，包括之後安裝的應用程式。</string>
     <string name="smart_make_as">建立為</string>
     <string name="smart_as_folders_hint">資料夾會顯示在應用程式清單中，其中的應用程式不會另外出現在清單中。</string>
-    <string name="smart_as_tabs_hint">分頁會顯示在抽屜的分頁列中，其中的應用程式也會留在主要清單。</string>
+    <string name="smart_as_tabs_hint">分頁會顯示在抽屜的分頁列中，其中的應用程式也會留在「全部」中。</string>
     <string name="smart_categories">應用程式類別</string>
     <string name="discard_changes_title">要捨棄變更嗎？</string>
     <string name="discard_changes">捨棄</string>
@@ -1491,6 +1488,10 @@
     <string name="letter_place_middle">清單中央</string>
     <string name="letter_place_bottom">清單底部</string>
     <string name="folder_place_after">應用程式之後</string>
+    <string name="folder_place_bottom">清單底部</string>
+    <string name="all_folders_as_set">依抽屜的設定</string>
+    <string name="all_folders_hidden">隱藏</string>
+    <string name="folder_place_not_all">「全部」除外</string>
     <string name="needs_sort_not_custom">排序方式為「自訂」時無法使用</string>
     <string name="was_lock_home_layout">鎖定主畫面版面配置, 鎖定版面配置</string>
     <string name="was_lock_drawer_order">鎖定應用程式順序, 鎖定抽屜順序, 鎖定應用程式抽屜</string>

@@ -753,10 +753,6 @@
     <string name="was_popup_shape">Uzun basma menüsü stili</string>
     <string name="was_popup_card_bg">Kısayolları bir kartta topla</string>
     <string name="was_popup_group_shortcuts">Kısayolları görsel olarak grupla</string>
-    <plurals name="folder_own_styles">
-        <item quantity="one">%d klasörün kendi ayarları var</item>
-        <item quantity="other">%d klasörün kendi ayarları var</item>
-    </plurals>
     <string name="folder_own_styles_reset">Kendi ayarları olan klasörleri sıfırla</string>
     <string name="folder_own_styles_reset_done">Tüm klasörler Klasörler sayfasını izliyor</string>
     <string name="style_background_solid">Renk</string>
@@ -1470,11 +1466,11 @@
     <string name="drawer_group_letters_summary">Her uygulama grubunun üstünde bir harf, her birinin içinde sıralama düzeni</string>
     <string name="drawer_tabs_folders">Çekmece sekmeleri ve klasörleri</string>
     <string name="group_tab_bar">Sekme çubuğu</string>
-    <string name="group_keep_in_list">Uygulamalarını ana listede de tut</string>
+    <string name="group_keep_in_list">Uygulamalarını Tümü sekmesinde de tut</string>
     <string name="group_keep_in_list_summary">Kapalıyken yalnızca burada görünürler</string>
-    <string name="group_in_list_too">ana listede de var</string>
+    <string name="group_in_list_too">Tümü sekmesinde de var</string>
     <string name="group_shown_in">Gösterildiği yer</string>
-    <string name="group_shown_in_list">Ana liste</string>
+    <string name="group_shown_in_list">Tüm uygulamalar</string>
     <string name="group_all_hidden">gizli</string>
     <string name="needs_all_tab_shown">Tümü sekmesini gizle açıkken kullanılmaz</string>
     <string name="group_folder_letter_hint">Klasörler, uygulama listesinde kendi harflerinde durur. Buradaki sırayı kullanmak için Uygulama çekmecesi sayfasında Klasör yerleşimi\'ni Listenin başında olarak ayarlayın. Birini sekme yapmak için yukarı, Sekmeler\'e sürükleyin.</string>
@@ -1484,7 +1480,7 @@
     <string name="smart_sheet_about">Oluşturulacak uygulama kategorilerini seçin. Her biri, sonradan yükledikleriniz dahil, uygulamalarını kendiliğinden alır.</string>
     <string name="smart_make_as">Şu şekilde oluştur</string>
     <string name="smart_as_folders_hint">Klasörler uygulama listesinde durur ve uygulamalarını listeden çıkarır.</string>
-    <string name="smart_as_tabs_hint">Sekmeler çekmecenin sekme çubuğunda durur. Uygulamaları ana listede de kalır.</string>
+    <string name="smart_as_tabs_hint">Sekmeler çekmecenin sekme çubuğunda durur. Uygulamaları Tümü sekmesinde de kalır.</string>
     <string name="smart_categories">Uygulama kategorileri</string>
     <string name="discard_changes_title">Değişiklikler silinsin mi?</string>
     <string name="discard_changes">Sil</string>
@@ -1509,6 +1505,10 @@
     <string name="letter_place_middle">Listenin ortasında</string>
     <string name="letter_place_bottom">Listenin altında</string>
     <string name="folder_place_after">Uygulamalardan sonra</string>
+    <string name="folder_place_bottom">Listenin sonunda</string>
+    <string name="all_folders_as_set">Çekmece için ayarlandığı gibi</string>
+    <string name="all_folders_hidden">Gizli</string>
+    <string name="folder_place_not_all">Tümü hariç</string>
     <string name="needs_sort_not_custom">Sıralama düzeni Özel iken kullanılamaz</string>
     <string name="was_lock_home_layout">Ana ekran düzenini kilitle, Düzeni kilitle</string>
     <string name="was_lock_drawer_order">Uygulama sırasını kilitle, Çekmece sırasını kilitle, Uygulama çekmecesini kilitle</string>

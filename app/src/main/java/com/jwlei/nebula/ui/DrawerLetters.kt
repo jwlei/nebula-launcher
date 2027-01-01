@@ -18,6 +18,8 @@ data class DrawerLetters(
     val headingSp: Int = HEADING_SP,
     // Folders at their letter come before its apps (DrawerFolderPlace).
     val foldersLead: Boolean = false,
+    // Folders come after every app (DrawerFolderPlace).
+    val foldersLast: Boolean = false,
     // Folders at the top and the private space have an icon in the letter column.
     val marks: Boolean = true,
     // Where a letter picked in the column comes to stand in the list.
