@@ -25,10 +25,13 @@ object DesktopLock {
 
     // True, with the "locked" message, when the layout is locked. window: a
     // view in the window the message shows in, an open folder's say, which
-    // covers the activity's (null).
-    fun refused(context: Context, viewModel: LauncherViewModel, window: View? = null): Boolean {
+    // covers the activity's (null). then: what was refused, which the message's
+    // Unlock goes on to do (#64); null for a drag, whose finger is gone by then.
+    fun refused(
+        context: Context, viewModel: LauncherViewModel, window: View? = null, then: (() -> Unit)? = null
+    ): Boolean {
         if (!viewModel.state.value.prefs.home.desktopLocked) return false
-        tellLocked(context, viewModel, window)
+        tellLocked(context, viewModel, window, then)
         return true
     }
 
@@ -41,13 +44,15 @@ object DesktopLock {
     ): LockableAction {
         val prefs = viewModel.state.value.prefs
         return LockableAction(hidden = prefs.home.desktopLocked && !prefs.menu.popupLockedRows) {
-            if (!refused(context, viewModel, window())) action()
+            if (!refused(context, viewModel, window(), action)) action()
         }
     }
 
     // The message carries an Unlock button (#403), so unlocking for one
     // change doesn't mean a trip to Settings > Home screen > Advanced.
-    fun tellLocked(context: Context, viewModel: LauncherViewModel, window: View? = null) {
+    fun tellLocked(
+        context: Context, viewModel: LauncherViewModel, window: View? = null, then: (() -> Unit)? = null
+    ) {
         val host = window ?: (context as? Activity)?.findViewById<View>(android.R.id.content)
         if (host == null) {
             PillToast.makeText(context, R.string.desktop_locked_toast, Toast.LENGTH_SHORT).show()
@@ -55,21 +60,25 @@ object DesktopLock {
         }
         val shown = lockedBar?.get()
         if (shown != null && shown.isShownOrQueued && shown.view.parent === host) {
+            // Its Unlock is for what was refused last.
+            shown.setAction(R.string.desktop_unlock) { unlockFor(context, viewModel, then) }
             shown.show()
             return
         }
         val bar = PillBar.make(host, R.string.desktop_locked_toast, Snackbar.LENGTH_LONG)
-            .setAction(R.string.desktop_unlock) {
-                val relocks = unlock(viewModel)
-                PillToast.makeText(
-                    context,
-                    if (relocks) R.string.desktop_unlocked_until_launch else R.string.desktop_unlocked_toast,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            .setAction(R.string.desktop_unlock) { unlockFor(context, viewModel, then) }
             .overOverlays(host)
         lockedBar = WeakReference(bar)
         bar.show()
+    }
+
+    // With something to go on to, that shows the lock is off, and a message
+    // would lie over its Undo.
+    private fun unlockFor(context: Context, viewModel: LauncherViewModel, then: (() -> Unit)?) {
+        val relocks = unlock(viewModel)
+        if (then != null) return viewModel.onceUnlocked({ it.home.desktopLocked }, then)
+        val said = if (relocks) R.string.desktop_unlocked_until_launch else R.string.desktop_unlocked_toast
+        PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
     }
 
     // Unlocks for a change made now; true when Relock automatically will

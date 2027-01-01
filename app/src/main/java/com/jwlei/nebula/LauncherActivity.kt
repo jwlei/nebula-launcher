@@ -182,9 +182,11 @@ import com.jwlei.nebula.ui.PageTransformers
 import com.jwlei.nebula.ui.openForExport
 import com.jwlei.nebula.ui.pagePaddingVPx
 import com.jwlei.nebula.ui.CustomCardEditorSheet
+import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.DrawerController
+import com.jwlei.nebula.ui.DrawerLock
 import com.jwlei.nebula.ui.ExportNames
 import com.jwlei.nebula.ui.FeedController
 import com.jwlei.nebula.ui.FeedRightSwipe
@@ -1226,13 +1228,13 @@ class LauncherActivity :
             }
             // Lock home refuses here as it does in edit mode.
             override fun addPage() {
-                if (com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (DesktopLock.refused(this@LauncherActivity, viewModel) { addPage() }) return
                 if (pageMoveTaps.underWay) return
                 viewModel.addPage()
                 refreshPreviewsSoon()
             }
             override fun removePage(page: Int) {
-                if (com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (DesktopLock.refused(this@LauncherActivity, viewModel) { removePage(page) }) return
                 val count = workspaceAdapter.realPageCount
                 if (pageMoveTaps.underWay || !pageRemoval.tryStart(count)) return
                 // Nebula: the page in view stays in view, as in edit mode.
@@ -1253,13 +1255,13 @@ class LauncherActivity :
                 windowBlur.source(), ::popupSurface, privateSpaceCard.host::showMenu
             )
             override fun movePage(from: Int, to: Int, dragged: Boolean) {
-                if (com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (DesktopLock.refused(this@LauncherActivity, viewModel) { movePage(from, to, dragged) }) return
                 val count = workspaceAdapter.realPageCount
                 if (pageRemoval.busy(count)) return
                 pageMoveTaps.moveFor(from, to, count, dragged)?.let { (page, place) -> movePreviewedPage(page, place) }
             }
             override fun setDefaultPage(page: Int) {
-                if (com.jwlei.nebula.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (DesktopLock.refused(this@LauncherActivity, viewModel) { setDefaultPage(page) }) return
                 if (page == defaultPage() || pageMoveTaps.underWay) return
                 viewModel.setDefaultPage(page)
                 refreshPreviewsSoon()
@@ -5783,7 +5785,7 @@ class LauncherActivity :
     // Nebula: a shortcut taken out of the drawer's list, with an Undo. A locked
     // drawer keeps it, and says so.
     private fun removeDrawerShortcut(app: LaunchableApp, source: android.widget.PopupWindow? = null) {
-        if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel, source?.contentView)) return
+        if (DrawerLock.refused(this, viewModel, source?.contentView) { removeDrawerShortcut(app, source) }) return
         source?.dismissForAction()
         val back = com.jwlei.nebula.ui.DrawerShortcutEdits.remove(viewModel, app) ?: return
         if (com.jwlei.nebula.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
@@ -5848,7 +5850,7 @@ class LauncherActivity :
     // The drawer menu's Add to Home: the app goes to the first free cell
     // from the page in view, and the drawer closes onto it.
     private fun addDrawerAppToHome(app: LaunchableApp, source: android.widget.PopupWindow?) {
-        if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel, source?.contentView)) return
+        if (DesktopLock.refused(this, viewModel, source?.contentView) { addDrawerAppToHome(app, source) }) return
         placeTapped(viewModel.state.value.currentPage) { spot ->
             viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
             source?.dismissForAction()
@@ -6622,7 +6624,8 @@ class LauncherActivity :
         window: View?,
         onUndo: ((com.jwlei.nebula.data.LauncherModel) -> Unit)?
     ) {
-        if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel, window)) return
+        val again = { removeItemWithUndo(item, window, onUndo) }
+        if (DesktopLock.refused(this, viewModel, window, again)) return
         val widget = item.itemType == ItemType.WIDGET
         if (widget) widgets.onWidgetItemRemoved(item)
         // Capture before removal: the exact item plus everything in it (the
@@ -7105,7 +7108,8 @@ class LauncherActivity :
         barHost: () -> View?,
         applied: (com.jwlei.nebula.data.LauncherModel) -> Unit
     ) {
-        if (com.jwlei.nebula.ui.DesktopLock.refused(this, viewModel, barHost())) return
+        val again = { removeFolderMember(folder, member, barHost, applied) }
+        if (DesktopLock.refused(this, viewModel, barHost(), again)) return
         val before = viewModel.state.value.model
         // The folder's last app takes the folder with it, and one of
         // two leaves the other in its place (#345).
@@ -8165,7 +8169,7 @@ class LauncherActivity :
     // Nebula: what can go on the drawer dock besides an app or folder from
     // its menu: a shortcut (the app picker's), or a widget one row tall.
     private fun showDrawerDockAddMenu(anchor: View) {
-        if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)) return
+        if (DrawerLock.refused(this, viewModel) { showDrawerDockAddMenu(anchor) }) return
         val tab = drawer.dockTab
         val columns = drawer.dockColumns()
         val menu = newItemPopup()
@@ -8216,7 +8220,7 @@ class LauncherActivity :
     }
 
     private fun showDrawerGroupChecklist(group: DrawerGroup, name: String? = null) {
-        if (com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel)) return
+        if (DrawerLock.refused(this, viewModel) { showDrawerGroupChecklist(group, name) }) return
         // A folder on the personal list offers no work apps while they have
         // their own tab.
         val personalOnly = group.type == com.jwlei.nebula.data.DrawerGroupType.FOLDER && viewModel.workTabActive()

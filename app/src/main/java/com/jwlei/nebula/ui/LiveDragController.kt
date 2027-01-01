@@ -526,7 +526,7 @@ class LiveDragController(
                 return true
             }
         }
-        if (!lockedProbeX.isNaN()) watchLockedDrag(ev)
+        if (!lockedProbeX.isNaN()) watchLockedDrag(ev, window)
         // An armed long-press gesture (menu already showing): movement past
         // the threshold turns it into the live drag; a lift keeps the menu
         // and makes it modal. Runs before every early return - drawer items
@@ -892,11 +892,17 @@ class LiveDragController(
     // A drop that landed confirms; one that didn't rejects (Haptics.drop).
     private fun dropHaptic(landed: Boolean) = Haptics.drop(binding.root, landed)
 
-    private fun watchLockedDrag(ev: MotionEvent) {
+    // Nebula: the item's menu closes, as it does for a drag: in a window of its
+    // own, it lay over the message, and took the first tap on Unlock.
+    private fun watchLockedDrag(ev: MotionEvent, window: PopupWindow?) {
         val moved = ev.actionMasked == MotionEvent.ACTION_MOVE &&
             kotlin.math.hypot((ev.rawX - lockedProbeX).toDouble(), (ev.rawY - lockedProbeY).toDouble()) >
             context.dp(LOCKED_DRAG_DP)
-        if (moved) DesktopLock.refused(context, viewModel)
+        if (moved) {
+            activeItemPopup?.dismiss()
+            activeItemPopup = null
+            DesktopLock.refused(context, viewModel, window?.contentView)
+        }
         if (moved || ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
             lockedProbeX = Float.NaN
             lockedProbeY = Float.NaN

@@ -1,5 +1,11 @@
 package com.jwlei.nebula.ui
 
+import androidx.lifecycle.viewModelScope
+import com.jwlei.nebula.data.LauncherPrefs
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
 // Nebula: whether a lock taken off for a change made now goes on again by
 // itself (Relock automatically). One each for Lock home (DesktopLock) and
 // Lock drawer (DrawerLock). Held in memory only: it is cleared as Nebula is
@@ -34,6 +40,20 @@ internal fun relockIfPending(viewModel: LauncherViewModel) {
     DesktopLock.relockIfPending(viewModel)
     DrawerLock.relockIfPending(viewModel)
 }
+
+// What a lock refused, done once its Unlock has taken the lock off (#64). The
+// setting is saved first and the state says so a moment later; an action asks
+// the lock again on its way, and would be refused a second time before that.
+internal fun LauncherViewModel.onceUnlocked(locked: (LauncherPrefs) -> Boolean, then: () -> Unit) {
+    viewModelScope.launch {
+        withTimeoutOrNull(UNLOCK_WAIT_MS) { state.first { !locked(it.prefs) } } ?: return@launch
+        then()
+    }
+}
+
+// Far longer than a setting takes to save. After that it wasn't, and doing it
+// late would come out of nowhere.
+private const val UNLOCK_WAIT_MS = 2_000L
 
 // For the device tests, which put the stored settings back themselves: a lock
 // still waiting to go on again would be written over those.

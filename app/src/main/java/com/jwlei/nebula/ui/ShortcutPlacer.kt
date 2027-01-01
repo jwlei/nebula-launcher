@@ -59,7 +59,7 @@ class ShortcutPlacer(
     // where a dragged row was dropped; null for a tap.
     fun pick(target: ShortcutTarget, cell: DropCell? = null) {
         // Before an app's own shortcut screen, not after it.
-        if (DesktopLock.refused(activity, viewModel())) return
+        if (DesktopLock.refused(activity, viewModel()) { pick(target, cell) }) return
         when (target) {
             is ShortcutTarget.Create -> {
                 // Nebula: a private app's screen (a chat app's lists its

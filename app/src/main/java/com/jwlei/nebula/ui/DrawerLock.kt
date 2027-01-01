@@ -21,10 +21,12 @@ internal object DrawerLock {
 
     fun on(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).locked
 
-    // True, with the message, when the drawer is locked. window: as DesktopLock's.
-    fun refused(context: Context, viewModel: LauncherViewModel, window: View? = null): Boolean {
+    // True, with the message, when the drawer is locked. window, then: as DesktopLock's.
+    fun refused(
+        context: Context, viewModel: LauncherViewModel, window: View? = null, then: (() -> Unit)? = null
+    ): Boolean {
         val locked = on(viewModel.state.value.prefs)
-        if (locked) tell(context, viewModel, window)
+        if (locked) tell(context, viewModel, window, then)
         return locked
     }
 
@@ -34,18 +36,18 @@ internal object DrawerLock {
     ): LockableAction {
         val prefs = viewModel.state.value.prefs
         return LockableAction(hidden = on(prefs) && !prefs.menu.popupLockedRows) {
-            if (!refused(context, viewModel, window())) action()
+            if (!refused(context, viewModel, window(), action)) action()
         }
     }
 
-    private fun tell(context: Context, viewModel: LauncherViewModel, window: View?) {
+    private fun tell(context: Context, viewModel: LauncherViewModel, window: View?, then: (() -> Unit)?) {
         val host = window ?: (context as? Activity)?.findViewById<View>(android.R.id.content)
         if (host == null) {
             PillToast.makeText(context, R.string.drawer_locked_toast, Toast.LENGTH_SHORT).show()
             return
         }
         val bar = PillBar.make(host, R.string.drawer_locked_toast, Snackbar.LENGTH_LONG)
-            .setAction(R.string.desktop_unlock) { unlock(context, viewModel) }
+            .setAction(R.string.desktop_unlock) { unlock(context, viewModel, then) }
         // Above the drawer, as the undo bar.
         bar.view.elevation = context.dp(OVER_DRAWER_ELEVATION_DP).toFloat()
         bar.show()
@@ -68,10 +70,12 @@ internal object DrawerLock {
     }
 
     // For a change made now: its Relock automatically, when on, locks it again.
-    private fun unlock(context: Context, viewModel: LauncherViewModel) {
+    // then: as DesktopLock's.
+    private fun unlock(context: Context, viewModel: LauncherViewModel, then: (() -> Unit)? = null) {
         val relocks = DrawerExtras.of(viewModel.state.value.prefs).relock
         viewModel.editDrawerExtras { copy(locked = false) }
         relock.unlocked()
+        if (then != null) return viewModel.onceUnlocked(::on, then)
         val said = if (relocks) R.string.drawer_unlocked_until_launch else R.string.unlock_drawer_done
         PillToast.makeText(context, said, Toast.LENGTH_SHORT).show()
     }

@@ -164,11 +164,8 @@ class DrawerShortcutTest {
         click(By.text(context.getString(R.string.add_to)))
         click(By.text(context.getString(R.string.new_folder_group)))
         find(By.text(context.getString(R.string.drawer_locked_toast)))
+        // Unlocked, it goes on to what was asked for (#64).
         click(By.text(context.getString(R.string.desktop_unlock)))
-
-        hold(find(By.text(NAME)))
-        click(By.text(context.getString(R.string.add_to)))
-        click(By.text(context.getString(R.string.new_folder_group)))
         // Its checklist, with the shortcut ticked already.
         click(By.res(context.packageName, "appTraySave"))
         waitFor { groups().any { group -> group.members.any(DrawerShortcuts::isKey) } }
@@ -195,8 +192,6 @@ class DrawerShortcutTest {
         assertEquals("added to a locked drawer", 1, shortcuts().size)
 
         click(By.text(context.getString(R.string.desktop_unlock)))
-        hold(find(found))
-        click(By.text(context.getString(R.string.add_to_drawer)))
         waitFor { shortcuts().any { it.id == "found" } }
     }
 
@@ -231,9 +226,6 @@ class DrawerShortcutTest {
         assertEquals("added to a locked home screen", before, homeItems())
 
         click(By.text(context.getString(R.string.desktop_unlock)))
-        openAppMenu()
-        hold(find(By.text(context.getString(R.string.action_open_search))))
-        click(By.text(context.getString(R.string.add_to_home)))
         waitFor { homeItems() > before }
     }
 
@@ -270,8 +262,6 @@ class DrawerShortcutTest {
         assertEquals("removed from a locked drawer", 1, shortcuts().size)
 
         click(By.text(context.getString(R.string.desktop_unlock)))
-        hold(find(By.text(NAME)))
-        click(By.text(context.getString(R.string.remove)))
         waitFor { shortcuts().isEmpty() }
     }
 

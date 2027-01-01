@@ -1,7 +1,10 @@
 package com.jwlei.nebula
 
 import android.content.Intent
+import android.graphics.Point
 import android.provider.Settings
+import android.view.ViewGroup
+import androidx.core.view.descendants
 import android.os.SystemClock
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -27,6 +30,7 @@ import com.jwlei.nebula.fixture.MakeShortcutActivity
 import com.jwlei.nebula.ui.DesktopLock
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.ShortcutTarget
+import com.jwlei.nebula.widget.WidgetResizeFrame
 import com.jwlei.nebula.ui.dropPendingRelocks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -123,6 +127,50 @@ class LockedHomeMenuTest {
         }
     }
 
+    // Its frame goes round the icon, which the unlock must not have replaced.
+    @Test
+    fun unlockGoesOnToResize() {
+        pick(R.string.widget_resize, find(By.descContains("Locked folder")))
+        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        waitFor { !desktopLocked() }
+        device.waitForIdle()
+        waitFor { framesUp() == 1 }
+    }
+
+    private fun framesUp(): Int {
+        var up = 0
+        onLauncher { launcher ->
+            val root = launcher.window.decorView as ViewGroup
+            up = root.descendants.count { it is WidgetResizeFrame && it.isShown }
+        }
+        return up
+    }
+
+    // The menu lay over the message, and took the first tap on Unlock.
+    @Test
+    fun aDragSaysSoWithNoMenuOverIt() {
+        device.waitForIdle()
+        val from = find(By.descContains("Locked folder")).visibleCenter
+        val to = Point(device.displayWidth / 2, device.displayHeight / 2)
+        device.swipe(Array(HOLD_STEPS / 4) { from } + to, DRAG_STEPS)
+        find(By.text(context.getString(R.string.desktop_unlock)))
+        assertFalse("the menu stayed", device.hasObject(By.text(context.getString(R.string.select_apps))))
+        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        waitFor { !desktopLocked() }
+    }
+
+    // The message is one bar for every refusal: its Unlock is the last one's.
+    @Test
+    fun unlockDoesWhatWasAskedForLast() {
+        pick(R.string.remove, find(By.descContains("Locked folder")))
+        find(By.text(context.getString(R.string.desktop_locked_toast)))
+        find(By.descContains("Locked folder")).click(SHORT_HOLD_MS)
+        find(By.text(context.getString(R.string.select_apps))).click()
+        find(By.text(context.getString(R.string.desktop_unlock))).click()
+        find(By.res(context.packageName, "appTraySave"))
+        assertTrue("removed as well", isThere(FOLDER))
+    }
+
     // Show locked actions off: they are left out, and what isn't locked stays.
     @Test
     fun theyAreLeftOutWithTheSettingOff() {
@@ -172,9 +220,9 @@ class LockedHomeMenuTest {
         assertTrue("removed from a locked home screen", isThere(id))
 
         find(By.text(context.getString(R.string.desktop_unlock))).click()
-        waitFor { !runBlocking { graph.preferences.snapshot() }.home.desktopLocked }
-        remove(icon())
+        // And it goes on with what was asked for (#64).
         waitFor { !isThere(id) }
+        assertFalse("still locked", desktopLocked())
     }
 
     private fun remove(icon: UiObject2) = pick(R.string.remove, icon)
@@ -209,5 +257,9 @@ class LockedHomeMenuTest {
         const val WAIT_MS = 10_000L
         const val POLL_MS = 50L
         const val HOLD_STEPS = 200
+        const val DRAG_STEPS = 5
+
+        // Past a hold, and short of the message's time on the screen.
+        const val SHORT_HOLD_MS = 1_000L
     }
 }
