@@ -55,6 +55,13 @@ class GestureRows(
         onPicked()
     }
 
+    // For Reset, which clears the gestures too: with any set, it waits for the
+    // lock as their rows do. from: the button.
+    fun onceOpen(from: View, action: () -> Unit) {
+        val asks = lock.takeIf { IconGesture.entries.any { draft[it] != GesturePick.NONE } }
+        asks?.ask(from, action) ?: action()
+    }
+
     fun take(): Map<IconGesture, GesturePick> = draft.take()
 
     fun held(): Map<IconGesture, GesturePick> = draft.held()

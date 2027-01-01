@@ -167,10 +167,14 @@ object AppEditSheet {
         // Reset clears the icon, name and gesture edits, not the drawer groups:
         // those are where the app lives, as Select apps sets them.
         // A placed copy with no edit of its own draws the drawer's icon.
-        binding.resetButton.setOnClickListener {
+        fun reset() {
             val plain = if (placed != null && app != null) viewModel.overrideFor(app) else AppOverride()
             val undo = draft.reset(plain)
             UndoBar.make(binding.root, context.getString(R.string.edit_reset_done), onUndo = undo).show()
+        }
+        LockPad.hear(binding.resetButton)
+        binding.resetButton.setOnClickListener { button ->
+            draft.gestures?.onceOpen(button, ::reset) ?: reset()
         }
         dialog.show()
     }

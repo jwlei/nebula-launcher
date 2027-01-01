@@ -53,7 +53,8 @@ internal class SheetLock private constructor(
     }
 
     // A row with a switch: the padlock stands before it, and the switch leaves
-    // its taps to the row.
+    // its taps to the row, which asks the lock as it is by then: it can go on
+    // again while the sheet is open.
     fun markSwitch(row: LinearLayout, switch: SwitchCompat, ink: Int) {
         LockPad.hear(row)
         val padlock = ImageView(row.context).apply {
@@ -66,10 +67,10 @@ internal class SheetLock private constructor(
             gravity = Gravity.CENTER_VERTICAL
             marginStart = context.dp(GAP_DP)
         })
+        switch.isClickable = false
         follow { locked ->
             say(row, locked)
             padlock.visibility = if (locked) View.VISIBLE else View.GONE
-            switch.isClickable = !locked
         }
     }
 

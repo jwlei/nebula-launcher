@@ -68,12 +68,15 @@ class LockPad(
     }
 }
 
-// Darkens what is behind the menu. Once it shows: a popup has no such setting,
-// only its window.
+// Darkens what is behind the menu, which takes every touch from then on: one
+// beside it closes it. Android 16 gives those to the darkening, and neither the
+// home screen nor a sheet would hear of them (makeModal). Once it shows: a popup
+// has no such settings, only its window.
 internal fun NebulaPopupMenu.dimBehind(amount: Float) {
     val root = window.contentView.rootView
     val params = root.layoutParams as? WindowManager.LayoutParams ?: return
-    params.flags = params.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+    params.flags = (params.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND) and
+        WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL.inv()
     params.dimAmount = amount
     root.context.getSystemService(WindowManager::class.java)?.updateViewLayout(root, params)
 }

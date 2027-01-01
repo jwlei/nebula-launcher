@@ -63,8 +63,9 @@ object DesktopLock {
         OneLock.put(viewModel, home = true, locked = false) { unlocked(relocks) }
 
     // Written whatever the state says: right after an unlock it says locked still.
+    // Both, where they were made one since.
     fun relockIfPending(viewModel: LauncherViewModel) {
-        if (relock.due(viewModel.state.value.prefs.home.desktopAutoRelock)) viewModel.set(Pref.desktopLocked, true)
+        if (relock.due(viewModel.state.value.prefs.home.desktopAutoRelock)) setByHand(viewModel, locked = true)
     }
 
     // Lock home set by hand, in Settings or in edit mode: that is the

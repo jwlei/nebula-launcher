@@ -76,7 +76,7 @@ internal object DrawerLock {
 
     fun relockIfPending(viewModel: LauncherViewModel) {
         val relocks = DrawerExtras.of(viewModel.state.value.prefs).relock
-        if (relock.due(relocks)) viewModel.editDrawerExtras { copy(locked = true) }
+        if (relock.due(relocks)) setByHand(viewModel, locked = true)
     }
 
     // Set in Settings, or locked from the drawer: nothing pending undoes it.

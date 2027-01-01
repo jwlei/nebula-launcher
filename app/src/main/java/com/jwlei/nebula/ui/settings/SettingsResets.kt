@@ -37,7 +37,9 @@ class SettingsResets(
 
     fun offerPage(section: SettingsSection, anchor: View) {
         menu(anchor, listOf(activity.getString(R.string.reset_page))) {
-            val rows = RowReset.changed(section.items, prefs(), defaults)
+            // Not those with a place of their own elsewhere (ownPlace), which
+            // this page doesn't show: it took a lock off unsaid.
+            val rows = RowReset.changed(section.items.filter { it.ownPlace == null }, prefs(), defaults)
             if (rows.isEmpty()) {
                 PillToast.makeText(activity, R.string.reset_page_nothing, Toast.LENGTH_SHORT).show()
             } else {

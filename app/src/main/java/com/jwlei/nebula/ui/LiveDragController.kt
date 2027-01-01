@@ -816,13 +816,7 @@ class LiveDragController(
         // its shortcuts arm with no menu.
         val serviceLongPress = menu != null && window !in fingersIn &&
             context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true
-        // Nebula: none where a lock left it no row and said so instead: one that
-        // isn't up would take the next press as the one that closes it.
-        activeItemPopup = menu?.invoke()?.takeIf { it.isShowing }
-        if (menuAlone) {
-            activeItemPopup?.makeModal()
-            return
-        }
+        if (!opensForDrag(anchor, menu)) return
         // Ancestors (workspace pager, drawer list, the drawer sheet's own
         // drag-to-close) must not steal the held gesture for a scroll: before
         // the drag threshold is crossed, or at all under a locked desktop's
@@ -845,6 +839,21 @@ class LiveDragController(
         pendingDragStartY = Float.NaN
         pendingDragPointerId = -1
         tickWhenReady()
+    }
+
+    // Nebula: opens the menu; whether the item can lift after it. Not with the
+    // menu alone, nor where a lock left it no row and its padlock came up in its
+    // place (showLockPad), which stays the one the next press closes.
+    private fun opensForDrag(anchor: View, menu: (() -> NebulaPopupMenu)?): Boolean {
+        val opened = menu?.invoke()
+        if (opened?.isShowing == false && activeItemPopup?.isShowing == true) {
+            anchor.parent?.requestDisallowInterceptTouchEvent(true)
+            return false
+        }
+        // One that isn't up would take the next press as the one that closes it.
+        activeItemPopup = opened?.takeIf { it.isShowing }
+        if (menuAlone) activeItemPopup?.makeModal()
+        return !menuAlone
     }
 
     // Nebula: only where the drag comes later than the menu, whose own tick
