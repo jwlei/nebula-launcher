@@ -1466,8 +1466,12 @@
     <string name="drawer_group_letters_summary">Ein Buchstabe über jeder Gruppe von Apps, darin gilt die Sortierung</string>
     <string name="drawer_tabs_folders">Drawer-Tabs und -Ordner</string>
     <string name="group_tab_bar">Tab-Leiste</string>
-    <string name="group_keep_in_list">Apps auch in „Alle“ behalten</string>
-    <string name="group_keep_in_list_summary">Wenn aus, sind sie nur hier zu sehen</string>
+    <string name="group_hide_in_all">Apps in „Alle“ ausblenden</string>
+    <string name="group_hide_in_all_tab_about">Sie sind dann nur in diesem Tab zu sehen</string>
+    <string name="group_hide_in_all_folder_about">In „Alle“ sind sie dann nur im Ordner</string>
+    <string name="group_hidden_by_tab">Der Tab, in dem er liegt, blendet sie schon aus</string>
+    <string name="group_hide_in_tab">Apps in seinem Tab ausblenden</string>
+    <string name="group_hide_in_tab_about">Wenn aus, sind sie auch neben dem Ordner zu sehen</string>
     <string name="group_in_list_too">auch in „Alle“</string>
     <string name="group_shown_in">Angezeigt in</string>
     <string name="group_shown_in_list">Alle Apps</string>

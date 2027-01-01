@@ -1482,8 +1482,12 @@
     <string name="drawer_group_letters_summary">Una lettera sopra ogni gruppo di app, con l’ordinamento scelto all’interno di ognuno</string>
     <string name="drawer_tabs_folders">Schede e cartelle del cassetto</string>
     <string name="group_tab_bar">Barra delle schede</string>
-    <string name="group_keep_in_list">Mantieni le app anche in “Tutte”</string>
-    <string name="group_keep_in_list_summary">Se è disattivata, compaiono solo qui</string>
+    <string name="group_hide_in_all">Nascondi le sue app in “Tutte”</string>
+    <string name="group_hide_in_all_tab_about">Compaiono allora solo in questa scheda</string>
+    <string name="group_hide_in_all_folder_about">In “Tutte” sono allora solo nella cartella</string>
+    <string name="group_hidden_by_tab">La scheda in cui si trova le nasconde già</string>
+    <string name="group_hide_in_tab">Nascondi le sue app nella sua scheda</string>
+    <string name="group_hide_in_tab_about">Se è disattivata, compaiono anche accanto alla cartella</string>
     <string name="group_in_list_too">anche in “Tutte”</string>
     <string name="group_shown_in">Mostrata in</string>
     <string name="group_shown_in_list">Tutte le app</string>

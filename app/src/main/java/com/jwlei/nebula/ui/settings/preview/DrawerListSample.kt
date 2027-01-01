@@ -121,7 +121,7 @@ internal class DrawerListSample(
         adapter.leftOut = lists.leftToRow(tab.key, prefs, columns, tab.rowPlaces)
         adapter.letterList = lists.letters(prefs)
         adapter.submit(
-            lists.beside(tab.key, folders.flatMap { it.members }, prefs), folders, prefs.drawer.drawerFoldersFirst,
+            lists.beside(tab.key, folders.map { it.group }, prefs), folders, prefs.drawer.drawerFoldersFirst,
             AppDrawerAdapter.Order.of(prefs.drawer.drawerSort), replace = true
         )
         view.scrollToPosition(0)

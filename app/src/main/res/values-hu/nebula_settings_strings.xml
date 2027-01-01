@@ -1465,8 +1465,12 @@
     <string name="drawer_group_letters_summary">Betű az alkalmazások minden csoportja felett, azon belül a rendezési sorrend érvényes</string>
     <string name="drawer_tabs_folders">Fiók lapjai és mappái</string>
     <string name="group_tab_bar">Lapsáv</string>
-    <string name="group_keep_in_list">Alkalmazások megtartása az Összes lapon is</string>
-    <string name="group_keep_in_list_summary">Kikapcsolva csak itt láthatók</string>
+    <string name="group_hide_in_all">Alkalmazásainak elrejtése az Összes lapon</string>
+    <string name="group_hide_in_all_tab_about">Ekkor csak ezen a lapon láthatók</string>
+    <string name="group_hide_in_all_folder_about">Az Összes lapon ekkor csak a mappában vannak</string>
+    <string name="group_hidden_by_tab">A lap, amelyen van, már elrejti őket</string>
+    <string name="group_hide_in_tab">Alkalmazásainak elrejtése a saját lapján</string>
+    <string name="group_hide_in_tab_about">Kikapcsolva a mappa mellett is láthatók</string>
     <string name="group_in_list_too">az Összes lapon is</string>
     <string name="group_shown_in">Megjelenítés itt</string>
     <string name="group_shown_in_list">Minden alkalmazás</string>

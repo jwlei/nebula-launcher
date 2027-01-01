@@ -15,12 +15,20 @@ class AllListTest {
         DrawerGroup(name, members.toSet(), type = DrawerGroupType.TAB, keepInMain = keep)
 
     private fun left(tabs: Boolean, vararg groups: DrawerGroup) =
-        AllList.leftToFolders(groups.toList(), tabs) { it.keepInMain == false }
+        AllList.leftToFolders(groups.toList(), tabs) { AllList.hides(it, tabs) }
 
     @Test
     fun `beside tabs All has every app, in a folder on a tab or on All itself`() {
         val main = tab("Main", "mail", TabFolders.keyOf(stores.id))
         assertEquals(emptySet<String>(), left(tabs = true, main, stores, games))
+    }
+
+    @Test
+    fun `beside tabs a folder set to hide its apps from All takes those inside it too`() {
+        val outer = folder("Outer", "hidden", TabFolders.keyOf(games.id)).copy(hideInAll = true)
+        val main = tab("Main", "mail", TabFolders.keyOf(outer.id))
+        val off = left(tabs = true, main, outer, games, stores)
+        assertEquals(setOf("hidden", "chess", TabFolders.keyOf(games.id)), off)
     }
 
     @Test

@@ -26,10 +26,11 @@ class GroupWaitsTest {
     fun aTabsSwitchesWaitOnTheTabBar() {
         val off = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE, drawerRememberPosition = true) }
 
-        assertEquals(R.string.needs_tab_bar_on, GroupWaits.keep(off, tab = true))
+        assertEquals(R.string.needs_tab_bar_on, GroupWaits.hideInAll(off, tab = true))
         assertEquals(R.string.needs_tab_bar_on, GroupWaits.defaultTab(off))
-        assertNull(GroupWaits.keep(off, tab = false))
-        assertNull(GroupWaits.keep(prefs, tab = true))
+        assertNull(GroupWaits.hideInAll(off, tab = false))
+        assertEquals(R.string.group_hidden_by_tab, GroupWaits.hideInAll(prefs, tab = false, byItsTab = true))
+        assertNull(GroupWaits.hideInAll(prefs, tab = true))
     }
 
     @Test

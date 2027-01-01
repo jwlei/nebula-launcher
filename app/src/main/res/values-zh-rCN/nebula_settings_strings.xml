@@ -1450,8 +1450,12 @@
     <string name="drawer_group_letters_summary">每组应用上方显示字母，组内按排序方式排列</string>
     <string name="drawer_tabs_folders">抽屉标签页与文件夹</string>
     <string name="group_tab_bar">标签栏</string>
-    <string name="group_keep_in_list">在“全部”中也保留其中的应用</string>
-    <string name="group_keep_in_list_summary">关闭后，这些应用仅在此处显示</string>
+    <string name="group_hide_in_all">在“全部”中隐藏其中的应用</string>
+    <string name="group_hide_in_all_tab_about">开启后，这些应用仅在此标签页中显示</string>
+    <string name="group_hide_in_all_folder_about">开启后，在“全部”中它们仅在文件夹内</string>
+    <string name="group_hidden_by_tab">它所在的标签页已将其隐藏</string>
+    <string name="group_hide_in_tab">在其所在标签页中隐藏其中的应用</string>
+    <string name="group_hide_in_tab_about">关闭后，这些应用也会显示在文件夹旁边</string>
     <string name="group_in_list_too">“全部”中也显示</string>
     <string name="group_shown_in">显示位置</string>
     <string name="group_shown_in_list">所有应用</string>

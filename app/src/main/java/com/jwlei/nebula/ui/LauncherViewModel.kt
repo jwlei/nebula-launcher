@@ -36,6 +36,7 @@ import com.jwlei.nebula.data.DrawerTarget
 import com.jwlei.nebula.data.FolderCopy
 import com.jwlei.nebula.data.FolderFromDrawer
 import com.jwlei.nebula.data.FolderMove
+import com.jwlei.nebula.data.FolderPlaces
 import com.jwlei.nebula.data.GroupPick
 import com.jwlei.nebula.data.HiddenLabels
 import com.jwlei.nebula.data.IconPack
@@ -2054,8 +2055,14 @@ class LauncherViewModel(
     // Whether a group's apps leave the All/Personal list: the group's own
     // Keep apps in main app tab choice, else a folder's apps leave and a
     // tab's stay (the old Isolate tabs switch was carried in, RetiredPrefs).
-    fun leavesMainList(group: DrawerGroup): Boolean =
-        group.keepInMain?.not() ?: (group.type == DrawerGroupType.FOLDER)
+    fun leavesMainList(group: DrawerGroup): Boolean = AllList.hides(group, tabs = false)
+
+    // Nebula: the group's Hide its apps from All, as it counts now (AllList).
+    fun hidesFromAll(group: DrawerGroup): Boolean = AllList.hides(group, allBesideTabs())
+
+    // Nebula: whether a tab the folder is on hides its apps from All already.
+    fun hiddenByItsTab(folder: DrawerGroup): Boolean =
+        allBesideTabs() && folder.id in AllList.onHidingTabs(drawerGroups(), ::hidesFromAll)
 
     // Every key a TAB-type group takes out of the All/Personal list: its
     // apps', and its drawer folders' (TabFolders).
@@ -2070,12 +2077,21 @@ class LauncherViewModel(
     // Nebula: All stands beside tabs of the user's, and has every app (AllList).
     fun allBesideTabs(): Boolean = drawerTabBarShown() && drawerTabGroups().isNotEmpty()
 
-    // Whether a group's Keep its apps in the main list too does anything: for
-    // a folder not beside tabs, where All has its apps whatever it says.
+    // Whether a new group is asked about hiding its apps from All: a folder
+    // beside tabs starts with them there, and its page has the switch.
     fun keepIsAsked(type: DrawerGroupType): Boolean = type == DrawerGroupType.TAB || !allBesideTabs()
 
-    // The apps the main list has in its folders alone.
-    fun leftToFolders(): Set<String> = AllList.leftToFolders(drawerGroups(), allBesideTabs(), ::leavesMainList)
+    // The apps the main list has in its folders alone. With All's folders
+    // hidden, one on no tab is out of sight: its apps stay in the list.
+    fun leftToFolders(): Set<String> {
+        val groups = drawerGroups()
+        val tabs = allBesideTabs()
+        val unseen = AllFolders.of(state.value.prefs, tabs) == AllFolders.HIDDEN
+        return AllList.leftToFolders(groups, tabs) {
+            val reached = !unseen || it.type == DrawerGroupType.TAB || FolderPlaces.holding(it, groups).isNotEmpty()
+            reached && hidesFromAll(it)
+        }
+    }
 
     // Whether the main list leaves a row out: an app or folder a tab took
     // out of it, an app left to its folder, or a folder inside another.
@@ -2147,24 +2163,33 @@ class LauncherViewModel(
 
     // Like any edit, it makes a smart folder the user's: regenerating the
     // smart ones would otherwise put the folder back without the choice.
-    fun setGroupKeepInMain(group: DrawerGroup, keep: Boolean) {
-        editGroup(group.id) { it.copy(keepInMain = keep, smart = false) }
+    fun setHidesFromAll(group: DrawerGroup, hide: Boolean) {
+        val asFolder = group.type == DrawerGroupType.FOLDER && allBesideTabs()
+        editGroup(group.id) {
+            if (asFolder) it.copy(hideInAll = hide, smart = false) else it.copy(keepInMain = !hide, smart = false)
+        }
+    }
+
+    // Nebula: a folder's apps beside it too in the tabs it is on, or in it alone.
+    fun setLooseInTab(folder: DrawerGroup, loose: Boolean) {
+        editGroup(folder.id) { it.copy(looseInTab = loose, smart = false) }
     }
 
     fun setGroupType(group: DrawerGroup, type: DrawerGroupType) {
         // A user retype of a smart group takes ownership of it, so the smart
-        // toggle can no longer silently delete their customization. A group
-        // that never chose whether its apps stay in the main list keeps what
-        // it did before, which its old type decided.
+        // toggle can no longer silently delete their customization. Its
+        // apps stay in All, or out of it, as they were.
         editGroup(group.id) { retyped(it, type) }
     }
 
-    private fun retyped(group: DrawerGroup, type: DrawerGroupType): DrawerGroup =
-        group.copy(
-            type = type, smart = false, keepInMain = group.keepInMain ?: !leavesMainList(group),
+    private fun retyped(group: DrawerGroup, type: DrawerGroupType): DrawerGroup {
+        val hides = hidesFromAll(group)
+        return group.copy(
+            type = type, smart = false, keepInMain = !hides, hideInAll = hides,
             // A tab always shows its name.
             hideLabel = group.hideLabel && type == DrawerGroupType.FOLDER
         )
+    }
 
     // One group changed against what is stored, not against the caller's
     // copy of it; see LauncherPreferences.updateDrawerGroups.

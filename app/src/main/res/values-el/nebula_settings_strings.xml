@@ -1466,8 +1466,12 @@
     <string name="drawer_group_letters_summary">Ένα γράμμα πάνω από κάθε ομάδα εφαρμογών, με τη σειρά ταξινόμησης μέσα σε καθεμία</string>
     <string name="drawer_tabs_folders">Καρτέλες και φάκελοι συρταριού</string>
     <string name="group_tab_bar">Γραμμή καρτελών</string>
-    <string name="group_keep_in_list">Διατήρηση των εφαρμογών και στην καρτέλα «Όλες»</string>
-    <string name="group_keep_in_list_summary">Όταν είναι ανενεργό, εμφανίζονται μόνο εδώ</string>
+    <string name="group_hide_in_all">Απόκρυψη των εφαρμογών της από την καρτέλα «Όλες»</string>
+    <string name="group_hide_in_all_tab_about">Τότε εμφανίζονται μόνο σε αυτή την καρτέλα</string>
+    <string name="group_hide_in_all_folder_about">Στην καρτέλα «Όλες» βρίσκονται τότε μόνο μέσα στον φάκελο</string>
+    <string name="group_hidden_by_tab">Τις κρύβει ήδη η καρτέλα στην οποία βρίσκεται</string>
+    <string name="group_hide_in_tab">Απόκρυψη των εφαρμογών του από την καρτέλα του</string>
+    <string name="group_hide_in_tab_about">Όταν είναι ανενεργό, εμφανίζονται και δίπλα στον φάκελο</string>
     <string name="group_in_list_too">και στην καρτέλα «Όλες»</string>
     <string name="group_shown_in">Εμφάνιση σε</string>
     <string name="group_shown_in_list">Όλες οι εφαρμογές</string>

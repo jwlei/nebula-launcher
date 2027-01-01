@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- New tab / New folder, from the Drawer groups page: the name, whether
-     the group shows as a tab or a folder, whether its apps stay in the main
-     tab as well, and on to picking its apps. -->
+     the group shows as a tab or a folder, whether its apps are left
+     out of All, and on to picking its apps. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -81,25 +81,25 @@
         android:textSize="@dimen/text_secondary" />
 
     <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/newGroupKeep"
+        android:id="@+id/newGroupHide"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_ml"
         android:layout_marginTop="@dimen/space_sm"
         android:layout_marginEnd="@dimen/space_ml"
+        android:checked="true"
         android:minHeight="48dp"
         android:switchPadding="@dimen/space_md"
-        android:text="@string/group_keep_in_list"
+        android:text="@string/group_hide_in_all"
         android:textColor="@color/textPrimary"
         android:textSize="@dimen/text_body" />
 
-    <!-- Nebula: what the switch does off, as it is for a new tab or folder. -->
+    <!-- Nebula: what the switch does on, as it is for a new tab or folder. -->
     <TextView
-        android:id="@+id/newGroupKeepHint"
+        android:id="@+id/newGroupHideHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/space_ml"
-        android:text="@string/group_keep_in_list_summary"
         android:textColor="@color/textSecondary"
         android:textSize="@dimen/text_secondary" />
 

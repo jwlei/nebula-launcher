@@ -1449,8 +1449,12 @@
     <string name="drawer_group_letters_summary">在每組應用程式上方顯示字母，組內依排序方式排列</string>
     <string name="drawer_tabs_folders">抽屜分頁與資料夾</string>
     <string name="group_tab_bar">分頁列</string>
-    <string name="group_keep_in_list">在「全部」中也保留應用程式</string>
-    <string name="group_keep_in_list_summary">關閉時，這些應用程式只會顯示在這裡</string>
+    <string name="group_hide_in_all">在「全部」中隱藏其中的應用程式</string>
+    <string name="group_hide_in_all_tab_about">開啟後，這些應用程式只會顯示在這個分頁</string>
+    <string name="group_hide_in_all_folder_about">開啟後，在「全部」中它們只會在資料夾內</string>
+    <string name="group_hidden_by_tab">它所在的分頁已將其隱藏</string>
+    <string name="group_hide_in_tab">在其所在分頁中隱藏其中的應用程式</string>
+    <string name="group_hide_in_tab_about">關閉時，這些應用程式也會顯示在資料夾旁邊</string>
     <string name="group_in_list_too">也在「全部」中</string>
     <string name="group_shown_in">顯示於</string>
     <string name="group_shown_in_list">所有應用程式</string>

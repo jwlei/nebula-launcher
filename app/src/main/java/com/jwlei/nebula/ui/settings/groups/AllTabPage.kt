@@ -60,7 +60,7 @@ internal class AllTabPage(
     private fun leaveOutGroupParts() = listOf(
         binding.groupTypeLabel, binding.groupType, binding.groupTypeHint,
         binding.groupAppsHeader, binding.groupAppsCard,
-        binding.groupKeep.root, binding.groupKeepDivider, binding.groupHideLabel.root,
+        binding.groupHideInAll.root, binding.groupHideInTab.root, binding.groupHideDivider, binding.groupHideLabel.root,
         binding.groupDelete
     ).forEach { it.isVisible = false }
 

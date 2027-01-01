@@ -1482,8 +1482,12 @@
     <string name="drawer_group_letters_summary">Une lettre au-dessus de chaque groupe d’applis, avec l’ordre de tri dans chacun</string>
     <string name="drawer_tabs_folders">Onglets et dossiers du tiroir</string>
     <string name="group_tab_bar">Barre d’onglets</string>
-    <string name="group_keep_in_list">Garder aussi ses applis dans Tout</string>
-    <string name="group_keep_in_list_summary">Si désactivé, elles ne s’affichent qu’ici</string>
+    <string name="group_hide_in_all">Masquer ses applis dans Tout</string>
+    <string name="group_hide_in_all_tab_about">Elles ne s’affichent alors que dans cet onglet</string>
+    <string name="group_hide_in_all_folder_about">Dans Tout, elles ne sont alors que dans le dossier</string>
+    <string name="group_hidden_by_tab">L’onglet où il se trouve les masque déjà</string>
+    <string name="group_hide_in_tab">Masquer ses applis dans son onglet</string>
+    <string name="group_hide_in_tab_about">Si désactivé, elles s’affichent aussi à côté du dossier</string>
     <string name="group_in_list_too">aussi dans Tout</string>
     <string name="group_shown_in">Affiché dans</string>
     <string name="group_shown_in_list">Toutes les applis</string>

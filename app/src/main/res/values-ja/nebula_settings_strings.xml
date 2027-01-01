@@ -1450,8 +1450,12 @@
     <string name="drawer_group_letters_summary">アプリのグループの上に文字を表示し、グループ内は並び順に従います</string>
     <string name="drawer_tabs_folders">ドロワーのタブとフォルダ</string>
     <string name="group_tab_bar">タブバー</string>
-    <string name="group_keep_in_list">中のアプリを「すべて」にも残す</string>
-    <string name="group_keep_in_list_summary">オフにすると、ここだけに表示されます</string>
+    <string name="group_hide_in_all">中のアプリを「すべて」に表示しない</string>
+    <string name="group_hide_in_all_tab_about">オンにすると、このタブだけに表示されます</string>
+    <string name="group_hide_in_all_folder_about">オンにすると、「すべて」ではフォルダの中だけに表示されます</string>
+    <string name="group_hidden_by_tab">このフォルダがあるタブの設定で、すでに非表示です</string>
+    <string name="group_hide_in_tab">中のアプリをフォルダのあるタブに表示しない</string>
+    <string name="group_hide_in_tab_about">オフにすると、フォルダの外にも表示されます</string>
     <string name="group_in_list_too">「すべて」にも表示</string>
     <string name="group_shown_in">表示場所</string>
     <string name="group_shown_in_list">すべてのアプリ</string>

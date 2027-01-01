@@ -39,7 +39,7 @@ internal class DrawerTabList(
         DrawerDockTabs.WORK -> if (viewModel.workPaused()) emptyList() else viewModel.workApps()
         DrawerDockTabs.PRIVATE -> viewModel.privateApps()
         NewApps.NEW_TAB -> viewModel.newApps()
-        else -> group(tab)?.let(viewModel::appsInGroup).orEmpty()
+        else -> group(tab)?.let(viewModel::appsOnTab).orEmpty()
     }
 
     // Its folders: the main list's own (a tab that takes its apps out of there
@@ -59,13 +59,13 @@ internal class DrawerTabList(
 
     // The apps beside its folders, in the order of prefs. On the main list
     // that is every app, but for those left to their folders (AllList). In a
-    // tab, the apps its folders show (inFolders) are in them, not beside them
-    // as well.
-    fun beside(tab: String?, inFolders: List<LaunchableApp>, prefs: LauncherPrefs): List<LaunchableApp> {
+    // tab, the apps of the folders it shows are in them, not beside them as
+    // well, unless the folder is set so (looseInTab).
+    fun beside(tab: String?, folders: List<DrawerGroup>, prefs: LauncherPrefs): List<LaunchableApp> {
         val left = if (tab == null) {
             viewModel.leftToFolders() - peekedKeys
         } else {
-            inFolders.mapTo(mutableSetOf(), viewModel::hiddenKey)
+            folders.filterNot { it.looseInTab }.flatMapTo(mutableSetOf()) { it.members }
         }
         val apps = if (left.isEmpty()) apps(tab) else apps(tab).filterNot { viewModel.hiddenKey(it) in left }
         return sorted(apps, prefs)
@@ -101,4 +101,11 @@ internal class DrawerTabList(
         if (topRow.keepInList || !hasRow(tab, prefs)) return emptySet()
         return topRow.forTab(tab).leftOut(row(tab, prefs, columns).map(TopRowPins::keyOf), places)
     }
+}
+
+// A group tab's own apps, and those of its folders that show beside them
+// (DrawerGroup.looseInTab), on the tab themselves or not.
+private fun LauncherViewModel.appsOnTab(tab: DrawerGroup): List<LaunchableApp> {
+    val loose = drawerFoldersFor(tab).filter { it.looseInTab }.flatMap { it.members }
+    return appsInGroup(if (loose.isEmpty()) tab else tab.copy(members = tab.members + loose))
 }

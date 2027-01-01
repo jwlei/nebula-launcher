@@ -1466,8 +1466,12 @@
     <string name="drawer_group_letters_summary">Her uygulama grubunun üstünde bir harf, her birinin içinde sıralama düzeni</string>
     <string name="drawer_tabs_folders">Çekmece sekmeleri ve klasörleri</string>
     <string name="group_tab_bar">Sekme çubuğu</string>
-    <string name="group_keep_in_list">Uygulamalarını Tümü sekmesinde de tut</string>
-    <string name="group_keep_in_list_summary">Kapalıyken yalnızca burada görünürler</string>
+    <string name="group_hide_in_all">Uygulamalarını Tümü sekmesinde gizle</string>
+    <string name="group_hide_in_all_tab_about">O zaman yalnızca bu sekmede görünürler</string>
+    <string name="group_hide_in_all_folder_about">O zaman Tümü sekmesinde yalnızca klasörün içinde olurlar</string>
+    <string name="group_hidden_by_tab">Bulunduğu sekme onları zaten gizliyor</string>
+    <string name="group_hide_in_tab">Uygulamalarını bulunduğu sekmede gizle</string>
+    <string name="group_hide_in_tab_about">Kapalıyken klasörün yanında da görünürler</string>
     <string name="group_in_list_too">Tümü sekmesinde de var</string>
     <string name="group_shown_in">Gösterildiği yer</string>
     <string name="group_shown_in_list">Tüm uygulamalar</string>

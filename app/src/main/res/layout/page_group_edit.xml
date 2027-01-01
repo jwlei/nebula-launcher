@@ -349,12 +349,16 @@
             android:paddingVertical="@dimen/space_xs">
 
             <include
-                android:id="@+id/groupKeep"
+                android:id="@+id/groupHideInAll"
+                layout="@layout/item_setting_toggle" />
+
+            <include
+                android:id="@+id/groupHideInTab"
                 layout="@layout/item_setting_toggle" />
 
             <!-- Over the one of these two its type has. -->
             <View
-                android:id="@+id/groupKeepDivider"
+                android:id="@+id/groupHideDivider"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="@dimen/space_md"

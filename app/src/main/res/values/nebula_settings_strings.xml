@@ -889,7 +889,7 @@
     <string name="drawer_top_rows_note">Fewer show when your pinned and recent apps don\'t fill them all, or on a short screen</string>
     <!-- App drawer's Favorites row, the switch's own line: what the row shows. -->
     <string name="drawer_top_row_about">Your pinned apps, then recently opened apps, above or below the app list</string>
-    <!-- Under Favorites row: off, an app pinned to it is left out of the list of the tab it is pinned on. As group_keep_in_list has it for a tab or a folder. -->
+    <!-- Under Favorites row: off, an app pinned to it is left out of the list of the tab it is pinned on. As group_hide_in_all has it for a tab or a folder. -->
     <string name="drawer_top_row_keep">Keep pinned apps in the app list too</string>
     <string name="drawer_top_row_keep_summary">When off, apps pinned to the favorites row show only there, and leave the app list of that tab. Search still finds them.</string>
     <!-- Under Favorites row: off, the row holds only the apps pinned to it. -->
@@ -1937,9 +1937,13 @@
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
     <string name="drawer_tabs_folders">Drawer tabs and folders</string>
     <string name="group_tab_bar">Tab bar</string>
-    <!-- A tab's and a folder's own page: whether its apps stay in All, the tab with every app (the switch, what off does, and its note in the list of tabs and folders), where a folder is shown, and why a switch is greyed. -->
-    <string name="group_keep_in_list">Keep its apps in All too</string>
-    <string name="group_keep_in_list_summary">When off, they show only here</string>
+    <!-- A tab's and a folder's own page: whether its apps are left out of All, the tab with every app (the switch, what it does for a tab and for a folder, and why it is greyed), whether a folder's are left out of the tab it is on, the note in the list of tabs and folders, where a folder is shown, and why a switch is greyed. -->
+    <string name="group_hide_in_all">Hide its apps from All</string>
+    <string name="group_hide_in_all_tab_about">They then show only in this tab</string>
+    <string name="group_hide_in_all_folder_about">In All, they are then only in the folder</string>
+    <string name="group_hidden_by_tab">The tab it is in already hides them</string>
+    <string name="group_hide_in_tab">Hide its apps from its tab</string>
+    <string name="group_hide_in_tab_about">When off, they also show beside the folder</string>
     <string name="group_in_list_too">also in All</string>
     <string name="group_shown_in">Shown in</string>
     <string name="group_shown_in_list">Every app</string>

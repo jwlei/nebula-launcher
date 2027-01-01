@@ -68,7 +68,7 @@ internal object SearchWords {
         R.string.list_behavior_keywords to listOf(R.string.list_page_behavior),
         R.string.drawer_groups_keywords to listOf(R.string.drawer_tabs_folders),
         // On a tab's and a folder's own page, by what they were called.
-        R.string.group_keep_in_main to listOf(R.string.group_keep_in_list),
+        R.string.group_keep_in_main to listOf(R.string.group_hide_in_all),
         R.string.group_put_in to listOf(R.string.group_shown_in),
         R.string.private_apps_keywords to listOf(R.string.choose_private_apps),
         // Search.

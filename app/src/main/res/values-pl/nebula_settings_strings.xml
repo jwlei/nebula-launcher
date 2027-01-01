@@ -1498,8 +1498,12 @@
     <string name="drawer_group_letters_summary">Litera nad każdą grupą aplikacji, a w grupie kolejność sortowania</string>
     <string name="drawer_tabs_folders">Zakładki i foldery w menu aplikacji</string>
     <string name="group_tab_bar">Pasek zakładek</string>
-    <string name="group_keep_in_list">Zachowaj aplikacje także w zakładce Wszystkie</string>
-    <string name="group_keep_in_list_summary">Po wyłączeniu są widoczne tylko tutaj</string>
+    <string name="group_hide_in_all">Ukryj aplikacje w zakładce Wszystkie</string>
+    <string name="group_hide_in_all_tab_about">Są wtedy widoczne tylko w tej zakładce</string>
+    <string name="group_hide_in_all_folder_about">W zakładce Wszystkie są wtedy tylko w folderze</string>
+    <string name="group_hidden_by_tab">Zakładka, w której jest, już je ukrywa</string>
+    <string name="group_hide_in_tab">Ukryj aplikacje w jego zakładce</string>
+    <string name="group_hide_in_tab_about">Po wyłączeniu są widoczne także obok folderu</string>
     <string name="group_in_list_too">też w zakładce Wszystkie</string>
     <string name="group_shown_in">Pokazuj w</string>
     <string name="group_shown_in_list">Wszystkie aplikacje</string>

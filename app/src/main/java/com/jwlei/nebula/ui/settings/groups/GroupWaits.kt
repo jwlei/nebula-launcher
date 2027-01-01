@@ -11,13 +11,20 @@ import com.jwlei.nebula.ui.DrawerTabSet
 internal object GroupWaits {
 
     // A tab takes its apps out of the main list only while there is a bar to
-    // reach it from (LauncherViewModel.isolatedTabKeys); a folder always does.
-    fun keep(prefs: LauncherPrefs, tab: Boolean): Int? =
-        R.string.needs_tab_bar_on.takeIf { tab && prefs.drawer.drawerTabBar == DrawerTabBar.NONE }
+    // reach it from (LauncherViewModel.isolatedTabKeys); a folder always can.
+    // A folder on a tab that does (byItsTab) has nothing left to hide.
+    fun hideInAll(prefs: LauncherPrefs, tab: Boolean, byItsTab: Boolean = false): Int? = when {
+        byItsTab -> R.string.group_hidden_by_tab
+        tab -> noBar(prefs)
+        else -> null
+    }
+
+    private fun noBar(prefs: LauncherPrefs): Int? =
+        R.string.needs_tab_bar_on.takeIf { prefs.drawer.drawerTabBar == DrawerTabBar.NONE }
 
     // The drawer opens on the default tab unless it reopens on the last one.
     fun defaultTab(prefs: LauncherPrefs): Int? =
-        keep(prefs, tab = true) ?: R.string.needs_no_remembered_tab.takeIf { DrawerMemory.of(prefs).keepsTab }
+        noBar(prefs) ?: R.string.needs_no_remembered_tab.takeIf { DrawerMemory.of(prefs).keepsTab }
 
     // Nor can it open on All while the bar leaves All out: it takes the first
     // tab there is (DrawerTabSet.opensOn). groups: there is a group tab.
@@ -25,7 +32,7 @@ internal object GroupWaits {
         defaultTab(prefs) ?: R.string.needs_all_tab_shown.takeIf { DrawerTabSet.hidesAll(prefs, groups) }
 
     // With no bar there is none to leave All out of.
-    fun hideAll(prefs: LauncherPrefs): Int? = keep(prefs, tab = true)
+    fun hideAll(prefs: LauncherPrefs): Int? = noBar(prefs)
 }
 
 internal const val WAITING_ALPHA = 0.38f

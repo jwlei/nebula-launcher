@@ -1482,8 +1482,12 @@
     <string name="drawer_group_letters_summary">Una letra encima de cada grupo de apps, con el orden elegido dentro de cada uno</string>
     <string name="drawer_tabs_folders">Pestañas y carpetas del cajón</string>
     <string name="group_tab_bar">Barra de pestañas</string>
-    <string name="group_keep_in_list">Mantener también sus apps en Todas</string>
-    <string name="group_keep_in_list_summary">Si se desactiva, solo se muestran aquí</string>
+    <string name="group_hide_in_all">Ocultar sus apps en Todas</string>
+    <string name="group_hide_in_all_tab_about">Entonces solo se muestran en esta pestaña</string>
+    <string name="group_hide_in_all_folder_about">En Todas, están entonces solo dentro de la carpeta</string>
+    <string name="group_hidden_by_tab">La pestaña en la que está ya las oculta</string>
+    <string name="group_hide_in_tab">Ocultar sus apps en su pestaña</string>
+    <string name="group_hide_in_tab_about">Si se desactiva, también se muestran junto a la carpeta</string>
     <string name="group_in_list_too">también en Todas</string>
     <string name="group_shown_in">Se muestra en</string>
     <string name="group_shown_in_list">Todas las apps</string>

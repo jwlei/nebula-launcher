@@ -3569,7 +3569,7 @@ class DrawerController(
                 group, buildFolderIcon(group, members, ::onLateIcons.takeUnless { lateRebuild }), members
             )
         }
-        val apps = tabList.beside(key, folders.flatMap { it.members }, prefs)
+        val apps = tabList.beside(key, folders.map { it.group }, prefs)
         val emptyState = (tab as? DrawerGroup)?.let { group ->
             val surface = Styles.resolve(binding.root.context, prefs).of(SurfaceId.DRAWER)
             AppDrawerAdapter.EmptyState(

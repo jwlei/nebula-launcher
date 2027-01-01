@@ -1497,8 +1497,12 @@
     <string name="drawer_group_letters_summary">Písmeno nad každou skupinou aplikací a uvnitř skupiny pořadí řazení</string>
     <string name="drawer_tabs_folders">Karty a složky nabídky</string>
     <string name="group_tab_bar">Panel karet</string>
-    <string name="group_keep_in_list">Ponechat její aplikace i na kartě Vše</string>
-    <string name="group_keep_in_list_summary">Po vypnutí se zobrazují jen zde</string>
+    <string name="group_hide_in_all">Skrýt její aplikace na kartě Vše</string>
+    <string name="group_hide_in_all_tab_about">Pak se zobrazují jen na této kartě</string>
+    <string name="group_hide_in_all_folder_about">Na kartě Vše jsou pak jen ve složce</string>
+    <string name="group_hidden_by_tab">Karta, na které je, je už skrývá</string>
+    <string name="group_hide_in_tab">Skrýt její aplikace na její kartě</string>
+    <string name="group_hide_in_tab_about">Po vypnutí se zobrazují i vedle složky</string>
     <string name="group_in_list_too">také na kartě Vše</string>
     <string name="group_shown_in">Zobrazuje se v</string>
     <string name="group_shown_in_list">Všechny aplikace</string>

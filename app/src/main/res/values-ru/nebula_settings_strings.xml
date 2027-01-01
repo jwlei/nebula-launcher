@@ -1498,8 +1498,12 @@
     <string name="drawer_group_letters_summary">Буква над каждой группой приложений, внутри — порядок сортировки</string>
     <string name="drawer_tabs_folders">Вкладки и папки меню</string>
     <string name="group_tab_bar">Панель вкладок</string>
-    <string name="group_keep_in_list">Оставлять приложения и на вкладке «Все»</string>
-    <string name="group_keep_in_list_summary">Если отключить, они видны только здесь</string>
+    <string name="group_hide_in_all">Скрывать приложения на вкладке «Все»</string>
+    <string name="group_hide_in_all_tab_about">Тогда они видны только на этой вкладке</string>
+    <string name="group_hide_in_all_folder_about">На вкладке «Все» они тогда только в папке</string>
+    <string name="group_hidden_by_tab">Вкладка, где она находится, уже скрывает их</string>
+    <string name="group_hide_in_tab">Скрывать приложения на её вкладке</string>
+    <string name="group_hide_in_tab_about">Если отключить, они видны и рядом с папкой</string>
     <string name="group_in_list_too">есть и на вкладке «Все»</string>
     <string name="group_shown_in">Где показывать</string>
     <string name="group_shown_in_list">Все приложения</string>

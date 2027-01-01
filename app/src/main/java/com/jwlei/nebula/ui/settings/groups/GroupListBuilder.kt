@@ -74,7 +74,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
             group = group,
             members = apps.filter { viewModel.hiddenKey(it) in group.members },
             folders = folders,
-            kept = viewModel.keepIsAsked(group.type) && !viewModel.leavesMainList(group),
+            kept = viewModel.keepIsAsked(group.type) && !viewModel.hidesFromAll(group),
             isDefault = isDefault
         )
 

@@ -186,6 +186,18 @@ class DrawerGroupCodecTest {
     }
 
     @Test
+    fun roundTripsWhereAFoldersAppsShow() {
+        val folder = DrawerGroup("Games", setOf("a", "b"), type = DrawerGroupType.FOLDER, memberOrder = listOf("b"))
+        listOf(folder.copy(hideInAll = true), folder.copy(looseInTab = true, hideLabel = true)).forEach {
+            assertEquals(it, DrawerGroup.decode(it.encode()))
+        }
+        // Keep in main was never picked for most folders: it says nothing of these.
+        val old = DrawerGroup.decode("Games|a|1|FOLDER||move")!!
+        assertFalse(old.hideInAll)
+        assertFalse(old.looseInTab)
+    }
+
+    @Test
     fun aGroupWithoutAHiddenLabelIsStoredAsBefore() {
         val group = DrawerGroup(
             "Games", setOf("0/com.a/com.a.Main"), type = DrawerGroupType.FOLDER, id = "#0123456789ab"

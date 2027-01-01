@@ -1482,8 +1482,12 @@
     <string name="drawer_group_letters_summary">Uma letra acima de cada grupo de apps, com a ordem dos apps dentro de cada um</string>
     <string name="drawer_tabs_folders">Abas e pastas da gaveta</string>
     <string name="group_tab_bar">Barra de abas</string>
-    <string name="group_keep_in_list">Manter os apps também em Todos</string>
-    <string name="group_keep_in_list_summary">Quando desativado, eles só aparecem aqui</string>
+    <string name="group_hide_in_all">Ocultar os apps em Todos</string>
+    <string name="group_hide_in_all_tab_about">Eles então só aparecem nesta aba</string>
+    <string name="group_hide_in_all_folder_about">Em Todos, eles então ficam só na pasta</string>
+    <string name="group_hidden_by_tab">A aba em que ela está já os oculta</string>
+    <string name="group_hide_in_tab">Ocultar os apps na aba dela</string>
+    <string name="group_hide_in_tab_about">Quando desativado, eles também aparecem ao lado da pasta</string>
     <string name="group_in_list_too">também em Todos</string>
     <string name="group_shown_in">Mostrada em</string>
     <string name="group_shown_in_list">Todos os apps</string>

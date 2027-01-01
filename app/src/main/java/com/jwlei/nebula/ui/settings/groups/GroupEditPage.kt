@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerGroupType
+import com.jwlei.nebula.data.FolderPlaces
 import com.jwlei.nebula.data.LabelOrder
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.TabFolders
@@ -18,7 +19,7 @@ import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.settings.NeededRow
 
 // One drawer group's page: its name, tab or folder, a folder's icon, its
-// apps, and two choices: Keep its apps in the main list, and a tab's Default tab
+// apps, and two choices: where its apps are hidden, and a tab's Default tab
 // or a folder's Hide label. What All's page has too is in EditPage.
 class GroupEditPage(
     binding: PageGroupEditBinding,
@@ -65,8 +66,11 @@ class GroupEditPage(
         binding.groupSelectApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupDelete.setOnClickListener { named()?.let(actions.delete) }
         binding.groupResetOrder.setOnClickListener { named()?.let { askResetOrder(it.id) } }
-        wireToggle(binding.groupKeep, R.string.group_keep_in_list, R.string.group_keep_in_list_summary) { on ->
-            named()?.let { viewModel.setGroupKeepInMain(it, on) }
+        wireToggle(binding.groupHideInAll, R.string.group_hide_in_all) { on ->
+            named()?.let { viewModel.setHidesFromAll(it, on) }
+        }
+        wireToggle(binding.groupHideInTab, R.string.group_hide_in_tab, R.string.group_hide_in_tab_about) { on ->
+            named()?.let { viewModel.setLooseInTab(it, loose = !on) }
         }
         wireToggle(binding.groupDefault, R.string.drawer_default_tab, R.string.group_default_tab_summary) { on ->
             named()?.let { viewModel.set(Pref.drawerDefaultTab, if (on) it.id else "") }
@@ -110,10 +114,7 @@ class GroupEditPage(
         binding.groupPlaceRow.isVisible = !tab
         if (!tab) places.bind(next)
         bindApps(next)
-        val asksKeep = viewModel.keepIsAsked(next.type)
-        binding.groupKeep.root.isVisible = asksKeep
-        binding.groupKeepDivider.isVisible = asksKeep
-        binding.groupKeep.settingSwitch.isChecked = !viewModel.leavesMainList(next)
+        bindHiding(next, tab)
         binding.groupDefault.root.isVisible = tab
         binding.groupDefault.settingSwitch.isChecked = viewModel.state.value.prefs.drawer.drawerDefaultTab == next.id
         binding.groupHideLabel.root.isVisible = !tab
@@ -121,9 +122,21 @@ class GroupEditPage(
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
         binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
         val prefs = viewModel.state.value.prefs
-        waitFor(binding.groupKeep, GroupWaits.keep(prefs, tab), R.string.group_keep_in_list_summary)
         waitFor(binding.groupDefault, GroupWaits.defaultTab(prefs), R.string.group_default_tab_summary)
         bindDock(next.id, tab)
+    }
+
+    // Where its apps are left out: of All, and, for a folder on a tab, of that
+    // tab, where they can stand beside the folder too.
+    private fun bindHiding(next: DrawerGroup, tab: Boolean) {
+        val byItsTab = !tab && viewModel.hiddenByItsTab(next)
+        binding.groupHideInAll.settingSwitch.isChecked = byItsTab || viewModel.hidesFromAll(next)
+        val waits = GroupWaits.hideInAll(viewModel.state.value.prefs, tab, byItsTab)
+        val about = if (tab) R.string.group_hide_in_all_tab_about else R.string.group_hide_in_all_folder_about
+        waitFor(binding.groupHideInAll, waits, about)
+        val places = FolderPlaces.holding(next, viewModel.drawerTabGroups())
+        binding.groupHideInTab.root.isVisible = !tab && viewModel.allBesideTabs() && places.isNotEmpty()
+        binding.groupHideInTab.settingSwitch.isChecked = !next.looseInTab
     }
 
     // The group's apps in a grid, after the drawer folders a tab holds; past

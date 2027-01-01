@@ -1500,8 +1500,12 @@
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
     <string name="drawer_tabs_folders">Faner og mapper i skuffen</string>
     <string name="group_tab_bar">Fanelinje</string>
-    <string name="group_keep_in_list">Behold appene i Alle også</string>
-    <string name="group_keep_in_list_summary">Når den er av, vises de bare her</string>
+    <string name="group_hide_in_all">Skjul appene i Alle</string>
+    <string name="group_hide_in_all_tab_about">Da vises de bare i denne fanen</string>
+    <string name="group_hide_in_all_folder_about">I Alle ligger de da bare i mappen</string>
+    <string name="group_hidden_by_tab">Fanen den ligger i, skjuler dem allerede</string>
+    <string name="group_hide_in_tab">Skjul appene i fanen mappen ligger i</string>
+    <string name="group_hide_in_tab_about">Når den er av, vises de også ved siden av mappen</string>
     <string name="group_in_list_too">også i Alle</string>
     <string name="group_shown_in">Vises i</string>
     <string name="group_shown_in_list">Alle apper</string>

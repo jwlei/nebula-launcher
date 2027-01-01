@@ -270,7 +270,8 @@ data class DrawerGroup(
     // "Keep apps in main app tab": true leaves the group's apps in the
     // All list as well, false takes them out of it. Null is a group from
     // before the choice existed: a folder's apps leave the list, a tab's
-    // stay (see LauncherViewModel.leavesMainList).
+    // stay (see LauncherViewModel.leavesMainList). A folder's counts only with
+    // no tabs beside All; beside them it has hideInAll.
     val keepInMain: Boolean? = null,
     // A folder's own icon, as a placed folder has: a pack drawable (both or
     // neither) or a picked photo, and Reshape off in iconRaw.
@@ -288,7 +289,11 @@ data class DrawerGroup(
     // Never set on a tab.
     val hideLabel: Boolean = false,
     // Keys in manual order after a drag. Unranked members follow in drawer order.
-    val memberOrder: List<String> = emptyList()
+    val memberOrder: List<String> = emptyList(),
+    // Nebula: where a folder's apps show beside the folder itself: in All, unless
+    // hidden there, and in the tabs it is on only if asked for. Never read on a tab.
+    val hideInAll: Boolean = false,
+    val looseInTab: Boolean = false
 ) {
     // As LauncherItem.shownLabel.
     val shownLabel: String get() = if (hideLabel) "" else name
@@ -320,7 +325,8 @@ data class DrawerGroup(
     // other than the name comes next; an entry without one has its name as
     // its id, so groups stored before ids keep the identity tabs hold them by.
     // "hide" follows the id. An optional manual order uses the same keys
-    // as membership, dropping removed members on any group edit.
+    // as membership, dropping removed members on any group edit. Last, a
+    // folder's two choices of where its apps show: "hide" and "loose".
     fun encode(): String {
         val base = "$name|${members.joinToString(",")}|$order|${type.name}|${if (smart) SMART_MARKER else ""}"
         val keep = when (keepInMain) {
@@ -330,9 +336,9 @@ data class DrawerGroup(
         }
         val raw = if (iconRaw) RAW_MARKER else ""
         val icon = "${iconPack.orEmpty()}|${iconName.orEmpty()}|$raw|${iconBase64.orEmpty()}"
-        val manual = memberOrder.filter { it in members }.joinToString(",")
+        val tail = memberOrder.filter { it in members }.joinToString(",") + places()
         return when {
-            manual.isNotEmpty() -> "$base|$keep|$icon|$id|${if (hideLabel) HIDE_MARKER else ""}|$manual"
+            tail.isNotEmpty() -> "$base|$keep|$icon|$id|${if (hideLabel) HIDE_MARKER else ""}|$tail"
             hideLabel -> "$base|$keep|$icon|$id|$HIDE_MARKER"
             // An id other than the name follows the segments before it.
             id != name -> "$base|$keep|$icon|$id"
@@ -340,6 +346,11 @@ data class DrawerGroup(
             keepInMain == null -> base
             else -> "$base|$keep"
         }
+    }
+
+    private fun places(): String {
+        if (!hideInAll && !looseInTab) return ""
+        return "|${if (hideInAll) HIDE_MARKER else ""}|${if (looseInTab) LOOSE_MARKER else ""}"
     }
 
     companion object {
@@ -354,7 +365,10 @@ data class DrawerGroup(
         private const val ID_FIELD = 10
         private const val HIDE_LABEL_FIELD = 11
         private const val MEMBER_ORDER_FIELD = 12
+        private const val HIDE_IN_ALL_FIELD = 13
+        private const val LOOSE_IN_TAB_FIELD = 14
         private const val RAW_MARKER = "raw"
+        private const val LOOSE_MARKER = "loose"
         private const val HIDE_MARKER = "hide"
         private const val ID_PREFIX = "#"
 
@@ -389,7 +403,9 @@ data class DrawerGroup(
                 id = parts.getOrNull(ID_FIELD)?.takeIf { it.isNotBlank() } ?: name,
                 hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER,
                 memberOrder = parts.getOrNull(MEMBER_ORDER_FIELD)?.split(',')
-                    ?.filter { it in members }?.distinct().orEmpty()
+                    ?.filter { it in members }?.distinct().orEmpty(),
+                hideInAll = parts.getOrNull(HIDE_IN_ALL_FIELD) == HIDE_MARKER,
+                looseInTab = parts.getOrNull(LOOSE_IN_TAB_FIELD) == LOOSE_MARKER
             )
         }
     }
