@@ -203,7 +203,7 @@ internal object SearchModel {
             .nested(level = 0, partOf = R.string.lock_home_layout).keptAt {},
         toggle(R.string.auto_add_apps),
         row(R.string.new_apps_to),
-        row(R.string.drop_overlap).waitsOn(R.string.lock_home_layout) { it.home.desktopLocked },
+        row(R.string.drop_overlap),
         toggle(R.string.drag_actions, R.string.drop_targets_summary),
         toggle(R.string.show_blank_icons, R.string.show_blank_icons_summary),
         label(R.string.group_system),

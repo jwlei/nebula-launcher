@@ -791,8 +791,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
                 // Nebula: with the Widgets page's switch, which was the narrower
-                // of the two, as one choice. Nothing is dropped on a locked layout.
-                DropOverlap.row(context, rows, viewModel).waitsOn(R.string.lock_home_layout) { it.home.desktopLocked },
+                // of the two, as one choice.
+                DropOverlap.row(context, rows, viewModel),
                 SettingItem.Toggle(
                     R.string.drag_actions,
                     get = { it.home.dropTargets },

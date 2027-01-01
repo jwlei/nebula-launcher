@@ -55,8 +55,8 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
 
     override val widget = held.shownWidget()
 
-    // Everything back to the default, its layout too unless the home screen
-    // is locked; Undo puts back what it had.
+    // Everything back to the default, but its margins and its stack while the
+    // home screen is locked; Undo puts back what it had.
     private fun reset() {
         val before = WidgetSnapshot.take(held)
         val whole = held.stacked() && !held.prefs().home.desktopLocked
@@ -69,11 +69,11 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
         clock.reset()
         own.reset()
         folderRows.reset()
+        held.viewModel.setWidgetScale(held.target.itemId, null)
+        held.viewModel.setWidgetPrecision(held.target.itemId, null)
         if (!held.prefs().home.desktopLocked) {
             stack.reset()
             held.viewModel.setWidgetMargins(held.target.itemId, null)
-            held.viewModel.setWidgetScale(held.target.itemId, null)
-            held.viewModel.setWidgetPrecision(held.target.itemId, null)
         }
         held.refresh()
         val done = if (whole) R.string.widget_style_reset_stack else R.string.widget_style_reset_done

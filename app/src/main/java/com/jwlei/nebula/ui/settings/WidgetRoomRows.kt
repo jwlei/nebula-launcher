@@ -93,7 +93,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
             R.string.widget_scale, WidgetScale.MIN..WidgetScale.MAX step WidgetScale.STEP,
             { held.item()?.let(WidgetScale::percent) ?: WidgetScale.NONE },
             HeldRows.Shown(rows::percent, note = held::wholeStack)
-        ) { held.viewModel.setWidgetScale(held.target.itemId, it) }.blockedWhen(held.locked)
+        ) { held.viewModel.setWidgetScale(held.target.itemId, it) }
     }
 
     // Its own steps for moves and resizes (WidgetUnits); Default follows
@@ -122,7 +122,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
                 said.joinToString(context.getString(R.string.separator))
             },
             onClick = row.onClick
-        ).blockedWhen(held.locked)
+        )
     }
 
     // The room it has: its own sides over the surface's.

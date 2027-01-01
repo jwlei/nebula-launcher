@@ -118,8 +118,8 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
 
     fun refresh() = host.refresh()
 
-    // Why a layout row can't change it now: the home screen is locked, as
-    // its menu keeps its margin and scale then.
+    // Why a layout row can't change it now: the home screen is locked, which
+    // keeps where it stands: its margins, its place and its stack's order.
     val locked: (LauncherPrefs) -> Int? = { if (it.home.desktopLocked) R.string.desktop_locked_toast else null }
 }
 
