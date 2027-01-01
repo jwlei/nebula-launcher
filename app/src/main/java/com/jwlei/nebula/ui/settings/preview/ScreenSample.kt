@@ -15,6 +15,7 @@ import com.jwlei.nebula.onboarding.HomePreviewView
 import com.jwlei.nebula.onboarding.OnboardingColumns
 import com.jwlei.nebula.ui.Animations
 import com.jwlei.nebula.ui.GridRoom
+import com.jwlei.nebula.ui.LauncherUiState
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.Motion
 import com.jwlei.nebula.ui.OpenDialogs
@@ -28,6 +29,7 @@ import com.jwlei.nebula.ui.settings.StyleStage
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -81,6 +83,8 @@ internal abstract class ScreenSample(context: Context, content: View, window: Wi
             view.background = LayerDrawable(arrayOf(StyleStage.wallpaperColors(context), behind))
             view.stretch = ::bands
             dialog.lifecycleScope.launch {
+                // Opened by a link, the page can be up before the layout is read.
+                viewModel.state.first { it.loaded }
                 page = withContext(Dispatchers.Default) { HomePageSample.of(context, viewModel) }
                 latest?.let(::show)
             }
@@ -116,9 +120,11 @@ internal abstract class ScreenSample(context: Context, content: View, window: Wi
         context: Context,
         private val drawer: SettingsPreviewView,
         window: Window,
-        private val viewModel: LauncherViewModel
+        private val viewModel: LauncherViewModel,
+        dialog: ComponentDialog
     ) : ScreenSample(context, drawer, window) {
         private val dim = Color.TRANSPARENT.toDrawable()
+        private var latest: LauncherPrefs? = null
 
         init {
             drawer.framed = true
@@ -127,15 +133,28 @@ internal abstract class ScreenSample(context: Context, content: View, window: Wi
             view.stretch = { drawer.bandsOf(it, marked) }
             view.tappable = { drawer.tabBar }
             drawer.onTabs = view::offer
+            // As the home screen's, for the apps.
+            if (!viewModel.state.value.listsApps) {
+                dialog.lifecycleScope.launch {
+                    viewModel.state.first { it.listsApps }
+                    latest?.let(::show)
+                }
+            }
         }
 
+        private val LauncherUiState.listsApps: Boolean get() = loaded && apps.isNotEmpty()
+
         override fun show(prefs: LauncherPrefs) {
+            latest = prefs
             behind.strength = PreviewBehind.strength(PreviewKind.DRAWER, prefs)
             dim.color = PreviewBehind.scrim(PreviewKind.DRAWER, prefs)
             drawer.bind(PreviewKind.DRAWER, prefs, viewModel)
         }
 
-        override fun tick(prefs: LauncherPrefs) = drawer.tick(prefs)
+        override fun tick(prefs: LauncherPrefs) {
+            latest = prefs
+            drawer.tick(prefs)
+        }
     }
 
     companion object {
@@ -144,7 +163,7 @@ internal abstract class ScreenSample(context: Context, content: View, window: Wi
         ): ScreenSample {
             val window = window(context)
             return if (kind == PreviewKind.DRAWER) {
-                Drawer(context, SettingsPreviewView(context), window, viewModel)
+                Drawer(context, SettingsPreviewView(context), window, viewModel, dialog)
             } else {
                 Home(context, HomePreviewView(context), window, viewModel, dialog)
             }
