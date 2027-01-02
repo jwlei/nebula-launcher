@@ -3193,12 +3193,12 @@ class DrawerController(
         if (imeVisible || binding.drawerSearch.hasFocus()) hideKeyboard()
     }
 
-    private fun hideKeyboard() {
     // Nebula: before a menu: only where the menu can't keep it up (MenuKeyboard).
     fun hideKeyboardForMenu() {
         if (MenuKeyboard.under(binding.root) == 0) hideKeyboardIfShowing()
     }
 
+    private fun hideKeyboard() {
         cancelKeyboardRequest()
         binding.drawerSearch.clearFocus()
         binding.root.context.getSystemService(InputMethodManager::class.java)
@@ -3663,17 +3663,7 @@ class DrawerController(
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
         val rows = dragRows()
         val root = binding.root as ViewGroup
-        val look = HomeDropMark.Look(
-            motion = { Animations.enabled(viewModel.state.value.prefs) },
-            accent = { Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER).accent },
-            hideBar = { dragHidesStatusBar(it) }
-        )
-        val way = when {
-            !goesHome(anchor, rows.area) -> HomeDropMark.Way.NONE
-            viewModel.state.value.prefs.home.desktopLocked -> HomeDropMark.Way.LOCKED
-            else -> HomeDropMark.Way.OPEN
-        }
-        val home = HomeDropMark(root, binding.drawerSheet, rows.area, look, way)
+        val home = homeMark(goesHome(anchor, rows.area))
         val inDock = anchor.isDescendantOf(dockRow.cellsRow)
         // Nebula: asked once for the drag, not at each step of it.
         val dockRules by lazy(LazyThreadSafetyMode.NONE) {
@@ -3704,6 +3694,22 @@ class DrawerController(
             )
             else -> null
         }
+    }
+
+    // Nebula: the plate at the drawer's top that is the way home, for an item of
+    // the drawer's own or of a folder open over it (DrawerFolderDrag).
+    fun homeMark(goesHome: Boolean = true): HomeDropMark {
+        val look = HomeDropMark.Look(
+            motion = { Animations.enabled(viewModel.state.value.prefs) },
+            accent = { Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER).accent },
+            hideBar = { dragHidesStatusBar(it) }
+        )
+        val way = when {
+            !goesHome -> HomeDropMark.Way.NONE
+            viewModel.state.value.prefs.home.desktopLocked -> HomeDropMark.Way.LOCKED
+            else -> HomeDropMark.Way.OPEN
+        }
+        return HomeDropMark(binding.root as ViewGroup, binding.drawerSheet, dragRows().area, look, way)
     }
 
     // Nebula: one of the drawer's own that can go on the home screen: all in
@@ -5186,12 +5192,6 @@ class DrawerController(
     // The fast scrollbar rides the list: none over search results, or over
     // the paged style's pages. A list not sorted by name keeps it, moving
     // item by item without a letter.
-    private fun updateFastScrollerVisibility() {
-        val prefs = prefsOf(selectedTab)
-        val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
-        val show = prefs.drawer.drawerFastScroller && searchEmpty && !indexShowing &&
-            prefs.drawer.drawerStyle != DrawerStyle.PAGED_GRID &&
-            binding.drawerWorkPaused.visibility != View.VISIBLE
     // Nebula: the open padlock at the list's top right, as the home screen's is
     // at the screen's: under the status bar, or under what stands over the list,
     // and beside a scrollbar on that side.
@@ -5211,6 +5211,12 @@ class DrawerController(
         padlock.layoutParams = params
     }
 
+    private fun updateFastScrollerVisibility() {
+        val prefs = prefsOf(selectedTab)
+        val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
+        val show = prefs.drawer.drawerFastScroller && searchEmpty && !indexShowing &&
+            prefs.drawer.drawerStyle != DrawerStyle.PAGED_GRID &&
+            binding.drawerWorkPaused.visibility != View.VISIBLE
         // Nebula: the letter column stands in for the scrollbar, on a list
         // in name order.
         val letters = AlphabetLook.lettered(prefs)
@@ -5218,13 +5224,13 @@ class DrawerController(
         binding.drawerAlphabetScroller.visibility = if (show && letters) View.VISIBLE else View.GONE
         if (show && !letters) binding.drawerFastScroller.updateThumb()
         if (show && letters) binding.drawerAlphabetScroller.refresh()
+        placePadlock()
     }
 
     // Nebula: the scrollbar, its letter bubble and the letter column on
     // the side the pref picks. Left and right are the screen's, as the list's
     // room for the column (applyInsetPadding) and the views' own drawing
     // (onLeft) are: in a right-to-left language the screen's left is the end.
-        placePadlock()
     private fun placeFastScroller(left: Boolean) {
         val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val atStart = (if (left) DrawerScrollSide.LEFT else DrawerScrollSide.RIGHT).atStart(rtl)
@@ -5802,16 +5808,16 @@ class DrawerController(
     private val context: Context get() = binding.root.context
 
     private companion object {
+        // The open padlock from the list's side, and past a scrollbar there.
+        const val PADLOCK_END_DP = 4
+        const val PADLOCK_BESIDE_SCROLL_DP = 32
+
         // showKeyboard's retries: up to ten, 50ms apart (half a second in
         // all), and how long after the ask a window that gets focus (back)
         // asks again.
         const val KEYBOARD_TRIES = 10
         const val KEYBOARD_RETRY_MS = 50L
         const val KEYBOARD_FOCUS_WAIT_MS = 1500L
-        // The open padlock from the list's side, and past a scrollbar there.
-        const val PADLOCK_END_DP = 4
-        const val PADLOCK_BESIDE_SCROLL_DP = 32
-
         // verifyKeyboard: how long after an accepted request the insets are
         // read (past the keyboard's first animation frame), and how many
         // more asks a keyboard that stayed down gets.

@@ -28,6 +28,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 // or moved by hand while the finger is down: the grid's own item animations
 // shift the tiles, and their layout positions are what the finger is
 // matched against.
+@Suppress("TooManyFunctions")
 class FolderReorderDrag(
     private val place: Place,
     private val adapter: FolderMemberAdapter,
@@ -50,10 +51,9 @@ class FolderReorderDrag(
     ) {
         companion object {
             // In a folder's card, root being its window's content.
-            fun inCard(root: ViewGroup, arranges: Boolean = true) = Place(
-                root.findViewById(R.id.folderCard), root.findViewById(R.id.folderGrid), reorderLayerOver(root),
-                arranges
-            )
+            fun inCard(
+                root: ViewGroup, arranges: Boolean = true, layer: DragLayer = reorderLayerOver(root)
+            ) = Place(root.findViewById(R.id.folderCard), root.findViewById(R.id.folderGrid), layer, arranges)
         }
     }
 
@@ -119,6 +119,22 @@ class FolderReorderDrag(
         aim()
         if (inside) edge.follow(rawX, rawY) else edge.stop()
         return inside
+    }
+
+    // Nebula: the picture alone goes on with the finger, out of the card for good.
+    fun carry(rawX: Float, rawY: Float) {
+        lastX = rawX
+        lastY = rawY
+        layer.moveTo(rawX, rawY)
+        inside = false
+        aim()
+        edge.stop()
+    }
+
+    // Nebula: whether the finger is over another app's place.
+    fun overAnother(): Boolean {
+        val slot = if (inside) slotAt(grid, lastX, lastY) else -1
+        return slot >= 0 && slot != itemId?.let(adapter::positionOf)
     }
 
     override fun drop() {

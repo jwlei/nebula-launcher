@@ -26,6 +26,10 @@ class FolderBehindCardsTest {
             told += "out"
         }
 
+        override fun clear(durationMs: Long) {
+            told += "clear"
+        }
+
         override fun dismiss() {
             isUp = false
             told += "gone"
@@ -43,6 +47,15 @@ class FolderBehindCardsTest {
     private fun open(strength: Strength = DARK) = cards.next(strength)?.apply {
         show()
         fadeIn(MS)
+    }
+
+    @Test
+    fun `a card out of the way keeps its shade to come back to`() {
+        val card = open()
+        card?.clear(MS)
+        assertTrue(made.single().isUp)
+        card?.fadeIn(MS)
+        assertEquals(listOf("show", "in", "clear", "in"), made.single().told)
     }
 
     @Test

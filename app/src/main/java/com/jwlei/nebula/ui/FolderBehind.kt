@@ -94,6 +94,8 @@ class FolderBehind(context: Context, private var full: Strength) : FolderBehindC
 
     override fun fadeIn(durationMs: Long) = rampTo(full, durationMs) {}
 
+    override fun clear(durationMs: Long) = rampTo(Strength.NONE, durationMs) {}
+
     override fun fadeOut(durationMs: Long) = rampTo(Strength.NONE, durationMs, ::dismiss)
 
     override fun turnTo(strength: Strength) {

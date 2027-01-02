@@ -12,6 +12,9 @@ internal class FolderBehindCards(private val make: (FolderBehind.Strength) -> Sh
         fun show()
         fun fadeIn(durationMs: Long)
         fun fadeOut(durationMs: Long)
+
+        // As faded out, but up still, to fade in again.
+        fun clear(durationMs: Long)
         fun dismiss()
 
         // Stays as it is now until it fades in to these amounts, or out.
@@ -44,6 +47,10 @@ internal class FolderBehindCards(private val make: (FolderBehind.Strength) -> Sh
 
         fun fadeIn(durationMs: Long) {
             if (isMine) shade.fadeIn(durationMs)
+        }
+
+        fun clear(durationMs: Long) {
+            if (isMine) shade.clear(durationMs)
         }
 
         fun fadeOut(durationMs: Long) {

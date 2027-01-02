@@ -147,6 +147,9 @@ class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(context: Contex
 
     fun fadeIn(delayMs: Long, durationMs: Long) = rampTo(1f, delayMs, durationMs) {}
 
+    // Nebula: none, with the window kept to fade in again.
+    fun clear(durationMs: Long) = rampTo(0f, 0L, durationMs) {}
+
     // Gone at 0, the window with it.
     fun fadeOut(durationMs: Long) = rampTo(0f, 0L, durationMs, ::dismiss)
 

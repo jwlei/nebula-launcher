@@ -7856,7 +7856,8 @@ class LauncherActivity :
         // Its apps, and the drawer folders inside it (#229) as folder tiles.
         val held = HashMap<String, DrawerGroup>()
         val items = viewModel.drawerFolderTiles(group, members, held)
-        var reorder: FolderReorderDrag? = null
+        // Made as an item is held, as the locks may have changed since.
+        var heldDrag: () -> com.jwlei.nebula.ui.DrawerFolderDrag? = { null }
         var popup: android.widget.PopupWindow? = null
         // An app's menu open over the card, if any: it closes with the card.
         var memberMenu: NebulaPopupMenu? = null
@@ -7877,8 +7878,8 @@ class LauncherActivity :
                 child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it), through) }
                 item.toLaunchableApp()?.let { launchApp(it) }
             },
-            // As in a home folder, a drag reorders inside the card and
-            // carries the drawer item to the home screen past its edge. The
+            // As in a home folder, a drag reorders inside the card. Nebula:
+            // past its edge it goes on over the drawer (DrawerFolderDrag). The
             // card is its own window, so the gesture's touches come in
             // through its interceptor (below), not dispatchTouchEvent.
             onLongPress = { memberView, item ->
@@ -7897,7 +7898,7 @@ class LauncherActivity :
                         showDrawerItemMenu(memberView, app, source = popup).also { memberMenu = it }
                     }
                 }
-                reorder?.let(drag::armWindowDrag)
+                heldDrag()?.let(drag::armWindowDrag)
             }
         )
         adapter.labelAt = com.jwlei.nebula.ui.FolderLabelAt.of(prefs)
@@ -7989,9 +7990,7 @@ class LauncherActivity :
         // app held there, the drag it becomes, and the press that closes its
         // menu once modal (without also launching the app it lands on).
         popup?.let { window -> window.setTouchInterceptor { _, ev -> drag.routeGesture(ev, window) } }
-        // Nebula: an immersive card has no edge to go past, so a drag there
-        // goes straight to the home screen, as it did, and reorders nothing.
-        if (!look.fillsScreen) reorder = drawerFolderDrag(popup, adapter, group)
+        heldDrag = drawerFolderDrag(popup, adapter, group, look.fillsScreen)
         activeFolderPopup = popup
         activeFolderAdapter = adapter
         noteDrawerFolder(popup)
@@ -8017,19 +8016,46 @@ class LauncherActivity :
             }
     }
 
-    // None under Lock drawer: a drag then goes straight to the home
-    // screen, as it does from the drawer's list.
+    // Nebula: what a drag of an item held in the card does (DrawerFolderDrag):
+    // over the drawer, its plate is the way home. None for a full-screen card
+    // over the home screen: it has no edge, so a drag there is the home screen's.
     private fun drawerFolderDrag(
         popup: android.widget.PopupWindow?,
         adapter: FolderMemberAdapter,
-        group: DrawerGroup
-    ): FolderReorderDrag? {
-        val content = popup?.contentView.takeUnless { drawerLocked } as? ViewGroup ?: return null
-        val arranges = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).dragOrderInFolders
-        val place = FolderReorderDrag.Place.inCard(content, arranges)
-        return FolderReorderDrag(place, adapter, { viewModel.state.value.prefs }, leavesWindow = true) { order ->
-            viewModel.reorderDrawerFolder(group.id, order)
+        group: DrawerGroup,
+        wholeScreen: Boolean
+    ): () -> com.jwlei.nebula.ui.DrawerFolderDrag? {
+        val card = popup as? com.jwlei.nebula.ui.FolderWindow
+        val content = card?.contentView as? ViewGroup ?: return { null }
+        val layer by lazy { com.jwlei.nebula.ui.reorderLayerOver(content) }
+        return {
+            val overDrawer = drawer.isExpanded && !(::search.isInitialized && search.isOpen)
+            if (wholeScreen && !overDrawer) {
+                null
+            } else {
+                val prefs = viewModel.state.value.prefs
+                val ordered = com.jwlei.nebula.data.DrawerExtras.of(prefs).dragOrderInFolders && !wholeScreen
+                val place = FolderReorderDrag.Place.inCard(content, arranges = ordered && !drawerLocked, layer)
+                val inside = FolderReorderDrag(
+                    place, adapter, { viewModel.state.value.prefs }, leavesWindow = true
+                ) { order -> viewModel.reorderDrawerFolder(group.id, order) }
+                val askDrawer = { refuseDrawerMove() }
+                com.jwlei.nebula.ui.DrawerFolderDrag(
+                    inside,
+                    com.jwlei.nebula.ui.DrawerFolderDrag.Out(
+                        home = if (overDrawer) drawer.homeMark() else null,
+                        card, wholeScreen,
+                        homeLocked = prefs.home.desktopLocked,
+                        onRefused = askDrawer.takeIf { ordered && drawerLocked }
+                    )
+                )
+            }
         }
+    }
+
+    // Once the drag has ended, which closes the menus.
+    private fun refuseDrawerMove() {
+        binding.root.post { com.jwlei.nebula.ui.DrawerLock.refused(this, viewModel) }
     }
 
     // Full screen over the desktop, the search window keeps it faded as the

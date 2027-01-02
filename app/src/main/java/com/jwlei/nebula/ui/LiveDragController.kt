@@ -251,6 +251,10 @@ class LiveDragController(
         // Nebula: true, the hold that would take it to the home screen asks to
         // unlock that instead (Host.addHomeOnceUnlocked).
         val homeLocked: Boolean get() = false
+
+        // Nebula: true, what it moves is none of the home screen's: it starts
+        // under Lock home too, which is asked for on the way out alone.
+        val besideHomeLock: Boolean get() = false
     }
 
     private val context: Context get() = binding.root.context
@@ -382,7 +386,9 @@ class LiveDragController(
     // that stays in its own window (armInPlaceDrag), and whether the drag
     // armed is such a one. The lock is the home screen's: the drawer's own
     // order and its dock aren't on it.
-    private var lockedArm: Pair<View, DragPayload>? = null
+    private class LockedArm(val held: Pair<View, DragPayload>, val window: PopupWindow?)
+
+    private var lockedArm: LockedArm? = null
     private var pendingStays = false
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
@@ -683,13 +689,13 @@ class LiveDragController(
         val (rawX, rawY) = fingerAt(ev)
         val began = drag.begin(anchor, grabX, grabY, rawX, rawY)
         if (began) {
+            if (window == null) host.onMovesInWindow()
             windowDrag = WindowDragState(drag, anchor, payload, window)
             keepWindowDragEvent(ev)
             cancelBelow(ev, window)
         }
         return began
     }
-            if (window == null) host.onMovesInWindow()
 
     private fun routeWindowDrag(state: WindowDragState, ev: MotionEvent) {
         val (rawX, rawY) = fingerAt(ev)
@@ -729,7 +735,8 @@ class LiveDragController(
             host.addHomeFromPlate(state.payload)
             return
         }
-        handOffWindowDrag(ev)
+        // Nebula: a folder's over the home screen itself, which may be locked.
+        if (state.drag.homeLocked) askHome() else handOffWindowDrag(ev)
         if (dragLayer.isDragging) onLiveDragRelease(rawX, rawY)
         if (!dragLayer.isDragging) releaseDragWindow()
     }
@@ -834,7 +841,7 @@ class LiveDragController(
             if (desktopLocked && draggable && !serviceLongPress) {
                 lockedProbeX = pressRawX
                 lockedProbeY = pressRawY
-                lockedArm = anchor to payload
+                lockedArm = LockedArm(anchor to payload, window)
             }
             return
         }
@@ -891,6 +898,7 @@ class LiveDragController(
     // offered right after arm: it has the gesture first once the finger
     // moves. Nothing for a press that is menu-only, or not in a window.
     fun armWindowDrag(drag: WindowDrag) {
+        if (drag.besideHomeLock) armUnderLock(drag)
         if (pendingDrag == null || pendingDragWindow == null) return
         pendingWindowDrag = drag
         pendingStays = !drag.leavesWindow
@@ -903,21 +911,24 @@ class LiveDragController(
         // Nebula: under a locked desktop arm left the press to its menu. Armed
         // here after all: its drag stays in its window, or asks for the lock
         // itself where it would leave it (homeLocked).
-        lockedArm?.let { held ->
-            lockedArm = null
-            lockedProbeX = Float.NaN
-            lockedProbeY = Float.NaN
-            pendingDrag = held
-            pendingDragWindow = null
-            pendingDragStartX = Float.NaN
-            pendingDragStartY = Float.NaN
-            pendingDragPointerId = -1
-            pendingStays = !drag.homeLocked
-        }
+        armUnderLock(drag)
         if (pendingDrag == null || pendingDragWindow != null) return
         pendingWindowDrag = drag
         // A drawer dock widget has no way to the home screen.
         if (!drag.leavesWindow) pendingStays = true
+    }
+
+    private fun armUnderLock(drag: WindowDrag) {
+        val locked = lockedArm ?: return
+        lockedArm = null
+        lockedProbeX = Float.NaN
+        lockedProbeY = Float.NaN
+        pendingDrag = locked.held
+        pendingDragWindow = locked.window
+        pendingDragStartX = Float.NaN
+        pendingDragStartY = Float.NaN
+        pendingDragPointerId = -1
+        pendingStays = !drag.homeLocked
     }
 
     // The pointer on the view, or the one nearest it: the finger that
@@ -1050,6 +1061,9 @@ class LiveDragController(
                 content.animate().cancel()
                 content.alpha = 0f
             }
+            // Nebula: and what a folder darkens and blurs, a window of its own
+            // that would lie over the home screen for the whole drag.
+            (window as? FolderWindow)?.aside(true)
             // A home folder's card is as good as closed, and its wallpaper
             // zoom goes with it. Under a drawer folder's the drawer holds
             // the zoom, and lets it go as it closes below.

@@ -33,6 +33,14 @@ class FolderWindow(
         if (onBack != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) listenForBack()
     }
 
+    // Nebula: the card out of sight with what it darkens and blurs, or back: an
+    // item taken out of it is on its way to what lies behind. Set by FolderPopup.
+    internal var onAside: ((Boolean) -> Unit)? = null
+
+    fun aside(away: Boolean) {
+        if (isShowing) onAside?.invoke(away)
+    }
+
     override fun dismiss() = if (backIsPressed()) goBack() else close()
 
     // Speak while its content still has focus, before dismiss hands the

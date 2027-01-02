@@ -569,6 +569,21 @@ class FolderPopup(private val context: Context) {
             if (bottom - top != oldBottom - oldTop) clearKeyboard()
         }
 
+        // Nebula: the folder's pages stay as they are, for the card to come back.
+        popup.onAside = { away ->
+            val ms = if (animate) (ASIDE_MS * speed).toLong() else 0L
+            binding.folderCard.fade(if (away) 0f else 1f, ms)
+            if (away) {
+                pointer?.hide()
+                blur?.clear(ms)
+                behind?.clear(ms)
+            } else {
+                pointer?.show(ms)
+                blur?.fadeIn(0L, ms)
+                behind?.fadeIn(ms)
+            }
+        }
+
         popup.setOnDismissListener {
             closing = true
             pointer?.hide()
@@ -940,6 +955,9 @@ class FolderPopup(private val context: Context) {
         private const val BLUR_IN_FROM = 0.15f
         private const val BLUR_IN_FOR = 0.5f
         private const val BLUR_OUT = 0.6f
+
+        // The card out of sight, or back (FolderWindow.aside).
+        private const val ASIDE_MS = Motion.SHORT_MS
 
         private const val LIFT_MS = 200L
 
