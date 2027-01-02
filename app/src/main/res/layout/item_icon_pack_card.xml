@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: one icon pack in Change icon (ui/IconPackCards): its icon for the
-     app, its name, and an arrow to all its icons, which is named there. -->
+     app, which a tap on it picks, its name, and an arrow: a tap anywhere else
+     on the card opens the pack. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="3dp"
@@ -52,9 +52,8 @@
         android:id="@+id/cardAll"
         android:layout_width="48dp"
         android:layout_height="match_parent"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:importantForAccessibility="no"
         android:scaleType="center"
         android:src="@drawable/ic_row_chevron"
-        app:tint="@color/textSecondary"
-        tools:ignore="ContentDescription" />
+        app:tint="@color/textSecondary" />
 </LinearLayout>

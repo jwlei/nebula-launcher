@@ -16,15 +16,20 @@ internal class IconPackCards(
     private val look: PickerLook,
     private val inflater: LayoutInflater
 ) {
-    // icon: none for a pack without one for the app. A tap is `run`; the arrow,
-    // where there is a pack to open, opens all its icons.
+    // icon: none for a pack without one for the app. pick: that icon put on,
+    // by a tap on it alone; a tap anywhere else on the card is `run`. opens:
+    // there is a pack to open, which the arrow says.
     class Card(
         val name: CharSequence,
         val note: CharSequence? = null,
         val icon: Drawable? = null,
-        val run: () -> Unit,
-        val openAll: (() -> Unit)? = null
+        val opens: Boolean = true,
+        val pick: Pick? = null,
+        val run: () -> Unit
     )
+
+    // spoken: the icon as a screen reader names it.
+    class Pick(val spoken: String, val run: () -> Unit)
 
     fun add(card: Card) {
         column.addView(viewOf(card))
@@ -39,11 +44,16 @@ internal class IconPackCards(
         views.cardNote.isVisible = card.note != null
         views.cardIcon.setImageDrawable(card.icon)
         views.cardIcon.isVisible = card.icon != null
-        views.root.contentDescription = listOfNotNull(card.name, card.note).joinToString()
+        card.pick?.let { pick ->
+            views.cardIcon.contentDescription = pick.spoken
+            views.cardIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            views.cardIcon.setBackgroundResource(R.drawable.ripple_icon)
+            views.cardIcon.setOnClickListener { pick.run() }
+        }
+        val name = if (card.opens) inflater.context.getString(R.string.icon_pack_all_icons, card.name) else card.name
+        views.root.contentDescription = listOfNotNull(name, card.note).joinToString()
         views.root.setOnClickListener { card.run() }
-        views.cardAll.isVisible = card.openAll != null
-        views.cardAll.contentDescription = inflater.context.getString(R.string.icon_pack_all_icons, card.name)
-        views.cardAll.setOnClickListener { card.openAll?.invoke() }
+        views.cardAll.isVisible = card.opens
         return views.root
     }
 }

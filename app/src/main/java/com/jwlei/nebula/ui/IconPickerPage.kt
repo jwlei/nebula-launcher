@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // Nebula: Change icon as a page of its own (#18): a card for each icon pack
-// with its icon for the app, one tap away, the packs used last first. A folder
+// with its icon for the app, which a tap on the icon puts on and one beside it
+// opens the pack, the packs used last first. A folder
 // has many apps, so there each pack is a row of their icons. The packs with
 // none come after, then Transparent, and the other icons that are no pack's are
 // at the foot. The cards come as the packs are read, one after another.
@@ -102,17 +103,18 @@ internal class IconPickerPage(
                 val own = withContext(Dispatchers.Default) {
                     runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
                 }
-                cards.add(IconPackCards.Card(pack.label, note(pack, 0), own, openAll, openAll))
+                cards.add(IconPackCards.Card(pack.label, note(pack, 0), own, run = openAll))
             }
             best == null -> {
                 views.withoutLabel.isVisible = true
-                without.add(IconPackCards.Card(pack.label, note(pack, 0), run = openAll, openAll = openAll))
+                without.add(IconPackCards.Card(pack.label, note(pack, 0), run = openAll))
             }
             rowed -> views.iconPackRows.addView(packRow(pack, found))
             else -> cards.add(
                 IconPackCards.Card(
                     pack.label, note(pack, found.size), best.icon.ownCopy(),
-                    run = { offer.onPick(pack.packageName, best.name) }, openAll = openAll
+                    pick = IconPackCards.Pick(spoken(pack, best)) { offer.onPick(pack.packageName, best.name) },
+                    run = openAll
                 )
             )
         }
@@ -122,7 +124,7 @@ internal class IconPickerPage(
     private fun addSource(source: Source) = last.add(
         IconPackCards.Card(
             context.getString(source.label), icon = AppCompatResources.getDrawable(colors, source.glyph),
-            run = source.run
+            opens = false, run = source.run
         )
     )
 
@@ -133,6 +135,8 @@ internal class IconPickerPage(
             .takeIf { pack.packageName == viewModel.state.value.prefs.icons.iconPack },
         context.resources.getQuantityString(R.plurals.icon_pack_icons, icons, icons).takeIf { icons > 1 }
     ).joinToString(" · ").ifEmpty { null }
+
+    private fun spoken(pack: IconPack, icon: Found) = "${pack.label}, ${readableIconName(icon.name)}"
 
     private fun iconsIn(pack: String): List<Found> {
         val catalog = viewModel.appCatalog()
@@ -172,7 +176,7 @@ internal class IconPickerPage(
         row.packIcons.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         found.forEach { icon ->
             row.packIcons.addView(colors.iconCell(icon.icon).apply {
-                contentDescription = "${pack.label}, ${readableIconName(icon.name)}"
+                contentDescription = spoken(pack, icon)
                 setBackgroundResource(R.drawable.ripple_icon)
                 setOnClickListener { offer.onPick(pack.packageName, icon.name) }
             })
