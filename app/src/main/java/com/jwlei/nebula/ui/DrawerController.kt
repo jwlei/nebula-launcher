@@ -1557,6 +1557,7 @@ class DrawerController(
         // beside one at the top: it comes and goes under a finger on them.
         padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
         padFoot(rowOnNavBar, navUnder)
+        placePadlock()
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
         positionSearchRow()
@@ -5191,6 +5192,25 @@ class DrawerController(
         val show = prefs.drawer.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawer.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
+    // Nebula: the open padlock at the list's top right, as the home screen's is
+    // at the screen's: under the status bar, or under what stands over the list,
+    // and beside a scrollbar on that side.
+    private fun placePadlock() {
+        val padlock = binding.drawerPadlock.root
+        val scrollers = listOf<View>(binding.drawerFastScroller, binding.drawerAlphabetScroller)
+        val beside = scrollers.any {
+            it.isVisible && (it.layoutParams as android.widget.FrameLayout.LayoutParams).gravity ==
+                android.view.Gravity.END
+        }
+        val top = if (appliedListOnTop) barInsets.top else 0
+        val end = context.dp(if (beside) PADLOCK_BESIDE_SCROLL_DP else PADLOCK_END_DP)
+        val params = padlock.layoutParams as ViewGroup.MarginLayoutParams
+        if (params.topMargin == top && params.marginEnd == end) return
+        params.topMargin = top
+        params.marginEnd = end
+        padlock.layoutParams = params
+    }
+
         // Nebula: the letter column stands in for the scrollbar, on a list
         // in name order.
         val letters = AlphabetLook.lettered(prefs)
@@ -5204,6 +5224,7 @@ class DrawerController(
     // the side the pref picks. Left and right are the screen's, as the list's
     // room for the column (applyInsetPadding) and the views' own drawing
     // (onLeft) are: in a right-to-left language the screen's left is the end.
+        placePadlock()
     private fun placeFastScroller(left: Boolean) {
         val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val atStart = (if (left) DrawerScrollSide.LEFT else DrawerScrollSide.RIGHT).atStart(rtl)
@@ -5787,6 +5808,10 @@ class DrawerController(
         const val KEYBOARD_TRIES = 10
         const val KEYBOARD_RETRY_MS = 50L
         const val KEYBOARD_FOCUS_WAIT_MS = 1500L
+        // The open padlock from the list's side, and past a scrollbar there.
+        const val PADLOCK_END_DP = 4
+        const val PADLOCK_BESIDE_SCROLL_DP = 32
+
         // verifyKeyboard: how long after an accepted request the insets are
         // read (past the keyboard's first animation frame), and how many
         // more asks a keyboard that stayed down gets.

@@ -504,15 +504,14 @@
                 android:textSize="@dimen/text_display"
                 android:visibility="invisible" />
 
-            <!-- Nebula: Lock drawer is off for now (OpenPadlock). -->
+            <!-- Nebula: Lock drawer is off for now (OpenPadlock); DrawerController.placePadlock. -->
             <include
                 android:id="@+id/drawerPadlock"
                 layout="@layout/view_open_padlock"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_gravity="bottom|end"
-                android:layout_marginEnd="28dp"
-                android:layout_marginBottom="28dp"
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="4dp"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
