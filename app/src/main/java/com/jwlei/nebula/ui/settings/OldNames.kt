@@ -132,6 +132,8 @@ internal object OldNames {
         R.string.list_container_border to R.string.was_list_container,
         R.string.surface_same_as_list_container to R.string.was_list_container,
         R.string.drawer_opening to R.string.was_drawer_opening,
+        // Supernova's name for it, in every language it has it in.
+        R.string.play_animations to R.string.disable_animations,
         R.string.drawer_close_on_launch to R.string.was_drawer_close_on_launch,
         R.string.drawer_remember_position to R.string.was_drawer_remember_position,
         R.string.drawer_bg_dim to R.string.was_drawer_bg_dim,

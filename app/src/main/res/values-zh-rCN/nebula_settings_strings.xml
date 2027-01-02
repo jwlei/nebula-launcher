@@ -564,6 +564,7 @@
     <string name="drag_waits_normal">标准</string>
     <string name="drag_waits_slow">长</string>
     <string name="hold_keywords">按住, 长按延迟, 时长, 灵敏度, 毫秒</string>
+    <string name="play_animations">播放动画</string>
     <string name="needs_animations_off">动画已在“动画”页面中停用</string>
     <string name="section_animations_subtitle">速度、打开应用、页面和抽屉过渡</string>
     <string name="group_animations_general">常规</string>

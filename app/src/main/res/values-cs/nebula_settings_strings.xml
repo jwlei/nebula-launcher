@@ -575,6 +575,7 @@
     <string name="drag_waits_normal">Normální</string>
     <string name="drag_waits_slow">Dlouhé</string>
     <string name="hold_keywords">dlouhý stisk, dlouhé stisknutí, prodleva, doba, citlivost, milisekundy</string>
+    <string name="play_animations">Přehrávat animace</string>
     <string name="needs_animations_off">Na stránce Animace jsou animace vypnuté</string>
     <string name="section_animations_subtitle">Rychlost, otevírání aplikací, přechody stránek a nabídky aplikací</string>
     <string name="group_animations_general">Obecné</string>

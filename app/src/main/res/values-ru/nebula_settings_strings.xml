@@ -576,6 +576,7 @@
     <string name="drag_waits_normal">Обычное</string>
     <string name="drag_waits_slow">Долгое</string>
     <string name="hold_keywords">долгое нажатие, задержка, длительность, чувствительность, миллисекунды</string>
+    <string name="play_animations">Показывать анимации</string>
     <string name="needs_animations_off">Анимации отключены на странице «Анимации»</string>
     <string name="section_animations_subtitle">Скорость, открытие приложений, переходы страниц и меню приложений</string>
     <string name="group_animations_general">Общие</string>

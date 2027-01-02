@@ -572,6 +572,7 @@
     <string name="drag_waits_normal">Normales</string>
     <string name="drag_waits_slow">Largas</string>
     <string name="hold_keywords">pulsación larga, mantener presionado, retraso, duración, sensibilidad, milisegundos</string>
+    <string name="play_animations">Reproducir animaciones</string>
     <string name="needs_animations_off">Las animaciones están desactivadas, en la página Animaciones</string>
     <string name="section_animations_subtitle">Velocidad, apertura de apps y transiciones de páginas y del cajón</string>
     <string name="group_animations_general">General</string>

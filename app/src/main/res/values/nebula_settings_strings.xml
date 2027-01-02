@@ -739,6 +739,8 @@
     <string name="drag_waits_normal">Normal</string>
     <string name="drag_waits_slow">Slow</string>
     <string name="hold_keywords">long press, long-press, press and hold, delay, duration, timeout, sensitivity, milliseconds</string>
+    <!-- First on the Animations page: the switch of every animation. Was Turn off animations, the other way round. -->
+    <string name="play_animations">Play animations</string>
     <string name="needs_animations_off">Animations are off, on the Animations page</string>
     <!-- Nebula: Animations as a page of its own on the main list. -->
     <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>

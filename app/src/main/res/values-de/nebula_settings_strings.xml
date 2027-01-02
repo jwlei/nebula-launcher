@@ -568,6 +568,7 @@
     <string name="drag_waits_normal">Normal</string>
     <string name="drag_waits_slow">Lang</string>
     <string name="hold_keywords">lange drücken, langes Drücken, Verzögerung, Dauer, Empfindlichkeit, Millisekunden</string>
+    <string name="play_animations">Animationen abspielen</string>
     <string name="needs_animations_off">Animationen sind ausgeschaltet (unter „Animationen“)</string>
     <string name="section_animations_subtitle">Tempo, Öffnen von Apps, Seiten- und Drawer-Übergänge</string>
     <string name="group_animations_general">Allgemein</string>

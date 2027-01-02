@@ -567,6 +567,7 @@
     <string name="drag_waits_normal">Normál</string>
     <string name="drag_waits_slow">Hosszú</string>
     <string name="hold_keywords">hosszú nyomás, hosszan nyomás, késleltetés, időtartam, érzékenység, ezredmásodperc</string>
+    <string name="play_animations">Animációk lejátszása</string>
     <string name="needs_animations_off">Az animációk ki vannak kapcsolva az Animációk oldalon</string>
     <string name="section_animations_subtitle">Sebesség, alkalmazások megnyitása, oldalak és a fiók áttűnései</string>
     <string name="group_animations_general">Általános</string>

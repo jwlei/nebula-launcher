@@ -105,7 +105,7 @@ class EverydayPhrasesTest {
         "sort apps" to R.string.drawer_sort,
         "sort by most used" to R.string.drawer_sort,
         "full screen folder" to R.string.folder_mode,
-        "turn off animations" to R.string.disable_animations,
+        "turn off animations" to R.string.play_animations,
         "transparent dock" to R.string.dock_bg_style,
         "dock transparency" to R.string.dock_bg_style,
         "hide the dock" to R.string.dock_enabled,

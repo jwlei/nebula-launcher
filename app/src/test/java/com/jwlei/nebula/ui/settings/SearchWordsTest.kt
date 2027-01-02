@@ -142,7 +142,7 @@ class SearchWordsTest {
             R.string.widget_precision, R.string.how_widget, R.string.widget_stack_title, R.string.how_add_widget
         ),
         R.string.group_animations to listOf(
-            R.string.disable_animations, R.string.drawer_opening, R.string.drawer_closing,
+            R.string.play_animations, R.string.drawer_opening, R.string.drawer_closing,
             R.string.home_page_transition, R.string.drawer_page_transition,
             R.string.search_window_animation,
             R.string.folder_animation,
@@ -278,7 +278,7 @@ class SearchWordsTest {
         R.string.gesture_pinch_in to listOf("zoom"),
         R.string.gestures_vibrate to listOf("haptic", "haptic feedback", "vibration"),
         R.string.widget_precision to listOf("resize", "align"),
-        R.string.disable_animations to listOf("disable animations"),
+        R.string.play_animations to listOf("disable animations"),
         R.string.drawer_opening to listOf(
             "drawer animation", "none", "instant", "no animation",
             "rows rise", "circle", "card from dock", "slide from side"
@@ -390,7 +390,7 @@ class SearchWordsTest {
         R.string.gesture_swipe_down to listOf("hurtiginnstillinger"),
         R.string.gestures_vibrate to listOf("vibrasjon", "vibrering"),
         R.string.widget_precision to listOf("widget", "widgets", "widgeter", "flytte", "størrelse"),
-        R.string.disable_animations to listOf("deaktiver animasjoner"),
+        R.string.play_animations to listOf("deaktiver animasjoner"),
         R.string.drawer_opening to listOf(
             "ingen", "umiddelbart", "uten animasjon", "ingen animasjon",
             "rad for rad", "sirkel", "kort fra dokken", "skyv inn fra siden"

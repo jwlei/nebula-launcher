@@ -563,6 +563,7 @@
     <string name="drag_waits_normal">標準</string>
     <string name="drag_waits_slow">長</string>
     <string name="hold_keywords">按住, 長按延遲, 時間長度, 靈敏度, 毫秒</string>
+    <string name="play_animations">播放動畫</string>
     <string name="needs_animations_off">已在「動畫」頁面關閉動畫</string>
     <string name="section_animations_subtitle">速度、開啟應用程式、頁面和抽屜轉場</string>
     <string name="group_animations_general">一般</string>

@@ -1117,6 +1117,7 @@
     <string name="drag_waits_normal">Normal</string>
     <string name="drag_waits_slow">Lang</string>
     <string name="hold_keywords">langt trykk, trykk og hold, forsinkelse, varighet, følsomhet, millisekunder</string>
+    <string name="play_animations">Vis animasjoner</string>
     <string name="needs_animations_off">Animasjoner er av, på Animasjoner-siden</string>
     <string name="section_animations_subtitle">Hastighet, åpning av apper, side- og skuffeoverganger</string>
     <string name="group_animations_general">Generelt</string>
