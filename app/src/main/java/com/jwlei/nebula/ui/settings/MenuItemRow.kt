@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.CheckBox
+import androidx.annotation.StringRes
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -11,6 +12,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ItemSettingMenuItemBinding
 import com.jwlei.nebula.databinding.ItemSettingMenuPlacesBinding
+import com.jwlei.nebula.ui.OneLock
 import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.PopupMenus
 import com.jwlei.nebula.ui.PopupRows
@@ -30,7 +32,14 @@ internal class MenuItemRow(
     val onHome: Boolean = row in PopupRows.homeChoices
     val inDrawer: Boolean = row in PopupRows.drawerChoices
 
+    // What the menu calls it: with one lock for home and drawer, Lock drawer
+    // locks both there (DrawerLock.addRow).
+    @StringRes
+    fun name(prefs: LauncherPrefs): Int =
+        if (row == PopupExtraRow.DRAWER_LOCK && OneLock.on(prefs)) R.string.lock_both else title
+
     init {
+        if (row == PopupExtraRow.DRAWER_LOCK) searchableBy(R.string.lock_both)
         resettable(
             RowReset({ a, b -> ticks(a) != ticks(b) }) { prefs ->
                 val other = PopupMenus.of(prefs)
@@ -63,7 +72,8 @@ internal class MenuItemRow(
     class Holder(private val binding: ItemSettingMenuItemBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: MenuItemRow, prefs: LauncherPrefs) {
-            binding.menuItemTitle.setText(item.title)
+            val name = item.name(prefs)
+            binding.menuItemTitle.setText(name)
             // It is inside Add to, the row over it.
             val inset = if (item.row == PopupExtraRow.DRAWER_GROUPS) itemView.context.dp(INSIDE_DP) else 0
             binding.menuItemTitle.setPaddingRelative(
@@ -74,21 +84,24 @@ internal class MenuItemRow(
             binding.menuItemNotHome.isVisible = !item.onHome
             binding.menuItemDrawerCell.isInvisible = !item.inDrawer
             binding.menuItemNotDrawer.isVisible = !item.inDrawer
-            tick(binding.menuItemHome, item, R.string.settings_section_home, home) { withHome(item.row, it) }
-            tick(binding.menuItemDrawer, item, R.string.settings_section_drawer, drawer) { withDrawer(item.row, it) }
+            tick(binding.menuItemHome, item, name to R.string.settings_section_home, home) { withHome(item.row, it) }
+            tick(binding.menuItemDrawer, item, name to R.string.settings_section_drawer, drawer) {
+                withDrawer(item.row, it)
+            }
             binding.menuItemHomeCell.setOnClickListener { binding.menuItemHome.toggle() }
             binding.menuItemDrawerCell.setOnClickListener { binding.menuItemDrawer.toggle() }
         }
 
-        // The listener goes first: a rebind is no tick of the user's.
+        // The listener goes first: a rebind is no tick of the user's. said: the
+        // row's name and the column's, for a screen reader.
         private fun tick(
-            box: CheckBox, item: MenuItemRow, place: Int, on: Boolean, set: PopupMenus.(Boolean) -> PopupMenus
+            box: CheckBox, item: MenuItemRow, said: Pair<Int, Int>, on: Boolean, set: PopupMenus.(Boolean) -> PopupMenus
         ) {
             val context = box.context
             box.setOnCheckedChangeListener(null)
             box.isChecked = on
             box.contentDescription =
-                context.getString(R.string.a11y_named, context.getString(item.title), context.getString(place))
+                context.getString(R.string.a11y_named, context.getString(said.first), context.getString(said.second))
             box.setOnCheckedChangeListener { _, checked -> item.change { set(checked) } }
         }
     }
