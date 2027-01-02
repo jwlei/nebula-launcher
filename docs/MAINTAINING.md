@@ -655,7 +655,7 @@ A security problem comes in through GitHub's private reports instead
 ### How a reply on GitHub is written
 
 For every comment on an issue, a discussion or a pull request. The rules of
-"How a changelog is written" hold here too: whole sentences, everyday words,
+"How a feature is described", below, hold here too: whole sentences, everyday words,
 Nebula's own names explained, where to find it, no "it" or "that" that could
 mean two things. And for a reply:
 
@@ -900,9 +900,91 @@ certificate is in `nebula/release-key.sha256`, and it is checked three times:
 ### How a changelog is written
 
 For What's new, `CHANGELOG.md`, a release's page and a test build's lines
-alike; and a feature is described the same way in the README, the store texts,
-the Nebula page and its guide. The reader has an ordinary phone, has never
-seen the feature, and will not look anything up.
+alike. **Informative and succinct: a point says what changed, in one short
+sentence, and stops.** It is
+not a guide: how to do it, where the setting is, what a word means and how it
+was before are all left out. The owner said so on 2027-01-02, with these two:
+
+| Instead of | Write |
+|---|---|
+| When you drag an app onto another app and hold it there, the phone now vibrates shortly. Let go then, and the two apps become a folder. | Added haptic feedback when a folder would be created by dragging an icon onto another |
+| A widget stack is several widgets in one place that you swipe between. You can now change their order: hold the stack and tap Change widget order. | You can now change the order of widgets in a widget stack |
+
+1. **One sentence, one change.** "Added ...", "You can now ...", "Fixed ...".
+2. **Nebula's own names and the usual words of a phone are fine** without being
+   explained: widget stack, dock, haptic feedback, long press.
+3. **Say what it does for the person,** not what the code does, and never the
+   cause of a fault.
+4. **Name the actual things,** and no figures of speech.
+5. **What was wrong and now works is a fix,** not a feature, also when the new
+   way takes some explaining: "Fixed: dragging an app out of a drawer folder
+   closed the app drawer", last in the list, or left out when few met it.
+6. **Small things are left out,** with a setting's new name, a fix to something
+   itself new in the release, documents and tests.
+7. **A change is told once.** Nothing is in two lists.
+8. **A test build's own lines (`--new`) are shorter still,** a few words in plain
+   language: "Haptic feedback when a folder would be created", "Fixed a crash when
+   holding the first search result".
+9. Only `To do after updating:` has steps, and says what stays as it was.
+
+What's new (`<versionCode>.txt`), in this order:
+
+| Part | What is in it |
+|---|---|
+| `To do after updating:` | Only when the reader has to do something. Said first, with what stays as it was |
+| `New and improved:` | Up to fifteen features that pass "What is featured", below, the biggest first. `- <title>`, at most 60 characters, over one indented line of at most 120 |
+| `Fixed:` | One paragraph of at most 300 characters with the few faults most people met. Left out when there are none |
+
+**What is featured** is decided before anything is written, change by change.
+Fifteen is the most there is room for, not a number to reach: a release with
+four real features has four. A change is featured when someone who has never
+opened its settings page would be glad to be told of it:
+
+- it lets them do something Nebula could not do before, or
+- something they use often now works in another way, or
+- it takes away a reason not to use Nebula, as a new language or one permission
+  less does.
+
+Everything else is a small improvement or a fix. It is in the full changelog,
+and What's new covers it with its last line, "Plus many smaller improvements
+and fixes". That is where these go, however much work they were: one more
+choice in a setting, a slider, a new default, a new name, a setting that moved,
+a clearer page, a better preview. Several small changes to one thing are not a
+feature together unless they add up to something people can now do. Two that
+serve one purpose are one feature. In doubt, it is a small one.
+
+`CHANGELOG.md`, and the full list on a test build's page: `#### <place>`
+headings (Home screen, Dock, App drawer, Folders, Widgets, Search, Gestures
+and menus, Look and animations, Settings and backups, Privacy, Languages and
+accessibility, Other), so that readers find the part of the app they use.
+Under each, in this order:
+
+```
+- **New: <thing>.** <One sentence.>
+- **Improved: <thing>.** <One sentence.>
+- **Fixed:** <All of this place's fixes, a short sentence each.>
+```
+
+A line is at most 180 characters with its title, its issue links not counted,
+and a `Fixed:` one 300. A test build's lines (`--new`) are one sentence of at
+most 120 characters each, new things first, then what got better, then `Fixed: ...`.
+
+`release.py` stops on a wrong form, a title or text that is too long, and
+phrases that say nothing (`VAGUE`).
+
+**Four cold readers, every time.** Before any changelog is published, a test
+build's too, four readers who know nothing of the release get the finished text
+and nothing else: a phone user who is not technical, someone busy who never
+reads tech news, someone reading in their second language, and a user of another
+launcher. They say in their own words what each point means. They are told that
+a changelog leaves out how and where, and what Nebula's names mean, so none of
+that is a remark. Whoever wrote the text then writes again what one of them took
+to mean something else, in the same length: a remark never makes a point longer.
+
+### How a feature is described in the README, the store texts, the page and the guide
+
+There the reader has never seen the feature and will not look anything up, so
+it is explained, as a changelog does not.
 
 **A feature is its name with what you get from it, then a sentence or two that
 say what it does and where it is.** Whole sentences, as you would tell a
@@ -979,66 +1061,3 @@ Words that stopped readers on 2026-12-30, and what they became:
 | A padlock opens; Nebula then does it | You see a padlock. If you had tapped Remove, Nebula then removes the app: you don't have to tap again | A padlock that opens is also one that unlocks, and "does it" left open whether to tap once more. All four readers stopped here, on 2027-01-01 |
 | Going back returns you there; the arrow goes to the page above it instead | Your phone's Back button or back gesture returns you there. The arrow at the top left always goes one level up in Settings, for example from Badges to Icons and labels | Which back, and above what? All four readers stopped here, on 2027-01-02 |
 | Each folder in the list also says where the folder itself is | Under the name of each folder you see which tabs that folder is in, such as "In All and Media" | "Where" could be a tab, a page or a spot. Three of four readers stopped here, on 2027-01-02 |
-
-What's new (`<versionCode>.txt`), in this order:
-
-| Part | What is in it |
-|---|---|
-| `To do after updating:` | Only when the reader has to do something. Said first, with what stays as it was |
-| `New and improved:` | Up to fifteen features that pass "What is featured", below, the biggest first. `- <title>`, at most 60 characters, over one indented line of at most 260 |
-| `Fixed:` | One paragraph with the few faults most people met. Left out when there are none |
-
-**What is featured** is decided before anything is written, change by change.
-Fifteen is the most there is room for, not a number to reach: a release with
-four real features has four. A change is featured when someone who has never
-opened its settings page would be glad to be told of it:
-
-- it lets them do something Nebula could not do before, or
-- something they use often now works in another way, or
-- it takes away a reason not to use Nebula, as a new language or one permission
-  less does.
-
-Everything else is a small improvement or a fix. It is in the full changelog,
-and What's new covers it with its last line, "Plus many smaller improvements
-and fixes". That is where these go, however much work they were: one more
-choice in a setting, a slider, a new default, a new name, a setting that moved,
-a clearer page, a better preview. Several small changes to one thing are not a
-feature together unless they add up to something people can now do. Two that
-serve one purpose are one feature. In doubt, it is a small one.
-
-`CHANGELOG.md`, and the full list on a test build's page: `#### <place>`
-headings (Home screen, Dock, App drawer, Folders, Widgets, Search, Gestures
-and menus, Look and animations, Settings and backups, Privacy, Languages and
-accessibility, Other), so that readers find the part of the app they use.
-Under each, in this order:
-
-```
-- **New: <thing>.** <Sentences.>
-- **Improved: <thing>.** <Sentences.>
-- **Fixed:** <All of this place's fixes, a sentence each.>
-```
-
-A test build's lines (`--new`) are one or two whole sentences each, new things
-first, then what got better, then `Fixed: ...`.
-
-`release.py` stops on a wrong form, a title or text that is too long, phrases
-that say nothing or are not everyday words (`VAGUE`), and a name of Nebula's
-that the text uses without explaining it (`EXPLAINED`). It can't tell if a text
-is understood:
-
-**Four cold readers, every time.** Before any changelog is published, a test
-build's too, four readers who know nothing of Nebula or the release get the
-finished text and nothing else. Each is given another kind of person to be: a
-phone user who is not technical, someone busy who never reads tech news,
-someone reading in their second language, and a user of another launcher. They
-say in their own words what each feature lets them do and where it is, and
-quote every line they had to guess at, with what they took it to mean. They
-are told that a hidden guess is worse than none, and not asked for better
-words: they are there to find what is unclear, not to write. Whoever wrote the text then decides, line by
-line: a feature one of them explained wrongly is written again, and so is a
-line two of them stumbled on. A single remark is weighed, not obeyed: a reader who has never heard of a dock
-will stop at things the app's users know. The lines written again are read once
-more, by readers who have not seen the first version. When two readers stop at
-something no rule here covers, the rule or a row of the table is added in the
-same go, and a new name of Nebula's goes in `EXPLAINED`. Before a public
-release, it is worth asking a few real users the same.
