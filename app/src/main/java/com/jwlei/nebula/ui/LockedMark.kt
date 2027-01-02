@@ -1,11 +1,13 @@
 package com.jwlei.nebula.ui
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
@@ -13,19 +15,23 @@ import com.jwlei.nebula.R
 
 // Nebula: what a lock blocks, as its menu draws it (LockedLook): its icon and
 // label fainter, a padlock at the row's end or on the corner of an icon alone,
-// or both, the padlock then as faint as they are. It takes its tap as ever, and a screen reader says it is locked.
+// or both, the padlock then as faint as the icon. It takes its tap as ever, and
+// a screen reader says it is locked.
 internal object LockedMark {
 
     // strength: what a dimmed one keeps of its own.
     fun on(action: View, look: LockedLook, strength: Float, ink: Int) {
         ViewCompat.setStateDescription(action, action.context.getString(R.string.edit_layout_locked))
+        // As quiet as a dimmed row's icon, which starts out fainter than the label.
+        val quiet = Color.alpha(ink) * MenuIcon.IMAGE_ALPHA / OPAQUE
+        val mark = if (look.dims) ColorUtils.setAlphaComponent(ink, quiet) else ink
         if (action is LinearLayout) {
             // Its parts, not the row: that would fade a pill's own plate.
             if (look.dims) action.children.forEach { it.alpha *= strength }
-            if (look.padlock) atEnd(action, ink, if (look.dims) strength else 1f)
+            if (look.padlock) atEnd(action, mark, if (look.dims) strength else 1f)
         } else {
             if (look.dims) action.alpha = strength
-            if (look.padlock) onCorner(action, ink)
+            if (look.padlock) onCorner(action, mark)
         }
     }
 
@@ -58,6 +64,7 @@ internal object LockedMark {
         }
     }
 
+    private const val OPAQUE = 255
     private const val SIZE_DP = 16
     private const val GAP_DP = 12
     private const val CORNER_DP = 13
