@@ -271,7 +271,7 @@ internal object SearchModel {
     private val drawer: List<SettingItem> = listOf(
         link(R.string.drawer_tabs_folders).findsInside(
             R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
-            R.string.group_hide_in_all, R.string.group_shown_in
+            R.string.group_hide_in_all, R.string.all_hide_folder_apps, R.string.group_shown_in
         ),
         link(R.string.group_tab_bar),
         link(R.string.drawer_dock),
@@ -358,7 +358,7 @@ internal object SearchModel {
     private val tabBar: List<SettingItem> = listOf(
         link(R.string.drawer_tabs_folders).findsInside(
             R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
-            R.string.group_hide_in_all, R.string.group_shown_in
+            R.string.group_hide_in_all, R.string.all_hide_folder_apps, R.string.group_shown_in
         ),
         toggle(R.string.drawer_tab_bar_shown),
         label(R.string.group_appearance),

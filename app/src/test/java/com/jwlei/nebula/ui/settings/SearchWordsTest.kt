@@ -38,7 +38,7 @@ class SearchWordsTest {
         R.string.drawer_tabs_folders -> SettingItem.SectionLink(title, icon = 0, onClick = {})
             .findsInside(
                 R.string.drawer_opens_on, R.string.new_tab, R.string.new_folder_group,
-                R.string.group_hide_in_all, R.string.group_shown_in
+                R.string.group_hide_in_all, R.string.all_hide_folder_apps, R.string.group_shown_in
             )
         R.string.surface_colors, R.string.feed_card_colors, R.string.general_panels ->
             SettingItem.StyleTarget(title, SurfaceId.DOCK, onClick = {}).findsInSheet(null)
@@ -609,6 +609,15 @@ class SearchWordsTest {
         assertEquals(R.string.drawer_tabs_folders, hit.entry.itemTitleRes)
         assertEquals("New folder", hit.entry.itemLabel)
         assertTrue(hit.leads)
+    }
+
+    // A switch on that page whose name only holds the words doesn't go before
+    // the page they name.
+    @Test
+    fun aSwitchOnALinkedPageLeadsOnlyByItsWholeName() {
+        val hits = index(english).search("hide apps", LauncherPrefs())
+
+        assertFalse(hits.first { it.entry.itemTitleRes == R.string.drawer_tabs_folders }.leads)
     }
 
     // The words, and the old names, go by a row's title: a row given a new one

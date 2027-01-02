@@ -76,7 +76,8 @@ class ResetCoverageTest {
         "LauncherSettingsPage.kt app_language",
         "SettingsCatalogue.kt backup_folder",
         "SettingsCatalogue.kt placed_icons",
-        "SettingsCatalogue.kt wallpaper_change"
+        "SettingsCatalogue.kt wallpaper_change",
+        "StackRows.kt stack_order"
     )
 
     // Another row lists the change, and its reset takes this one's along.

@@ -42,14 +42,18 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
         fun asPage(): Entry = apply { isPage = true }
 
-        private val lead: SearchMatch.Lead get() = when {
+        // What is set on a linked page (SettingItem.findsInside) leads there
+        // only by its whole name ("new folder"): a longer one that holds the
+        // words ("Hide its apps from All", for "hide apps") is found as a row is.
+        private fun lead(words: List<List<String>>): SearchMatch.Lead = when {
             isPage -> SearchMatch.Lead.PAGE
-            row is SettingItem.SectionLink -> SearchMatch.Lead.LINK
+            row is SettingItem.SectionLink && (!inside || SearchPhrase.typed(title) == words.map { it.first() }) ->
+                SearchMatch.Lead.LINK
             else -> SearchMatch.Lead.NONE
         }
 
         internal fun rank(words: List<List<String>>, byDescription: Boolean, prefs: LauncherPrefs): Int =
-            SearchMatch.rank(title, page, ownWords, SearchMatch.Found(words, byDescription, greyed(prefs)), lead)
+            SearchMatch.rank(title, page, ownWords, SearchMatch.Found(words, byDescription, greyed(prefs)), lead(words))
 
         internal fun readingRank(words: List<List<String>>, prefs: LauncherPrefs): Int =
             ReadingMatch.rank(title, SearchMatch.Found(words, greyed = greyed(prefs)))
