@@ -1516,6 +1516,9 @@
     <string name="group_where">Dónde se muestra</string>
     <string name="group_to_tab">Convertir en pestaña</string>
     <string name="group_to_folder">Convertir en carpeta</string>
+    <string name="group_delete_to">Su contenido se mostrará en %1$s</string>
+    <string name="group_delete_to_list">Su contenido se mostrará en la lista de apps</string>
+    <string name="group_delete_nowhere">Las apps que no estén en ninguna pestaña solo aparecerán al buscar</string>
     <string name="group_shown_in_list">Todas las apps</string>
     <string name="group_all_hidden">oculta</string>
     <string name="group_folder_letter_hint">Las carpetas están en su letra en la lista de apps. Para usar el orden de aquí, pon “Posición de las carpetas” en Al principio de la lista, en la página Cajón de aplicaciones. Arrastra una hasta Pestañas para convertirla en pestaña.</string>

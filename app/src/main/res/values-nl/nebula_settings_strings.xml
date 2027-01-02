@@ -1499,6 +1499,9 @@
     <string name="group_where">Waar te zien</string>
     <string name="group_to_tab">Omzetten naar tabblad</string>
     <string name="group_to_folder">Omzetten naar map</string>
+    <string name="group_delete_to">De inhoud is dan te zien in %1$s</string>
+    <string name="group_delete_to_list">De inhoud is dan te zien in de app-lijst</string>
+    <string name="group_delete_nowhere">Apps die op geen enkel tabblad staan, vind je dan alleen via zoeken</string>
     <string name="group_shown_in_list">Alle apps</string>
     <string name="group_all_hidden">verborgen</string>
     <string name="group_folder_letter_hint">Mappen staan bij hun letter in de app-lijst. Zet Plaats van mappen op Bovenaan de lijst op de pagina App-lade om de volgorde hier te gebruiken. Sleep er een omhoog naar Tabbladen om er een tabblad van te maken.</string>

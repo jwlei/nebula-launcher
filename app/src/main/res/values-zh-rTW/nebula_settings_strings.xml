@@ -1483,6 +1483,9 @@
     <string name="group_where">顯示在哪裡</string>
     <string name="group_to_tab">改為分頁</string>
     <string name="group_to_folder">改為資料夾</string>
+    <string name="group_delete_to">其中的內容將顯示在%1$s中</string>
+    <string name="group_delete_to_list">其中的內容將顯示在應用程式清單中</string>
+    <string name="group_delete_nowhere">不在任何分頁中的應用程式只能透過搜尋找到</string>
     <string name="group_shown_in_list">所有應用程式</string>
     <string name="group_all_hidden">已隱藏</string>
     <string name="group_folder_letter_hint">資料夾會顯示在應用程式清單中對應的字母位置。如要使用這裡的順序，請在「應用程式抽屜」頁面將「資料夾位置」設為「清單頂端」。將資料夾向上拖曳到「分頁」，即可變成分頁。</string>

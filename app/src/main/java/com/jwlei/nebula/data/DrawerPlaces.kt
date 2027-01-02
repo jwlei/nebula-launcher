@@ -81,6 +81,24 @@ class DrawerPlaces(private val groups: List<DrawerGroup>, private val rules: Rul
         listOfNotNull(allName.takeIf { showsInAll(TabFolders.keyOf(folder.id)) }) +
             FolderPlaces.paths(folder, reachable)
 
+    // What a folder holds, once it is deleted: the lists that show it, All by
+    // the name given, and whether some of it is then in none.
+    data class Left(val lists: List<String>, val someNowhere: Boolean)
+
+    fun afterDeleting(folder: DrawerGroup, allName: String): Left {
+        val after = DrawerPlaces(TabFolders.forgotten(groups.filterNot { it.id == folder.id }, folder.id), rules)
+        val shown = folder.members.map { after.listOf(it, allName) }
+        return Left(shown.filterNotNull().distinct(), someNowhere = null in shown)
+    }
+
+    // The list that shows it: All, else the tab or folder it is in.
+    private fun listOf(key: String, allName: String): String? = when (val all = inAll(key)) {
+        InAll.Only, InAll.Too -> allName
+        is InAll.LeftOut -> all.by
+        InAll.Nowhere -> null
+        null -> reachable.firstOrNull { key in it.members }?.name
+    }
+
     // The same with a key in exactly these groups, by their ids.
     fun with(key: String, holders: Set<String>): DrawerPlaces = DrawerPlaces(
         groups.map { it.copy(members = if (it.id in holders) it.members + key else it.members - key) }, rules

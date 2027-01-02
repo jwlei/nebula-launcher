@@ -1500,6 +1500,9 @@
     <string name="group_where">Nerede görünür</string>
     <string name="group_to_tab">Sekmeye dönüştür</string>
     <string name="group_to_folder">Klasöre dönüştür</string>
+    <string name="group_delete_to">İçindekiler şurada gösterilecek: %1$s</string>
+    <string name="group_delete_to_list">İçindekiler uygulama listesinde gösterilecek</string>
+    <string name="group_delete_nowhere">Hiçbir sekmede olmayan uygulamalar yalnızca aramada çıkacak</string>
     <string name="group_shown_in_list">Tüm uygulamalar</string>
     <string name="group_all_hidden">gizli</string>
     <string name="group_folder_letter_hint">Klasörler, uygulama listesinde kendi harflerinde durur. Buradaki sırayı kullanmak için Uygulama çekmecesi sayfasında Klasör yerleşimi\'ni Listenin başında olarak ayarlayın. Birini sekme yapmak için yukarı, Sekmeler\'e sürükleyin.</string>

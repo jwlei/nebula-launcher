@@ -1516,6 +1516,9 @@
     <string name="group_where">Dove compare</string>
     <string name="group_to_tab">Trasforma in scheda</string>
     <string name="group_to_folder">Trasforma in cartella</string>
+    <string name="group_delete_to">Il contenuto comparirà in %1$s</string>
+    <string name="group_delete_to_list">Il contenuto comparirà nell’elenco delle app</string>
+    <string name="group_delete_nowhere">Le app che non sono in nessuna scheda compariranno solo nella ricerca</string>
     <string name="group_shown_in_list">Tutte le app</string>
     <string name="group_all_hidden">nascosta</string>
     <string name="group_folder_letter_hint">Le cartelle si trovano sotto la loro lettera nell’elenco delle app. Per usare l’ordine di questa pagina, imposta “Posizione delle cartelle” su “In cima all’elenco” nella pagina “Cassetto delle app”. Trascinane una su, in “Schede”, per trasformarla in una scheda.</string>

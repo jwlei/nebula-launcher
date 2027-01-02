@@ -1532,6 +1532,9 @@
     <string name="group_where">Где видно</string>
     <string name="group_to_tab">Сделать вкладкой</string>
     <string name="group_to_folder">Сделать папкой</string>
+    <string name="group_delete_to">Содержимое будет видно здесь: %1$s</string>
+    <string name="group_delete_to_list">Содержимое будет видно в списке приложений</string>
+    <string name="group_delete_nowhere">Приложения, которых нет ни на одной вкладке, можно будет найти только поиском</string>
     <string name="group_shown_in_list">Все приложения</string>
     <string name="group_all_hidden">скрыт</string>
     <string name="group_folder_letter_hint">Папки стоят в списке приложений на своей букве. Чтобы действовал порядок отсюда, выберите для «Размещение папок» вариант «Вверху списка» на странице «Меню приложений». Перетащите папку вверх, в раздел «Вкладки», чтобы сделать её вкладкой.</string>

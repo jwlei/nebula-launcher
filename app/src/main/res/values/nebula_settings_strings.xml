@@ -1986,6 +1986,10 @@
     <!-- At the foot of a folder's page and of a tab's: turns it into the other, its apps kept. -->
     <string name="group_to_tab">Change to a tab</string>
     <string name="group_to_folder">Change to a folder</string>
+    <!-- Under Delete folder (delete_folder_group), where what is in it goes: to one or more tabs or folders joined as a list, such as "All" or "All and Media"; to the drawer's app list, where it has no tabs; or, with the tab All hidden, out of sight for what is on no tab. -->
+    <string name="group_delete_to">What is in it will show in %1$s</string>
+    <string name="group_delete_to_list">What is in it will show in the app list</string>
+    <string name="group_delete_nowhere">Apps in it that are on no tab will only show in search</string>
     <string name="group_shown_in_list">Every app</string>
     <!-- After "Every app" on the All tab's row in the list of tabs and folders, while Hide the All tab is on. -->
     <string name="group_all_hidden">hidden</string>

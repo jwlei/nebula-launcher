@@ -308,17 +308,35 @@
                 android:textColor="@color/settingsText"
                 android:textSize="@dimen/text_body" />
 
-            <TextView
-                android:id="@+id/groupDelete"
+            <!-- Nebula: one block for the card's lines, with where what is in the folder goes. -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
-                android:minHeight="56dp"
-                android:paddingHorizontal="@dimen/space_md"
-                android:textColor="@color/accentRedText"
-                android:textSize="@dimen/text_body" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/groupDelete"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="@dimen/space_md"
+                    android:textColor="@color/accentRedText"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/groupDeleteNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingHorizontal="@dimen/space_md"
+                    android:paddingBottom="@dimen/space_md"
+                    android:textColor="@color/settingsTextSecondary"
+                    android:textSize="@dimen/text_secondary"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

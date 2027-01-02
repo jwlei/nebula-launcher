@@ -1484,6 +1484,9 @@
     <string name="group_where">表示する場所</string>
     <string name="group_to_tab">タブに変更</string>
     <string name="group_to_folder">フォルダに変更</string>
+    <string name="group_delete_to">中身は%1$sに表示されます</string>
+    <string name="group_delete_to_list">中身はアプリ一覧に表示されます</string>
+    <string name="group_delete_nowhere">どのタブにもないアプリは検索でのみ表示されます</string>
     <string name="group_shown_in_list">すべてのアプリ</string>
     <string name="group_all_hidden">非表示</string>
     <string name="group_folder_letter_hint">フォルダは、アプリ一覧でその名前の文字の位置に表示されます。ここでの順序を使うには、「アプリドロワー」ページで「フォルダの位置」を「一覧の先頭」に設定してください。「タブ」までドラッグするとタブになります。</string>

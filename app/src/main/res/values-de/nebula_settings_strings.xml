@@ -1500,6 +1500,9 @@
     <string name="group_where">Wo er zu sehen ist</string>
     <string name="group_to_tab">In einen Tab umwandeln</string>
     <string name="group_to_folder">In einen Ordner umwandeln</string>
+    <string name="group_delete_to">Der Inhalt ist dann in %1$s zu sehen</string>
+    <string name="group_delete_to_list">Der Inhalt ist dann in der App-Liste zu sehen</string>
+    <string name="group_delete_nowhere">Apps, die in keinem Tab sind, findet dann nur noch die Suche</string>
     <string name="group_shown_in_list">Alle Apps</string>
     <string name="group_all_hidden">ausgeblendet</string>
     <string name="group_folder_letter_hint">Ordner stehen in der App-Liste bei ihrem Buchstaben. Damit die Reihenfolge hier gilt, stelle „Platzierung der Ordner“ auf der Seite „App-Drawer“ auf „Am Anfang der Liste“. Ziehe einen nach oben zu „Tabs“, um daraus einen Tab zu machen.</string>

@@ -13,7 +13,9 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.TabFolders
 import com.jwlei.nebula.databinding.ItemGroupAppBinding
 import com.jwlei.nebula.databinding.PageGroupEditBinding
+import com.jwlei.nebula.ui.DrawerTabSet
 import com.jwlei.nebula.ui.LauncherViewModel
+import com.jwlei.nebula.ui.ListWords
 import com.jwlei.nebula.ui.dp
 import com.jwlei.nebula.ui.settings.NeededRow
 
@@ -112,8 +114,24 @@ class GroupEditPage(
         binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
         binding.groupChangeType.setText(if (tab) R.string.group_to_folder else R.string.group_to_tab)
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
+        bindDeleteNote(next, tab)
         binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
         bindDock(next.id, tab)
+    }
+
+    // Where what is in a folder goes when it is deleted.
+    private fun bindDeleteNote(next: DrawerGroup, tab: Boolean) {
+        binding.groupDeleteNote.isVisible = !tab && next.members.isNotEmpty()
+        if (tab) return
+        val context = binding.root.context
+        val all = DrawerTabSet.allName(context, viewModel.state.value.prefs)
+        val left = viewModel.drawerPlaces().afterDeleting(next, all)
+        binding.groupDeleteNote.text = when {
+            left.someNowhere -> context.getString(R.string.group_delete_nowhere)
+            viewModel.drawerTabGroups().isEmpty() && left.lists == listOf(all) ->
+                context.getString(R.string.group_delete_to_list)
+            else -> context.getString(R.string.group_delete_to, ListWords.join(context, left.lists))
+        }
     }
 
     // Where its apps are left out: of All, and, for a folder on a tab, of that

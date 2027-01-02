@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data
 
 import com.jwlei.nebula.data.DrawerPlaces.InAll
+import com.jwlei.nebula.data.DrawerPlaces.Left
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -88,6 +89,24 @@ class DrawerPlacesTest {
         assertEquals(InAll.Too, now.inAll(app))
         assertEquals(InAll.LeftOut("Music"), now.with(app, setOf(music.id)).inAll(app))
         assertEquals(InAll.Only, now.with(app, emptySet()).inAll(app))
+    }
+
+    @Test
+    fun `a deleted folder leaves its apps in All, or where else they are`() {
+        val music = folder("Music", app, hideInAll = true)
+        assertEquals(Left(listOf("All"), false), places(tab("Media"), music).afterDeleting(music, "All"))
+        assertEquals(Left(listOf("All"), false), places(music).afterDeleting(music, "All"))
+        val onWork = places(tab("Work", app, keep = false), music)
+        assertEquals(Left(listOf("Work"), false), onWork.afterDeleting(music, "All"))
+    }
+
+    @Test
+    fun `with All hidden a deleted folder's apps on no tab are in no list`() {
+        val other = "0/com.b/com.b.Main"
+        val music = folder("Music", app, other)
+        val media = tab("Media", app, key(music))
+        val left = places(media, music, allHidden = true).afterDeleting(music, "All")
+        assertEquals(Left(listOf("Media"), true), left)
     }
 
     @Test

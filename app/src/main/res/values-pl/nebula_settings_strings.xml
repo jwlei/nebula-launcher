@@ -1532,6 +1532,9 @@
     <string name="group_where">Gdzie jest widoczny</string>
     <string name="group_to_tab">Zmień w zakładkę</string>
     <string name="group_to_folder">Zmień w folder</string>
+    <string name="group_delete_to">Zawartość będzie widoczna w: %1$s</string>
+    <string name="group_delete_to_list">Zawartość będzie widoczna na liście aplikacji</string>
+    <string name="group_delete_nowhere">Aplikacje, których nie ma w żadnej zakładce, znajdziesz tylko przez wyszukiwanie</string>
     <string name="group_shown_in_list">Wszystkie aplikacje</string>
     <string name="group_all_hidden">ukryta</string>
     <string name="group_folder_letter_hint">Foldery znajdują się na liście aplikacji przy swojej literze. Aby używać kolejności stąd, ustaw „Położenie folderów” na „Na początku listy” na stronie „Menu aplikacji”. Przeciągnij folder w górę, do sekcji „Zakładki”, aby zmienić go w zakładkę.</string>

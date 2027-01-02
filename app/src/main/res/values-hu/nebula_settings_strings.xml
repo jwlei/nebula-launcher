@@ -1499,6 +1499,9 @@
     <string name="group_where">Hol látható</string>
     <string name="group_to_tab">Átalakítás lappá</string>
     <string name="group_to_folder">Átalakítás mappává</string>
+    <string name="group_delete_to">A tartalma itt lesz látható: %1$s</string>
+    <string name="group_delete_to_list">A tartalma az alkalmazáslistában lesz látható</string>
+    <string name="group_delete_nowhere">Ami egyik lapon sincs, azt csak a keresés találja meg</string>
     <string name="group_shown_in_list">Minden alkalmazás</string>
     <string name="group_all_hidden">rejtett</string>
     <string name="group_folder_letter_hint">A mappák a betűjüknél jelennek meg az alkalmazáslistában. Az itteni sorrend használatához állítsa a Mappák helye beállítást A lista tetején értékre az Alkalmazásfiók oldalon. Húzzon egyet a Lapok közé, ha lappá szeretné alakítani.</string>

@@ -1516,6 +1516,9 @@
     <string name="group_where">Onde aparece</string>
     <string name="group_to_tab">Transformar em aba</string>
     <string name="group_to_folder">Transformar em pasta</string>
+    <string name="group_delete_to">O conteúdo vai aparecer em %1$s</string>
+    <string name="group_delete_to_list">O conteúdo vai aparecer na lista de apps</string>
+    <string name="group_delete_nowhere">Os apps que não estão em nenhuma aba só vão aparecer na busca</string>
     <string name="group_shown_in_list">Todos os apps</string>
     <string name="group_all_hidden">oculta</string>
     <string name="group_folder_letter_hint">As pastas ficam na letra delas na lista de apps. Para usar a ordem daqui, defina Posição das pastas como No topo da lista na página Gaveta de apps. Arraste uma pasta para Abas, acima, para transformá-la em aba.</string>
