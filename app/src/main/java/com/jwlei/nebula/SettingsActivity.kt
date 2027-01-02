@@ -89,6 +89,7 @@ import com.jwlei.nebula.ui.settings.Lock
 import com.jwlei.nebula.ui.settings.LockButtons
 import com.jwlei.nebula.ui.settings.NotedOption
 import com.jwlei.nebula.ui.settings.PageTrail
+import com.jwlei.nebula.ui.settings.PagesAbove
 import com.jwlei.nebula.ui.settings.PaletteRow
 import com.jwlei.nebula.ui.settings.PreviewController
 import com.jwlei.nebula.ui.settings.PreviewKind
@@ -529,6 +530,35 @@ class SettingsActivity : AppCompatActivity() {
         step.search?.let(::resumeSearch)
     }
 
+    // Nebula: the toolbar's arrow: always one level up in the settings, where
+    // Back returns the way the page was opened. Out of a search it is the
+    // page searched, and out of a tab's or folder's page the list of them.
+    private fun navigateUp() {
+        when {
+            ChangedPage.asPage(searchActive, binding.rootSearchInput.text, currentSection != null) -> {
+                setSearchActive(false)
+                upTo(R.string.settings_section_backup, from = R.string.changed_settings)
+            }
+            searchActive -> navigateBack()
+            onGroupsPage() && groupsPane?.handleBack() == true -> enteredGroup = null
+            onSmartPage() && smartPage.handleBack(::navigateUp) -> Unit
+            here == PageTrail.ROOT -> finish()
+            else -> upTo(PagesAbove.of(here), from = here)
+        }
+    }
+
+    private fun upTo(page: Int, from: Int) {
+        trail.up(page, PagesAbove.all(page))
+        restoredGroup = null
+        if (page == PageTrail.ROOT) {
+            themeFromRow = false
+            showPage(page, RowSpot(0), flash = false)
+            scrollRootTo(from)
+        } else {
+            showPage(page, RowSpot(from), flash = false)
+        }
+    }
+
     // Half the width landscape has beyond the capped content column, or 0
     // in portrait / when the window is already narrower than the cap.
     private fun contentGutter(bars: androidx.core.graphics.Insets): Int {
@@ -924,8 +954,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         )
         binding.backButton.setOnClickListener {
-            // Nebula: and from a page the trail leads back from (Theme from its row).
-            if (searchActive || currentSection != null || !trail.isEmpty) navigateBack() else finish()
+            navigateUp()
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
@@ -1152,24 +1181,6 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
     }
-
-    // Pages opened from a row on another page rather than from the root.
-    private val subPages = setOf(
-        R.string.desktop_search_bar,
-        R.string.drawer_search_bar,
-        R.string.drawer_tabs_folders,
-        R.string.smart_folders_tabs,
-        com.jwlei.nebula.ui.settings.FolderStylePage.TITLE,
-        R.string.action_index_search,
-        R.string.drawer_dock,
-        com.jwlei.nebula.ui.settings.TabBarPage.TITLE,
-        // Nebula: the home screen's widgets, and one widget's own page.
-        R.string.widgets_page,
-        com.jwlei.nebula.ui.settings.WidgetStylePage.TITLE,
-        com.jwlei.nebula.ui.settings.EditModePage.TITLE,
-        com.jwlei.nebula.ui.settings.MenuItemsPage.TITLE,
-        com.jwlei.nebula.ui.settings.BadgesPage.TITLE
-    )
 
     // The Drawer groups page is the pane's, not the list's. A search from
     // its toolbar shows results in the list, and Back returns to the pane.
@@ -1452,7 +1463,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun rootItems(): List<SettingItem> {
         val shown = sections.filter {
-            it.items.isNotEmpty() && it.title !in subPages && it.title !in LauncherStyleMenu.PAGES
+            it.items.isNotEmpty() && it.title !in PagesAbove.subPages && it.title !in LauncherStyleMenu.PAGES
         }
         val key = shown.map { it.title }
         rootList?.let { (titles, rows) -> if (titles == key) return rows }

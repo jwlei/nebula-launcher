@@ -94,6 +94,47 @@ class PageTrailTest {
         assertNull(restored.back())
     }
 
+    @Test
+    fun upToAPageLeftBeforeGoesOnFromIt() {
+        trail.leave(PageTrail.ROOT, HOME)
+        trail.leave(HOME, SEARCH_BAR, PageTrail.Search("bar"))
+        trail.up(HOME, listOf(PageTrail.ROOT))
+
+        assertEquals(PageTrail.Step(PageTrail.ROOT), trail.back())
+        assertNull(trail.back())
+    }
+
+    // Home's search bar opened from Search: up is Home screen, and Back from
+    // there the main list.
+    @Test
+    fun upToAPageNotOpenedHasWhatIsOverItBehind() {
+        trail.leave(PageTrail.ROOT, SEARCH)
+        trail.leave(SEARCH, SEARCH_BAR)
+        trail.up(HOME, listOf(PageTrail.ROOT))
+
+        assertEquals(PageTrail.ROOT, trail.back()?.page)
+        assertNull(trail.back())
+    }
+
+    // A row of Changed settings, which is the main list searched, opened from
+    // another page: the main list is behind it twice.
+    @Test
+    fun upToTheMainListLeavesNothingBehindIt() {
+        trail.leave(PageTrail.ROOT, HOME)
+        trail.leave(HOME, PageTrail.ROOT)
+        trail.leave(PageTrail.ROOT, SEARCH, PageTrail.Search(""))
+        trail.up(PageTrail.ROOT, emptyList())
+
+        assertNull(trail.back())
+    }
+
+    @Test
+    fun upFromAPageOpenedFromOutsideStillLeavesOnBack() {
+        trail.up(HOME, listOf(PageTrail.ROOT))
+
+        assertNull(trail.back())
+    }
+
     private companion object {
         const val SEARCH = 1
         const val HOME = 2

@@ -80,12 +80,15 @@ internal class SmartGroupsPage(
     }
 
     // Asks before choices are lost; false where there are none, and Back
-    // leaves as it does any settings page.
-    fun handleBack(): Boolean {
+    // leaves as it does any settings page. then: where discarding them leads.
+    fun handleBack(then: () -> Unit = leave): Boolean {
         if (choice?.changed != true) return false
         outlinedDialog(activity.dialogColors())
             .setTitle(R.string.discard_changes_title)
-            .setPositiveButton(R.string.discard_changes) { _, _ -> closeAndLeave() }
+            .setPositiveButton(R.string.discard_changes) { _, _ ->
+                close()
+                then()
+            }
             .setNegativeButton(R.string.cancel, null)
             .showTracked()
             .destructive()

@@ -53,6 +53,22 @@ class PageTrail {
     // The page to return to, null for out of Settings.
     fun back(): Step? = pages.removeLastOrNull()
 
+    // The toolbar's arrow went up to page: Back then goes on from it as it did
+    // when it was last open. For one that was not, over is what stands above
+    // it; with nothing but pages opened from outside behind, Back leaves. Nothing
+    // is over the main list, however often it is behind (Changed settings).
+    fun up(page: Int, over: List<Int>) {
+        if (page == ROOT) return clear()
+        val before = pages.indexOfLast { it.page == page }
+        val inside = pages.firstOrNull()?.page == ROOT
+        if (before >= 0) {
+            while (pages.size > before) pages.removeLast()
+        } else {
+            clear()
+            if (inside) over.forEach { pages.addLast(Step(it)) }
+        }
+    }
+
     fun clear() = pages.clear()
 
     // Across a recreate, which a new accent or theme makes.
