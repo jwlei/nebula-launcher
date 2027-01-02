@@ -930,12 +930,6 @@
     <string name="dock_pages_note">Przesuń po docku, aby zmienić stronę</string>
     <string name="dock_expandable">Rozwijany dock</string>
     <string name="dock_expandable_summary">Przesuń palcem w górę po docku, aby zobaczyć więcej rzędów, a w dół, aby go zwinąć</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="one">%d element w górnych rzędach jest ukryty. Wróci, gdy włączysz tę opcję.</item>
-        <item quantity="few">%d elementy w górnych rzędach są ukryte. Wrócą, gdy włączysz tę opcję.</item>
-        <item quantity="many">%d elementów w górnych rzędach jest ukrytych. Wrócą, gdy włączysz tę opcję.</item>
-        <item quantity="other">%d elementu w górnych rzędach jest ukryte. Wrócą, gdy włączysz tę opcję.</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Dock pokazuje już wszystkie pięć rzędów</string>
     <string name="dock_expandable_keywords">rozwijany dock, rozszerzany dock, rozwiń, zwiń, ukryte rzędy, przesunięcie w górę po docku</string>
     <string name="dock_expanded_rows">Rzędy po rozwinięciu</string>

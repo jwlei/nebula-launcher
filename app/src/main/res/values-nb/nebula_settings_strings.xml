@@ -899,10 +899,6 @@
     <string name="dock_pages_note">Sveip over dokken for å bytte side</string>
     <string name="dock_expandable">Utvidbar dokk</string>
     <string name="dock_expandable_summary">Sveip opp på dokken for flere rader, og ned for å folde den sammen</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="one">%d element i de øverste radene er skjult. Det er tilbake når du slår på dette.</item>
-        <item quantity="other">%d elementer i de øverste radene er skjult. De er tilbake når du slår på dette.</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Dokken viser allerede alle fem radene</string>
     <string name="dock_expandable_keywords">utvidbar dokk, utvide dokken, folde sammen, folde ut, slå sammen, skjulte rader, sveipe opp på dokken</string>
     <string name="dock_expanded_rows">Rader når den er utvidet</string>

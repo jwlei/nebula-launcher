@@ -909,9 +909,6 @@
     <string name="dock_pages_note">ドックを横にスワイプしてページを切り替えます</string>
     <string name="dock_expandable">展開できるドック</string>
     <string name="dock_expandable_summary">ドックを上にスワイプすると行が増え、下にスワイプすると元に戻ります</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="other">上の行の%d個のアイテムは非表示です。オンにすると再び表示されます。</item>
-    </plurals>
     <string name="dock_expandable_all_rows">ドックにはすでに5行すべてが表示されています</string>
     <string name="dock_expandable_keywords">展開できるドック, ドックの展開, 拡張ドック, 広げる, 折りたたむ, 隠れた行, ドックを上にスワイプ</string>
     <string name="dock_expanded_rows">展開時の行数</string>

@@ -29,6 +29,8 @@ class DockParkedTest {
 
     private fun ranks(model: LauncherModel) = model.items.associate { it.id to it.rank }
 
+    private fun parked(model: LauncherModel): Int = model.items.count { DockParked.isParked(it.rank) }
+
     @Test
     fun `icons and widgets of the upper rows are back on their cells, and sizes are kept`() {
         val dock = LauncherModel(items = listOf(app(0), app(7), widget(4, spanX = 2, spanY = 2)))
@@ -40,9 +42,9 @@ class DockParkedTest {
     }
 
     @Test
-    fun `they are counted for the switch and not as items that don't fit`() {
+    fun `they stay in the model and do not count as items that don't fit`() {
         val hidden = turnedOff(LauncherModel(items = listOf(app(0), app(5), app(11))))
-        assertEquals(2, DockParked.count(hidden))
+        assertEquals(2, parked(hidden))
         assertEquals(0, DockRows.leftOut(hidden, off))
     }
 
@@ -60,7 +62,7 @@ class DockParkedTest {
         val hidden = turnedOff(LauncherModel(items = listOf(app(5), app(10))))
         val two = regridded(hidden, from = 1, to = 2)
         assertEquals("the second row", 5, ranks(two)["r5"])
-        assertEquals("the third waits", 1, DockParked.count(two))
+        assertEquals("the third waits", 1, parked(two))
         assertEquals(mapOf("r5" to 5, "r10" to 10), ranks(regridded(two, from = 2, to = 3)))
     }
 

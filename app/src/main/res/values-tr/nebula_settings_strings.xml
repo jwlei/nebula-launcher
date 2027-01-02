@@ -916,10 +916,6 @@
     <string name="dock_pages_note">Sayfa değiştirmek için dock üzerinde kaydırın</string>
     <string name="dock_expandable">Genişleyen dock</string>
     <string name="dock_expandable_summary">Daha fazla satır için dock\'ta yukarı, daraltmak için aşağı kaydırın</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="one">Üst satırlardaki %d öğe gizli. Bunu açınca geri gelir.</item>
-        <item quantity="other">Üst satırlardaki %d öğe gizli. Bunu açınca geri gelir.</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Dock zaten beş satırın tümünü gösteriyor</string>
     <string name="dock_expandable_keywords">genişleyen dock, genişletilebilir dock, genişlet, daralt, gizli satırlar, dock\'ta yukarı kaydırma</string>
     <string name="dock_expanded_rows">Genişleyince satır sayısı</string>

@@ -930,12 +930,6 @@
     <string name="dock_pages_note">Чтобы сменить страницу, проведите по док-панели</string>
     <string name="dock_expandable">Раздвижная док-панель</string>
     <string name="dock_expandable_summary">Проведите по док-панели вверх, чтобы увидеть больше рядов, и вниз, чтобы свернуть её</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="one">Скрыт %d элемент в верхних рядах. Он вернётся, когда вы включите эту настройку.</item>
-        <item quantity="few">Скрыты %d элемента в верхних рядах. Они вернутся, когда вы включите эту настройку.</item>
-        <item quantity="many">Скрыто %d элементов в верхних рядах. Они вернутся, когда вы включите эту настройку.</item>
-        <item quantity="other">Скрыто %d элемента в верхних рядах. Они вернутся, когда вы включите эту настройку.</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Док-панель уже показывает все пять рядов</string>
     <string name="dock_expandable_keywords">раздвижная док-панель, раскрывающаяся док-панель, развернуть, свернуть, раскрыть, скрытые ряды, провести вверх по док-панели</string>
     <string name="dock_expanded_rows">Ряды в развёрнутом виде</string>

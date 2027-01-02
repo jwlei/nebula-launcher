@@ -923,11 +923,6 @@
     <string name="dock_pages_note">Deslize para os lados no dock para mudar de página</string>
     <string name="dock_expandable">Dock expansível</string>
     <string name="dock_expandable_summary">Deslize para cima no dock para ver mais linhas e para baixo para recolher</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="one">%d item nas linhas de cima está oculto. Ele volta quando você ativar esta opção.</item>
-        <item quantity="many">%d itens nas linhas de cima estão ocultos. Eles voltam quando você ativar esta opção.</item>
-        <item quantity="other">%d itens nas linhas de cima estão ocultos. Eles voltam quando você ativar esta opção.</item>
-    </plurals>
     <string name="dock_expandable_all_rows">O dock já mostra todas as cinco linhas</string>
     <string name="dock_expandable_keywords">dock expansível, dock expandido, expandir, recolher, abrir, fechar, linhas ocultas, deslizar para cima no dock</string>
     <string name="dock_expanded_rows">Linhas ao expandir</string>

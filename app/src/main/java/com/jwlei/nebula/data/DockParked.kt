@@ -35,9 +35,6 @@ object DockParked {
 
     private fun rankOf(place: Place): Int = BASE + place.page * PAGE + place.row * ROW + place.column
 
-    fun count(model: LauncherModel): Int =
-        model.items.count { it.container == ContainerType.DOCK && isParked(it.rank) }
-
     // Every home screen's (DockRows.regridEvery), each with its own columns.
     fun parkEvery(model: LauncherModel, countOf: (String) -> Int, grid: DockSpans.Grid): LauncherModel =
         LauncherModes.onEvery(model) { park(it, grid.copy(columns = countOf(it.screen).coerceAtLeast(1))) }

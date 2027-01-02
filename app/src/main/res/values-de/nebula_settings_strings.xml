@@ -916,10 +916,6 @@
     <string name="dock_pages_note">Über das Dock wischen, um die Seite zu wechseln</string>
     <string name="dock_expandable">Ausklappbares Dock</string>
     <string name="dock_expandable_summary">Auf dem Dock nach oben wischen für mehr Zeilen, nach unten zum Einklappen</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="one">%d Element in den oberen Zeilen ist ausgeblendet. Es ist wieder da, sobald du dies einschaltest.</item>
-        <item quantity="other">%d Elemente in den oberen Zeilen sind ausgeblendet. Sie sind wieder da, sobald du dies einschaltest.</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Das Dock zeigt schon alle fünf Zeilen</string>
     <string name="dock_expandable_keywords">ausklappbares dock, erweiterbares dock, ausklappen, einklappen, aufklappen, zuklappen, versteckte zeilen, auf dem dock nach oben wischen</string>
     <string name="dock_expanded_rows">Zeilen im ausgeklappten Dock</string>

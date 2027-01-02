@@ -4,7 +4,6 @@ import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.DockExpandable
-import com.jwlei.nebula.data.DockParked
 import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPreferences
@@ -68,16 +67,13 @@ internal object DockGridRows {
     private fun SettingItem.whileExpandable(): SettingItem =
         hiddenWhen { needsOn(R.string.dock_expandable, !DockRows.expandable(it)) }
 
-    // What the switch does, and while it is off how many items keep their
-    // places in the rows that went with it (DockParked).
-    private fun expandableSummary(context: Context, viewModel: LauncherViewModel, prefs: LauncherPrefs): String {
+    // What the switch does: how the rows are shown, which a gesture can do in
+    // place of the swipe.
+    private fun expandableSummary(context: Context, prefs: LauncherPrefs): String {
         val bySwipe = !DockRows.expandable(prefs) || prefs.dock.dockSwipeExpands
-        val summary = context.getString(
+        return context.getString(
             if (bySwipe) R.string.dock_expandable_summary else R.string.dock_expandable_by_gesture
         )
-        val hidden = if (prefs.dock.dockExpandable) 0 else DockParked.count(viewModel.state.value.model)
-        if (hidden == 0) return summary
-        return summary + "\n" + context.resources.getQuantityString(R.plurals.dock_expandable_hidden, hidden, hidden)
     }
 
     // Right under Dock rows: the switch, then the whole dock's rows, whether
@@ -98,7 +94,7 @@ internal object DockGridRows {
                 get = { it.dock.dockExpandable },
                 set = { viewModel.setDockExpandable(it) },
                 subtitle = R.string.dock_expandable_summary,
-                subtitleText = { expandableSummary(context, viewModel, it) }
+                subtitleText = { expandableSummary(context, it) }
             ).blockedWhen { R.string.dock_expandable_all_rows.takeUnless { _ -> DockExpandable.canExpand(it) } },
             SettingItem.Slider(
                 R.string.dock_expanded_rows,

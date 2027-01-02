@@ -909,9 +909,6 @@
     <string name="dock_pages_note">在 Dock 栏上滑动即可切换页面</string>
     <string name="dock_expandable">可展开的 Dock 栏</string>
     <string name="dock_expandable_summary">在 Dock 栏上向上滑动可显示更多行，向下滑动可收起</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="other">上方各行中有 %d 个项目已隐藏。开启此选项后会重新显示。</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Dock 栏已显示全部五行</string>
     <string name="dock_expandable_keywords">可展开的 Dock 栏, 扩展 Dock 栏, 展开, 收起, 折叠, 隐藏的行, 在 Dock 栏上向上滑动</string>
     <string name="dock_expanded_rows">展开时的行数</string>

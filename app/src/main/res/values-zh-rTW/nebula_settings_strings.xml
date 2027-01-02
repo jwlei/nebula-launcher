@@ -908,9 +908,6 @@
     <string name="dock_pages_note">在 Dock 上滑動即可切換頁面</string>
     <string name="dock_expandable">可展開的 Dock</string>
     <string name="dock_expandable_summary">在 Dock 上向上滑動可顯示更多列，向下滑動可收合</string>
-    <plurals name="dock_expandable_hidden">
-        <item quantity="other">上方各列中有 %d 個項目已隱藏。開啟此選項後會再次顯示。</item>
-    </plurals>
     <string name="dock_expandable_all_rows">Dock 已顯示全部五列</string>
     <string name="dock_expandable_keywords">可展開的 Dock, 擴充 Dock, 展開, 收合, 摺疊, 隱藏的列, 在 Dock 上向上滑動</string>
     <string name="dock_expanded_rows">展開時的列數</string>
