@@ -8040,13 +8040,14 @@ class LauncherActivity :
                     place, adapter, { viewModel.state.value.prefs }, leavesWindow = true
                 ) { order -> viewModel.reorderDrawerFolder(group.id, order) }
                 val askDrawer = { refuseDrawerMove() }
+                val home = if (overDrawer) drawer.homeMark() else null
                 com.jwlei.nebula.ui.DrawerFolderDrag(
                     inside,
                     com.jwlei.nebula.ui.DrawerFolderDrag.Out(
-                        home = if (overDrawer) drawer.homeMark() else null,
-                        card, wholeScreen,
+                        home, card, wholeScreen,
                         homeLocked = prefs.home.desktopLocked,
-                        onRefused = askDrawer.takeIf { ordered && drawerLocked }
+                        onRefused = askDrawer.takeIf { ordered && drawerLocked },
+                        list = home?.let { drawer.folderExit(group, it) { card.dismissForAction(animate = false) } }
                     )
                 )
             }

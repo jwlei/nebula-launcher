@@ -2340,6 +2340,16 @@ class LauncherViewModel(
     // again if it was, its own order too.
     fun putGroupBack(before: DrawerGroup) = editGroup(before.id) { before }
 
+    // Nebula: an app taken out of a drawer folder into a tab, in one write, and
+    // its Undo (FolderExit).
+    fun takeOutOfFolder(app: LaunchableApp, folder: String, tab: String?) = persist {
+        preferences.updateDrawerGroups { com.jwlei.nebula.data.FolderExit.takenOut(it, hiddenKey(app), folder, tab) }
+    }
+
+    fun putBackInFolder(before: List<DrawerGroup>) = persist {
+        preferences.updateDrawerGroups { com.jwlei.nebula.data.FolderExit.putBack(it, before) }
+    }
+
     // The new group ('|' can't be in its name), or null, and nothing
     // created, when the name is empty. Another group may have the name.
     fun createGroup(

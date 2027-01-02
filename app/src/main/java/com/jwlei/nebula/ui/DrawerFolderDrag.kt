@@ -4,13 +4,17 @@ import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import com.jwlei.nebula.data.LaunchableApp
 
 // Nebula: an app or folder held in a drawer folder's card and moved. In the card
 // it is the folder's own drag (FolderReorderDrag). Taken out of the card, the
-// card goes, with what it darkens and blurs, and the way home is the drawer's:
-// held or let go on the plate at its top (HomeDropMark). Let go anywhere else it
-// goes back, and the card with it. Nothing of this is the home screen's, so Lock
-// home is asked for on the plate alone.
+// card goes, with what it darkens and blurs, and an app is the drawer's to move
+// (DrawerReorderDrag.enter): let go in the list it leaves the folder for the tab
+// showing, and held or let go on the plate at the drawer's top (HomeDropMark) it
+// goes to the home screen. Let go where nothing takes it, it goes back, and the
+// card with it; so does a folder from inside this one, which only goes home.
+// Nothing of this is the home screen's, so Lock home is asked for on the plate
+// alone, and Lock drawer in the list.
 //
 // Over the home screen itself (Out.home null: a folder a gesture or search
 // opened) there is no drawer to cross, and the card's edge is the way out, as it
@@ -30,7 +34,15 @@ internal class DrawerFolderDrag(
         val homeLocked: Boolean,
         // Under Lock drawer: let go over another app's place, which it keeps
         // the item from. Null unlocked.
-        val onRefused: (() -> Unit)?
+        val onRefused: (() -> Unit)?,
+        val list: InList? = null
+    )
+
+    // The drawer's list under the card. enter: the drag that goes on in it with
+    // an app, null while the drawer is locked. refused: let go there then.
+    class InList(
+        val enter: (app: LaunchableApp, rawX: Float, rawY: Float) -> DrawerReorderDrag?,
+        val refused: (LaunchableApp) -> Unit
     )
 
     private val home = out.home
@@ -38,6 +50,8 @@ internal class DrawerFolderDrag(
     private val leave = Runnable(::leaveCard)
     private var waiting = false
     private var left = false
+    private var app: LaunchableApp? = null
+    private var inList: DrawerReorderDrag? = null
     private var lastX = 0f
     private var lastY = 0f
 
@@ -53,6 +67,7 @@ internal class DrawerFolderDrag(
         left = false
         val began = inside.begin(anchor, grabRawX, grabRawY, rawX, rawY)
         if (began) {
+            app = inside.held?.toLaunchableApp()
             lastX = rawX
             lastY = rawY
             if (out.wholeScreen && home != null) leaveCard()
@@ -64,7 +79,12 @@ internal class DrawerFolderDrag(
         lastX = rawX
         lastY = rawY
         if (left) inside.carry(rawX, rawY)
-        val inCard = !left && inside.move(rawX, rawY)
+        return inList?.move(rawX, rawY) ?: moveByCard()
+    }
+
+    // In the card, on its way out of it, or out with only the way home.
+    private fun moveByCard(): Boolean {
+        val inCard = !left && inside.move(lastX, lastY)
         if (home == null) return inCard
         if (inCard) stay() else if (!left) waitToLeave()
         return !(left && atHome())
@@ -92,7 +112,8 @@ internal class DrawerFolderDrag(
         left = true
         inside.carry(lastX, lastY)
         out.card.aside(true)
-        home?.show()
+        inList = app?.let { out.list?.enter?.invoke(it, lastX, lastY) }
+        if (inList == null) home?.show()
     }
 
     private fun atHome(): Boolean {
@@ -102,21 +123,35 @@ internal class DrawerFolderDrag(
     }
 
     override fun drop() {
-        val refused = out.onRefused?.takeIf { !left && inside.overAnother() }
+        val refused = if (left) refusedInList() else out.onRefused?.takeIf { inside.overAnother() }
         when {
+            inList?.letGo() == true -> {
+                inList = null
+                handOff()
+                out.card.dismissForAction(animate = false)
+            }
             refused != null -> {
                 cancel()
                 refused()
             }
             left || waiting -> {
-                Haptics.drop(out.card.contentView, landed = false)
+                // The list has said so itself.
+                if (inList == null) Haptics.drop(out.card.contentView, landed = false)
+                inList = null
                 cancel()
             }
             else -> inside.drop()
         }
     }
 
+    // Only a locked drawer has a list and no drag in it.
+    private fun refusedInList(): (() -> Unit)? {
+        val held = app ?: return null
+        return out.list?.takeIf { inList == null }?.let { { it.refused(held) } }
+    }
+
     override fun cancel() {
+        inList?.cancel()
         inside.cancel()
         if (left) out.card.aside(false)
         end()
@@ -126,6 +161,7 @@ internal class DrawerFolderDrag(
 
     // The card stays out of sight, and closes with the drop.
     override fun handOff() {
+        inList?.handOff()
         inside.handOff()
         end()
     }
@@ -133,6 +169,7 @@ internal class DrawerFolderDrag(
     private fun end() {
         stay()
         left = false
+        inList = null
         home?.hide()
     }
 }

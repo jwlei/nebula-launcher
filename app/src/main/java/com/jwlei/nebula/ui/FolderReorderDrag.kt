@@ -11,6 +11,7 @@ import android.widget.ImageView
 import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
 
 // An app held in an open folder and moved: it stays in the
@@ -130,6 +131,9 @@ class FolderReorderDrag(
         aim()
         edge.stop()
     }
+
+    // Nebula: what is in the hand.
+    val held: LauncherItem? get() = adapter.members.firstOrNull { it.id == itemId }
 
     // Nebula: whether the finger is over another app's place.
     fun overAnother(): Boolean {

@@ -435,6 +435,9 @@ class AppDrawerAdapter(
         notifyItemInserted(position)
     }
 
+    // The key an app's row has, in the list or not.
+    fun keyOf(app: LaunchableApp): String = Entry(app).key
+
     fun removeShown(key: String) {
         val position = displayItems.indexOfFirst { (it is Entry || it is FolderEntry) && keyOf(it) == key }
         if (position < 0) return

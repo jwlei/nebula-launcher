@@ -3669,7 +3669,6 @@ class DrawerController(
         val dockRules by lazy(LazyThreadSafetyMode.NONE) {
             DrawerDockPanels.rules(context, viewModel.state.value.prefs)
         }
-        val dock = DrawerReorderDrag.Dock({ dockRow.view }) { dockCellFor(it, dockRules) }
         return when {
             !listsPlainly() -> null
             drawerLocked -> DrawerHomeDrag(root, home) {
@@ -3680,12 +3679,7 @@ class DrawerController(
             // the list's styles the rows are in the list's own header.
             inTopRow(anchor) -> TopRowDrag(topRowCells, root, home, ::offerUndoUnpin)
             anchor.isDescendantOf(rows.area) ->
-                DrawerReorderDrag(
-                    rows, adapter, root, DrawerReorderDrag.Ways(
-                        dock, home, reorderTabs,
-                        arranges = dragArranges
-                    ), ::onReorderDrop
-                )
+                listDrag(rows, home, arranges = ::dragArranges)
             inDock -> DrawerDockDrag(
                 DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home) { key, column ->
                     dockTakes(key, column, dockRules)
@@ -3695,6 +3689,43 @@ class DrawerController(
             else -> null
         }
     }
+
+    private fun listDrag(rows: DrawerDragRows, home: HomeDropMark, arranges: () -> Boolean): DrawerReorderDrag {
+        val dockRules by lazy(LazyThreadSafetyMode.NONE) {
+            DrawerDockPanels.rules(context, viewModel.state.value.prefs)
+        }
+        val dock = DrawerReorderDrag.Dock({ dockRow.view }) { dockCellFor(it, dockRules) }
+        val ways = DrawerReorderDrag.Ways(dock, home, reorderTabs, arranges)
+        return DrawerReorderDrag(rows, adapter, binding.root as ViewGroup, ways, ::onReorderDrop)
+    }
+
+    // Nebula: the list as the place an app held in this folder's open card can
+    // be let go in, with the card's way home (DrawerFolderDrag). Null where the
+    // list shown is none an app is put in: a search, the New, Work and Private
+    // tabs, and the hidden apps alone. The rows make room only under a custom
+    // order: another sort places the app itself. asked: as the card's folder is
+    // to change after Lock drawer was asked for and opened.
+    internal fun folderExit(folder: DrawerGroup, home: HomeDropMark, asked: () -> Unit): DrawerFolderDrag.InList? {
+        val takes = selectedTab == null || selectedTab is DrawerGroup
+        if (!takes || !listsPlainly() || onlyHidden) return null
+        return DrawerFolderDrag.InList(
+            enter = { app, rawX, rawY ->
+                listDrag(dragRows(), home) { dragArranges && customSorted }.takeUnless { drawerLocked }
+                    ?.also { it.enter(app, folder, rawX, rawY) }
+            },
+            // Once the drag has ended, which closes the menus.
+            refused = { app ->
+                binding.root.post {
+                    DrawerLock.refused(context, viewModel) {
+                        asked()
+                        folderDrop.out(app, folder, groupShown)
+                    }
+                }
+            }
+        )
+    }
+
+    private val customSorted: Boolean get() = prefsOf(selectedTab).drawer.drawerSort == DrawerSort.CUSTOM
 
     // Nebula: the plate at the drawer's top that is the way home, for an item of
     // the drawer's own or of a folder open over it (DrawerFolderDrag).
@@ -3860,16 +3891,23 @@ class DrawerController(
             is DrawerReorderDrag.Drop.IntoFolder -> folderDrop.into(drop.held, drop.folder)
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras.dock, tab, drop)
             is DrawerReorderDrag.Drop.ToTab -> {
-                // Where it was let go, under a custom order; otherwise the
-                // tab's sort places it, as it does among the hidden apps alone.
-                if (sort == DrawerSort.CUSTOM && !onlyHidden) {
-                    val keys = adapter.wholeOrder(drop.keys)
-                    draggedOrder = tab to keys
-                    viewModel.editDrawerExtras { withOrder(tab, keys) }
-                }
+                placeWhereLetGo(tab, drop.keys)
                 tabMove.move(drop.app, drop.from, drop.to)
             }
+            is DrawerReorderDrag.Drop.OutOfFolder -> {
+                placeWhereLetGo(tab, drop.keys)
+                folderDrop.out(drop.app, drop.from, drop.to)
+            }
         }
+    }
+
+    // An app new to a tab, where it was let go under a custom order; otherwise
+    // the tab's sort places it, as it does among the hidden apps alone.
+    private fun placeWhereLetGo(tab: String?, shown: List<String>) {
+        if (!customSorted || onlyHidden) return
+        val keys = adapter.wholeOrder(shown)
+        draggedOrder = tab to keys
+        viewModel.editDrawerExtras { withOrder(tab, keys) }
     }
 
     // The drag made a custom order: said so, with Undo back to the sort
