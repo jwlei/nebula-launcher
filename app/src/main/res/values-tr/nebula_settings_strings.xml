@@ -569,7 +569,7 @@
     <string name="drag_waits_normal">Normal</string>
     <string name="drag_waits_slow">Uzun</string>
     <string name="hold_keywords">uzun basma, gecikme, süre, hassasiyet, milisaniye</string>
-    <string name="play_animations">Animasyonları oynat</string>
+    <string name="use_animations">Animasyonları kullan</string>
     <string name="needs_animations_off">Animasyonlar sayfasında animasyonlar kapalı</string>
     <string name="section_animations_subtitle">Hız, uygulama açılışı, sayfa ve çekmece geçişleri</string>
     <string name="group_animations_general">Genel</string>

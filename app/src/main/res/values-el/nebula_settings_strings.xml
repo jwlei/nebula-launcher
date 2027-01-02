@@ -569,7 +569,7 @@
     <string name="drag_waits_normal">Κανονική</string>
     <string name="drag_waits_slow">Μεγάλη</string>
     <string name="hold_keywords">παρατεταμένο πάτημα, καθυστέρηση, διάρκεια, ευαισθησία, χιλιοστά δευτερολέπτου</string>
-    <string name="play_animations">Αναπαραγωγή κινήσεων</string>
+    <string name="use_animations">Χρήση κινήσεων</string>
     <string name="needs_animations_off">Οι κινήσεις είναι ανενεργές, στη σελίδα Κινήσεις</string>
     <string name="section_animations_subtitle">Ταχύτητα, άνοιγμα εφαρμογών, μεταβάσεις σελίδων και συρταριού</string>
     <string name="group_animations_general">Γενικά</string>

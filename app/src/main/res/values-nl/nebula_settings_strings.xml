@@ -568,7 +568,7 @@
     <string name="drag_waits_normal">Normaal</string>
     <string name="drag_waits_slow">Lang</string>
     <string name="hold_keywords">lang drukken, lang indrukken, vertraging, duur, gevoeligheid, milliseconden</string>
-    <string name="play_animations">Animaties afspelen</string>
+    <string name="use_animations">Animaties gebruiken</string>
     <string name="needs_animations_off">Animaties staan uit, onder Animaties</string>
     <string name="section_animations_subtitle">Snelheid, apps openen, overgangen van pagina\'s en app-lade</string>
     <string name="group_animations_general">Algemeen</string>

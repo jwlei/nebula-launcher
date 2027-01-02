@@ -90,7 +90,7 @@ internal object SearchModel {
     ).onEach { it.searchableBy(R.string.was_launcher_settings) }
 
     private val animations: List<SettingItem> = listOf(
-        toggle(R.string.play_animations),
+        toggle(R.string.use_animations),
         row(R.string.animation_speed),
         row(R.string.launch_animation),
         toggle(R.string.open_from_icon, R.string.open_from_icon_summary)

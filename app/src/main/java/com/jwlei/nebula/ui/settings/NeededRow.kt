@@ -41,7 +41,7 @@ data class NeededRow(
             R.string.needs_badges to NeededRow(R.string.badges, BadgesPage.TITLE),
             R.string.old_style_icons_all_themed to
                 NeededRow(R.string.themed_icons_all, R.string.settings_section_icons),
-            R.string.needs_animations_off to NeededRow(R.string.play_animations, R.string.group_animations),
+            R.string.needs_animations_off to NeededRow(R.string.use_animations, R.string.group_animations),
             R.string.needs_dock to NeededRow(R.string.dock_enabled, R.string.settings_section_dock),
             R.string.needs_bar_by_dock to NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),
             R.string.needs_bar_to_order to NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),

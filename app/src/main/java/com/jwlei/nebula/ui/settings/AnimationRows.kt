@@ -32,14 +32,14 @@ internal class AnimationRows(
         SettingItem.Header(R.string.group_animations_general),
         // On is animations on; what is stored says the opposite, as Supernova's does.
         SettingItem.Toggle(
-            R.string.play_animations,
+            R.string.use_animations,
             get = { !it.screen.disableAnimations },
             set = { viewModel.set(Pref.disableAnimations, !it) }
         ),
         rows.choice(
             R.string.animation_speed, com.jwlei.nebula.ui.AnimationSpeed.entries,
             { it.screen.animationSpeed }, { EnumLabels.of(it) }
-        ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.play_animations, noAnimations)
+        ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff)
     )
 
@@ -48,14 +48,14 @@ internal class AnimationRows(
         motionRows.choice(
             R.string.launch_animation, ChoicePreview.Launch,
             { it.screen.launchAnimation }, { EnumLabels.of(it) }
-        ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.play_animations, noAnimations)
+        ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff),
         openFromIcon(),
-        ReturnRows.homeStepsBack(viewModel).waitsOn(R.string.play_animations, noAnimations)
+        ReturnRows.homeStepsBack(viewModel).waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff),
-        ReturnRows.returningHome(viewModel, motionRows).waitsOn(R.string.play_animations, noAnimations)
+        ReturnRows.returningHome(viewModel, motionRows).waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff),
-        ReturnRows.onlyUnlocked(viewModel).waitsOn(R.string.play_animations, noAnimations)
+        ReturnRows.onlyUnlocked(viewModel).waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff)
     )
 
@@ -68,7 +68,7 @@ internal class AnimationRows(
             R.string.drawer_page_transition, ChoicePreview.DrawerPage,
             { it.drawer.drawerPageEffect },
             { effect -> effect.own?.let { EnumLabels.of(it) } ?: R.string.drawer_effect_same_as_home }
-        ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.play_animations, noAnimations)
+        ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.use_animations, noAnimations)
             .searchableBy(R.string.drawer_swipe_keywords),
         drawerOpening(),
         drawerClosing()
@@ -79,20 +79,20 @@ internal class AnimationRows(
     fun homePageTransition(): SettingItem = motionRows.choice(
         R.string.home_page_transition, ChoicePreview.PageEffect,
         { it.home.scrollEffect }, { EnumLabels.of(it) }
-    ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.play_animations, noAnimations)
+    ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.use_animations, noAnimations)
 
     fun drawerOpening(): SettingItem = motionRows.choice(
         R.string.drawer_opening, ChoicePreview.Drawer,
         { it.drawer.drawerTransition }, { EnumLabels.of(it) }
-    ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.play_animations, noAnimations)
+    ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.use_animations, noAnimations)
         .blockedWhen(phoneAnimationsOff)
 
     private fun searchFoldersMenus(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_animations_windows),
         SearchAnimationRow.row(context, viewModel, rows),
         FolderAnimationRow.of(context, viewModel, actions.pickChoice)
-            .waitsOn(R.string.play_animations, noAnimations).blockedWhen(phoneAnimationsOff),
-        MenuAnimationRow.of(context, viewModel, rows).waitsOn(R.string.play_animations, noAnimations)
+            .waitsOn(R.string.use_animations, noAnimations).blockedWhen(phoneAnimationsOff),
+        MenuAnimationRow.of(context, viewModel, rows).waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff)
     )
 
@@ -103,7 +103,7 @@ internal class AnimationRows(
             { DrawerExtras.of(it).drawerClosing }, { EnumLabels.of(it) }
         ) { viewModel.editDrawerExtras { copy(drawerClosing = it) } }
             .waitsOn(R.string.drawer_opening) { !DrawerClosing.offered(it) }
-            .waitsOn(R.string.play_animations, noAnimations)
+            .waitsOn(R.string.use_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff)
 
     // Nebula: whether the app opens out of the icon tapped and settles back
@@ -116,7 +116,7 @@ internal class AnimationRows(
         subtitle = R.string.open_from_icon_summary
     ).searchableBy(R.string.open_from_icon_keywords)
         .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }
-        .waitsOn(R.string.play_animations, noAnimations)
+        .waitsOn(R.string.use_animations, noAnimations)
         .blockedWhen(phoneAnimationsOff)
         .apply { goesOn = true }
 }

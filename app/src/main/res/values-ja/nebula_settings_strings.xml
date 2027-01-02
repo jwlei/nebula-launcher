@@ -565,7 +565,7 @@
     <string name="drag_waits_normal">標準</string>
     <string name="drag_waits_slow">長い</string>
     <string name="hold_keywords">ロングタップ, 長押し時間, 遅延, 時間, 感度, ミリ秒</string>
-    <string name="play_animations">アニメーションを再生</string>
+    <string name="use_animations">アニメーションを使用</string>
     <string name="needs_animations_off">「アニメーション」ページでアニメーションがオフになっています</string>
     <string name="section_animations_subtitle">速度、アプリの起動、ページとドロワーの切り替え</string>
     <string name="group_animations_general">全般</string>

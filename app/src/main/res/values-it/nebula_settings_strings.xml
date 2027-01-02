@@ -573,7 +573,7 @@
     <string name="drag_waits_normal">Normali</string>
     <string name="drag_waits_slow">Lunghe</string>
     <string name="hold_keywords">pressione prolungata, tieni premuto, ritardo, durata, sensibilità, millisecondi</string>
-    <string name="play_animations">Riproduci animazioni</string>
+    <string name="use_animations">Usa animazioni</string>
     <string name="needs_animations_off">Le animazioni sono disattivate, nella pagina “Animazioni”</string>
     <string name="section_animations_subtitle">Velocità, apertura delle app, transizioni di pagine e cassetto</string>
     <string name="group_animations_general">Generali</string>

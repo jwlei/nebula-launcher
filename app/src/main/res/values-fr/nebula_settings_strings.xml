@@ -573,7 +573,7 @@
     <string name="drag_waits_normal">Normales</string>
     <string name="drag_waits_slow">Longues</string>
     <string name="hold_keywords">appui long, maintenir, délai, durée, sensibilité, millisecondes</string>
-    <string name="play_animations">Afficher les animations</string>
+    <string name="use_animations">Utiliser les animations</string>
     <string name="needs_animations_off">Les animations sont désactivées, sur la page Animations</string>
     <string name="section_animations_subtitle">Vitesse, ouverture des applis, transitions des pages et du tiroir</string>
     <string name="group_animations_general">Général</string>
