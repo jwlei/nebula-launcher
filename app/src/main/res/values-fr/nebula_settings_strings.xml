@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">Personnalisé · Pour ranger les applis, activez Ordre personnalisé par glissement</string>
     <string name="drag_order">Ordre personnalisé par glissement</string>
     <string name="drag_order_about">Maintenez une appli dans le tiroir et faites-la glisser où vous voulez. L’ordre de tri devient alors Personnalisé. Si désactivé, vous pouvez toujours faire glisser des applis dans les dossiers, les onglets et le dock.</string>
+    <string name="drag_order_turn_off">Désactiver Ordre personnalisé par glissement ?</string>
     <string name="drag_order_folders">Ordre personnalisé dans les dossiers</string>
     <string name="drag_order_folders_about">Maintenez une appli dans un dossier ouvert du tiroir et faites-la glisser à une autre place du dossier</string>
     <string name="drawer_sort_button_about">Modifie l’ordre depuis le tiroir, jusqu’à sa fermeture. Ensuite, l’ordre de tri s’applique à nouveau.</string>

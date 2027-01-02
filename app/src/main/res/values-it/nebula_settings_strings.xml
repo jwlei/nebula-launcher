@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">Personalizzato · Per disporre le app, attiva Ordine personalizzato trascinando</string>
     <string name="drag_order">Ordine personalizzato trascinando</string>
     <string name="drag_order_about">Tieni premuta un’app nel cassetto e trascinala dove vuoi. L’ordinamento diventa quindi Personalizzato. Se è disattivata, puoi comunque trascinare le app in cartelle, schede e dock.</string>
+    <string name="drag_order_turn_off">Disattivare Ordine personalizzato trascinando?</string>
     <string name="drag_order_folders">Ordine personalizzato nelle cartelle</string>
     <string name="drag_order_folders_about">Tieni premuta un’app in una cartella aperta del cassetto e trascinala in un altro punto della cartella</string>
     <string name="drawer_sort_button_about">Cambia l’ordine dal cassetto finché non lo chiudi. Poi torna a valere Ordinamento.</string>

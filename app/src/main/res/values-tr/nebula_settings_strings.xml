@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">Özel · Uygulamaları dizmek için Sürükleyerek özel sıralama\'yı açın</string>
     <string name="drag_order">Sürükleyerek özel sıralama</string>
     <string name="drag_order_about">Çekmecede bir uygulamayı basılı tutup istediğiniz yere sürükleyin. Sıralama düzeni Özel olur. Kapalıyken uygulamaları yine klasörlere, sekmelere ve dock\'a sürükleyebilirsiniz.</string>
+    <string name="drag_order_turn_off">Sürükleyerek özel sıralama kapatılsın mı?</string>
     <string name="drag_order_folders">Klasörlerde özel sıralama</string>
     <string name="drag_order_folders_about">Çekmecedeki açık bir klasörde bir uygulamayı basılı tutup klasörde başka bir yere sürükleyin</string>
     <string name="drawer_sort_button_about">Çekmeceyi kapatana kadar sırayı değiştirir. Sonra yeniden Sıralama düzeni geçerli olur.</string>

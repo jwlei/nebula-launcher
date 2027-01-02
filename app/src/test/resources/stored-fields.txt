@@ -656,8 +656,8 @@ DrawerShortcut.id String = ""
 DrawerShortcut.label String = ""
 DrawerShortcut.added Long = 0
 DrawerExtras.bars List<DrawerPiece> = []
-DrawerExtras.dragOrder Boolean = false
-DrawerExtras.dragOrderInFolders Boolean = false
+DrawerExtras.dragOrder Boolean = true
+DrawerExtras.dragOrderInFolders Boolean = true
 
 ShortcutMenus.apps Map<String,ShortcutMenu> = {}
 ShortcutMenu.hidden List<HiddenShortcut> = []

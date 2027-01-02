@@ -3919,9 +3919,16 @@ class DrawerController(
     }
 
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
-        undo.offer(context.getString(R.string.custom_order_set)) {
+        undo.offer(context.getString(R.string.custom_order_set), onUndone = ::offerDragOrderOff) {
             draggedOrder = null
             viewModel.setTabSort(tab, sort) { withOrder(tab, before) }
+        }
+    }
+
+    // Who undid the order a drag made may not want drags to make one (#73).
+    private fun offerDragOrderOff() {
+        undo.ask(R.string.drag_order_turn_off, R.string.turn_off) {
+            viewModel.editDrawerExtras { copy(dragOrder = false) }
         }
     }
 

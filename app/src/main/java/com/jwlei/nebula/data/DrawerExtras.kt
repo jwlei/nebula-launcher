@@ -155,8 +155,8 @@ data class DrawerExtras(
     // dragged in the drawer's list, or in one of its open folders, takes another
     // place there (DrawerReorderDrag.Ways, FolderReorderDrag.Place). Off, it goes
     // everywhere else it can: a folder, a tab, the dock, the home screen.
-    val dragOrder: Boolean = false,
-    val dragOrderInFolders: Boolean = false
+    val dragOrder: Boolean = true,
+    val dragOrderInFolders: Boolean = true
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

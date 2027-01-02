@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">Eigene · Zum Anordnen „Eigene Reihenfolge durch Ziehen“ einschalten</string>
     <string name="drag_order">Eigene Reihenfolge durch Ziehen</string>
     <string name="drag_order_about">Halte eine App im Drawer und zieh sie an die gewünschte Stelle. Die Sortierung wird dann zu „Eigene“. Wenn aus, kannst du Apps weiterhin in Ordner, Tabs und das Dock ziehen.</string>
+    <string name="drag_order_turn_off">„Eigene Reihenfolge durch Ziehen“ deaktivieren?</string>
     <string name="drag_order_folders">Eigene Reihenfolge in Ordnern</string>
     <string name="drag_order_folders_about">Halte eine App in einem geöffneten Drawer-Ordner und zieh sie an eine andere Stelle im Ordner</string>
     <string name="drawer_sort_button_about">Ändert die Reihenfolge im Drawer, bis du ihn schließt. Danach gilt wieder die Sortierung.</string>

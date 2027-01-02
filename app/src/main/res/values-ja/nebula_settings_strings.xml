@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">カスタム · 並べ替えるには「ドラッグで自由に並べ替え」をオンにします</string>
     <string name="drag_order">ドラッグで自由に並べ替え</string>
     <string name="drag_order_about">ドロワーでアプリを長押しし、好きな場所へドラッグします。並び順は「カスタム」になります。オフでも、アプリをフォルダ、タブ、ドックへドラッグできます。</string>
+    <string name="drag_order_turn_off">「ドラッグで自由に並べ替え」をオフにしますか？</string>
     <string name="drag_order_folders">フォルダ内で自由に並べ替え</string>
     <string name="drag_order_folders_about">ドロワーで開いたフォルダのアプリを長押しし、フォルダ内の別の場所へドラッグします</string>
     <string name="drawer_sort_button_about">ドロワーを閉じるまで、並び順を一時的に変更します。閉じると「並び順」の設定に戻ります。</string>

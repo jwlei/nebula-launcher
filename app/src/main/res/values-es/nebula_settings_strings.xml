@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">Personalizado · Para colocar las apps, activa Orden propio al arrastrar</string>
     <string name="drag_order">Orden propio al arrastrar</string>
     <string name="drag_order_about">Mantén pulsada una app en el cajón y arrástrala adonde quieras. El orden pasa entonces a Personalizado. Si se desactiva, puedes seguir arrastrando apps a carpetas, pestañas y el dock.</string>
+    <string name="drag_order_turn_off">¿Desactivar Orden propio al arrastrar?</string>
     <string name="drag_order_folders">Orden propio en carpetas</string>
     <string name="drag_order_folders_about">Mantén pulsada una app en una carpeta abierta del cajón y arrástrala a otro lugar de la carpeta</string>
     <string name="drawer_sort_button_about">Cambia el orden desde el cajón hasta que lo cierres. Después vuelve a aplicarse Orden.</string>

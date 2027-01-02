@@ -9,6 +9,7 @@
     <string name="drawer_sort_drag_off">自訂 · 若要排列應用程式，請開啟「拖曳自訂順序」</string>
     <string name="drag_order">拖曳自訂順序</string>
     <string name="drag_order_about">在抽屜中按住應用程式，拖曳到想要的位置，排序方式隨即變為「自訂」。關閉時，仍可將應用程式拖曳到資料夾、分頁和 Dock。</string>
+    <string name="drag_order_turn_off">要關閉「拖曳自訂順序」嗎？</string>
     <string name="drag_order_folders">資料夾內自訂順序</string>
     <string name="drag_order_folders_about">在抽屜中開啟的資料夾裡按住應用程式，拖曳到資料夾內的其他位置</string>
     <string name="drawer_sort_button_about">在抽屜中暫時變更順序，關閉抽屜後會恢復為「排序方式」的設定。</string>

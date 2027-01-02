@@ -14,6 +14,8 @@
     <!-- App drawer > Order, two switches: whether apps dragged in the app drawer, and in its open folders, take another place there, for an order of one's own. -->
     <string name="drag_order">Custom order by dragging</string>
     <string name="drag_order_about">Hold an app in the drawer and drag it to where you want it. Sort order then becomes Custom. When this is off, you can still drag apps into folders, tabs and the dock.</string>
+    <!-- A bar in the app drawer, after Undo of an order made by dragging, with the button "Turn off" (turn_off). Names drag_order. -->
+    <string name="drag_order_turn_off">Turn off Custom order by dragging?</string>
     <string name="drag_order_folders">Custom order in folders</string>
     <string name="drag_order_folders_about">Hold an app in an open drawer folder and drag it to another place in the folder</string>
     <!-- Under Sort button (drawer_sort_button). Sort order is drawer_sort. -->
