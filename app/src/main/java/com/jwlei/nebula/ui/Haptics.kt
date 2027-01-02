@@ -17,6 +17,12 @@ object Haptics {
         view.performHapticFeedback(constant)
     }
 
+    // Let go now, a drag would do something more than move what it holds: make
+    // a folder with the item under it, or add to one.
+    fun aim(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
     // A gesture bound to an action has fired: a swipe or double tap on an
     // icon, or on the home screen.
     fun gesture(view: View) {
