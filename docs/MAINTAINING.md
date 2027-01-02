@@ -57,7 +57,7 @@ which git and a script see to ("The code's name", below).
 | An opacity for a style's text and accent | `SurfaceStyle.textAlpha`/`accentAlpha`, `ui/theme/SurfaceAlpha.kt`, applied last in `SurfaceStyleResolver`; the Style sheet's Text and Accent slots show the opacity bar |
 | The colour picker (saturation square, hue and opacity bars, hex, palette) | `ui/settings/color/` (`PickerRows` builds the bars with minus and plus), each opened as a full page by `Sheets.fullPage` through `StyleStage.paintSheet`; used by `ColorSheet`, `StylePickerSheet`, `SolidColorSheet` and the Background panel |
 | Background panel widget: Nebula's own widget provider, drawn by Nebula's host view; panels lie under other items and never block them | `widget/BlurPanel*.kt`, `widget/BlurPanels.kt` (looks by widget id, in their own shared prefs), `res/xml/blur_panel_info.xml`, `data/BlurPanelItems.kt`; one line each in `NebulaWidgetHost`, `WidgetController`, `WorkspacePagerAdapter`, `WorkspaceGeometry`, `Backdrop.wanted` and `WidgetPickerGroups`. `widget/KeptLooks.kt` (tested) carries each widget's look and Clock style through a backup by the widget's place in the layout (`widgetLooks` in `BackupPayload`, one line each in `LauncherRepository.encodeBackup` and `restore`), puts them back when a restored widget is bound again (`LauncherViewModel.bindWaiting`; `data/WaitingWidgets.kt` lets the first bind win, as a restore that changes the accent or dark mode makes the home screen twice, and `RestoredLooksTest` holds it), follows Android's own restore to the widgets' new ids (`adoptHostRestoredIds`; the two shared-prefs files are in `backup_rules.xml` and `data_extraction_rules.xml`) and drops the look of a widget that goes (`releaseId`, the start-up sweep, `NebulaWidgetHost.allocateAppWidgetId`), `widget/WaitingLooks.kt` (looks of widgets that have no id yet) |
-| What's new for the installed release, over a link to the full changelog; in a test build, what that build changed and the features since the last public release, over a link to its page | `ui/settings/ReleaseNotes.kt`, `AboutLinks.releaseNotes`, read from `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, or from the `since-<version>.txt` a test build is made with (`-PnebulaNotes=<folder>`) |
+| What's new for the installed release, over a link to the full changelog; in a test build, what that build changed and the biggest changes since the last public release, over a link to its page | `ui/settings/ReleaseNotes.kt`, `AboutLinks.releaseNotes`, read from `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, or from the `since-<version>.txt` a test build is made with (`-PnebulaNotes=<folder>`) |
 | Borders on the dock, drawer, folders, popup menu and feed cards: Off, Thin or Thick, and the sides of the dock, drawer, drawer dock and folders | `ui/theme/SurfaceBorder.kt` (`SURFACES`, `SIDED`), `BorderSides.kt`, `SideOutlineDrawable.kt` (these, some sides or all round, as the view's foreground), its line on the background's edge round every corner (`ui/backdrop/BorderLine.kt`, tested; a surface with no view to draw over has it from `BackdropDrawable.setStroke`, `EdgeLine.kt`, or as a plain shape's own stroke); Faded blur is `BorderType.FADE`, drawn by `ui/backdrop/EdgeFade.kt` in `BackdropDrawable`, its row `ui/settings/BorderTypeRow.kt`; one `SurfaceBorder.apply` line in `DrawerController`, `FolderPopup`, `FeedAdapter`, `CardViewBinder`, `NebulaPopupMenu` and `ui/MenuPlate.kt` (the choice menu's plate, solid inside Settings); `SurfaceStyle.borderWidth`/`borderColor`/`borderSides`; rows from `ui/settings/BorderSettings.kt` |
 | A kind's general border (Theme page: Panels, Windows and menus, Bars) on every surface that follows it, those following another surface too (Search by index and the drawer dock as the drawer, widgets as the cards); the filled search bars, the A-Z list's letters and Search by index's letter tiles take one (a line, no fade). A surface's own border while it follows: its border rows work without Custom style, each part (on/off, thickness, sides, type, colour) its own once set and the followed one's until then, drawn over the colours it follows; off where the followed border has one is stored as none; a row's reset takes its part back to the followed one; the switch says Follows or Set here. With Custom style on the border is its style's as before, and Same look as takes the other surface's whole | `ui/theme/OwnBorder.kt` (`OwnBorder`, `BorderPart`, `borderSwitched`, `ownBorderColor`), kept in `StyleConfig.borders` (absent from older configs, which read as before), put over the followed style in `StyleConfig.followed`, kept over Material You in `MaterialOverrides.worn`, redrawn on a follower in the resolver's `ownOr`, cleared by `withoutColors`; rows in `ui/settings/BorderLayer.kt` (`BorderSettings.edit` writes there while the surface follows, `layered` resets), no `ownOnly` on border rows; `SurfaceBorder.SURFACES` takes `SEARCH_BAR`, `DRAWER_SEARCH_BAR`, `LETTERS`, `INDEX_TILE` (not `FADING`), drawn in `SearchBarView`, `DrawerController.paintSearchRow`, `SearchController.windowBarBackground` and `IndexSearchViews.TileLook`; tested in `OwnBorderTest`. The A-Z list's panel, container and letters have their border rows on their pages through `SurfaceTemplate` (`HomeListItems.surface`), the panel's and container's switches named apart (`borderTitle`) as they share a page; so are Search by index's letter buttons, whose border rows wait on Filled |
 | A surface's own shadow on the dock, the home and drawer search bars, the drawer dock and the long-press menu: on/off, colour, strength and the way it falls (`ShadowDirection`: down, a side, a corner or all round; `SurfaceShadows.Painted.dxPx`/`dyPx`) on its page, the menu's always painted, the built-in one too (`NebulaPopupMenu.painted`), and the home bar's built-in one while the bar is see-through (`SearchBarView`): the system's lift draws none from a see-through outline or under a border, a Pills menu's painted in one pass under all its pills (`NebulaPopupMenu.PillShadows`), the room round a shadow as far as its blur shows (`Painted.reachPx`), kept whole while its view fades (`ShadowFade`: the docks and the home bar fade themselves, as the system's fade cuts a shadow off at the view's bounds), and the rows hidden under a faded border, which casts none, each part its own once set and the surface's default until then (the menu's 8dp lift and the home bar's old Shadow switch, drawn as before while nothing is set); Same look as passes it on part by part; none without a background, under glass, round the wireframe or round an outlined drawer field; Reset all colors and a preset take its colour, a theme brings its own and keeps the phone's where it has none | `ui/theme/SurfaceShadow.kt` (`SurfaceShadow`, `ShadowPart`, `ShadowCast`, `castOf`, `shadowSwitched`, `SurfaceShadows`: defaults, built-in check, strength to blur and alpha), kept in `StyleConfig.shadows` (absent from older configs, which read as before), cleared of colours by `withoutColors`, merged in `ThemeFiles.writes`, ignored by `ColorPresets.compared`; painted outside the shape only by `ui/backdrop/ShadowPainter.kt` (`BlurMaskFilter`, `clipOutPath`) from `BackdropDrawable.drawShadow` (and `PointedDrawable`), put on a view by `CastShadow.on` (a plain shape made a `BackdropDrawable`) in `LauncherActivity.applyDockChrome`, `DrawerDockRow.show`, `NebulaPopupMenu.lift` (`shadow`, set where each menu is made); `SearchBarView.apply` and `SearchController.windowBarBackground`/`windowBarElevation` (`CastShadow.shape`); `DrawerController.castFieldShadow`, with `clipSheet` leaving the sheet's children unclipped while one paints (as `hideTabPeek` does); rows in `ui/settings/ShadowRows.kt` (Shadow direction picked on a 3 by 3 grid, `ui/settings/CompassSheet.kt`, `Choice.compass`, `ShadowDirection.COMPASS`) through `SurfaceTemplate.shadow` (`Part.SHADOW`, the menu's page) and on the Dock, search bar and drawer dock pages, the home bar's old Shadow row replaced; shown in `SettingsPreviewView` and `DrawerDockPreview`; tested in `SurfaceShadowTest` |
@@ -825,24 +825,23 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    A dev release adds nothing to them: its changelog is on its GitHub release
    page, brought up to date with each build, and not in the repo. That page
    opens with what this build changed, under `### <version>-dev.<n> (<date>)`:
-   at most twelve `- ` lines, with the fixes to what is itself new since the
-   last public release, which the list below leaves out. Earlier builds are
+   by place, with the fixes to what is itself new since the last public
+   release, which the list below leaves out. Earlier builds are
    folded away under it, carried from page to page until the next public
-   release. Then comes everything since the last public release: the features,
-   as the What's new file will have them, over the full list by place, folded
-   away. Its APK carries what that build changed and the features.
+   release. Then comes everything since the last public release: the biggest
+   changes, as the What's new file will have them, over the full list, folded
+   away. Its APK carries what that build changed and the biggest changes.
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: What's new,
-     which the APK carries and F-Droid shows. A few features and one paragraph
-     of fixes, as in "How a changelog is written", below. No issue numbers. Go
+     which the APK carries and F-Droid shows. Up to fifteen lines by place,
+     as in "How a changelog is written", below. No issue numbers. Go
      through every commit since the last public release so nothing big is
      missed, and leave the rest to `CHANGELOG.md` (`ReleaseNotesTest` checks
      the form). The README and the store text hold what Nebula has as a whole.
      When `CHANGELOG.md`'s entry lists more changes than the file does, the
-     file ends with a blank line and then "Plus many smaller improvements and
-     fixes, listed in the full changelog." (`MORE` in
-     `release.py`, whose `check` and `publish public` stop when the line is
-     missing, or is there with nothing more to read). The app shows it over
-     its Full changelog button, and the release page makes it its one link to
+     file ends with a blank line and then the two closing lines (`MORE` in
+     `release.py`, whose `check` and `publish public` stop when they are
+     missing, or are there with nothing more to read). The app shows them over
+     its Full changelog button, and the release page makes them its one link to
      this file, to the release's own entry.
      Settings > About > What's new shows the installed release's file alone,
      over a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.releaseNotes`),
@@ -900,77 +899,81 @@ certificate is in `nebula/release-key.sha256`, and it is checked three times:
 ### How a changelog is written
 
 For What's new, `CHANGELOG.md`, a release's page and a test build's lines
-alike. **Informative and succinct: a point says what changed, in one short
-sentence, and stops.** It is
-not a guide: how to do it, where the setting is, what a word means and how it
-was before are all left out. The owner said so on 2027-01-02, with these two:
+alike. **Every change is one line, written once, and the same words go in every
+list it is in.** The owner phrased a line of each kind on 2027-01-02, and a new
+line is made after the one it is most like:
 
-| Instead of | Write |
+| The change | The line |
 |---|---|
-| When you drag an app onto another app and hold it there, the phone now vibrates shortly. Let go then, and the two apps become a folder. | Added haptic feedback when a folder would be created by dragging an icon onto another |
-| A widget stack is several widgets in one place that you swipe between. You can now change their order: hold the stack and tap Change widget order. | You can now change the order of widgets in a widget stack |
+| Something people can now do | You can now add your own shortcuts to an app's long-press menu |
+| The same, with a few ways to do it | You can now open a folder with a swipe, double tap or the Home button |
+| One more choice in a setting | Added Last updated as a sort order in the app drawer |
+| A new choice with a name of its own | Added new shape for the long-press menu: Wide card |
+| A new page, or several of one kind | Added Manage shortcuts: hide and reorder the shortcuts in an app's long-press menu |
+| New languages | Added new languages: Czech, Hungarian, Dutch and Traditional Chinese |
+| A higher limit | Increased the dock's limit to 8 icons on phones and 16 on tablets |
+| Something that now works another way | Changed the app drawer's sort button to reset when the drawer closes. Set the default with App drawer → Sort order. |
+| Two changes to one thing | You can now turn off the dot on new apps or choose when it fades. It no longer depends on notification badges. |
+| A new name | Renamed Turn off animations to Play animations |
+| Polish too small to describe | Small visual improvements to locked menu actions |
+| A crash | Fixed: Nebula could crash when you held the first search result |
+| A fault that is easiest told by what now happens | Fixed: The app drawer now stays open when you drag an app out of a folder |
+| | Fixed: New icons on the home screen now always go in an empty spot |
+| A fault that is easiest told by what was wrong | Fixed: Area behind status bar was sometimes incorrectly drawn in the home screen previews |
+| A change between test builds, taken back | Reverted: Custom order by dragging is on by default |
+| Something to do after updating | Android resets Nebula's permissions with this update. Follow the Finish updating page to restore them. Your layout and settings are kept. |
 
-1. **One sentence, one change.** "Added ...", "You can now ...", "Fixed ...".
-2. **Nebula's own names and the usual words of a phone are fine** without being
-   explained: widget stack, dock, haptic feedback, long press.
-3. **Say what it does for the person,** not what the code does, and never the
-   cause of a fault.
-4. **Name the actual things,** and no figures of speech.
-5. **What was wrong and now works is a fix,** not a feature, also when the new
-   way takes some explaining: "Fixed: dragging an app out of a drawer folder
-   closed the app drawer", last in the list, or left out when few met it.
-6. **Small things are left out,** with a setting's new name, a fix to something
-   itself new in the release, documents and tests.
-7. **A change is told once.** Nothing is in two lists.
-8. **A test build's own lines (`--new`) are shorter still,** a few words in plain
-   language: "Haptic feedback when a folder would be created", "Fixed a crash when
-   holding the first search result".
-9. Only `To do after updating:` has steps, and says what stays as it was.
+1. **The first words say what kind it is:** "You can now" for something people
+   do, "Added" for a thing that is there now, "Increased", "Reduced", "Changed",
+   "Improved", "Moved", "Removed", "Renamed" or "Small ... improvements to" for
+   what was there before, then "Reverted:" and "Fixed:". After a colon comes a
+   capital when a sentence follows. `release.py` knows these and no others
+   (`OPENERS`).
+2. **One sentence, and no full stop.** A second one only for where the setting is
+   now that something works another way, or for a second change to the same thing;
+   then both end with a full stop. At most 160 characters, and most are under 80.
+3. **Name the actual things and numbers:** which gestures, which languages, how
+   many icons. Nebula's own names are used as they are in the app, and not
+   explained.
+4. **Where a setting is** is told only when something people had works another
+   way, as a path: App drawer → Sort order.
+5. **Neither the cause of a fault nor what the code does.** "Could" when it did
+   not always happen.
+6. **Several tiny changes to one thing are one line:** "Small visual improvements
+   to ...".
+7. **Small changes are listed too.** Only documents, tests and what nobody can
+   notice are left out.
 
-What's new (`<versionCode>.txt`), in this order:
+Headings by place, in this order, over the lines: To do after updating, Home
+screen, Dock, App drawer, Folders, Widgets, Search, Gestures and menus, Look and
+animations, Settings and backups, Privacy, Languages and accessibility, Other.
+Under each, the biggest first: what is new, then what changed, then the fixes. A
+place with nothing is left out. A heading is `#### Dock` in `CHANGELOG.md` and on
+pages, and `Dock:` in the What's new file, which is plain text.
 
-| Part | What is in it |
-|---|---|
-| `To do after updating:` | Only when the reader has to do something. Said first, with what stays as it was |
-| `New and improved:` | Up to fifteen features that pass "What is featured", below, the biggest first. `- <title>`, at most 60 characters, over one indented line of at most 120 |
-| `Fixed:` | One paragraph of at most 300 characters with the few faults most people met. Left out when there are none |
+| List | What is in it | At most |
+|---|---|---|
+| A test build's (`--new`) | Everything since the build before it, with "Reverted:" and the fixes to what no public release has had. No new names | No limit |
+| What's new (`<versionCode>.txt`) | Since the last public release, the changes most people will notice | 15 lines, fixes included |
+| `CHANGELOG.md` | Everything since the last public release, new names too, with issue links | No limit |
 
-**What is featured** is decided before anything is written, change by change.
-Fifteen is the most there is room for, not a number to reach: a release with
-four real features has four. A change is featured when someone who has never
-opened its settings page would be glad to be told of it:
-
-- it lets them do something Nebula could not do before, or
-- something they use often now works in another way, or
-- it takes away a reason not to use Nebula, as a new language or one permission
-  less does.
-
-Everything else is a small improvement or a fix. It is in the full changelog,
-and What's new covers it with its last line, "Plus many smaller improvements
-and fixes". That is where these go, however much work they were: one more
-choice in a setting, a slider, a new default, a new name, a setting that moved,
-a clearer page, a better preview. Several small changes to one thing are not a
-feature together unless they add up to something people can now do. Two that
-serve one purpose are one feature. In doubt, it is a small one.
-
-`CHANGELOG.md`, and the full list on a test build's page: `#### <place>`
-headings (Home screen, Dock, App drawer, Folders, Widgets, Search, Gestures
-and menus, Look and animations, Settings and backups, Privacy, Languages and
-accessibility, Other), so that readers find the part of the app they use.
-Under each, in this order:
+- **The public lists leave out what their readers never met:** a fault that was
+  only in test builds, and a change that was taken back before the release.
+- **What's new has every change when they fit,** new names aside. When there are
+  more than fifteen, those most people will notice stay: something they can now
+  do or that works another way first, then the faults many met. What there is to
+  do after updating does not count.
+- **It closes with two lines** when `CHANGELOG.md` has more:
 
 ```
-- **New: <thing>.** <One sentence.>
-- **Improved: <thing>.** <One sentence.>
-- **Fixed:** <All of this place's fixes, a short sentence each.>
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.
 ```
 
-A line is at most 180 characters with its title, its issue links not counted,
-and a `Fixed:` one 300. A test build's lines (`--new`) are one sentence of at
-most 120 characters each, new things first, then what got better, then `Fixed: ...`.
-
-`release.py` stops on a wrong form, a title or text that is too long, and
-phrases that say nothing (`VAGUE`).
+`release.py` stops on another first word, order, place, length or full stop, on
+more than fifteen lines, on a line of What's new that is not in the full list
+word for word, and on phrases that say nothing (`VAGUE`). Releases up to 0.5.0.1
+keep the form they had.
 
 **Four cold readers, every time.** Before any changelog is published, a test
 build's too, four readers who know nothing of the release get the finished text

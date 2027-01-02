@@ -46,16 +46,33 @@ class ReleaseNotesTest {
 
     // As release.py writes them (app_notes).
     @Test
-    fun aTestBuildShowsItsOwnChangesThenTheFeaturesAndLinksToTheRest() {
+    fun aTestBuildShowsItsOwnChangesThenTheBiggestAndLinksToTheRest() {
         val page = ReleaseNotes.page(
-            "New in this build:\n- A dock.\n\nNew and improved:\n- A drawer\n  It has tabs.\n\n" +
-                "The rest is on its page."
+            "New in this build:\nDock:\n- Added a dock\n\nSearch:\n- Fixed: It works\n\n" +
+                "Biggest changes so far:\nDock:\n- Added a dock\n\nThe rest is on its page."
         )
-        assertEquals(listOf("New in this build", "New and improved"), page.parts.map { it.name })
+        assertEquals(listOf("New in this build", "Biggest changes so far"), page.parts.map { it.name })
+        assertEquals(
+            listOf(
+                ReleaseNotes.Line("Dock", listed = false, heading = true), ReleaseNotes.Line("Added a dock"),
+                ReleaseNotes.Line("Search", listed = false, heading = true), ReleaseNotes.Line("Fixed: It works")
+            ),
+            page.parts[0].lines
+        )
         assertEquals("The rest is on its page.", page.closing)
         val build = ReleaseNotes.testBuild("0.3.6.1", "", 4911L, "0.5.0-dev.1")
         assertEquals("/releases/tag/nebula-dev", ReleaseNotes.fullListPath(build))
         assertEquals("/blob/main/CHANGELOG.md", ReleaseNotes.fullListPath(ReleaseNotes.Release(4912L, "")))
+    }
+
+    @Test
+    fun aReleaseHasAPartForEachPlaceAndMayCloseWithTwoLines() {
+        val page = ReleaseNotes.page(
+            "Dock:\n- Added a dock\n\nSearch:\n- Fixed: It works\n\nPlus many smaller fixes.\nSee the full changelog."
+        )
+        assertEquals(listOf("Dock", "Search"), page.parts.map { it.name })
+        assertEquals(listOf(ReleaseNotes.Line("Fixed: It works")), page.parts[1].lines)
+        assertEquals("Plus many smaller fixes.\nSee the full changelog.", page.closing)
     }
 
     // Its lines are its own, not all since the public release, and the page it
@@ -100,8 +117,9 @@ class ReleaseNotesTest {
         assertNull(ReleaseNotes.latest(emptyMap(), 33L))
     }
 
+    // The form of the releases up to 0.5.0.1, whose files are still there.
     @Test
-    fun thePageIsThePartsWithTheirFeaturesAndTheClosingLine() {
+    fun anOlderReleaseIsItsFeaturesAndAParagraphOfFixes() {
         val page = ReleaseNotes.page(
             "New and improved:\n- Arrangement: put your screen in order\n  Drag the dock.\n" +
                 "- Fixed: a word in a line\n\n" +
@@ -129,29 +147,23 @@ class ReleaseNotesTest {
         assertTrue(WhatsNewCard.isUnread(3602L, seen = 3601L, updated = true))
     }
 
-    // A few features, each with a sentence on what it is for, then the fixes
-    // as one paragraph; the rest is in CHANGELOG.md. release.py has the finer
-    // rules (poor_news).
+    // release.py has the finer rules (poor_news).
     @Test
-    fun everyNoteIsAFewFeaturesWithASentenceEach() {
+    fun everyReleasesNotesAreAFewLinesUnderNamedParts() {
         val files = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
             .filter { (it.nameWithoutExtension.toIntOrNull() ?: 0) > SUPERNOVAS }
         assertTrue(files.isNotEmpty())
         files.forEach { file ->
             val parts = ReleaseNotes.page(file.readText()).parts
-            val names = parts.map { "${it.name}:" }
-            assertEquals("${file.name} has its parts in order", ReleaseNotes.SECTIONS.filter { it in names }, names)
-            val features = parts.single { it.name == "New and improved" }.lines
-            assertTrue("${file.name} has ${features.size} features", features.size in FEATURES)
-            parts.filter { it.name != "Fixed" }.flatMap { it.lines }.forEach {
-                assertTrue("${file.name}: ${it.text}", it.title.isNotEmpty() && it.text.endsWith("."))
-            }
-            parts.filter { it.name == "Fixed" }.forEach { assertFalse(file.name, it.lines.single().listed) }
+            assertTrue(file.name, parts.isNotEmpty() && parts.all { it.name.isNotEmpty() && it.lines.isNotEmpty() })
+            val changes = parts.filter { it.name != "To do after updating" && it.name != "Fixed" }.flatMap { it.lines }
+            assertTrue("${file.name} has ${changes.size} changes", changes.size in CHANGES)
+            assertTrue(file.name, changes.all { it.listed })
         }
     }
 
     private companion object {
         const val SUPERNOVAS = 100
-        val FEATURES = 1..15
+        val CHANGES = 1..15
     }
 }

@@ -24,8 +24,9 @@ import com.jwlei.nebula.ui.dp
 
 // Nebula: What's new as a page: a card for each part of the release's notes
 // (ReleaseNotes.page), the first in the accent's wash, and the full changelog
-// under them. A feature is its title in bold over what it is for, so the page
-// can be skimmed; a line without a title has a bullet, clear of its text.
+// under them. A line has a bullet, clear of its text; a feature of an older
+// release is its title in bold over what it is for. The places inside a test
+// build's two cards are small headings.
 internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs) {
 
     private val look = PickerLook.of(context, prefs)
@@ -60,12 +61,18 @@ internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs)
         layoutParams = LinearLayout.LayoutParams(wide, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(CARD_GAP_DP) }
         if (part.name.isNotEmpty()) addView(heading(part.name))
-        part.lines.forEach { addView(line(it)) }
+        part.lines.forEach { addView(if (it.heading) place(it.text) else line(it)) }
     }
 
     private fun heading(name: String) = text(name, R.dimen.text_title).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         setPadding(0, 0, 0, dp(HEADING_GAP_DP))
+        ViewCompat.setAccessibilityHeading(this, true)
+    }
+
+    private fun place(name: String) = text(name, R.dimen.text_body).apply {
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setPadding(0, dp(FEATURE_GAP_DP), 0, 0)
         ViewCompat.setAccessibilityHeading(this, true)
     }
 

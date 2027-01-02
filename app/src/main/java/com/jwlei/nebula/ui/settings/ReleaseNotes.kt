@@ -1,13 +1,12 @@
 package com.jwlei.nebula.ui.settings
 
 // Nebula: What's new for the release installed (0.x.x.y): its own note
-// file, named by its versionCode and written
-// in up to three parts: what there is to do after updating, the few features
-// people would update for, each a title over a sentence or two, and a
-// paragraph on what was fixed. Every change, and earlier releases, are in the
+// file, named by its versionCode: up to fifteen changes, a line each, under
+// the place in the app they are in ("How a changelog is written" in
+// docs/MAINTAINING.md). Every change, and earlier releases, are in the
 // full changelog, which the page links to under it (WhatsNewSheet).
-// A test build carries what that build changed instead, over the features
-// since the last public release (since-0.x.x.y.txt, -PnebulaNotes in
+// A test build carries what that build changed instead, over the biggest
+// changes since the last public release (since-0.x.x.y.txt, -PnebulaNotes in
 // app/build.gradle.kts); the whole list is on the test build's page. A canary
 // is a test build that lists only its own lines, and has no public page.
 // Pure, for tests: AboutLinks.releaseNotes reads the files.
@@ -16,9 +15,8 @@ object ReleaseNotes {
     // Codes under this are Supernova's own notes (33.txt and before).
     private const val NEBULA_CODES = 100L
 
-    // A note file's parts, each a line of its own over what it says, in the
-    // order they are shown. The first is a test build's only.
-    val SECTIONS = listOf("New in this build:", "To do after updating:", "New and improved:", "Fixed:")
+    // A test build's two lists, each with places of its own under it.
+    val GROUPS = listOf("New in this build:", "Biggest changes so far:")
 
     // What a phone keeps as read is a versionCode times this: test builds once
     // shared a code, and their number was added.
@@ -45,15 +43,21 @@ object ReleaseNotes {
         return Release(code, text.trim(), since.takeIf { canary == null }, canary)
     }
 
-    // title: what a feature is, over the text that says what it is for; empty
-    // for a line without one. listed: one of several, with a bullet.
-    data class Line(val text: String, val title: String = "", val listed: Boolean = true)
+    // title: what a feature is, over the text that says what it is for, in
+    // the notes of releases up to 0.5.0.1; empty for a line without one.
+    // listed: one of several, with a bullet. heading: a place inside a group.
+    data class Line(
+        val text: String,
+        val title: String = "",
+        val listed: Boolean = true,
+        val heading: Boolean = false
+    )
 
-    // name: empty for lines that stand under no part.
+    // name: a place or a group; empty for lines that stand under neither.
     data class Part(val name: String, val lines: List<Line>)
 
-    // closing: a line of its own under the parts: that the full changelog
-    // lists more than these notes do, or a greeting.
+    // closing: what stands under the parts: that the full changelog lists more
+    // than these notes do, or a greeting.
     data class Page(val parts: List<Part>, val closing: String?)
 
     // notes: versionCode to the file's text. code: the installed version's
@@ -79,17 +83,21 @@ object ReleaseNotes {
 
     fun page(text: String): Page {
         val all = text.trim().lines()
-        val closing = all.last().takeIf { all.size > 1 && all[all.size - 2].isBlank() && !it.isListed() }
+        val last = all.takeLastWhile(String::isNotBlank)
+        val closing = last.takeIf { it.size < all.size && it.none { line -> line.isListed() || line.isHeading() } }
         val parts = mutableListOf<Pair<String, MutableList<String>>>()
-        (if (closing == null) all else all.dropLast(1)).filter(String::isNotBlank).forEach { line ->
-            if (line.trim() in SECTIONS) {
+        var grouped = false
+        all.dropLast(closing?.size ?: 0).filter(String::isNotBlank).forEach { line ->
+            val group = line.trim() in GROUPS
+            grouped = grouped || group
+            if (group || line.isHeading() && !grouped) {
                 parts += line.trim().removeSuffix(":") to mutableListOf()
             } else {
                 if (parts.isEmpty()) parts += "" to mutableListOf()
                 parts.last().second += line
             }
         }
-        return Page(parts.map { (name, lines) -> Part(name, linesOf(lines)) }, closing)
+        return Page(parts.map { (name, lines) -> Part(name, linesOf(lines)) }, closing?.joinToString("\n"))
     }
 
     // A "- " line with an indented one under it is that one's title.
@@ -99,11 +107,14 @@ object ReleaseNotes {
         when {
             line.isUnder() && raw.getOrNull(at - 1)?.isListed() == true -> null
             line.isListed() && under != null -> Line(under.trim(), title = text)
+            line.isHeading() -> Line(text.removeSuffix(":"), listed = false, heading = true)
             else -> Line(text, listed = line.isListed())
         }
     }
 
     private fun String.isListed() = trimStart().startsWith("- ")
+
+    private fun String.isHeading() = !isListed() && !isUnder() && endsWith(":")
 
     private fun String.isUnder() = startsWith(" ") && !isListed()
 }
