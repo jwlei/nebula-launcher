@@ -514,8 +514,8 @@
         <item quantity="one">%d öğe</item>
         <item quantity="other">%d öğe</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Tümü sekmesi gizli. Her sekmenin dock\'u, Çekmece sekmeleri ve klasörleri\'nde kendi sayfasındadır.</string>
-    <string name="drawer_dock_all_tab_hint">Bu, Tümü sekmesinin dock\'u. Oluşturduğunuz sekmelerinki, Çekmece sekmeleri ve klasörleri\'nde kendi sayfalarındadır.</string>
+    <string name="drawer_dock_entries_on_tabs">Tümü sekmesi gizli. Her sekmenin dock\'u, Sekmeleri ve klasörleri yönet\'te kendi sayfasındadır.</string>
+    <string name="drawer_dock_all_tab_hint">Bu, Tümü sekmesinin dock\'u. Oluşturduğunuz sekmelerinki, Sekmeleri ve klasörleri yönet\'te kendi sayfalarındadır.</string>
     <string name="needs_drawer_labels">Uygulama çekmecesi sayfasında Simge etiketleri açık olmalı</string>
     <string name="drawer_dock_add">Çekmece dock\'una ekle</string>
     <string name="drawer_dock_remove">Çekmece dock\'undan kaldır</string>
@@ -1029,7 +1029,7 @@
     <string name="arrangement_tabs_move">Dock\'u olmayan sekmelerde sekme çubuğu aşağı kayar. Sabit kalması için dock\'un altına yerleştirin.</string>
     <string name="home_order_note">Dock her zaman ızgaranın altında kalır.</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
-    <string name="drop_overlap">Öğelerin üst üste binmesi</string>
+    <string name="drop_overlap">Simgelerin ve widget\'ların üst üste binmesi</string>
     <string name="drop_overlap_none">Hiçbir zaman</string>
     <string name="drop_overlap_widgets">Yalnızca widget\'ların üstüne</string>
     <string name="drop_overlap_anything">Her şeyin üstüne</string>
@@ -1475,7 +1475,7 @@
     <string name="letters_room_summary">Kapalıyken, harfler gizliyken uygulamalar kenara kadar uzanır; oraya dokununca harfler görünür</string>
     <string name="drawer_group_letters">Harfe göre grupla</string>
     <string name="drawer_group_letters_summary">Her uygulama grubunun üstünde bir harf, her birinin içinde sıralama düzeni</string>
-    <string name="drawer_tabs_folders">Çekmece sekmeleri ve klasörleri</string>
+    <string name="drawer_tabs_folders">Sekmeleri ve klasörleri yönet</string>
     <string name="group_tab_bar">Sekme çubuğu</string>
     <string name="drawer_opens_on">Çekmece şurada açılır</string>
     <string name="group_hide_in_all">Uygulamalarını Tümü sekmesinde gizle</string>
@@ -1544,13 +1544,13 @@
     <string name="needs_sort_not_custom">Sıralama düzeni Özel iken kullanılamaz</string>
     <string name="was_lock_home_layout">Ana ekran düzenini kilitle, Düzeni kilitle</string>
     <string name="was_lock_drawer_order">Uygulama sırasını kilitle, Çekmece sırasını kilitle, Uygulama çekmecesini kilitle</string>
-    <string name="was_drawer_tabs_folders">Çekmece grupları</string>
+    <string name="was_drawer_tabs_folders">Çekmece grupları, Çekmece sekmeleri ve klasörleri</string>
     <string name="was_home_tint">Renkler ve arka plan</string>
     <string name="was_home_room_sides">Yatay sayfa dolgusu</string>
     <string name="was_home_room_ends">Dikey sayfa dolgusu</string>
     <string name="was_home_steps_back">Ana ekran geri çekilir</string>
     <string name="was_drag_actions">Sürükle-bırak hedefleri</string>
-    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma, Üst üste binen uygulamalar ve widget\'lar, Dolu bir yere bırakma</string>
+    <string name="was_drop_overlap">Öğelerin üst üste binmesi, Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma, Üst üste binen uygulamalar ve widget\'lar, Dolu bir yere bırakma</string>
     <string name="was_previews_remember">Önizleme düzenini hatırla</string>
     <string name="was_folder_card_side">Pencerenin açıldığı yer, Klasörün satırında, Bir satır kaydırılmış</string>
     <string name="was_folder_card_across">Ekran boyunca, Simgede</string>

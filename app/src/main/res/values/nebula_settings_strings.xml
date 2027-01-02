@@ -567,7 +567,7 @@
     <string name="checklist_ungrouped">Not placed yet</string>
     <string name="checklist_in_tab">In this tab</string>
     <string name="checklist_in_list">In this list</string>
-    <!-- Top of Drawer tabs and folders. -->
+    <!-- Top of Manage tabs and folders. -->
     <string name="tabs_folders_intro">Sort the app drawer your way, with tabs and folders.</string>
     <!-- Add to > Existing folder, in an app's drawer menu. -->
     <string name="existing_folder">Existing folder</string>
@@ -664,9 +664,9 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">The All tab is hidden. Each tab\'s dock is on its page in Drawer tabs and folders.</string>
+    <string name="drawer_dock_entries_on_tabs">The All tab is hidden. Each tab\'s dock is on its page in Manage tabs and folders.</string>
     <!-- Over the entries, with One dock per tab on. -->
-    <string name="drawer_dock_all_tab_hint">This is the All tab\'s dock. The tabs you made have theirs on their own pages, in Drawer tabs and folders.</string>
+    <string name="drawer_dock_all_tab_hint">This is the All tab\'s dock. The tabs you made have theirs on their own pages, in Manage tabs and folders.</string>
     <!-- Why the dock's own Icon labels is greyed. -->
     <string name="needs_drawer_labels">Needs Icon labels, on the App drawer page</string>
     <string name="drawer_dock_add">Add to drawer dock</string>
@@ -813,7 +813,7 @@
     <string name="widget_precision_summary_icons">Widgets and resized icons snap to %1$s, like other icons</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
-    <!-- In a drawer folder's and a drawer tab's long-press menu: its page in Drawer tabs and folders. -->
+    <!-- In a drawer folder's and a drawer tab's long-press menu: its page in Manage tabs and folders. -->
     <string name="drawer_folder_settings">Folder settings</string>
     <string name="drawer_tab_settings">Tab settings</string>
     <string name="folder_style_custom">Custom</string>
@@ -1350,7 +1350,7 @@
     <!-- Home screen: whether an app, folder, shortcut or widget may lie over another item where it is dropped or
          resized, and the three choices, which read after the title. Never: what is in the spot moves aside, or the
          dropped item lands beside it. Over widgets only: it may lie over a widget, and over nothing else. -->
-    <string name="drop_overlap">Let items overlap</string>
+    <string name="drop_overlap">Let icons and widgets overlap</string>
     <string name="drop_overlap_none">Never</string>
     <string name="drop_overlap_widgets">Over widgets only</string>
     <string name="drop_overlap_anything">Over anything</string>
@@ -1955,9 +1955,9 @@
     <string name="drawer_group_letters">Group by letter</string>
     <string name="drawer_group_letters_summary">A letter above each group of apps, with the sort order inside each</string>
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
-    <string name="drawer_tabs_folders">Drawer tabs and folders</string>
+    <string name="drawer_tabs_folders">Manage tabs and folders</string>
     <string name="group_tab_bar">Tab bar</string>
-    <!-- Top of Drawer tabs and folders: the tab the drawer opens on, at the row's end. Was Default tab. -->
+    <!-- Top of Manage tabs and folders: the tab the drawer opens on, at the row's end. Was Default tab. -->
     <string name="drawer_opens_on">Drawer opens on</string>
     <!-- A tab's and a folder's own page: whether its apps are left out of All, the tab with every app (the switch, what it does for a tab and for a folder, and why it is greyed), whether a folder's are left out of the tab it is on, the note in the list of tabs and folders, where a folder is shown, and why a switch is greyed. -->
     <string name="group_hide_in_all">Hide its apps from All</string>
@@ -2051,13 +2051,13 @@
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
     <string name="was_lock_home_layout">Lock home screen layout, Lock layout</string>
     <string name="was_lock_drawer_order">Lock app order, Lock drawer order, Lock app drawer</string>
-    <string name="was_drawer_tabs_folders">Drawer groups</string>
+    <string name="was_drawer_tabs_folders">Drawer groups, Drawer tabs and folders</string>
     <string name="was_home_tint">Colors and background</string>
     <string name="was_home_room_sides">Horizontal page padding</string>
     <string name="was_home_room_ends">Vertical page padding</string>
     <string name="was_home_steps_back">Home steps back</string>
     <string name="was_drag_actions">Drag drop targets</string>
-    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets, Dropping onto other items, Overlapping apps and widgets, Dropping on a taken spot</string>
+    <string name="was_drop_overlap">Let items overlap, Allow overlap when placing, Allow placing items over widgets, Dropping onto other items, Overlapping apps and widgets, Dropping on a taken spot</string>
     <string name="was_previews_remember">Remember previews layout</string>
     <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
     <string name="was_folder_card_across">Across the screen, At the icon</string>
@@ -2304,7 +2304,7 @@
     <string name="kind_style_summary">Changes every part that follows it</string>
     <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
     <string name="set_on_page">%1$s · %2$s page</string>
-    <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
+    <!-- The Tab bar page, linked from App drawer and from Manage tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
     <string name="tab_bar_empty">No tabs yet</string>
     <!-- What marks the selected tab of the drawer's tab bar: the setting, and its choices beside Bubble. Line below and Line above: a line under or over the tab's name. Outline: a ring round it. Text highlight: the tab's name itself, in the accent color. -->
     <string name="tab_mark">Tab indicator</string>
@@ -2321,7 +2321,7 @@
     <string name="tab_fit_swipe">Swipe sideways</string>
     <string name="tab_fit_rows">Several rows</string>
     <string name="drawer_tab_fit_keywords">wrap, two rows, multiple rows, more than one row, scroll tabs, all tabs visible</string>
-    <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
+    <!-- In place of the tab bar's picture on Manage tabs and folders while the bar is off. A tap goes to the switch. -->
     <string name="tab_bar_hidden_notice">The tab bar is hidden, so tabs don\'t show in the drawer. Turn on Tab bar on the Tab bar page to bring them back.</string>
     <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->
     <string name="tab_order_about">Sort order and letters for every tab except All</string>

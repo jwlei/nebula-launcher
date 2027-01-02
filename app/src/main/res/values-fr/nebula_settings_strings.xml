@@ -518,8 +518,8 @@
         <item quantity="many">%d éléments</item>
         <item quantity="other">%d éléments</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">L’onglet Tout est masqué. Le dock de chaque onglet se trouve sur sa page, dans Onglets et dossiers du tiroir.</string>
-    <string name="drawer_dock_all_tab_hint">Voici le dock de l’onglet Tout. Les onglets que vous avez créés ont le leur sur leur propre page, dans Onglets et dossiers du tiroir.</string>
+    <string name="drawer_dock_entries_on_tabs">L’onglet Tout est masqué. Le dock de chaque onglet se trouve sur sa page, dans Gérer les onglets et dossiers.</string>
+    <string name="drawer_dock_all_tab_hint">Voici le dock de l’onglet Tout. Les onglets que vous avez créés ont le leur sur leur propre page, dans Gérer les onglets et dossiers.</string>
     <string name="needs_drawer_labels">Nécessite Libellés des icônes, sur la page Tiroir d’applications</string>
     <string name="drawer_dock_add">Ajouter au dock du tiroir</string>
     <string name="drawer_dock_remove">Retirer du dock du tiroir</string>
@@ -1036,7 +1036,7 @@
     <string name="arrangement_tabs_move">La barre d’onglets descend sur les onglets sans dock. Placez-la sous le dock pour qu’elle ne bouge plus.</string>
     <string name="home_order_note">Le dock reste toujours sous la grille.</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
-    <string name="drop_overlap">Superposer les éléments</string>
+    <string name="drop_overlap">Superposer les icônes et les widgets</string>
     <string name="drop_overlap_none">Jamais</string>
     <string name="drop_overlap_widgets">Sur les widgets uniquement</string>
     <string name="drop_overlap_anything">Sur tout élément</string>
@@ -1490,7 +1490,7 @@
     <string name="letters_room_summary">Si désactivé, les applis vont jusqu’au bord tant que les lettres sont masquées, et toucher ce bord affiche les lettres</string>
     <string name="drawer_group_letters">Grouper par lettre</string>
     <string name="drawer_group_letters_summary">Une lettre au-dessus de chaque groupe d’applis, avec l’ordre de tri dans chacun</string>
-    <string name="drawer_tabs_folders">Onglets et dossiers du tiroir</string>
+    <string name="drawer_tabs_folders">Gérer les onglets et dossiers</string>
     <string name="group_tab_bar">Barre d’onglets</string>
     <string name="drawer_opens_on">Le tiroir s’ouvre sur</string>
     <string name="group_hide_in_all">Masquer ses applis dans Tout</string>
@@ -1559,13 +1559,13 @@
     <string name="needs_sort_not_custom">Pas quand l’ordre de tri est Personnalisé</string>
     <string name="was_lock_home_layout">Verrouiller la disposition de l’écran d’accueil, Verrouiller la disposition</string>
     <string name="was_lock_drawer_order">Verrouiller l’ordre des applis, Verrouiller l’ordre du tiroir, Verrouiller le tiroir d’applications</string>
-    <string name="was_drawer_tabs_folders">Groupes du tiroir</string>
+    <string name="was_drawer_tabs_folders">Groupes du tiroir, Onglets et dossiers du tiroir</string>
     <string name="was_home_tint">Couleurs et arrière-plan</string>
     <string name="was_home_room_sides">Marge horizontale des pages</string>
     <string name="was_home_room_ends">Marge verticale des pages</string>
     <string name="was_home_steps_back">Recul de l’écran d’accueil</string>
     <string name="was_drag_actions">Cibles de dépôt</string>
-    <string name="was_drop_overlap">Autoriser le chevauchement lors du placement, Autoriser les éléments au-dessus des widgets, Dépôt sur d’autres éléments, Chevauchement des applis et widgets, Dépôt sur un emplacement occupé</string>
+    <string name="was_drop_overlap">Superposer les éléments, Autoriser le chevauchement lors du placement, Autoriser les éléments au-dessus des widgets, Dépôt sur d’autres éléments, Chevauchement des applis et widgets, Dépôt sur un emplacement occupé</string>
     <string name="was_previews_remember">Mémoriser la disposition des aperçus</string>
     <string name="was_folder_card_side">Ouverture de la fenêtre, Sur la ligne du dossier, Décalée d’une ligne</string>
     <string name="was_folder_card_across">Sur la largeur de l’écran, À l’icône</string>

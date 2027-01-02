@@ -601,7 +601,7 @@ class SearchWordsTest {
         }
     }
 
-    // New folder and New tab are made on Drawer tabs and folders: one hit, its link.
+    // New folder and New tab are made on Manage tabs and folders: one hit, its link.
     @Test
     fun aPageWithoutRowsIsFoundByWhatIsMadeOnIt() {
         val hit = index(english).search("new folder", LauncherPrefs()).single()

@@ -9,7 +9,7 @@ import org.junit.Before
 import org.junit.Test
 
 // A place found for an item, as Add to Home finds one, is an empty one: Let
-// items overlap is for where the user puts things.
+// icons and widgets overlap is for where the user puts things.
 class FreeCellTest {
 
     private val cols = 4

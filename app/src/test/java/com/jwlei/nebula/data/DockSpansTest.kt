@@ -237,7 +237,7 @@ class DockSpansTest {
         assertEquals(10, docked.item("a").rank)
     }
 
-    // --- Let items overlap, as on a page.
+    // --- Let icons and widgets overlap, as on a page.
 
     private val widgets = row.copy(overlap = DockSpans.Overlap.WIDGETS)
     private val anything = row.copy(overlap = DockSpans.Overlap.ANYTHING)

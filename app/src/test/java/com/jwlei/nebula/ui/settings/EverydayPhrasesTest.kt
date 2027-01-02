@@ -210,7 +210,7 @@ class EverydayPhrasesTest {
         "turn off vibration" to (R.string.gestures_vibrate by 3),
         "haptic feedback" to (R.string.gestures_vibrate by 2),
         // Home screen's rows about apps: Add new apps to Home has both words,
-        // Let items overlap one in an old name, and its page's.
+        // Let icons and widgets overlap one in an old name, and its page's.
         "home app" to (R.string.default_launcher by 5),
         // Reset all colors, and Reset folders with their own settings.
         "reset all" to (R.string.reset_to_default by 3),

@@ -10,7 +10,7 @@ import com.jwlei.nebula.data.DockSpans
 import com.jwlei.nebula.data.LauncherPrefs
 
 // Nebula: the first time something is dropped on, or resized or nudged into,
-// another item while Let items overlap is Never, a tip says
+// another item while Let icons and widgets overlap is Never, a tip says
 // they can overlap, with a button to the setting. Told once, as the swipes'
 // tips are, and kept with them on this device only (GestureHintStore).
 internal object OverlapHint {

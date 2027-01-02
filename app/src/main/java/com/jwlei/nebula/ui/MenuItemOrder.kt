@@ -23,7 +23,7 @@ internal object MenuItemOrder {
 
     private val contextual = choices(PopupExtraRow.SHORTCUTS, PopupExtraRow.FAVORITES_ROW)
 
-    // Drawer tabs and folders is inside Add to. App info, Remove and Uninstall
+    // Manage tabs and folders is inside Add to. App info, Remove and Uninstall
     // end the menu (MenuPlace).
     private val base = listOf(Fixed.ADD_TO) +
         choices(PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.WIDGETS, PopupExtraRow.RESIZE) + Fixed.EDIT +

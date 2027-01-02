@@ -514,8 +514,8 @@
         <item quantity="one">%d Element</item>
         <item quantity="other">%d Elemente</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Der Tab „Alle“ ist ausgeblendet. Das Dock jedes Tabs findest du auf seiner Seite unter „Drawer-Tabs und -Ordner“.</string>
-    <string name="drawer_dock_all_tab_hint">Das ist das Dock des Tabs „Alle“. Die von dir erstellten Tabs haben ihres auf der eigenen Seite unter „Drawer-Tabs und -Ordner“.</string>
+    <string name="drawer_dock_entries_on_tabs">Der Tab „Alle“ ist ausgeblendet. Das Dock jedes Tabs findest du auf seiner Seite unter „Tabs und Ordner verwalten“.</string>
+    <string name="drawer_dock_all_tab_hint">Das ist das Dock des Tabs „Alle“. Die von dir erstellten Tabs haben ihres auf der eigenen Seite unter „Tabs und Ordner verwalten“.</string>
     <string name="needs_drawer_labels">Erfordert „Icon-Beschriftungen“ (unter „App-Drawer“)</string>
     <string name="drawer_dock_add">Zum Drawer-Dock hinzufügen</string>
     <string name="drawer_dock_remove">Aus dem Drawer-Dock entfernen</string>
@@ -1029,7 +1029,7 @@
     <string name="arrangement_tabs_move">Auf Tabs ohne Dock rückt die Tab-Leiste nach unten. Unter dem Dock bleibt sie an ihrem Platz.</string>
     <string name="home_order_note">Das Dock bleibt immer unter dem Raster.</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
-    <string name="drop_overlap">Elemente überlappen lassen</string>
+    <string name="drop_overlap">Symbole und Widgets überlappen lassen</string>
     <string name="drop_overlap_none">Nie</string>
     <string name="drop_overlap_widgets">Nur über Widgets</string>
     <string name="drop_overlap_anything">Über allem</string>
@@ -1475,7 +1475,7 @@
     <string name="letters_room_summary">Wenn aus, reichen die Apps bis zum Rand, solange die Buchstaben ausgeblendet sind; berührst du sie dort, erscheinen die Buchstaben</string>
     <string name="drawer_group_letters">Nach Buchstaben gruppieren</string>
     <string name="drawer_group_letters_summary">Ein Buchstabe über jeder Gruppe von Apps, darin gilt die Sortierung</string>
-    <string name="drawer_tabs_folders">Drawer-Tabs und -Ordner</string>
+    <string name="drawer_tabs_folders">Tabs und Ordner verwalten</string>
     <string name="group_tab_bar">Tab-Leiste</string>
     <string name="drawer_opens_on">Drawer öffnet mit</string>
     <string name="group_hide_in_all">Apps in „Alle“ ausblenden</string>
@@ -1544,13 +1544,13 @@
     <string name="needs_sort_not_custom">Nicht, solange die Sortierung auf „Eigene“ steht</string>
     <string name="was_lock_home_layout">Startbildschirm-Layout sperren, Startbildschirm sperren, Layout sperren</string>
     <string name="was_lock_drawer_order">App-Reihenfolge sperren, Drawer-Reihenfolge sperren, App-Drawer sperren</string>
-    <string name="was_drawer_tabs_folders">Drawer-Gruppen</string>
+    <string name="was_drawer_tabs_folders">Drawer-Gruppen, Drawer-Tabs und -Ordner</string>
     <string name="was_home_tint">Farben und Hintergrund</string>
     <string name="was_home_room_sides">Horizontaler Abstand der Seiten</string>
     <string name="was_home_room_ends">Vertikaler Abstand der Seiten</string>
     <string name="was_home_steps_back">Startbildschirm tritt zurück</string>
     <string name="was_drag_actions">Ablageziele beim Ziehen</string>
-    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen, Überlappende Apps und Widgets, Ablegen auf belegtem Platz</string>
+    <string name="was_drop_overlap">Elemente überlappen lassen, Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen, Überlappende Apps und Widgets, Ablegen auf belegtem Platz</string>
     <string name="was_previews_remember">Layout der Seitenübersicht merken</string>
     <string name="was_folder_card_side">Fenster öffnet sich, Auf der Zeile des Ordners, Eine Zeile versetzt</string>
     <string name="was_folder_card_across">Über den Bildschirm, Beim Icon</string>

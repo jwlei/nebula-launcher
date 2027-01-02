@@ -33,7 +33,7 @@ internal class DrawerDockSettings(
         needsOn(R.string.dock_bg_style, !dock(it).background)
     }
 
-    // overlap: Let items overlap, on the Home screen page (SeeAlso).
+    // overlap: Let icons and widgets overlap, on the Home screen page (SeeAlso).
     // below: Space below dock, on the App drawer page (DrawerRoomRows).
     fun section(borderColor: BorderSettings.ColorRow, overlap: SettingItem, below: SettingItem) = SettingsSection(
         R.string.drawer_dock,

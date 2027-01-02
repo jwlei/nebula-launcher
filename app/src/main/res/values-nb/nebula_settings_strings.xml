@@ -534,8 +534,8 @@
         <item quantity="one">%d element</item>
         <item quantity="other">%d elementer</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Fanen Alle er skjult. Hver fane har dokken sin på sin egen side under Faner og mapper i skuffen.</string>
-    <string name="drawer_dock_all_tab_hint">Dette er dokken i fanen Alle. Fanene du har laget, har dokken på sin egen side under Faner og mapper i skuffen.</string>
+    <string name="drawer_dock_entries_on_tabs">Fanen Alle er skjult. Hver fane har dokken sin på sin egen side under Administrer faner og mapper.</string>
+    <string name="drawer_dock_all_tab_hint">Dette er dokken i fanen Alle. Fanene du har laget, har dokken på sin egen side under Administrer faner og mapper.</string>
     <string name="needs_drawer_labels">Trenger Ikonetiketter, under Appskuff</string>
     <string name="drawer_dock_add">Legg til i skuffedokken</string>
     <string name="drawer_dock_remove">Fjern fra skuffedokken</string>
@@ -1023,7 +1023,7 @@
     <string name="arrangement_tabs_move">Fanelinjen flytter seg ned på faner uten dokk. Legg den under dokken for å holde den i ro.</string>
     <string name="home_order_note">Dokken er alltid under rutenettet.</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
-    <string name="drop_overlap">La elementer overlappe</string>
+    <string name="drop_overlap">La ikoner og moduler overlappe</string>
     <string name="drop_overlap_none">Aldri</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
     <string name="drop_overlap_anything">Oppå alt</string>
@@ -1509,7 +1509,7 @@
     <string name="drawer_group_letters">Grupper etter bokstav</string>
     <string name="drawer_group_letters_summary">En bokstav over hver gruppe med apper, med sorteringsrekkefølgen i hver</string>
     <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
-    <string name="drawer_tabs_folders">Faner og mapper i skuffen</string>
+    <string name="drawer_tabs_folders">Administrer faner og mapper</string>
     <string name="group_tab_bar">Fanelinje</string>
     <string name="drawer_opens_on">Skuffen åpnes på</string>
     <string name="group_hide_in_all">Skjul appene i Alle</string>
@@ -1583,14 +1583,14 @@
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
     <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås oppsettet</string>
     <string name="was_lock_drawer_order">Lås apprekkefølgen, Lås rekkefølgen i skuffen, Lås appskuffen</string>
-    <string name="was_drawer_tabs_folders">Grupper i skuffen</string>
+    <string name="was_drawer_tabs_folders">Grupper i skuffen, Faner og mapper i skuffen</string>
     <string name="was_status_dock_shade">Toning bak statusfeltet og dokken, Mørkere kant øverst og nederst</string>
     <string name="was_home_tint">Farger og bakgrunn</string>
     <string name="was_home_room_sides">Vannrett sideavstand</string>
     <string name="was_home_room_ends">Loddrett sideavstand</string>
     <string name="was_home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="was_drag_actions">Slippmål ved dra</string>
-    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer, Overlappende apper og moduler, Slipp på en opptatt plass</string>
+    <string name="was_drop_overlap">La elementer overlappe, Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer, Overlappende apper og moduler, Slipp på en opptatt plass</string>
     <string name="was_previews_remember">Husk visningen av sideoversikten</string>
     <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
     <string name="was_folder_card_across">Bortover skjermen, Ved ikonet</string>
@@ -1853,7 +1853,7 @@
     <string name="kind_style_summary">Endrer alle delene som følger den</string>
     <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
     <string name="set_on_page">%1$s · siden %2$s</string>
-    <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
+    <!-- The Tab bar page, linked from App drawer and from Manage tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
     <string name="tab_bar_empty">Ingen faner ennå</string>
     <string name="drawer_tab_fit">Faner det ikke er plass til</string>
     <string name="tab_fit_swipe">Sveip sidelengs</string>
@@ -1868,7 +1868,7 @@
     <string name="needs_tab_bar_on">Trenger Fanelinje, på Fanelinje-siden</string>
     <string name="needs_no_remembered_tab">Brukes ikke mens Husk posisjonen, på Appskuff-siden, er på</string>
     <string name="needs_no_tab_swipe">Brukes ikke mens Sveip mellom faner, på Fanelinje-siden, er på</string>
-    <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
+    <!-- In place of the tab bar's picture on Manage tabs and folders while the bar is off. A tap goes to the switch. -->
     <string name="tab_bar_hidden_notice">Fanelinjen er skjult, så fanene vises ikke i skuffen. Slå på Fanelinje på Fanelinje-siden for å få dem tilbake.</string>
     <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->
     <string name="tab_order_about">Sorteringsrekkefølge og bokstaver i alle faner unntatt Alle</string>

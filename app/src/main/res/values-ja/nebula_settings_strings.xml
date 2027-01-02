@@ -510,8 +510,8 @@
     <plurals name="drawer_dock_entries_count">
         <item quantity="other">%d個のアイテム</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">「すべて」タブは非表示です。各タブのドックは、「ドロワーのタブとフォルダ」にあるタブごとのページで設定します。</string>
-    <string name="drawer_dock_all_tab_hint">これは「すべて」タブのドックです。自分で作成したタブのドックは、「ドロワーのタブとフォルダ」にあるタブごとのページで設定します。</string>
+    <string name="drawer_dock_entries_on_tabs">「すべて」タブは非表示です。各タブのドックは、「タブとフォルダを管理」にあるタブごとのページで設定します。</string>
+    <string name="drawer_dock_all_tab_hint">これは「すべて」タブのドックです。自分で作成したタブのドックは、「タブとフォルダを管理」にあるタブごとのページで設定します。</string>
     <string name="needs_drawer_labels">「アプリドロワー」ページで「アイコンのラベル」をオンにする必要があります</string>
     <string name="drawer_dock_add">ドロワーのドックに追加</string>
     <string name="drawer_dock_remove">ドロワーのドックから削除</string>
@@ -1022,7 +1022,7 @@
     <string name="arrangement_tabs_move">ドックのないタブでは、タブバーが下に移動します。動かないようにするには、ドックの下に置いてください。</string>
     <string name="home_order_note">ドックは常にグリッドの下に表示されます。</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
-    <string name="drop_overlap">アイテムの重なり</string>
+    <string name="drop_overlap">アイコンとウィジェットの重なり</string>
     <string name="drop_overlap_none">許可しない</string>
     <string name="drop_overlap_widgets">ウィジェットの上のみ</string>
     <string name="drop_overlap_anything">すべてのアイテムの上</string>
@@ -1460,7 +1460,7 @@
     <string name="letters_room_summary">オフにすると、文字が隠れている間はアプリが端まで広がり、端に触れると文字が表示されます</string>
     <string name="drawer_group_letters">文字ごとにグループ化</string>
     <string name="drawer_group_letters_summary">アプリのグループの上に文字を表示し、グループ内は並び順に従います</string>
-    <string name="drawer_tabs_folders">ドロワーのタブとフォルダ</string>
+    <string name="drawer_tabs_folders">タブとフォルダを管理</string>
     <string name="group_tab_bar">タブバー</string>
     <string name="drawer_opens_on">ドロワーを開いたときのタブ</string>
     <string name="group_hide_in_all">中のアプリを「すべて」に表示しない</string>
@@ -1529,13 +1529,13 @@
     <string name="needs_sort_not_custom">並び順が「カスタム」の間は使用できません</string>
     <string name="was_lock_home_layout">ホーム画面のレイアウトをロック, レイアウトをロック</string>
     <string name="was_lock_drawer_order">アプリの順序をロック, ドロワーの順序をロック, アプリドロワーをロック</string>
-    <string name="was_drawer_tabs_folders">ドロワーのグループ</string>
+    <string name="was_drawer_tabs_folders">ドロワーのグループ, ドロワーのタブとフォルダ</string>
     <string name="was_home_tint">色と背景</string>
     <string name="was_home_room_sides">ページの左右の余白</string>
     <string name="was_home_room_ends">ページの上下の余白</string>
     <string name="was_home_steps_back">ホームが後ろに下がる</string>
     <string name="was_drag_actions">ドラッグ時の操作エリア</string>
-    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置, アプリとウィジェットの重なり, アイテムがある場所へのドロップ</string>
+    <string name="was_drop_overlap">アイテムの重なり, 配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置, アプリとウィジェットの重なり, アイテムがある場所へのドロップ</string>
     <string name="was_previews_remember">プレビューのレイアウトを記憶</string>
     <string name="was_folder_card_side">ウィンドウの開く位置, フォルダの行に重ねる, 1行ずらす</string>
     <string name="was_folder_card_across">画面の中央, アイコンの位置</string>

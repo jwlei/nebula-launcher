@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 // (DockSpans.placed): the dock is drawn again with the widget on its new
 // cells and the icons in the way moved aside, and they come back as it is
 // made smaller in the same drag. An edge stops where the dock has no room,
-// and goes over what may be lain over (Let items overlap).
+// and goes over what may be lain over (Let icons and widgets overlap).
 // The activity hands it every touch first (track), as it does the page's.
 // holdsDock: the frame is up round a widget above the fold of a dock that
 // folds, which stays expanded meanwhile (DockFold.Hold.RESIZE), or it went.

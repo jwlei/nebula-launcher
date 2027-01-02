@@ -256,7 +256,7 @@ object WorkspaceGeometry {
     }
 
     // First cell, row-major, where a spanX x spanY item fits. Nebula: clear of
-    // the widgets too, whatever Let items overlap says: that is for a place the
+    // the widgets too, whatever Let icons and widgets overlap says: that is for a place the
     // user picks, and here nobody did.
     fun findFreeCell(
         model: LauncherModel,

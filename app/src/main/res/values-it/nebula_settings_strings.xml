@@ -518,8 +518,8 @@
         <item quantity="many">%d di elementi</item>
         <item quantity="other">%d elementi</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">La scheda “Tutte” è nascosta. Il dock di ogni scheda è nella sua pagina, in “Schede e cartelle del cassetto”.</string>
-    <string name="drawer_dock_all_tab_hint">Questo è il dock della scheda “Tutte”. Le schede create da te hanno il proprio nelle rispettive pagine, in “Schede e cartelle del cassetto”.</string>
+    <string name="drawer_dock_entries_on_tabs">La scheda “Tutte” è nascosta. Il dock di ogni scheda è nella sua pagina, in “Gestisci schede e cartelle”.</string>
+    <string name="drawer_dock_all_tab_hint">Questo è il dock della scheda “Tutte”. Le schede create da te hanno il proprio nelle rispettive pagine, in “Gestisci schede e cartelle”.</string>
     <string name="needs_drawer_labels">Richiede “Etichette delle icone”, nella pagina “Cassetto delle app”</string>
     <string name="drawer_dock_add">Aggiungi al dock del cassetto</string>
     <string name="drawer_dock_remove">Rimuovi dal dock del cassetto</string>
@@ -1036,7 +1036,7 @@
     <string name="arrangement_tabs_move">La barra delle schede si abbassa nelle schede senza dock. Mettila sotto il dock per tenerla ferma.</string>
     <string name="home_order_note">Il dock resta sempre sotto la griglia.</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
-    <string name="drop_overlap">Sovrapponi elementi</string>
+    <string name="drop_overlap">Sovrapponi icone e widget</string>
     <string name="drop_overlap_none">Mai</string>
     <string name="drop_overlap_widgets">Solo sopra i widget</string>
     <string name="drop_overlap_anything">Sopra qualsiasi elemento</string>
@@ -1490,7 +1490,7 @@
     <string name="letters_room_summary">Se è disattivata, le app arrivano fino al bordo mentre le lettere sono nascoste e toccandole lì si mostrano le lettere</string>
     <string name="drawer_group_letters">Raggruppa per lettera</string>
     <string name="drawer_group_letters_summary">Una lettera sopra ogni gruppo di app, con l’ordinamento scelto all’interno di ognuno</string>
-    <string name="drawer_tabs_folders">Schede e cartelle del cassetto</string>
+    <string name="drawer_tabs_folders">Gestisci schede e cartelle</string>
     <string name="group_tab_bar">Barra delle schede</string>
     <string name="drawer_opens_on">Il cassetto si apre su</string>
     <string name="group_hide_in_all">Nascondi le sue app in “Tutte”</string>
@@ -1559,13 +1559,13 @@
     <string name="needs_sort_not_custom">Non disponibile se l’ordinamento è “Personalizzato”</string>
     <string name="was_lock_home_layout">Blocca layout della schermata Home, Blocca layout</string>
     <string name="was_lock_drawer_order">Blocca ordine delle app, Blocca ordine del cassetto, Blocca cassetto delle app</string>
-    <string name="was_drawer_tabs_folders">Gruppi del cassetto</string>
+    <string name="was_drawer_tabs_folders">Gruppi del cassetto, Schede e cartelle del cassetto</string>
     <string name="was_home_tint">Colori e sfondo</string>
     <string name="was_home_room_sides">Spaziatura orizzontale della pagina</string>
     <string name="was_home_room_ends">Spaziatura verticale della pagina</string>
     <string name="was_home_steps_back">La Home arretra</string>
     <string name="was_drag_actions">Aree di rilascio</string>
-    <string name="was_drop_overlap">Consenti sovrapposizione al rilascio, Consenti elementi sopra i widget, Rilascio sopra altri elementi, Sovrapposizione di app e widget, Rilascio su un posto occupato</string>
+    <string name="was_drop_overlap">Sovrapponi elementi, Consenti sovrapposizione al rilascio, Consenti elementi sopra i widget, Rilascio sopra altri elementi, Sovrapposizione di app e widget, Rilascio su un posto occupato</string>
     <string name="was_previews_remember">Ricorda il layout delle anteprime</string>
     <string name="was_folder_card_side">Apertura della finestra, Sulla riga della cartella, A una riga di distanza</string>
     <string name="was_folder_card_across">Per tutto lo schermo, Accanto all’icona</string>

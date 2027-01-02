@@ -513,8 +513,8 @@
         <item quantity="one">%d elem</item>
         <item quantity="other">%d elem</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Az Összes lap rejtett. Az egyes lapok dokkolója a lap saját oldalán található, a Fiók lapjai és mappái alatt.</string>
-    <string name="drawer_dock_all_tab_hint">Ez az Összes lap dokkolója. A saját lapjainak dokkolói a lapok saját oldalán találhatók, a Fiók lapjai és mappái alatt.</string>
+    <string name="drawer_dock_entries_on_tabs">Az Összes lap rejtett. Az egyes lapok dokkolója a lap saját oldalán található, a Lapok és mappák kezelése alatt.</string>
+    <string name="drawer_dock_all_tab_hint">Ez az Összes lap dokkolója. A saját lapjainak dokkolói a lapok saját oldalán találhatók, a Lapok és mappák kezelése alatt.</string>
     <string name="needs_drawer_labels">Kapcsolja be az Ikonfeliratok beállítást az Alkalmazásfiók oldalon</string>
     <string name="drawer_dock_add">Hozzáadás a fiók dokkolójához</string>
     <string name="drawer_dock_remove">Eltávolítás a fiók dokkolójából</string>
@@ -1028,7 +1028,7 @@
     <string name="arrangement_tabs_move">A dokkoló nélküli lapokon a lapsáv lejjebb kerül. Tegye a dokkoló alá, hogy a helyén maradjon.</string>
     <string name="home_order_note">A dokkoló mindig a rács alatt marad.</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
-    <string name="drop_overlap">Elemek átfedése</string>
+    <string name="drop_overlap">Ikonok és modulok átfedése</string>
     <string name="drop_overlap_none">Soha</string>
     <string name="drop_overlap_widgets">Csak modulok fölött</string>
     <string name="drop_overlap_anything">Bármi fölött</string>
@@ -1474,7 +1474,7 @@
     <string name="letters_room_summary">Kikapcsolva az alkalmazások a képernyő széléig érnek, amíg a betűk rejtettek, és érintésre ott megjelennek a betűk</string>
     <string name="drawer_group_letters">Csoportosítás betű szerint</string>
     <string name="drawer_group_letters_summary">Betű az alkalmazások minden csoportja felett, azon belül a rendezési sorrend érvényes</string>
-    <string name="drawer_tabs_folders">Fiók lapjai és mappái</string>
+    <string name="drawer_tabs_folders">Lapok és mappák kezelése</string>
     <string name="group_tab_bar">Lapsáv</string>
     <string name="drawer_opens_on">A fiók itt nyílik meg</string>
     <string name="group_hide_in_all">Alkalmazásainak elrejtése az Összes lapon</string>
@@ -1543,13 +1543,13 @@
     <string name="needs_sort_not_custom">Nem használható, amíg a rendezési sorrend Egyéni</string>
     <string name="was_lock_home_layout">Kezdőképernyő elrendezésének zárolása, Elrendezés zárolása</string>
     <string name="was_lock_drawer_order">Alkalmazások sorrendjének zárolása, Fiók sorrendjének zárolása, Alkalmazásfiók zárolása</string>
-    <string name="was_drawer_tabs_folders">Fiókcsoportok</string>
+    <string name="was_drawer_tabs_folders">Fiókcsoportok, Fiók lapjai és mappái</string>
     <string name="was_home_tint">Színek és háttér</string>
     <string name="was_home_room_sides">Oldal vízszintes margója</string>
     <string name="was_home_room_ends">Oldal függőleges margója</string>
     <string name="was_home_steps_back">Kezdőképernyő hátralépése</string>
     <string name="was_drag_actions">Ejtési célterületek</string>
-    <string name="was_drop_overlap">Átfedés engedélyezése elhelyezéskor, Elemek elhelyezése modulok fölött, Ejtés más elemekre, Alkalmazások és modulok átfedése, Ejtés foglalt helyre</string>
+    <string name="was_drop_overlap">Elemek átfedése, Átfedés engedélyezése elhelyezéskor, Elemek elhelyezése modulok fölött, Ejtés más elemekre, Alkalmazások és modulok átfedése, Ejtés foglalt helyre</string>
     <string name="was_previews_remember">Előnézetek elrendezésének megjegyzése</string>
     <string name="was_folder_card_side">Ablak megnyitása, A mappa sorában, Egy sorral eltolva</string>
     <string name="was_folder_card_across">A képernyőn középen, Az ikonnál</string>

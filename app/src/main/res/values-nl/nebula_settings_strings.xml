@@ -513,8 +513,8 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Het tabblad Alle is verborgen. Het dock van elk tabblad staat op de pagina van dat tabblad, onder Tabbladen en mappen.</string>
-    <string name="drawer_dock_all_tab_hint">Dit is het dock van het tabblad Alle. De tabbladen die je zelf hebt gemaakt, hebben hun dock op hun eigen pagina, onder Tabbladen en mappen.</string>
+    <string name="drawer_dock_entries_on_tabs">Het tabblad Alle is verborgen. Het dock van elk tabblad staat op de pagina van dat tabblad, onder Tabbladen en mappen beheren.</string>
+    <string name="drawer_dock_all_tab_hint">Dit is het dock van het tabblad Alle. De tabbladen die je zelf hebt gemaakt, hebben hun dock op hun eigen pagina, onder Tabbladen en mappen beheren.</string>
     <string name="needs_drawer_labels">Vereist Icoonlabels, onder App-lade</string>
     <string name="drawer_dock_add">Aan dock in de app-lade toevoegen</string>
     <string name="drawer_dock_remove">Uit dock in de app-lade weghalen</string>
@@ -1028,7 +1028,7 @@
     <string name="arrangement_tabs_move">De tabbladbalk zakt op tabbladen zonder dock. Zet de balk onder het dock om hem op zijn plaats te houden.</string>
     <string name="home_order_note">Het dock blijft altijd onder het raster.</string>
     <string name="drag_actions">Acties tonen tijdens slepen</string>
-    <string name="drop_overlap">Items laten overlappen</string>
+    <string name="drop_overlap">Pictogrammen en widgets laten overlappen</string>
     <string name="drop_overlap_none">Nooit</string>
     <string name="drop_overlap_widgets">Alleen over widgets</string>
     <string name="drop_overlap_anything">Over alles</string>
@@ -1474,7 +1474,7 @@
     <string name="letters_room_summary">Als dit uitstaat, lopen apps door tot de rand zolang de letters verborgen zijn, en verschijnen de letters als je de apps daar aanraakt</string>
     <string name="drawer_group_letters">Groeperen op letter</string>
     <string name="drawer_group_letters_summary">Een letter boven elke groep apps, met daarbinnen de sorteervolgorde</string>
-    <string name="drawer_tabs_folders">Tabbladen en mappen</string>
+    <string name="drawer_tabs_folders">Tabbladen en mappen beheren</string>
     <string name="group_tab_bar">Tabbladbalk</string>
     <string name="drawer_opens_on">App-lade opent op</string>
     <string name="group_hide_in_all">Apps verbergen in Alle</string>
@@ -1543,13 +1543,13 @@
     <string name="needs_sort_not_custom">Niet zolang de sorteervolgorde op Aangepast staat</string>
     <string name="was_lock_home_layout">Indeling van startscherm vergrendelen, Indeling vergrendelen</string>
     <string name="was_lock_drawer_order">App-volgorde vergrendelen, Volgorde van app-lade vergrendelen, App-lade vergrendelen</string>
-    <string name="was_drawer_tabs_folders">Groepen in de app-lade</string>
+    <string name="was_drawer_tabs_folders">Groepen in de app-lade, Tabbladen en mappen</string>
     <string name="was_home_tint">Kleuren en achtergrond</string>
     <string name="was_home_room_sides">Horizontale paginaopvulling</string>
     <string name="was_home_room_ends">Verticale paginaopvulling</string>
     <string name="was_home_steps_back">Startscherm stapt terug</string>
     <string name="was_drag_actions">Sleepdoelen tonen</string>
-    <string name="was_drop_overlap">Overlap toestaan bij plaatsen, Items over widgets plaatsen toestaan, Neerzetten op andere items, Overlappende apps en widgets, Neerzetten op een bezette plek</string>
+    <string name="was_drop_overlap">Items laten overlappen, Overlap toestaan bij plaatsen, Items over widgets plaatsen toestaan, Neerzetten op andere items, Overlappende apps en widgets, Neerzetten op een bezette plek</string>
     <string name="was_previews_remember">Indeling van paginaoverzicht onthouden</string>
     <string name="was_folder_card_side">Venster opent, Op de rij van de map, Eén rij verschoven</string>
     <string name="was_folder_card_across">Over het scherm, Bij het icoon</string>

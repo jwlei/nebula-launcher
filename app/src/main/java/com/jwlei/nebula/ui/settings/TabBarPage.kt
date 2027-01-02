@@ -15,7 +15,7 @@ import com.jwlei.nebula.ui.editDrawerExtras
 
 // Nebula: the drawer's tab bar, a page of its own under App drawer: the bar,
 // which tabs are on it and the one it opens on, and the swipe between them.
-// The tabs themselves are made on Drawer tabs and folders, first here: until
+// The tabs themselves are made on Manage tabs and folders, first here: until
 // there is one, the rows about them are left out (DrawerTabRows). Each of the
 // two pages leads to the other (link, GroupListRow.TabBar).
 internal class TabBarPage(
@@ -28,7 +28,7 @@ internal class TabBarPage(
 
     private val tabsOff: (LauncherPrefs) -> Boolean = { !OffSwitch.TAB_BAR.isOn(it) }
 
-    // groups: the link to Drawer tabs and folders. order, room: those to the
+    // groups: the link to Manage tabs and folders. order, room: those to the
     // bar's place and to the space on both its sides, on the App drawer page
     // (DrawerArrangementRow, DrawerRoomRows).
     fun section(groups: SettingItem, order: SettingItem, room: List<SettingItem>): SettingsSection = SettingsSection(

@@ -518,8 +518,8 @@
         <item quantity="many">%d itens</item>
         <item quantity="other">%d itens</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">A aba Todos está oculta. O dock de cada aba fica na página dela, em Abas e pastas da gaveta.</string>
-    <string name="drawer_dock_all_tab_hint">Este é o dock da aba Todos. As abas que você criou têm os delas nas próprias páginas, em Abas e pastas da gaveta.</string>
+    <string name="drawer_dock_entries_on_tabs">A aba Todos está oculta. O dock de cada aba fica na página dela, em Gerenciar abas e pastas.</string>
+    <string name="drawer_dock_all_tab_hint">Este é o dock da aba Todos. As abas que você criou têm os delas nas próprias páginas, em Gerenciar abas e pastas.</string>
     <string name="needs_drawer_labels">Requer Rótulos dos ícones, na página Gaveta de apps</string>
     <string name="drawer_dock_add">Adicionar ao dock da gaveta</string>
     <string name="drawer_dock_remove">Remover do dock da gaveta</string>
@@ -1036,7 +1036,7 @@
     <string name="arrangement_tabs_move">A barra de abas desce nas abas sem dock. Coloque-a abaixo do dock para que ela não se mova.</string>
     <string name="home_order_note">O dock fica sempre abaixo da grade.</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
-    <string name="drop_overlap">Sobrepor itens</string>
+    <string name="drop_overlap">Sobrepor ícones e widgets</string>
     <string name="drop_overlap_none">Nunca</string>
     <string name="drop_overlap_widgets">Só sobre widgets</string>
     <string name="drop_overlap_anything">Sobre qualquer item</string>
@@ -1490,7 +1490,7 @@
     <string name="letters_room_summary">Quando desativado, os apps vão até a borda enquanto as letras estão ocultas, e tocar neles ali mostra as letras</string>
     <string name="drawer_group_letters">Agrupar por letra</string>
     <string name="drawer_group_letters_summary">Uma letra acima de cada grupo de apps, com a ordem dos apps dentro de cada um</string>
-    <string name="drawer_tabs_folders">Abas e pastas da gaveta</string>
+    <string name="drawer_tabs_folders">Gerenciar abas e pastas</string>
     <string name="group_tab_bar">Barra de abas</string>
     <string name="drawer_opens_on">A gaveta abre em</string>
     <string name="group_hide_in_all">Ocultar os apps em Todos</string>
@@ -1559,13 +1559,13 @@
     <string name="needs_sort_not_custom">Não funciona enquanto a ordem dos apps é Personalizada</string>
     <string name="was_lock_home_layout">Bloquear layout da tela inicial, Bloquear layout</string>
     <string name="was_lock_drawer_order">Bloquear ordem dos apps, Bloquear ordem da gaveta, Bloquear gaveta de apps</string>
-    <string name="was_drawer_tabs_folders">Grupos da gaveta</string>
+    <string name="was_drawer_tabs_folders">Grupos da gaveta, Abas e pastas da gaveta</string>
     <string name="was_home_tint">Cores e fundo</string>
     <string name="was_home_room_sides">Margem horizontal da página</string>
     <string name="was_home_room_ends">Margem vertical da página</string>
     <string name="was_home_steps_back">Tela inicial recua</string>
     <string name="was_drag_actions">Opções ao arrastar itens</string>
-    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens, Sobreposição de apps e widgets, Soltar em um lugar ocupado</string>
+    <string name="was_drop_overlap">Sobrepor itens, Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens, Sobreposição de apps e widgets, Soltar em um lugar ocupado</string>
     <string name="was_previews_remember">Lembrar layout da visão geral</string>
     <string name="was_folder_card_side">Abertura da janela, Na linha da pasta, Uma linha de distância</string>
     <string name="was_folder_card_across">Na largura da tela, No ícone</string>

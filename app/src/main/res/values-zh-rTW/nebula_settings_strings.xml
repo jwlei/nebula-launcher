@@ -509,8 +509,8 @@
     <plurals name="drawer_dock_entries_count">
         <item quantity="other">%d 個項目</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">「全部」分頁已隱藏。各分頁的 Dock 位於「抽屜分頁與資料夾」中該分頁的頁面。</string>
-    <string name="drawer_dock_all_tab_hint">這是「全部」分頁的 Dock。你建立的分頁各有 Dock，位於「抽屜分頁與資料夾」中該分頁的頁面。</string>
+    <string name="drawer_dock_entries_on_tabs">「全部」分頁已隱藏。各分頁的 Dock 位於「管理分頁與資料夾」中該分頁的頁面。</string>
+    <string name="drawer_dock_all_tab_hint">這是「全部」分頁的 Dock。你建立的分頁各有 Dock，位於「管理分頁與資料夾」中該分頁的頁面。</string>
     <string name="needs_drawer_labels">需要在「應用程式抽屜」頁面開啟「圖示名稱」</string>
     <string name="drawer_dock_add">加到抽屜 Dock</string>
     <string name="drawer_dock_remove">從抽屜 Dock 移除</string>
@@ -1021,7 +1021,7 @@
     <string name="arrangement_tabs_move">在沒有 Dock 的分頁上，分頁列會往下移。將它放在 Dock 下方即可固定不動。</string>
     <string name="home_order_note">Dock 一律位於網格下方。</string>
     <string name="drag_actions">拖曳時顯示操作</string>
-    <string name="drop_overlap">項目重疊</string>
+    <string name="drop_overlap">圖示和小工具重疊</string>
     <string name="drop_overlap_none">不允許</string>
     <string name="drop_overlap_widgets">僅限疊在小工具上</string>
     <string name="drop_overlap_anything">可疊在任何項目上</string>
@@ -1459,7 +1459,7 @@
     <string name="letters_room_summary">關閉時，字母隱藏期間應用程式會延伸到邊緣；觸碰該處的應用程式會顯示字母</string>
     <string name="drawer_group_letters">依字母分組</string>
     <string name="drawer_group_letters_summary">在每組應用程式上方顯示字母，組內依排序方式排列</string>
-    <string name="drawer_tabs_folders">抽屜分頁與資料夾</string>
+    <string name="drawer_tabs_folders">管理分頁與資料夾</string>
     <string name="group_tab_bar">分頁列</string>
     <string name="drawer_opens_on">抽屜開啟時顯示</string>
     <string name="group_hide_in_all">在「全部」中隱藏其中的應用程式</string>
@@ -1528,13 +1528,13 @@
     <string name="needs_sort_not_custom">排序方式為「自訂」時無法使用</string>
     <string name="was_lock_home_layout">鎖定主畫面版面配置, 鎖定版面配置</string>
     <string name="was_lock_drawer_order">鎖定應用程式順序, 鎖定抽屜順序, 鎖定應用程式抽屜</string>
-    <string name="was_drawer_tabs_folders">抽屜群組</string>
+    <string name="was_drawer_tabs_folders">抽屜群組, 抽屜分頁與資料夾</string>
     <string name="was_home_tint">顏色與背景</string>
     <string name="was_home_room_sides">頁面水平邊距</string>
     <string name="was_home_room_ends">頁面垂直邊距</string>
     <string name="was_home_steps_back">主畫面後退</string>
     <string name="was_drag_actions">拖曳時的操作區</string>
-    <string name="was_drop_overlap">放置時允許重疊, 允許將項目放在小工具上, 放到其他項目上, 應用程式和小工具重疊, 放到已占用的位置</string>
+    <string name="was_drop_overlap">項目重疊, 放置時允許重疊, 允許將項目放在小工具上, 放到其他項目上, 應用程式和小工具重疊, 放到已占用的位置</string>
     <string name="was_previews_remember">記住預覽版面配置</string>
     <string name="was_folder_card_side">視窗開啟位置, 在資料夾所在列, 相隔一列</string>
     <string name="was_folder_card_across">橫跨螢幕, 圖示位置</string>

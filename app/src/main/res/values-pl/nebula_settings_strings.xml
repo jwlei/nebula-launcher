@@ -522,8 +522,8 @@
         <item quantity="many">%d elementów</item>
         <item quantity="other">%d elementu</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Zakładka „Wszystkie” jest ukryta. Dock każdej zakładki znajdziesz na jej stronie w „Zakładki i foldery w menu aplikacji”.</string>
-    <string name="drawer_dock_all_tab_hint">To dock zakładki „Wszystkie”. Docki utworzonych przez Ciebie zakładek są na ich stronach w „Zakładki i foldery w menu aplikacji”.</string>
+    <string name="drawer_dock_entries_on_tabs">Zakładka „Wszystkie” jest ukryta. Dock każdej zakładki znajdziesz na jej stronie w „Zarządzaj zakładkami i folderami”.</string>
+    <string name="drawer_dock_all_tab_hint">To dock zakładki „Wszystkie”. Docki utworzonych przez Ciebie zakładek są na ich stronach w „Zarządzaj zakładkami i folderami”.</string>
     <string name="needs_drawer_labels">Wymaga etykiet ikon (strona „Menu aplikacji”)</string>
     <string name="drawer_dock_add">Dodaj do docku w menu</string>
     <string name="drawer_dock_remove">Usuń z docku w menu</string>
@@ -1043,7 +1043,7 @@
     <string name="arrangement_tabs_move">W zakładkach bez docka pasek zakładek przesuwa się w dół. Umieść go pod dockiem, aby się nie przesuwał.</string>
     <string name="home_order_note">Dock zawsze pozostaje pod siatką.</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
-    <string name="drop_overlap">Nakładanie elementów</string>
+    <string name="drop_overlap">Nakładanie ikon i widżetów</string>
     <string name="drop_overlap_none">Nigdy</string>
     <string name="drop_overlap_widgets">Tylko na widżety</string>
     <string name="drop_overlap_anything">Na wszystko</string>
@@ -1505,7 +1505,7 @@
     <string name="letters_room_summary">Po wyłączeniu aplikacje sięgają krawędzi, gdy litery są ukryte, a dotknięcie krawędzi pokazuje litery</string>
     <string name="drawer_group_letters">Grupuj według liter</string>
     <string name="drawer_group_letters_summary">Litera nad każdą grupą aplikacji, a w grupie kolejność sortowania</string>
-    <string name="drawer_tabs_folders">Zakładki i foldery w menu aplikacji</string>
+    <string name="drawer_tabs_folders">Zarządzaj zakładkami i folderami</string>
     <string name="group_tab_bar">Pasek zakładek</string>
     <string name="drawer_opens_on">Menu otwiera się na</string>
     <string name="group_hide_in_all">Ukryj aplikacje w zakładce Wszystkie</string>
@@ -1574,13 +1574,13 @@
     <string name="needs_sort_not_custom">Nie działa, gdy kolejność sortowania to „Własna”</string>
     <string name="was_lock_home_layout">Zablokuj układ ekranu głównego, Zablokuj układ</string>
     <string name="was_lock_drawer_order">Zablokuj kolejność aplikacji, Zablokuj kolejność w menu aplikacji</string>
-    <string name="was_drawer_tabs_folders">Grupy w menu aplikacji</string>
+    <string name="was_drawer_tabs_folders">Grupy w menu aplikacji, Zakładki i foldery w menu aplikacji</string>
     <string name="was_home_tint">Kolory i tło</string>
     <string name="was_home_room_sides">Poziomy margines strony</string>
     <string name="was_home_room_ends">Pionowy margines strony</string>
     <string name="was_home_steps_back">Ekran główny się cofa</string>
     <string name="was_drag_actions">Cele przeciągania i upuszczania</string>
-    <string name="was_drop_overlap">Zezwalaj na nakładanie podczas rozmieszczania, Zezwalaj na nakładanie elementów na widżety, Upuszczanie na inne elementy, Nakładanie się aplikacji i widżetów, Upuszczanie na zajęte miejsce</string>
+    <string name="was_drop_overlap">Nakładanie elementów, Zezwalaj na nakładanie podczas rozmieszczania, Zezwalaj na nakładanie elementów na widżety, Upuszczanie na inne elementy, Nakładanie się aplikacji i widżetów, Upuszczanie na zajęte miejsce</string>
     <string name="was_previews_remember">Zapamiętaj układ podglądów</string>
     <string name="was_folder_card_side">Okno otwiera się, W rzędzie folderu, O jeden rząd dalej</string>
     <string name="was_folder_card_across">Na szerokość ekranu, Przy ikonie</string>

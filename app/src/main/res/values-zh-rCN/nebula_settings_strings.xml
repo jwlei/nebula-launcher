@@ -510,8 +510,8 @@
     <plurals name="drawer_dock_entries_count">
         <item quantity="other">%d 个项目</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">“全部”标签页已隐藏。各标签页的 Dock 栏位于“抽屉标签页与文件夹”中该标签页的页面上。</string>
-    <string name="drawer_dock_all_tab_hint">这是“全部”标签页的 Dock 栏。你创建的标签页各有自己的 Dock 栏，位于“抽屉标签页与文件夹”中该标签页的页面上。</string>
+    <string name="drawer_dock_entries_on_tabs">“全部”标签页已隐藏。各标签页的 Dock 栏位于“管理标签页与文件夹”中该标签页的页面上。</string>
+    <string name="drawer_dock_all_tab_hint">这是“全部”标签页的 Dock 栏。你创建的标签页各有自己的 Dock 栏，位于“管理标签页与文件夹”中该标签页的页面上。</string>
     <string name="needs_drawer_labels">需要在“应用抽屉”页面中开启“图标名称”</string>
     <string name="drawer_dock_add">添加到抽屉 Dock 栏</string>
     <string name="drawer_dock_remove">从抽屉 Dock 栏中移除</string>
@@ -1022,7 +1022,7 @@
     <string name="arrangement_tabs_move">在没有 Dock 栏的标签页上，标签栏会下移。将它放到 Dock 栏下方即可保持不动。</string>
     <string name="home_order_note">Dock 栏始终位于网格下方。</string>
     <string name="drag_actions">拖动时显示操作</string>
-    <string name="drop_overlap">项目重叠</string>
+    <string name="drop_overlap">图标和微件重叠</string>
     <string name="drop_overlap_none">不允许</string>
     <string name="drop_overlap_widgets">仅叠在微件上</string>
     <string name="drop_overlap_anything">可叠在任何项目上</string>
@@ -1460,7 +1460,7 @@
     <string name="letters_room_summary">关闭后，字母隐藏时应用会延伸到边缘，触摸该处即可显示字母</string>
     <string name="drawer_group_letters">按字母分组</string>
     <string name="drawer_group_letters_summary">每组应用上方显示字母，组内按排序方式排列</string>
-    <string name="drawer_tabs_folders">抽屉标签页与文件夹</string>
+    <string name="drawer_tabs_folders">管理标签页与文件夹</string>
     <string name="group_tab_bar">标签栏</string>
     <string name="drawer_opens_on">抽屉打开时显示</string>
     <string name="group_hide_in_all">在“全部”中隐藏其中的应用</string>
@@ -1529,13 +1529,13 @@
     <string name="needs_sort_not_custom">排序方式为“自定义”时不可用</string>
     <string name="was_lock_home_layout">锁定主屏幕布局, 锁定布局</string>
     <string name="was_lock_drawer_order">锁定应用顺序, 锁定抽屉顺序, 锁定应用抽屉</string>
-    <string name="was_drawer_tabs_folders">抽屉分组</string>
+    <string name="was_drawer_tabs_folders">抽屉分组, 抽屉标签页与文件夹</string>
     <string name="was_home_tint">颜色和背景</string>
     <string name="was_home_room_sides">页面水平边距</string>
     <string name="was_home_room_ends">页面垂直边距</string>
     <string name="was_home_steps_back">主屏幕后退</string>
     <string name="was_drag_actions">拖动时的操作区</string>
-    <string name="was_drop_overlap">放置时允许重叠, 允许将项目放在微件上, 放到其他项目上, 应用和微件重叠, 放到已占用的位置</string>
+    <string name="was_drop_overlap">项目重叠, 放置时允许重叠, 允许将项目放在微件上, 放到其他项目上, 应用和微件重叠, 放到已占用的位置</string>
     <string name="was_previews_remember">记住预览布局</string>
     <string name="was_folder_card_side">窗口打开位置, 在文件夹所在行, 偏移一行</string>
     <string name="was_folder_card_across">屏幕居中, 在图标处</string>

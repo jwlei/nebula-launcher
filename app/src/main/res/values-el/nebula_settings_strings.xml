@@ -514,8 +514,8 @@
         <item quantity="one">%d στοιχείο</item>
         <item quantity="other">%d στοιχεία</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Η καρτέλα «Όλες» είναι κρυφή. Το Dock κάθε καρτέλας βρίσκεται στη σελίδα της, στο Καρτέλες και φάκελοι συρταριού.</string>
-    <string name="drawer_dock_all_tab_hint">Αυτό είναι το Dock της καρτέλας «Όλες». Οι καρτέλες που φτιάξατε έχουν τα δικά τους στις σελίδες τους, στο Καρτέλες και φάκελοι συρταριού.</string>
+    <string name="drawer_dock_entries_on_tabs">Η καρτέλα «Όλες» είναι κρυφή. Το Dock κάθε καρτέλας βρίσκεται στη σελίδα της, στη Διαχείριση καρτελών και φακέλων.</string>
+    <string name="drawer_dock_all_tab_hint">Αυτό είναι το Dock της καρτέλας «Όλες». Οι καρτέλες που φτιάξατε έχουν τα δικά τους στις σελίδες τους, στη Διαχείριση καρτελών και φακέλων.</string>
     <string name="needs_drawer_labels">Απαιτούνται οι Ετικέτες εικονιδίων, στη σελίδα Συρτάρι εφαρμογών</string>
     <string name="drawer_dock_add">Προσθήκη στο Dock συρταριού</string>
     <string name="drawer_dock_remove">Αφαίρεση από το Dock συρταριού</string>
@@ -1029,7 +1029,7 @@
     <string name="arrangement_tabs_move">Η γραμμή καρτελών κατεβαίνει στις καρτέλες χωρίς dock. Βάλτε την κάτω από το dock για να μένει σταθερή.</string>
     <string name="home_order_note">Το dock μένει πάντα κάτω από το πλέγμα.</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
-    <string name="drop_overlap">Επικάλυψη στοιχείων</string>
+    <string name="drop_overlap">Επικάλυψη εικονιδίων και γραφικών στοιχείων</string>
     <string name="drop_overlap_none">Ποτέ</string>
     <string name="drop_overlap_widgets">Μόνο πάνω από γραφικά στοιχεία</string>
     <string name="drop_overlap_anything">Πάνω από οτιδήποτε</string>
@@ -1475,7 +1475,7 @@
     <string name="letters_room_summary">Όταν είναι ανενεργό, οι εφαρμογές φτάνουν ως την άκρη όσο τα γράμματα είναι κρυφά, και αν τις αγγίξετε εκεί εμφανίζονται τα γράμματα</string>
     <string name="drawer_group_letters">Ομαδοποίηση ανά γράμμα</string>
     <string name="drawer_group_letters_summary">Ένα γράμμα πάνω από κάθε ομάδα εφαρμογών, με τη σειρά ταξινόμησης μέσα σε καθεμία</string>
-    <string name="drawer_tabs_folders">Καρτέλες και φάκελοι συρταριού</string>
+    <string name="drawer_tabs_folders">Διαχείριση καρτελών και φακέλων</string>
     <string name="group_tab_bar">Γραμμή καρτελών</string>
     <string name="drawer_opens_on">Το συρτάρι ανοίγει σε</string>
     <string name="group_hide_in_all">Απόκρυψη των εφαρμογών της από την καρτέλα «Όλες»</string>
@@ -1544,13 +1544,13 @@
     <string name="needs_sort_not_custom">Όχι όσο η σειρά ταξινόμησης είναι Προσαρμοσμένη</string>
     <string name="was_lock_home_layout">Κλείδωμα διάταξης αρχικής οθόνης, Κλείδωμα αρχικής οθόνης, Κλείδωμα διάταξης</string>
     <string name="was_lock_drawer_order">Κλείδωμα σειράς εφαρμογών, Κλείδωμα σειράς συρταριού, Κλείδωμα συρταριού εφαρμογών</string>
-    <string name="was_drawer_tabs_folders">Ομάδες συρταριού</string>
+    <string name="was_drawer_tabs_folders">Ομάδες συρταριού, Καρτέλες και φάκελοι συρταριού</string>
     <string name="was_home_tint">Χρώματα και φόντο</string>
     <string name="was_home_room_sides">Οριζόντιο περιθώριο σελίδας</string>
     <string name="was_home_room_ends">Κατακόρυφο περιθώριο σελίδας</string>
     <string name="was_home_steps_back">Η αρχική οθόνη υποχωρεί</string>
     <string name="was_drag_actions">Στόχοι απόθεσης κατά τη μεταφορά</string>
-    <string name="was_drop_overlap">Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση, Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία, Απόθεση πάνω σε άλλα στοιχεία, Επικάλυψη εφαρμογών και γραφικών στοιχείων, Απόθεση σε κατειλημμένη θέση</string>
+    <string name="was_drop_overlap">Επικάλυψη στοιχείων, Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση, Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία, Απόθεση πάνω σε άλλα στοιχεία, Επικάλυψη εφαρμογών και γραφικών στοιχείων, Απόθεση σε κατειλημμένη θέση</string>
     <string name="was_previews_remember">Απομνημόνευση διάταξης προεπισκοπήσεων</string>
     <string name="was_folder_card_side">Το παράθυρο ανοίγει, Στη γραμμή του φακέλου, Μετατόπιση μίας γραμμής</string>
     <string name="was_folder_card_across">Κατά πλάτος της οθόνης, Στο εικονίδιο</string>

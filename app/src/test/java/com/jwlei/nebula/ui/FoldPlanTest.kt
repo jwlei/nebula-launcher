@@ -15,7 +15,7 @@ class FoldPlanTest {
     private val existing = row("Existing folder", "Add to existing folder")
     private val tab = row("Tab", "Move to tab")
     private val newFolder = row("New folder")
-    private val groups = row("Drawer tabs and folders")
+    private val groups = row("Manage tabs and folders")
 
     private fun under(rows: List<NebulaPopupMenu.Fold.Row>, icons: Boolean) =
         FoldPlan.of(rows, icons).let { plan ->
@@ -35,7 +35,7 @@ class FoldPlanTest {
         assertEquals(
             listOf(
                 "Pin to favorites", "Add to Home", "Add to existing folder", "Move to tab", "New folder",
-                "Drawer tabs and folders"
+                "Manage tabs and folders"
             ),
             under(listOf(pin, home, existing, tab, newFolder, groups), icons = true)
         )
@@ -50,7 +50,7 @@ class FoldPlanTest {
     @Test
     fun asTextTheyKeepTheirShortNamesUnderAddTo() {
         assertEquals(
-            listOf("Home", "Existing folder", "Tab", "New folder", "Drawer tabs and folders"),
+            listOf("Home", "Existing folder", "Tab", "New folder", "Manage tabs and folders"),
             under(listOf(home, existing, tab, newFolder, groups), icons = false)
         )
     }

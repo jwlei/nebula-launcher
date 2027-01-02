@@ -37,7 +37,7 @@ internal object ChangedPage {
     }
 
     // Whether a page's More menu, Reset this page, has anything it could
-    // reset: Backup, About, Permissions and Drawer tabs and folders have not,
+    // reset: Backup, About, Permissions and Manage tabs and folders have not,
     // and it would only say they are at their defaults. item is the page of
     // one folder or widget, which resets what it keeps outside the prefs.
     fun canReset(section: SettingsSection?, item: ItemPage?): Boolean =

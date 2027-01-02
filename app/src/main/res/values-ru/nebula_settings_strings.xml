@@ -522,8 +522,8 @@
         <item quantity="many">%d элементов</item>
         <item quantity="other">%d элемента</item>
     </plurals>
-    <string name="drawer_dock_entries_on_tabs">Вкладка «Все» скрыта. Док-панель каждой вкладки находится на её странице в разделе «Вкладки и папки меню».</string>
-    <string name="drawer_dock_all_tab_hint">Это док-панель вкладки «Все». Док-панели созданных вами вкладок — на их страницах в разделе «Вкладки и папки меню».</string>
+    <string name="drawer_dock_entries_on_tabs">Вкладка «Все» скрыта. Док-панель каждой вкладки находится на её странице в разделе «Управление вкладками и папками».</string>
+    <string name="drawer_dock_all_tab_hint">Это док-панель вкладки «Все». Док-панели созданных вами вкладок — на их страницах в разделе «Управление вкладками и папками».</string>
     <string name="needs_drawer_labels">Нужны «Подписи иконок» (страница «Меню приложений»)</string>
     <string name="drawer_dock_add">Добавить в док-панель меню</string>
     <string name="drawer_dock_remove">Убрать из док-панели меню</string>
@@ -1043,7 +1043,7 @@
     <string name="arrangement_tabs_move">На вкладках без док-панели панель вкладок опускается. Поместите её под док-панель, чтобы она не двигалась.</string>
     <string name="home_order_note">Док-панель всегда остаётся под сеткой.</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
-    <string name="drop_overlap">Наложение элементов</string>
+    <string name="drop_overlap">Наложение значков и виджетов</string>
     <string name="drop_overlap_none">Никогда</string>
     <string name="drop_overlap_widgets">Только поверх виджетов</string>
     <string name="drop_overlap_anything">Поверх любых элементов</string>
@@ -1505,7 +1505,7 @@
     <string name="letters_room_summary">Если отключить, приложения доходят до края, пока буквы скрыты, а касание там показывает буквы</string>
     <string name="drawer_group_letters">Группировать по буквам</string>
     <string name="drawer_group_letters_summary">Буква над каждой группой приложений, внутри — порядок сортировки</string>
-    <string name="drawer_tabs_folders">Вкладки и папки меню</string>
+    <string name="drawer_tabs_folders">Управление вкладками и папками</string>
     <string name="group_tab_bar">Панель вкладок</string>
     <string name="drawer_opens_on">Меню открывается на</string>
     <string name="group_hide_in_all">Скрывать приложения на вкладке «Все»</string>
@@ -1574,13 +1574,13 @@
     <string name="needs_sort_not_custom">Недоступно, пока порядок сортировки — «Свой порядок»</string>
     <string name="was_lock_home_layout">Заблокировать макет главного экрана, Заблокировать главный экран, Заблокировать макет, Закрепить макет</string>
     <string name="was_lock_drawer_order">Заблокировать порядок приложений, Заблокировать порядок в меню приложений, Заблокировать меню приложений, Закрепить меню приложений</string>
-    <string name="was_drawer_tabs_folders">Группы приложений</string>
+    <string name="was_drawer_tabs_folders">Группы приложений, Вкладки и папки меню</string>
     <string name="was_home_tint">Цвета и фон</string>
     <string name="was_home_room_sides">Отступы страниц по горизонтали</string>
     <string name="was_home_room_ends">Отступы страниц по вертикали</string>
     <string name="was_home_steps_back">Главный экран отступает назад</string>
     <string name="was_drag_actions">Кнопки при перетаскивании</string>
-    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов, Наложение приложений и виджетов, Размещение на занятом месте</string>
+    <string name="was_drop_overlap">Наложение элементов, Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов, Наложение приложений и виджетов, Размещение на занятом месте</string>
     <string name="was_previews_remember">Запоминать макет обзора страниц</string>
     <string name="was_folder_card_side">Где открывается окно, В ряду папки, Со сдвигом на ряд</string>
     <string name="was_folder_card_across">По ширине экрана, У иконки</string>
