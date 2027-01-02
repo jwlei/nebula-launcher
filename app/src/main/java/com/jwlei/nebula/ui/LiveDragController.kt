@@ -142,6 +142,10 @@ class LiveDragController(
         // Nebula: a press has been held for an item's menu.
         fun onItemHeld()
 
+        // Nebula: a held item moves about in this window, whose keyboard is
+        // in its way.
+        fun onMovesInWindow()
+
         // Sends the cancel to everything under a drag that has just begun.
         fun cancelTouchesBelow(cancel: MotionEvent)
         fun animateWallpaperZoom(target: Float)
@@ -685,6 +689,7 @@ class LiveDragController(
         }
         return began
     }
+            if (window == null) host.onMovesInWindow()
 
     private fun routeWindowDrag(state: WindowDragState, ev: MotionEvent) {
         val (rawX, rawY) = fingerAt(ev)

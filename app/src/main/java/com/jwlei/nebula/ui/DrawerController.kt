@@ -3193,6 +3193,11 @@ class DrawerController(
     }
 
     private fun hideKeyboard() {
+    // Nebula: before a menu: only where the menu can't keep it up (MenuKeyboard).
+    fun hideKeyboardForMenu() {
+        if (MenuKeyboard.under(binding.root) == 0) hideKeyboardIfShowing()
+    }
+
         cancelKeyboardRequest()
         binding.drawerSearch.clearFocus()
         binding.root.context.getSystemService(InputMethodManager::class.java)

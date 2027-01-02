@@ -5228,7 +5228,7 @@ class LauncherActivity :
                 it.hasMimeType(android.content.ClipDescription.MIMETYPE_TEXT_PLAIN) ||
                     it.hasMimeType(android.content.ClipDescription.MIMETYPE_TEXT_HTML)
             } == true
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         val menu = newItemPopup()
         drag.activeItemPopup = menu
         if (canPaste) {
@@ -5901,6 +5901,8 @@ class LauncherActivity :
 
     // Nebula: held on the drawer's Home screen plate with Lock home on: to the
     // first free cell once unlocked, as the finger that held it is gone.
+    override fun onMovesInWindow() = drawer.hideKeyboardIfShowing()
+
     override fun addHomeOnceUnlocked(payload: DragPayload) {
         val add = { addHeldToHome(payload) }
         if (!refusedHome(add)) add()
@@ -6390,13 +6392,11 @@ class LauncherActivity :
     // The long-presses of every new-item surface - the drawer's grid, recent
     // row and folders, search's results, a drawer folder's apps - end here:
     // the item's menu while the finger is held, and a drag to the home
-    // screen once it moves. The drawer's keyboard goes first: otherwise the
-    // menu opens over it and only slides down a moment later, when the
-    // finger lifts and the menu takes focus - the menu appearing to jump for
-    // no reason the user can see. The drawer is adjustNothing, so nothing
-    // under the menu moves when the keyboard goes.
+    // screen once it moves. Nebula: the keyboard stays up under the menu
+    // (MenuKeyboard), and goes as the item is moved about in the drawer
+    // (onMovesInWindow) or taken out of it.
     private fun longPressNewApp(view: View, app: LaunchableApp) {
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         // A private space app stays in the drawer: on the home screen it
         // would show while the space is locked.
         drag.arm(view, DragPayload.DrawerApp(app), draggable = !app.privateSpace) { showDrawerItemMenu(view, app) }
@@ -6406,7 +6406,7 @@ class LauncherActivity :
     }
 
     private fun longPressNewShortcut(view: View, shortcut: DragPayload.DrawerShortcut) {
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         drag.arm(view, shortcut, draggable = !viewModel.isPrivateSerial(shortcut.userSerial)) {
             showShortcutItemMenu(view, shortcut)
         }
@@ -6415,7 +6415,7 @@ class LauncherActivity :
     private fun longPressContact(view: View, contact: com.jwlei.nebula.search.SearchResult.Contact) {
         // Nebula: what other apps offer for them past the row's buttons.
         val more = contact.inApps - contact.chats.toSet()
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         val target = com.jwlei.nebula.ui.ShortcutTarget.Contact(contact)
         drag.arm(view, DragPayload.NewShortcut(target)) {
             val menu = newItemPopup()
@@ -6437,7 +6437,7 @@ class LauncherActivity :
     }
 
     private fun longPressDrawerFolder(view: View, group: DrawerGroup, apps: List<LaunchableApp>) {
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         // Search finds a folder whose apps are all hidden too; lifted, it
         // closed the drawer only to be refused where it was dropped.
         val draggable = viewModel.drawerFolderHasContent(group)
@@ -8047,7 +8047,7 @@ class LauncherActivity :
     // apps, shown in its list for a moment (Show hidden apps) or picked (Hide
     // apps). Handed back so a drag of the tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): NebulaPopupMenu {
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         val menu = newItemPopup()
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             if (group != null) addGroupToHomeRow(this, group, viewModel.appsInGroup(group))
@@ -8123,7 +8123,7 @@ class LauncherActivity :
 
     // Nebula: the drawer's New tab, held (NewApps).
     private fun showNewTabMenu(anchor: View) {
-        drawer.hideKeyboardIfShowing()
+        drawer.hideKeyboardForMenu()
         val menu = newItemPopup()
         menu.addRow(getString(R.string.new_apps_clear), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
             drawer.tabMove.clearNew(viewModel.newApps(), getString(R.string.new_apps_cleared))

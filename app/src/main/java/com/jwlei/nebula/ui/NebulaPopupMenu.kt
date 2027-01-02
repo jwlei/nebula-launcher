@@ -906,9 +906,8 @@ class NebulaPopupMenu(
     // anchor is in a smaller one: a row of another menu. That one is
     // no wide card, which would hide the first.
     fun show(anchor: View, touchX: Float? = null, host: View? = null): NebulaPopupMenu {
-        // Before measuring: a menu long-pressed out of the drawer or the
-        // search overlay opens with the keyboard up otherwise.
-        anchor.hideKeyboardForWindow()
+        // Before the measuring, as it may close the keyboard.
+        val keyboard = MenuKeyboard.keep(popup, host ?: anchor)
         balanceActionStrips()
         arrange()
 
@@ -925,7 +924,7 @@ class NebulaPopupMenu(
         // the drawer's bottom tab bar) had its last row under them. Nebula:
         // clear of a side navigation bar and cutout (landscape) too.
         val bars = barsRound(host ?: anchor)
-        val bounds = PopupMenuBounds(window.height, bars.top, bars.bottom, edge, pad)
+        val bounds = PopupMenuBounds(window.height, bars.top, maxOf(bars.bottom, keyboard), edge, pad)
         val root = popup.contentView
         val wide = style == PopupMenuStyle.CARD && host == null
         val widest = widest(wide, window.width, bars)
