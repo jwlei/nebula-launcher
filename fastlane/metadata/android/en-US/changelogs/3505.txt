@@ -1,18 +1,32 @@
-New and improved:
-- My themes: save your look and switch back to it
-  Save all your colors and styles under a name, try something else, and return with a tap. You can also share a theme as a file.
-- Five new widgets
-  Media player, Battery, At a glance (the date and what is next), Photo frame and Screen time.
-- Folders that are easier to see
-  The home screen behind an open folder can be darkened or blurred, and an arrow can point at the folder's icon.
-- Screen layouts (beta): more than one home screen
-  Foldables can have a separate home screen when unfolded, and any phone can have one for when you hold it sideways. Turn it on in Settings, under Labs, where features are still being tried out.
-- Changed settings: see everything you have changed
-  One list shows every setting that is different from a new install.
-- Better search
-  It finds apps when you leave out accents, and opens web addresses you type.
-- Ready for F-Droid
-  Nebula is now built so that F-Droid, the app store for open-source apps, can check it and offer it.
+Home screen:
+- Added Screen layouts (beta): a separate home screen when a foldable is unfolded, and one for landscape
 
-Fixed:
-Nebula crashed on Android 9. Private apps could be opened without unlocking, from search, widgets or links. Some looks made text and switches hard to read. Icons did not always land where you dropped them.
+Folders:
+- You can now darken or blur what is behind an open folder
+
+Widgets:
+- Added new widgets: Media player, Battery, At a glance, Photo frame, Screen time and List launcher
+
+Search:
+- You can now find apps without typing accents
+- You can now open web addresses from search
+
+Look and animations:
+- You can now save your look as a theme and share it as a file
+- You can now give one part the look of another with Same look as
+- Fixed: Text, switches and icons were hard to read in some looks
+
+Settings and backups:
+- You can now undo a preset, a theme or a reset
+- Added Changed settings: a list of every setting that is different from a new install
+- Improved automatic backups: one is made before every big change, with the reason noted
+- Fixed: Nebula could crash on Android 9
+
+Privacy:
+- Fixed: Private apps could be opened without unlocking from search, widgets or links
+
+Languages and accessibility:
+- Added new language: Norwegian (Bokmål)
+
+Other:
+- Added support for F-Droid, the app store for open-source apps

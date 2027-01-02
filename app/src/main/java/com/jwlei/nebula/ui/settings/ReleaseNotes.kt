@@ -43,15 +43,8 @@ object ReleaseNotes {
         return Release(code, text.trim(), since.takeIf { canary == null }, canary)
     }
 
-    // title: what a feature is, over the text that says what it is for, in
-    // the notes of releases up to 0.5.0.1; empty for a line without one.
     // listed: one of several, with a bullet. heading: a place inside a group.
-    data class Line(
-        val text: String,
-        val title: String = "",
-        val listed: Boolean = true,
-        val heading: Boolean = false
-    )
+    data class Line(val text: String, val listed: Boolean = true, val heading: Boolean = false)
 
     // name: a place or a group; empty for lines that stand under neither.
     data class Part(val name: String, val lines: List<Line>)
@@ -97,24 +90,16 @@ object ReleaseNotes {
                 parts.last().second += line
             }
         }
-        return Page(parts.map { (name, lines) -> Part(name, linesOf(lines)) }, closing?.joinToString("\n"))
+        return Page(parts.map { (name, lines) -> Part(name, lines.map(::lineOf)) }, closing?.joinToString("\n"))
     }
 
-    // A "- " line with an indented one under it is that one's title.
-    private fun linesOf(raw: List<String>): List<Line> = raw.mapIndexedNotNull { at, line ->
-        val text = line.trim().removePrefix("- ")
-        val under = raw.getOrNull(at + 1)?.takeIf { it.isUnder() }
-        when {
-            line.isUnder() && raw.getOrNull(at - 1)?.isListed() == true -> null
-            line.isListed() && under != null -> Line(under.trim(), title = text)
-            line.isHeading() -> Line(text.removeSuffix(":"), listed = false, heading = true)
-            else -> Line(text, listed = line.isListed())
-        }
+    private fun lineOf(raw: String): Line {
+        val text = raw.trim()
+        if (raw.isHeading()) return Line(text.removeSuffix(":"), listed = false, heading = true)
+        return Line(text.removePrefix("- "), listed = raw.isListed())
     }
 
     private fun String.isListed() = trimStart().startsWith("- ")
 
-    private fun String.isHeading() = !isListed() && !isUnder() && endsWith(":")
-
-    private fun String.isUnder() = startsWith(" ") && !isListed()
+    private fun String.isHeading() = !isListed() && endsWith(":")
 }

@@ -1,18 +1,29 @@
-New and improved:
-- Fine positioning: put a widget exactly where you want it
-  Move a widget in tiny steps, even a little past the edge of the grid.
-- A search bar you can place anywhere
-  Choose Placed freely, then move and resize the search bar like a widget.
-- Shadows in the color you like
-  The dock, search bars and long-press menu can cast a shadow. You choose its color and how strong it is.
-- Search window above the keyboard
-  Search can open right above the keyboard, with the results growing upward from your thumb.
-- Move an app to another tab by dragging
-  In the app drawer, hold an app over the name of a tab to put it there.
-- Clock line: a new, slim widget
-  It shows the time and date in a single row.
-- Previews that look like the real thing
-  The pictures at the top of each settings page now match your phone more closely.
+Home screen:
+- You can now place and resize the search bar like a widget
+- You can now uninstall an app from the home screen
+- Fixed: Icons on the home screen were sometimes empty
 
-Fixed:
-Icons on the home screen were sometimes empty. Widgets at the top of the home screen were cut off. Search results slid over the search field.
+App drawer:
+- You can now drag an app to another tab
+- You can now choose the app drawer's own page animation
+
+Widgets:
+- You can now move a widget in tiny steps, even a little past the edge of the grid
+- You can now share one style between several widgets
+- Added new widget: Clock line
+- Fixed: Widgets at the top of the home screen were cut off
+
+Search:
+- You can now open the search window right above the keyboard
+- Fixed: Search results slid over the search field
+
+Look and animations:
+- You can now pick more colors for themed icons, or remove the circle behind the symbol
+- Added shadows for the dock, search bars and long-press menu
+
+Settings and backups:
+- Improved previews: they match your phone more closely
+- Improved the settings pages and the icon edit page: they have less on them
+
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.

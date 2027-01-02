@@ -1,18 +1,33 @@
-New and improved:
-- Open folder: a folder that stays open on your home screen
-  Add it as a widget, and its apps are always one tap away. Other folders can now also fill the whole screen when you open them.
-- App drawer grouped by letter
-  Apps can stand under the letter they start with, so the one you want is quicker to spot.
-- Search shows apps before you type
-  The search window now opens with the apps you use often, your latest ones, and those that are new or updated.
-- Call or text a number from search
-  Type a phone number in the search bar to call it or send it a message.
-- Copies of your backups
-  Pick a folder for copies of the automatic backups. They stay there even if you uninstall Nebula.
-- Easier to arrange your pages
-  When you edit the home screen, you now see whole pages, and can drag them into another order.
-- Settings that are easier to find
-  Names are clearer, and the settings search forgives small typing mistakes.
+Home screen:
+- You can now drag pages into another order in the page overview
+- Fixed: Swiping over some widgets did not open the app drawer or run your gesture
 
-Fixed:
-A swipe that started on some widgets did nothing. The search window sometimes opened without the keyboard. Private apps could show up in widgets and shortcuts. Restoring a backup lost the dock, web links and work apps.
+App drawer:
+- You can now group apps by letter
+
+Folders:
+- You can now let an open folder fill the screen
+
+Widgets:
+- Added Open folder: a widget that keeps a folder open on the home screen
+
+Search:
+- You can now call or text a number you type in search
+- Added tabs with frequent, recent, new and updated apps to the search window
+- Fixed: The search window sometimes opened without the keyboard
+
+Look and animations:
+- Added new app opening animation: Open from icon
+
+Settings and backups:
+- You can now keep copies of your automatic backups in a folder you pick
+- Fixed: Restoring or importing a backup lost the dock, web links and work apps
+
+Privacy:
+- Fixed: Private apps could show up in widgets, shortcuts and the drawer's dock
+
+Languages and accessibility:
+- Added new languages: Greek, Japanese and Turkish
+
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.

@@ -1,13 +1,35 @@
-New and improved:
-- Search by index: find an app by its first letter
-  Tap a letter in the app drawer to see only the apps that start with it. You can also slide your finger along the alphabet to scroll there.
-- Material You: colors from your wallpaper
-  The whole launcher can take your phone's own colors, or you can start from a ready-made look called a preset. Blur and glass can go behind the dock, folders, menus and search bar.
-- Private apps: lock the apps you want to keep to yourself
-  They only open with your fingerprint, face or PIN.
-- Widget stacks: several widgets in one spot
-  Put widgets on top of each other and swipe to see the next one. Nebula also has new Clock and Calendar widgets.
-- Settings that show what they do
-  A small picture of your home screen changes as you move a slider, and you can undo or reset what you did.
-- Import: bring your setup with you
-  Nebula can read a backup from another launcher, so you don't have to start over.
+Home screen:
+- Added Launcher styles (beta): a list from A to Z or a grid of letters as the home screen
+
+Dock:
+- You can now have up to three rows in the dock
+
+App drawer:
+- You can now slide along the alphabet to scroll through your apps
+- Added Search by index: tap a letter to see the apps that start with it
+
+Widgets:
+- Added new widgets: Clock and Calendar
+- Added widget stacks: several widgets in one spot that you swipe between
+
+Search:
+- You can now find phone settings and set timers and alarms from search
+
+Gestures and menus:
+- Added new gesture actions: flashlight, camera, music and screenshot
+
+Look and animations:
+- You can now pick an accent color and use your own font for app names
+- Added Material You: your phone's own colors in the whole launcher
+- Added presets: looks to start from
+- Added blur and glass for the dock, folders, app drawer, menus and search bar
+
+Settings and backups:
+- You can now import a backup from Supernova or another launcher
+- Added previews to Settings, with undo and reset
+
+Privacy:
+- Added private apps: lock apps behind your fingerprint, face or PIN
+
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.

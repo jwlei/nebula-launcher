@@ -1,20 +1,31 @@
-New and improved:
-- New animations
-  Choose how apps, the app drawer, folders, menus and search open and close. They are in Settings, Animations.
-- Resize icons and folders
-  Make an app or a folder on the home screen larger, just like a widget. Hold it and tap Resize.
-- Change icon: compare all your icon packs
-  See an app's icon in every icon pack you have, on one page. There is also an invisible icon that you can still tap.
-- More looks for folder icons
-  There are many more ways to arrange the small apps inside a folder's icon, for all folders or just one.
-- Drawer tabs in several rows
-  If you have many tabs in the app drawer, they can now stand in rows, so you see them all without scrolling.
-- Message people from search
-  Find a contact and open a chat with them in WhatsApp, Signal and similar apps.
-- Settings search that understands you
-  Search for what you want to do, such as "make icons bigger" or "hide the dock".
+Home screen:
+- You can now resize icons and folders
+- Fixed: Pages slid into place even with animations turned off
 
-Fixed:
-App icons sometimes became tiny until Nebula was restarted. The shadows of the dock and search bar turned into dark boxes when the app drawer opened. Pages still slid into place with animations turned off.
+Dock:
+- Fixed: The shadows of the dock and search bar could turn into dark boxes
 
-Plus many smaller improvements and fixes, listed in the full changelog.
+App drawer:
+- You can now show the app drawer's tabs in several rows
+- You can now choose which tab new apps go to
+
+Folders:
+- You can now tap a folder to open its first app, and double tap to open the folder
+- Added more layouts for folder icons, for all folders or just one
+
+Search:
+- You can now message contacts from search in WhatsApp, Signal and similar apps
+
+Look and animations:
+- You can now choose how apps, the app drawer, folders, menus and search open and close
+- You can now compare an app's icon in all your icon packs
+- Added invisible icons: pick Transparent in Change icon
+- Fixed: App icons sometimes became tiny until Nebula was restarted
+
+Settings and backups:
+- You can now search settings in your own words, such as "make icons bigger"
+- Added a picture of the home screen and a list of changes to each automatic backup
+- Fixed: Settings sometimes crashed when you rotated the phone
+
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.

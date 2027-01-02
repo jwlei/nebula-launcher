@@ -1,18 +1,31 @@
-New and improved:
-- Drawer dock: a dock inside the app drawer
-  Keep the apps, folders, shortcuts and widgets you use most in a row at the bottom of the app drawer.
-- Your own order in the app drawer
-  Drag apps to where you want them. If you drop one in the wrong place, tap Undo.
-- Folders that look different from each other
-  One folder can now have other colors, columns and rows than the rest, and open in another way.
-- Widget scale: larger or smaller text in any widget
-  Make what is inside a widget bigger or smaller without changing the space it takes. Widgets can also be moved and resized in finer steps.
-- Swipe or double tap an icon
-  Each icon can do something extra on Swipe left, Swipe right and Double tap, such as opening another app.
-- Wallpaper gradients
-  The dock, app drawer, folders, menus and search window can fade between two colors taken from your wallpaper.
-- Easier settings
-  Settings that belong together now stand together, and the search finds more of them.
+Home screen:
+- Added Lock home: keeps everything on the home screen in place
 
-Fixed:
-Private apps showed their shortcuts and notifications without being unlocked. Events in the Calendar widget did not open on Android 14 and newer. Backups did not include the style of your widgets and clock.
+App drawer:
+- You can now drag apps into your own order
+- Added Drawer dock: a dock inside the app drawer
+- Added Lock drawer: keeps the apps in the app drawer in place
+
+Folders:
+- You can now give each folder its own colors, columns and rows
+
+Widgets:
+- You can now make what is inside a widget larger or smaller
+- You can now style the clock's date, font, size, gradient and shadow
+- Fixed: Events in the Calendar widget did not open on Android 14 and newer
+
+Gestures and menus:
+- You can now give each icon an action for Swipe left, Swipe right and Double tap
+
+Look and animations:
+- You can now use your own font file wherever a font can be picked
+- Added gradients from your wallpaper for the dock, app drawer, folders, menus and search
+
+Settings and backups:
+- Fixed: Backups did not include the style of your widgets and clock
+
+Privacy:
+- Fixed: Private apps showed their shortcuts and notifications without being unlocked
+
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.

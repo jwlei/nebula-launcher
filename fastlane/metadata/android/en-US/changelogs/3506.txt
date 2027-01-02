@@ -1,12 +1,15 @@
-New and improved:
-- Works with a screen reader
-  If your phone reads the screen aloud to you, with TalkBack for example, you can now move icons and run gestures from its menu, without swiping or dragging.
-- Add an app to a folder from its menu
-  Hold an app in the app drawer and pick one of your folders. You no longer have to drag it there.
-- A slimmer dock
-  The dock on the home screen can be much narrower, and both docks can fit closer around their icons.
-- Easier dragging out of the app drawer
-  To put an app on the home screen, hold it at the top of the drawer for a moment. It no longer happens by accident.
+Dock:
+- You can now make both docks narrower and fit them closer around their icons
 
-Fixed:
-If only some drawer tabs have a dock, it could linger for a moment on a tab without one. The arrow from an open folder came late and missed the folder's icon.
+App drawer:
+- Changed dragging an app to the home screen to need a short hold at the top of the drawer
+- Fixed: The drawer's dock could stay for a moment on a tab without one
+
+Folders:
+- You can now add an app to a folder from its menu
+- Improved choosing apps for a folder: apps from the same drawer tab are listed together
+- Fixed: The arrow from an open folder appeared late and missed the folder's icon
+
+Languages and accessibility:
+- You can now open menus, run gestures and move items with a screen reader
+- Added the number of search results and notifications to what a screen reader says

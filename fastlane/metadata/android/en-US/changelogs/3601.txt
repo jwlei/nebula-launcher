@@ -1,18 +1,34 @@
-New and improved:
-- Apps within reach of your thumb
-  When a drawer tab has only a few apps, they can now stand at the bottom of the screen instead of the top.
-- Make the All tab yours
-  The app drawer's All tab can be moved, renamed and given another icon.
-- Smoother app opening
-  Opening an app from the app drawer no longer shows the home screen in between.
-- Undo in the app drawer
-  Dropped an app on a folder or another app by mistake? Tap Undo.
-- More comes along when you switch launcher
-  Importing a backup now also brings hidden apps, folders inside folders, widgets in the dock and the order of your pages.
-- Eleven languages are now complete
-  All of Nebula is translated, with the help of AI.
+Dock:
+- You can now choose if the dock's lower corners are round
 
-Fixed:
-Borders had gaps at rounded corners. The full screen search froze as it opened on phones with many apps. Live wallpapers kept sending notifications or made the screen blink. Lists in widgets stopped reacting to taps. Nebula could crash every time it started if the phone's storage was full.
+App drawer:
+- You can now place a tab's apps at the bottom of the screen when there are only a few
+- You can now move and rename the All tab, or change its icon
+- Added Undo for apps dropped on a folder or another app
+- Improved app opening: the home screen no longer shows in between
 
-Happy holidays, and thank you for using Nebula!
+Folders:
+- You can now choose where an open folder's name stands
+
+Widgets:
+- Fixed: Lists in widgets stopped reacting to taps after you went to another page and back
+
+Search:
+- Fixed: The full screen search froze as it opened on phones with many apps
+
+Gestures and menus:
+- Added haptic feedback for home screen gestures
+
+Look and animations:
+- Fixed: Borders had a gap at rounded corners
+- Fixed: Live wallpapers kept sending notifications or made the screen blink
+
+Settings and backups:
+- Improved importing from another launcher: hidden apps, nested folders, dock widgets and page order come too
+- Fixed: Nebula could crash at every start when the phone's storage was full
+
+Languages and accessibility:
+- Added full translations in eleven languages, made with the help of AI
+
+Plus many smaller improvements and fixes.
+See the full changelog for all changes.

@@ -5,7 +5,6 @@ import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.BulletSpan
-import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -24,9 +23,8 @@ import com.jwlei.nebula.ui.dp
 
 // Nebula: What's new as a page: a card for each part of the release's notes
 // (ReleaseNotes.page), the first in the accent's wash, and the full changelog
-// under them. A line has a bullet, clear of its text; a feature of an older
-// release is its title in bold over what it is for. The places inside a test
-// build's two cards are small headings.
+// under them. A line has a bullet, clear of its text. The places inside a
+// test build's two cards are small headings.
 internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs) {
 
     private val look = PickerLook.of(context, prefs)
@@ -72,23 +70,19 @@ internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs)
 
     private fun place(name: String) = text(name, R.dimen.text_body).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        setPadding(0, dp(FEATURE_GAP_DP), 0, 0)
+        setPadding(0, dp(PLACE_GAP_DP), 0, 0)
         ViewCompat.setAccessibilityHeading(this, true)
     }
 
     private fun line(line: ReleaseNotes.Line): TextView {
-        val titled = line.title.isNotEmpty()
-        val text = SpannableString(if (titled) "${line.title}\n${line.text}" else line.text)
-        fun span(what: Any, end: Int = text.length) = text.setSpan(what, 0, end, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
-        if (titled) {
-            span(StyleSpan(Typeface.BOLD), line.title.length)
-        } else if (line.listed) {
-            span(BulletSpan(colors.dp(BULLET_GAP_DP), look.accent, colors.dp(BULLET_DP)))
+        val text = SpannableString(line.text)
+        if (line.listed) {
+            val bullet = BulletSpan(colors.dp(BULLET_GAP_DP), look.accent, colors.dp(BULLET_DP))
+            text.setSpan(bullet, 0, text.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
         }
         return text(text, R.dimen.text_body).apply {
             setLineSpacing(0f, LINE_SPACING)
-            val gap = dp(if (titled) FEATURE_GAP_DP else LINE_GAP_DP)
-            setPadding(0, gap, 0, gap)
+            setPadding(0, dp(LINE_GAP_DP), 0, dp(LINE_GAP_DP))
         }
     }
 
@@ -109,7 +103,7 @@ internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs)
         const val BULLET_DP = 3
         const val BULLET_GAP_DP = 12
         const val LINE_GAP_DP = 5
-        const val FEATURE_GAP_DP = 8
+        const val PLACE_GAP_DP = 8
         const val LINE_SPACING = 1.12f
     }
 }

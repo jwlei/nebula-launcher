@@ -8,7 +8,7 @@ its list. A number such as #13 links to the request or bug report behind a chang
 
 #### Gestures and menus
 
-- **Fixed:** When you held an app, the menu that opened could stretch across almost the whole screen. Now the menu is only as wide as its longest row ([#53](https://github.com/jwlei/nebula-launcher/issues/53), [#59](https://github.com/jwlei/nebula-launcher/issues/59)).
+- Fixed: The long-press menu is now only as wide as its longest row ([#53](https://github.com/jwlei/nebula-launcher/issues/53), [#59](https://github.com/jwlei/nebula-launcher/issues/59))
 
 ### 0.5.0 (2026-12-31)
 
@@ -17,94 +17,109 @@ its list. A number such as #13 links to the request or bug report behind a chang
 
 #### To do after updating
 
-- **Make Nebula your home app again.** This update makes Android forget that Nebula is your home app and that it may use notifications and accessibility. A page named Finish updating opens and shows you what to tap. Your layout and settings are safe.
-- **Add Nebula's widgets and shortcuts again in other launchers.** You only need this if you use another launcher as well, with Nebula's widgets or shortcuts on it.
+- Android resets Nebula's permissions with this update. Follow the Finish updating page to restore them. Your layout and settings are kept.
+- Add Nebula's widgets and shortcuts again if you use them in another launcher
 
 #### Home screen
 
-- **New: Arrangement.** Put the search bar, icons and dock in the order you want by dragging them in a list. The search bar can be at the top, or above or below the dock. A preview shows your own screen.
-- **New: Set the space between things.** The distance from the search bar to the dock, and the space above and below the icons, each have a slider on the Spacing page, over a preview of the whole screen.
-- **New: Wallpaper from your albums.** Choose Photo from gallery when you pick a wallpaper.
-- **Improved: Put things on top of each other.** Let a clock lie over the corner of a photo, for example. With the setting Let items overlap, what you drop on a taken spot lies on top instead of pushing the other thing away. It now also works in the docks.
-- **Improved: Lock home.** This is the new name for Lock layout, which keeps you from moving things by accident. While it is on, other apps can't add widgets either. If you unlock the home screen to move something, it can lock itself again when you leave Nebula or the screen turns off. To turn that on or off, press and hold the button Lock home at the top of Settings ([#42](https://github.com/jwlei/nebula-launcher/issues/42)).
-- **Improved: Darker screen edges.** They make the clock and the navigation buttons easier to read on a light wallpaper. You can now have only the top or only the bottom one ([#36](https://github.com/jwlei/nebula-launcher/issues/36)).
-- **Fixed:** The page turned even if you changed your mind and swiped back before letting go. A page could stay blank after you pressed Home. Icons could stand crooked, between two places, after you changed the size of the grid. Nebula could crash while the phone was very busy.
+- You can now arrange the search bar, icons and dock by dragging them in a list
+- You can now set the space between the search bar, dock and icons
+- You can now pick a wallpaper from your photo albums
+- You can now let items overlap in the docks too
+- You can now darken only the top or only the bottom edge of the screen ([#36](https://github.com/jwlei/nebula-launcher/issues/36))
+- Improved automatic relock: the home screen also locks when you leave Nebula without opening an app ([#42](https://github.com/jwlei/nebula-launcher/issues/42))
+- Improved Lock home: other apps can't add widgets while it is on
+- Renamed Lock layout to Lock home
+- Fixed: The page turned even if you swiped the other way before letting go
+- Fixed: A page could stay blank after you pressed Home
+- Fixed: Icons could be out of line with the grid after you changed its size
+- Fixed: Nebula could crash while the phone was very busy
 
 #### Dock
 
-- **New: Expandable dock.** Swipe up on the dock to see up to five rows of apps, and swipe down to fold it again. It is off until you turn it on. If you want swiping up to open the app drawer as before, choose another gesture for the dock, such as a double tap ([#37](https://github.com/jwlei/nebula-launcher/issues/37), [#47](https://github.com/jwlei/nebula-launcher/issues/47)).
-- **New: Widgets in the dock.** They can stand next to your apps and folders. If one is cut off, make the dock higher ([#48](https://github.com/jwlei/nebula-launcher/issues/48)).
-- **New: Row spacing.** Set the space between the rows when the dock has more than one ([#46](https://github.com/jwlei/nebula-launcher/issues/46)).
-- **Improved: Simpler sizes.** Set the dock's width and height with a slider each. Before, you had to work them out with several margins.
-- **Improved: Quicker to change.** Hold an empty spot in the dock to open its settings.
-- **Fixed:** If you had set a gesture to hide the dock, the switch Show dock in Settings did not bring it back.
+- You can now add widgets to the dock ([#48](https://github.com/jwlei/nebula-launcher/issues/48))
+- Added Expandable dock: swipe up on the dock to see up to five rows of apps ([#37](https://github.com/jwlei/nebula-launcher/issues/37), [#47](https://github.com/jwlei/nebula-launcher/issues/47))
+- You can now set the space between the dock's rows ([#46](https://github.com/jwlei/nebula-launcher/issues/46))
+- You can now hold an empty spot in the dock to open its settings
+- Changed the dock's size to one slider for width and one for height
+- Fixed: Show dock in Settings now brings back a dock hidden by a gesture
 
 #### App drawer
 
-- **New: Favorites row.** Pin the apps you use most in a row of their own, followed by your recent apps. It can be the same in every tab or different in each. To keep a recent app out, hold it and tap Don't suggest.
-- **New: Arrangement.** Put the search bar, tab bar, apps and dock in the order you want by dragging them in a list. The dock always stays below the apps. Tap a tab in the preview to see that tab.
-- **New: Shortcuts in the app drawer.** Shortcuts, also to websites, can be there and not only on the home screen. You choose where when you add one ([#34](https://github.com/jwlei/nebula-launcher/issues/34)).
-- **New: Your own order on pages.** If your drawer has pages instead of a list, you can now drag apps to any place, to another page or tab, or onto each other to make a folder ([#33](https://github.com/jwlei/nebula-launcher/issues/33)).
-- **New: Find newly installed apps.** They have a dot until you open them. The dot shows if you have turned on Notification badges, the marks for new notifications.
-- **Improved: Go back to the app drawer.** When you leave an app you opened from the drawer, the phone's Home button can take you back to the drawer instead of the home screen.
-- **Improved: Smart folders can now be tabs too.** Smart folders sort your apps by kind, such as Games or Shopping. You can now have them as tabs in the app drawer instead, and you see what Nebula would make before you choose the kinds you want. The setting is now called Smart folders and tabs.
-- **Improved: The open tab is easier to see.** Mark it with a line above or below, a dot or an outline.
-- **Improved: More room to adapt the bars.** The search bar can stand away from the edge of the screen, and the space around the tab bar has a slider ([#49](https://github.com/jwlei/nebula-launcher/issues/49)).
-- **Improved: Lock drawer.** This is the new name for Lock app drawer, which keeps you from moving apps by accident. If you unlock the drawer to move something, it can lock itself again when you leave Nebula or the screen turns off. To turn that on or off, press and hold the button Lock drawer at the top of Settings ([#42](https://github.com/jwlei/nebula-launcher/issues/42)).
-- **Fixed:** Tabs set to stand in the center of their bar stood a little to one side ([#35](https://github.com/jwlei/nebula-launcher/issues/35)).
+- You can now drag apps to any place on the app drawer's pages ([#33](https://github.com/jwlei/nebula-launcher/issues/33))
+- You can now add shortcuts and websites to the app drawer ([#34](https://github.com/jwlei/nebula-launcher/issues/34))
+- You can now use smart folders as tabs in the app drawer
+- You can now arrange the search bar, tab bar, apps and dock by dragging them in a list
+- You can now return to the app drawer with Home after opening an app from it
+- You can now mark the open tab with a line, a dot or an outline
+- You can now set the space around the search bar and tab bar ([#49](https://github.com/jwlei/nebula-launcher/issues/49))
+- Added Favorites row: your pinned apps, followed by recent apps
+- Added a dot on newly installed apps, shown with notification badges on
+- Added automatic relock of the app drawer when you leave Nebula or the screen turns off ([#42](https://github.com/jwlei/nebula-launcher/issues/42))
+- Renamed Lock app drawer to Lock drawer
+- Renamed Smart folders to Smart folders and tabs
+- Fixed: Centered tabs stood a little to one side ([#35](https://github.com/jwlei/nebula-launcher/issues/35))
 
 #### Folders
 
-- **New: See that there is more.** A soft edge, an arrow, a scrollbar or dots can show that a folder has more apps.
-- **Improved: Scroll the way you like.** An open folder can scroll or turn pages, up and down or sideways. Your folders stay as they were until you change them ([#41](https://github.com/jwlei/nebula-launcher/issues/41)).
-- **Improved: The folder icon page.** All settings for the icon are on one page, and a change shows at once without a Save button.
-- **Fixed:** Pressing Home in an app you had opened from a folder closed the folder, even if you had set it to stay open. Folders with a set number of rows could show a piece of the next row ([#40](https://github.com/jwlei/nebula-launcher/issues/40)).
+- You can now choose if an open folder scrolls or turns pages, up and down or sideways ([#41](https://github.com/jwlei/nebula-launcher/issues/41))
+- Added signs that a folder has more apps: a soft edge, an arrow, a scrollbar or dots
+- Changed the folder icon settings to one page that saves as you go
+- Fixed: Folders set to stay open now stay open when you press Home in an app
+- Fixed: Folders with a set number of rows could show a piece of the next row ([#40](https://github.com/jwlei/nebula-launcher/issues/40))
 
 #### Widgets
 
-- **Improved: Easier to swipe a widget stack.** A stack is several widgets in one spot. A shorter swipe is now enough to see the next one.
-- **Improved: Open folder widget.** It has the same settings as other folders: scrolling, icon size and names.
-- **Improved: One setting less.** Content blur, which blurred the widget itself and made it hard to read, is gone.
-- **Fixed:** Widgets behind the status bar were cut off when the app drawer opened. Widgets that you add from inside another app never arrived on the home screen. The buttons of the Media player did nothing with some music apps.
+- Improved widget stacks: a shorter swipe shows the next widget
+- Improved the Open folder widget: it has the same settings as other folders
+- Removed Content blur, which blurred the widget itself
+- Fixed: Widgets behind the status bar were cut off when the app drawer opened
+- Fixed: Widgets added from inside another app now arrive on the home screen
+- Fixed: The Media player's buttons now work with more music apps
 
 #### Search
 
-- **New: Search any website.** Add the address of a site under Search with, and search it from Nebula.
-- **New: Google Lens button.** Add it to a search bar to search with the camera.
-- **New: A calmer background.** The home screen behind the search window can be darkened or blurred.
-- **Improved: Thinner or taller search bars.** Set the width and height of each one.
+- You can now search any website from Nebula
+- You can now darken or blur the home screen behind the search window
+- You can now set the width and height of each search bar
+- Added a Google Lens button for the search bar
 
 #### Gestures and menus
 
-- **New: Notifications in a folder's menu.** Hold a folder to see the notifications of the apps in it ([#39](https://github.com/jwlei/nebula-launcher/issues/39)).
-- **Improved: All of an app's shortcuts.** Its menu opens the rest when there are more than four.
-- **Improved: Choose what the long-press menu shows.** This is the menu that opens when you hold an app. Pick what is in it, separately for the home screen and the app drawer. The app's own shortcuts can be at the top or the bottom. The Widgets row, which lists the app's widgets, is now hidden until you turn it on, and New folder is now under Add to ([#42](https://github.com/jwlei/nebula-launcher/issues/42), [#51](https://github.com/jwlei/nebula-launcher/issues/51)).
-- **Improved: Swipe right with the feed on.** The feed is the extra page to the left of your first home page. Swipe right once to open it, and once more to run the action you chose for Swipe right in the Gestures settings.
-- **Fixed:** If the menu shows icons instead of words, several of them were the same plus sign.
+- You can now show or hide more rows in the long-press menu, such as App info and Share app ([#42](https://github.com/jwlei/nebula-launcher/issues/42))
+- You can now put an app's shortcuts at the top or bottom of its long-press menu ([#51](https://github.com/jwlei/nebula-launcher/issues/51))
+- You can now see all of an app's shortcuts in its menu
+- You can now run your Swipe right action with the feed on, by swiping right twice
+- Added notifications to a folder's menu ([#39](https://github.com/jwlei/nebula-launcher/issues/39))
+- Changed the long-press menu to leave out the Widgets row. Turn the row on with Long-press menu → Long-press menu items.
+- Moved New folder to Add to in the long-press menu
+- Fixed: Several icons in the long-press menu were the same plus sign
 
 #### Look and animations
 
-- **Improved: Blur with one permission less.** Nebula no longer needs its accessibility service, a far-reaching Android permission, to blur your wallpaper. It can take one picture of the screen instead, and Android asks you first, once for each new wallpaper. To switch, open Home screen in Settings, then Wallpaper, then Capture method.
-- **Improved: A message when blur can't work.** Sometimes Nebula can't take a picture of your wallpaper, for example while another app makes the screen darker. A message now says so, and what to try ([#44](https://github.com/jwlei/nebula-launcher/issues/44)).
-- **Fixed:** The icons in the status bar could keep colors that suited your previous wallpaper.
+- You can now blur the wallpaper without the accessibility permission
+- Added a message when blur can't work ([#44](https://github.com/jwlei/nebula-launcher/issues/44))
+- Fixed: Status bar icons could keep colors from your previous wallpaper
 
 #### Settings and backups
 
-- **Improved: Previews mark what you change.** As you drag a slider, the picture shows which size or space it is.
-- **Improved: More fits on the screen.** Titles are smaller, and Settings and Theme are tabs at the top.
-- **Improved: Reset one setting.** Hold a row in the list of changed settings, on the Backup page.
-- **Fixed:** A setting changed just before you closed Settings could be lost. Restoring a backup could open the first setup again, and widgets could lose their look.
+- You can now reset one setting from the list of changed settings
+- Improved previews: they mark the size or space you are changing
+- Changed Settings to have smaller titles, with Settings and Theme as tabs at the top
+- Fixed: A setting changed just before you closed Settings could be lost
+- Fixed: Restoring a backup could open the first setup again
+- Fixed: Widgets could lose their look when you restored a backup
 
 #### Languages and accessibility
 
-- **New: Four languages.** Czech, Hungarian, Dutch and Traditional Chinese.
-- **Improved: Japanese.** If you use Nebula in Japanese, lines break between phrases, and search finds apps by kana, kanji reading or romaji.
-- **Improved: Move items with a screen reader.** If your phone reads the screen aloud to you, with TalkBack for example, widgets can be moved into the dock, and apps earlier or later on the drawer's pages.
-- **Fixed:** Buttons, tabs and menus cut off longer texts in some languages and with large text ([#38](https://github.com/jwlei/nebula-launcher/issues/38)).
+- You can now move widgets into the dock and apps on the drawer's pages with a screen reader
+- Added new languages: Czech, Hungarian, Dutch and Traditional Chinese
+- Improved Japanese: lines break between phrases, and search finds apps by kana, kanji reading or romaji
+- Fixed: Longer texts were cut off in some languages and with large text ([#38](https://github.com/jwlei/nebula-launcher/issues/38))
 
 #### Other
 
-- **Improved: Less battery.** Nebula does less while you are in other apps, and its widgets no longer wake the phone every half hour.
+- Reduced battery use while you are in other apps
 
 </details>
 
@@ -115,72 +130,87 @@ its list. A number such as #13 links to the request or bug report behind a chang
 
 #### Home screen
 
-- **New: Resize icons and folders.** Hold an app or folder and tap Resize to make it larger, from one cell of the grid up to the whole page. You can also give it a background, called Tile background, on its Edit page ([#19](https://github.com/jwlei/nebula-launcher/issues/19)).
-- **New: Make edit mode simpler.** Edit mode is what you see when you hold an empty spot. You can change the order of its buttons, and hide their names, the title and the Done button ([#11](https://github.com/jwlei/nebula-launcher/issues/11), [#14](https://github.com/jwlei/nebula-launcher/issues/14)).
-- **New: A house marks your home page.** Among the dots that show which page you are on, the one for your home page can be a small house.
-- **Improved: See where an item will land.** Dots, lines and a frame show every free place while you drag or resize. They are dark on a light wallpaper and light on a dark one ([#30](https://github.com/jwlei/nebula-launcher/issues/30), [#31](https://github.com/jwlei/nebula-launcher/issues/31)).
-- **Improved: Empty pages can all go.** Nebula can now remove every empty page by itself. Before, it always kept one ([#22](https://github.com/jwlei/nebula-launcher/issues/22)).
-- **Fixed:** Pages slid into place even with animations turned off ([#29](https://github.com/jwlei/nebula-launcher/issues/29)). A quick second swipe sometimes did not turn the page. The page dots and the plus button in edit mode were not centered ([#10](https://github.com/jwlei/nebula-launcher/issues/10)). App names were cut off too early on grids with many columns.
+- You can now resize icons and folders ([#19](https://github.com/jwlei/nebula-launcher/issues/19))
+- You can now give a resized icon or folder a background
+- You can now reorder the buttons in edit mode, and hide their names, the title and Done ([#11](https://github.com/jwlei/nebula-launcher/issues/11), [#14](https://github.com/jwlei/nebula-launcher/issues/14))
+- You can now let Nebula remove all empty pages. Before, one was always kept. ([#22](https://github.com/jwlei/nebula-launcher/issues/22))
+- Added a house icon for the home page among the page dots
+- Improved dragging and resizing: dots, lines and a frame show every free place ([#30](https://github.com/jwlei/nebula-launcher/issues/30), [#31](https://github.com/jwlei/nebula-launcher/issues/31))
+- Fixed: Pages slid into place even with animations turned off ([#29](https://github.com/jwlei/nebula-launcher/issues/29))
+- Fixed: A quick second swipe sometimes did not turn the page
+- Fixed: The page dots and plus button in edit mode are now centered ([#10](https://github.com/jwlei/nebula-launcher/issues/10))
+- Fixed: App names were cut off too early on grids with many columns
 
 #### Dock
 
-- **Fixed:** The shadows of the dock and the search bar turned into dark boxes while the app drawer or feed opened ([#16](https://github.com/jwlei/nebula-launcher/issues/16)).
+- Fixed: The shadows of the dock and search bar could turn into dark boxes ([#16](https://github.com/jwlei/nebula-launcher/issues/16))
 
 #### App drawer
 
-- **New: Tabs in several rows.** If your tabs don't fit on one line, they can stand in several rows instead of scrolling sideways ([#24](https://github.com/jwlei/nebula-launcher/issues/24)).
-- **New: Different settings for the All tab and your own tabs.** The All tab can be a long list from A to Z, while your own tabs have another order and no letters.
-- **New: Choose where new apps go.** They can go to the All tab, to a tab named New, or to a tab you pick.
-- **New: Keep the picked letter in focus.** Slide along the letters at the side, and the apps under the other letters can fade ([#17](https://github.com/jwlei/nebula-launcher/issues/17)).
-- **New: Move the Sort and Search by index buttons.** They can stand beside the tab bar or beside the search bar.
-- **Improved: More recent apps.** The recent apps at the top can fill up to five rows.
-- **Improved: Lock app drawer.** This was called Lock app order. It now also keeps tabs, folders and the drawer's dock in place.
-- **Fixed:** The Sort button left an empty row above the apps ([#32](https://github.com/jwlei/nebula-launcher/issues/32)). With the search bar at the bottom, the first results were cut off. While you dragged an app, the "Home screen" target covered the top row.
+- You can now show the app drawer's tabs in several rows ([#24](https://github.com/jwlei/nebula-launcher/issues/24))
+- You can now use different settings for the All tab and your own tabs
+- You can now choose which tab new apps go to
+- You can now fade the apps under other letters while you slide along the alphabet ([#17](https://github.com/jwlei/nebula-launcher/issues/17))
+- You can now move the Sort and Search by index buttons beside the tab bar or search bar
+- Increased the limit for recent apps to five rows
+- Improved Lock app drawer: it also keeps tabs, folders and the drawer's dock in place
+- Renamed Lock app order to Lock app drawer
+- Fixed: The Sort button left an empty row above the apps ([#32](https://github.com/jwlei/nebula-launcher/issues/32))
+- Fixed: The first search results were cut off with the search bar at the bottom
+- Fixed: The Home screen target covered the top row while you dragged an app
 
 #### Folders
 
-- **New: More looks for folder icons.** There are many more ways to arrange the small apps in a folder's icon. You can set their size, turn off the background, and make one folder different from the rest ([#13](https://github.com/jwlei/nebula-launcher/issues/13)).
-- **New: Tap or double tap a folder.** A tap can open the first app in the folder, and a double tap the folder itself.
-- **Improved: Darken and blur behind folders.** The home screen and the app drawer now have a slider each.
-- **Fixed:** The background flashed when you opened a folder inside another folder.
+- You can now tap a folder to open its first app, and double tap to open the folder
+- You can now set the size of the apps in a folder's icon and turn off its background
+- You can now set the darkness and blur behind folders separately for the home screen and app drawer
+- Added more layouts for folder icons, for all folders or just one ([#13](https://github.com/jwlei/nebula-launcher/issues/13))
+- Fixed: The background flashed when you opened a folder inside another folder
 
 #### Widgets
 
-- **New: A list of your widgets.** The Widgets page in Settings lists the widgets on your home screen, so you can change how each one looks.
-- **Fixed:** A widget moved up behind the status bar could not be dragged back.
+- Added a list of your widgets in Settings, where you can change how each one looks
+- Fixed: A widget moved behind the status bar can now be dragged back
 
 #### Search
 
-- **New: Message people from search.** Contacts have buttons that open a chat with them in WhatsApp, Signal and similar apps ([#27](https://github.com/jwlei/nebula-launcher/issues/27)).
-- **New: A smaller top result.** You can turn off the large card that shows the best match.
-- **Improved: Best results near your thumb.** With the search bar at the bottom of the app drawer, the best results can be at the bottom too.
-- **Improved: Recent searches.** They now also work with "Keyboard learns from searches" turned off.
-- **Fixed:** In the home screen's search, the cursor disappeared when you kept pressing Delete ([#26](https://github.com/jwlei/nebula-launcher/issues/26)).
+- You can now message contacts from search in WhatsApp, Signal and similar apps ([#27](https://github.com/jwlei/nebula-launcher/issues/27))
+- You can now turn off the large card for the top result
+- You can now have the best results at the bottom, near your thumb
+- Improved recent searches: they also work when Keyboard learns from searches is off
+- Fixed: The cursor disappeared when you kept pressing Delete in the home screen's search ([#26](https://github.com/jwlei/nebula-launcher/issues/26))
 
 #### Gestures and menus
 
-- **Improved: Double tap in more places.** Double tapping the home screen now also works on empty parts of a widget, also in widgets made with the app KWGT ([#25](https://github.com/jwlei/nebula-launcher/issues/25)).
-- **Improved: Pick a gesture's action faster.** When you choose what a gesture does, swipe sideways between things to do, apps to open and shortcuts ([#23](https://github.com/jwlei/nebula-launcher/issues/23)).
-- **Improved: Long menus show that there is more.** A menu that has to scroll can have a soft edge, an arrow or a scrollbar.
-- **Fixed:** Holding the home screen to edit it sometimes turned the page when you let go.
+- Added signs that a menu has more: a soft edge, an arrow or a scrollbar
+- Improved double tap: it also works on empty parts of widgets, KWGT widgets too ([#25](https://github.com/jwlei/nebula-launcher/issues/25))
+- Improved picking a gesture's action: swipe between actions, apps and shortcuts ([#23](https://github.com/jwlei/nebula-launcher/issues/23))
+- Fixed: Holding the home screen to edit it sometimes turned the page
 
 #### Look and animations
 
-- **New: Animations.** Choose how the app drawer, apps, folders, menus, home pages and the search window open and close. They are all on the Animations page in Settings.
-- **New: Compare an app's icon in all your icon packs.** The Change icon page shows them together, with the packs you used last on top ([#18](https://github.com/jwlei/nebula-launcher/issues/18)).
-- **New: Invisible icons.** Pick Transparent in Change icon for an icon you can't see but can still tap, for example over a picture in your wallpaper. A switch shows where they are ([#21](https://github.com/jwlei/nebula-launcher/issues/21), [#20](https://github.com/jwlei/nebula-launcher/issues/20)).
-- **New: Icon packs for one place.** The home screen, dock and folders can each use another icon pack than the app drawer.
-- **New: Label settings for the home screen.** App names there can have another size, font and shadow. You can also choose the shadow's color and strength.
-- **Improved: Animations in the drawer.** They can be turned off while the others stay on. The app opening animation Blink is gone; if you used it, you now have System default.
-- **Fixed:** App icons sometimes became tiny until Nebula was restarted ([#12](https://github.com/jwlei/nebula-launcher/issues/12)). Some animations played even when they were turned off. Blurred backgrounds were sometimes stretched after you left an app in landscape.
+- You can now choose how apps, the app drawer, folders, menus and search open and close
+- You can now compare an app's icon in all your icon packs ([#18](https://github.com/jwlei/nebula-launcher/issues/18))
+- You can now use another icon pack for the home screen, dock and folders
+- You can now set the size, font and shadow of app names on the home screen
+- You can now turn off animations in the app drawer alone
+- Added invisible icons: pick Transparent in Change icon ([#20](https://github.com/jwlei/nebula-launcher/issues/20), [#21](https://github.com/jwlei/nebula-launcher/issues/21))
+- Removed the app opening animation Blink
+- Fixed: App icons sometimes became tiny until Nebula was restarted ([#12](https://github.com/jwlei/nebula-launcher/issues/12))
+- Fixed: Some animations played even when they were turned off
+- Fixed: Blurred backgrounds were sometimes stretched after you left an app in landscape
 
 #### Settings and backups
 
-- **Improved: Search settings in your own words.** Type "make icons bigger" or "hide the dock" to find the right setting.
-- **Improved: A clearer order.** Settings for looks come before settings for layout, all tab bar settings are on one page, and so are all animations.
-- **Improved: See what a backup holds.** Each automatic backup shows a picture of its home screen and lists what would change if you restore it.
-- **Improved: Previews and What's new.** Previews are smaller and can be tapped to enlarge. What's new opens as a full page.
-- **Fixed:** Settings sometimes crashed when you rotated the phone. Changing two settings quickly sometimes undid the first one. The Language setting did nothing on some phones.
+- You can now search settings in your own words, such as "make icons bigger"
+- Added a picture of the home screen and a list of changes to each automatic backup
+- Changed the order of settings: looks come before layout
+- Changed the settings previews to be smaller. Tap one to enlarge it.
+- Changed What's new to a full page
+- Moved all tab bar settings to one page, and all animation settings to another
+- Fixed: Settings sometimes crashed when you rotated the phone
+- Fixed: Changing two settings quickly sometimes undid the first one
+- Fixed: The Language setting did nothing on some phones
 
 </details>
 
@@ -193,53 +223,58 @@ Happy holidays, and thank you for using Nebula!
 
 #### Home screen
 
-- **Improved: Find widgets and shortcuts faster.** Edit mode is what you see when you hold an empty spot on the home screen. In its list of widgets and shortcuts, swipe sideways to switch between them ([#9](https://github.com/jwlei/nebula-launcher/issues/9)).
-- **Fixed:** The page dots and the plus button in edit mode were left of the middle ([#10](https://github.com/jwlei/nebula-launcher/issues/10)).
+- You can now swipe between widgets and shortcuts in edit mode's list ([#9](https://github.com/jwlei/nebula-launcher/issues/9))
+- Fixed: The page dots and plus button in edit mode were left of the middle ([#10](https://github.com/jwlei/nebula-launcher/issues/10))
 
 #### Dock
 
-- **New: Round bottom corners.** Choose if the dock's lower corners are round like the upper ones.
+- You can now choose if the dock's lower corners are round
 
 #### App drawer
 
-- **New: Apps within reach of your thumb.** When a tab has only a few apps, they can stand at the bottom of the screen instead of the top ([#7](https://github.com/jwlei/nebula-launcher/issues/7)).
-- **New: Make the All tab yours.** Move it, rename it or give it another icon.
-- **New: Undo.** Tap Undo if you dropped an app on a folder or another app by mistake.
-- **Improved: Smoother app opening.** The app drawer stays in view until the app is open, so the home screen no longer shows in between ([#4](https://github.com/jwlei/nebula-launcher/issues/4)).
+- You can now place a tab's apps at the bottom of the screen when there are only a few ([#7](https://github.com/jwlei/nebula-launcher/issues/7))
+- You can now move and rename the All tab, or change its icon
+- Added Undo for apps dropped on a folder or another app
+- Improved app opening: the home screen no longer shows in between ([#4](https://github.com/jwlei/nebula-launcher/issues/4))
 
 #### Folders
 
-- **New: Place the folder's name.** It can stand at the top or bottom of an open folder, to the left, in the middle or to the right.
-- **New: Page dots.** An open folder shows dots when it has more apps than fit.
-- **Fixed:** With the phone held sideways, open folders cut off the last row or showed too few apps.
+- You can now choose where an open folder's name stands
+- Added page dots to open folders with more apps than fit
+- Fixed: Open folders cut off the last row or showed too few apps in landscape
 
 #### Widgets
 
-- **Fixed:** Lists in widgets stopped reacting to taps after you left the page and came back.
+- Fixed: Lists in widgets stopped reacting to taps after you went to another page and back
 
 #### Search
 
-- **Improved: Search by index on wide screens.** More letters fit on each row.
-- **Fixed:** The full screen search froze as it opened on phones with many apps.
+- Increased the letters on each row of Search by index on wide screens
+- Fixed: The full screen search froze as it opened on phones with many apps
 
 #### Gestures and menus
 
-- **Improved: Feel that a gesture worked.** The phone vibrates when a home screen gesture does something. You can turn this off ([#6](https://github.com/jwlei/nebula-launcher/issues/6)).
-- **Fixed:** A gesture that jumps to a certain page opened the wrong page after pages were moved. Holding an app sometimes opened no menu.
+- Added haptic feedback for home screen gestures ([#6](https://github.com/jwlei/nebula-launcher/issues/6))
+- Fixed: A gesture could open the wrong page after pages were moved
+- Fixed: Holding an app sometimes opened no menu
 
 #### Look and animations
 
-- **Fixed:** Borders had a gap at rounded corners ([#5](https://github.com/jwlei/nebula-launcher/issues/5)). Live wallpapers kept sending "New wallpaper" notifications or made the screen blink. Blur was out of place after you turned or unfolded the phone. Icons kept their old look after you switched themed icons or dark mode.
+- Fixed: Borders had a gap at rounded corners ([#5](https://github.com/jwlei/nebula-launcher/issues/5))
+- Fixed: Live wallpapers kept sending notifications or made the screen blink
+- Fixed: Blur was out of place after you turned or unfolded the phone
+- Fixed: Icons kept their old look after you switched themed icons or dark mode
 
 #### Settings and backups
 
-- **Improved: More comes along from another launcher.** Importing a backup now also brings hidden apps, folders inside folders, widgets in the dock and the order of your pages.
-- **Fixed:** Nebula could crash every time it started if the phone's storage was full. Resetting colors or choosing a saved theme left some colors as they were.
+- Improved importing from another launcher: hidden apps, nested folders, dock widgets and page order come too
+- Fixed: Nebula could crash at every start when the phone's storage was full
+- Fixed: Resetting colors or choosing a saved theme left some colors as they were
 
 #### Languages and accessibility
 
-- **Improved: Eleven complete languages.** All of Nebula is now translated into them, with the help of AI.
-- **Fixed:** Many smaller faults for people whose phone reads the screen aloud.
+- Added full translations in eleven languages, made with the help of AI
+- Fixed: Many smaller faults with screen readers
 
 </details>
 
@@ -250,64 +285,76 @@ Happy holidays, and thank you for using Nebula!
 
 #### Home screen
 
-- **Improved: Easier to arrange your pages.** Hold an empty spot to edit the home screen, and you now see whole pages. The page overview shows all of them at once, and you can drag a page to another place. Pinch the home screen to open it.
-- **Improved: No page removed by accident.** Removing a page takes a second tap to confirm.
-- **Fixed:** Swiping over some widgets did not open the app drawer or run your gesture ([#3](https://github.com/jwlei/nebula-launcher/issues/3)).
+- You can now drag pages into another order in the page overview
+- You can now pinch the home screen to open the page overview
+- Changed edit mode to show whole pages
+- Changed removing a page to take a second tap to confirm
+- Fixed: Swiping over some widgets did not open the app drawer or run your gesture ([#3](https://github.com/jwlei/nebula-launcher/issues/3))
 
 #### App drawer
 
-- **New: Group apps by letter.** Apps stand under the letter they start with. Inside each letter they can be sorted by name, by how often you use them or by age.
-- **New: Arrange apps inside a drawer folder.** Drag them into the order you want.
-- **New: Continue where you left off.** Each tab can remember how far you had scrolled.
-- **New: Wallpaper dim.** Set how dark the wallpaper gets behind the app drawer, from not at all to black.
-- **Improved: Drawer dock.** Its apps can now also be added, moved and removed in Settings.
-- **Fixed:** The app drawer could not be made fully see-through. Picking a letter at the side could take you to the wrong place.
+- You can now group apps by letter
+- You can now arrange apps inside a drawer folder
+- You can now let each tab remember how far you had scrolled
+- You can now set how dark the wallpaper gets behind the app drawer
+- You can now add, move and remove the drawer dock's apps in Settings
+- Fixed: The app drawer can now be made fully see-through
+- Fixed: Picking a letter at the side could take you to the wrong place
 
 #### Folders
 
-- **New: Folders that fill the screen.** An open folder can go from edge to edge.
-- **Improved: Back goes one step.** In a folder inside another folder, Back returns to the outer one.
+- You can now let an open folder fill the screen
+- Changed Back in a folder inside another folder to return to the outer one
 
 #### Widgets
 
-- **New: Open folder.** A widget that is a folder which always stays open on your home screen, so its apps are one tap away ([#2](https://github.com/jwlei/nebula-launcher/issues/2)).
-- **Improved: Softer widget edges.** If a widget has a blurred background, the blur can fade out toward its edge.
-- **Fixed:** Changing a widget's text color colored the whole widget. Some search widgets, such as Firefox's, could not replace Nebula's search bar.
+- Added Open folder: a widget that keeps a folder open on the home screen ([#2](https://github.com/jwlei/nebula-launcher/issues/2))
+- Added soft edges for widgets with a blurred background
+- Fixed: Changing a widget's text color colored the whole widget
+- Fixed: Firefox's and some other search widgets can now replace Nebula's search bar
 
 #### Search
 
-- **New: Apps before you type.** The search window has tabs with the apps you use often, your recent ones, and those that are new or updated.
-- **New: Call or text a number.** Type a phone number to call it or send it a message.
-- **New: Contacts on the home screen.** Drag a contact there from the search results.
-- **Improved: Scroll with the keyboard open.** The results no longer need the keyboard closed.
-- **Fixed:** The search window sometimes opened without the keyboard. The calculator got percentages and long decimals wrong. Folders and shortcuts were not found if you left out an accent.
+- You can now call or text a number you type in search
+- You can now drag a contact from search to the home screen
+- You can now scroll the results with the keyboard open
+- Added tabs with frequent, recent, new and updated apps to the search window
+- Fixed: The search window sometimes opened without the keyboard
+- Fixed: The calculator got percentages and long decimals wrong
+- Fixed: Folders and shortcuts were not found without their accents
 
 #### Gestures and menus
 
-- **New: Lock the screen with root.** On a phone that has been rooted (unlocked by its owner for full control), this is another way for a gesture to lock the screen.
-- **Improved: One search for gesture actions.** It finds actions, apps and shortcuts together.
+- You can now search actions, apps and shortcuts together when you pick a gesture's action
+- Added locking the screen with root as a gesture action
 
 #### Look and animations
 
-- **New: Open from icon.** Apps grow out of the icon you tap, and shrink back into it when you leave them.
-- **Fixed:** Text was hard to read on some background colors. App names slightly too long for their space lost the last letter. The number on a folder's notification badge could be too high.
+- Added new app opening animation: Open from icon
+- Fixed: Text was hard to read on some background colors
+- Fixed: Slightly long app names lost their last letter
+- Fixed: The number on a folder's notification badge could be too high
 
 #### Settings and backups
 
-- **New: Copies of your backups.** Pick a folder for copies of the automatic backups. They stay there even if you uninstall Nebula.
-- **New: Check for updates.** This row in Settings opens the latest release on GitHub.
-- **Improved: Easier to find your way.** Names, groups and order are clearer, and gray rows say why they can't be used. The settings search forgives small typing mistakes.
-- **Improved: Restoring a backup.** Apps still being installed keep their place, and you see which apps were skipped.
-- **Fixed:** Restoring or importing a backup lost the dock, web links and work apps.
+- You can now keep copies of your automatic backups in a folder you pick
+- Added Check for updates, which opens the latest release on GitHub
+- Added a reason to gray settings that can't be used
+- Improved settings search: small typing mistakes are forgiven
+- Improved the names, groups and order of settings
+- Improved restoring a backup: you see which apps were skipped, and apps still installing keep their place
+- Fixed: Restoring or importing a backup lost the dock, web links and work apps
 
 #### Privacy
 
-- **Fixed:** Private apps could show up in widgets, shortcuts and the drawer's dock. The list of private apps was still open when you came back to it.
+- Fixed: Private apps could show up in widgets, shortcuts and the drawer's dock
+- Fixed: The list of private apps was still open when you came back to it
 
 #### Languages and accessibility
 
-- **New: Greek, Japanese and Turkish.** Nebula can now be used in these languages.
-- **Improved: Screen readers.** When your phone reads the screen aloud, it also says which page or folder you are in, and you can move dock icons and widgets without dragging.
+- You can now move dock icons and widgets with a screen reader
+- Added new languages: Greek, Japanese and Turkish
+- Improved screen readers: they say which page or folder you are in
 
 </details>
 
@@ -318,39 +365,39 @@ Happy holidays, and thank you for using Nebula!
 
 #### Home screen
 
-- **New: A search bar you can place anywhere.** Choose Placed freely, then move and resize the search bar like a widget.
-- **New: Uninstall from the home screen.** Hold an app and tap Uninstall.
-- **Fixed:** Icons on the home screen were sometimes empty.
+- You can now place and resize the search bar like a widget
+- You can now uninstall an app from the home screen
+- Fixed: Icons on the home screen were sometimes empty
 
 #### App drawer
 
-- **New: Move an app to another tab by dragging.** Hold it over the name of the tab.
-- **New: Page animations for the drawer.** The movement when you swipe between its pages can be another one than on the home screen.
-- **Improved: Gestures in the drawer's dock.** Its icons can have swipes and a double tap, as on the home screen.
+- You can now drag an app to another tab
+- You can now choose the app drawer's own page animation
+- You can now use swipes and a double tap on icons in the drawer's dock
 
 #### Widgets
 
-- **New: Fine positioning.** Move a widget in tiny steps, even a little past the edge of the grid.
-- **New: Clock line.** A slim widget with the time and date in one row.
-- **New: One look for several widgets.** Set the style once and let the widgets you pick share it. You can still style each widget by itself.
-- **Fixed:** Widgets at the top of the home screen were cut off.
+- You can now move a widget in tiny steps, even a little past the edge of the grid
+- You can now share one style between several widgets
+- Added new widget: Clock line
+- Fixed: Widgets at the top of the home screen were cut off
 
 #### Search
 
-- **New: Search window above the keyboard.** It opens right above the keyboard, and the results grow upward from your thumb.
-- **Improved: Calmer full screen search.** Recent apps and searches stay in place while the list scrolls.
-- **Fixed:** Results slid over the search field.
+- You can now open the search window right above the keyboard
+- Improved full screen search: recent apps and searches stay in place while you scroll
+- Fixed: Search results slid over the search field
 
 #### Look and animations
 
-- **New: Shadows.** The dock, search bars and long-press menu can cast a shadow. You choose its color and strength.
-- **New: More colors for themed icons.** You can also remove the colored circle behind the symbol.
-- **Fixed:** Strong shadows were cut off.
+- You can now pick more colors for themed icons, or remove the circle behind the symbol
+- Added shadows for the dock, search bars and long-press menu
+- Fixed: Strong shadows were cut off
 
 #### Settings and backups
 
-- **Improved: Previews that look like the real thing.** The pictures at the top of the settings pages match your phone more closely.
-- **Improved: Simpler pages.** Settings pages and the page where you edit an icon have less on them.
+- Improved previews: they match your phone more closely
+- Improved the settings pages and the icon edit page: they have less on them
 
 </details>
 
@@ -361,22 +408,23 @@ Happy holidays, and thank you for using Nebula!
 
 #### Dock
 
-- **Improved: A slimmer dock.** The dock can be much narrower, and it can fit closer around its icons. The drawer's dock can too.
+- You can now make both docks narrower and fit them closer around their icons
 
 #### App drawer
 
-- **Improved: No more accidental drags.** To put an app on the home screen, hold it at the top of the drawer for a moment.
-- **Fixed:** If only some tabs have a dock, it could linger for a moment on a tab without one.
+- Changed dragging an app to the home screen to need a short hold at the top of the drawer
+- Fixed: The drawer's dock could stay for a moment on a tab without one
 
 #### Folders
 
-- **New: Add an app to a folder from its menu.** Hold an app in the app drawer and pick one of your folders.
-- **Improved: Choosing apps for a folder.** Apps from the same drawer tab are listed together.
-- **Fixed:** The arrow from an open folder appeared late and did not point at the folder's icon.
+- You can now add an app to a folder from its menu
+- Improved choosing apps for a folder: apps from the same drawer tab are listed together
+- Fixed: The arrow from an open folder appeared late and missed the folder's icon
 
 #### Languages and accessibility
 
-- **New: Everything works with a screen reader.** If your phone reads the screen aloud to you, with TalkBack for example, you can open menus, run gestures and move items without swiping or dragging. It also says how many search results and notifications there are.
+- You can now open menus, run gestures and move items with a screen reader
+- Added the number of search results and notifications to what a screen reader says
 
 </details>
 
@@ -389,7 +437,7 @@ This release has the same features and fixes as 0.3.5.3, below.
 
 #### Other
 
-- **Improved: Ready for F-Droid.** Nebula is now built so that F-Droid, the app store for open-source apps, can check it and offer it.
+- Added support for F-Droid, the app store for open-source apps
 
 </details>
 
@@ -400,55 +448,58 @@ This release has the same features and fixes as 0.3.5.3, below.
 
 #### Home screen
 
-- **New: Screen layouts (beta).** A foldable phone can have a separate home screen when unfolded, and any phone can have one for when you hold it sideways. Turn it on in Settings, under Labs, the page for features still being tried out.
-- **Improved: See where a page ends.** When you hold an empty spot to edit the home screen, a line shows where the page ends.
-- **Fixed:** Icons did not always land where you dropped them.
+- Added Screen layouts (beta): a separate home screen when a foldable is unfolded, and one for landscape
+- Added a line that shows where a page ends in edit mode
+- Fixed: Icons did not always land where you dropped them
 
 #### Folders
 
-- **New: Make an open folder stand out.** What is behind it can be darkened or blurred, and an arrow can point at the folder's icon.
-- **Fixed:** Open folders could run off the screen or show apps you had removed.
+- You can now darken or blur what is behind an open folder
+- Added an arrow from an open folder to its icon
+- Fixed: Open folders could run off the screen
+- Fixed: Open folders could show apps you had removed
 
 #### Widgets
 
-- **New: Media player.** It shows what is playing, with buttons for play, previous and next.
-- **New: Battery.** Shown as a ring, a bar or a number.
-- **New: At a glance.** It shows the date with your next event, your next alarm or what is playing.
-- **New: Photo frame.** It shows one photo, or a few that take turns.
-- **New: Screen time.** See how long you have used your phone today, and which apps took the time.
-- **New: List launcher.** A list of all your apps from A to Z, right on the home screen.
-- **Improved: Choosing a widget.** The list shows each widget as it really looks, and widgets can have shadows and your theme's colors.
-- **Fixed:** Widgets in the drawer's dock disappeared when Nebula started. Widget stacks (several widgets in one spot) did not react to swipes.
+- You can now give widgets shadows and your theme's colors
+- Added new widgets: Media player, Battery, At a glance, Photo frame, Screen time and List launcher
+- Improved the widget list: each widget is shown as it really looks
+- Fixed: Widgets in the drawer's dock disappeared when Nebula started
+- Fixed: Widget stacks did not react to swipes
 
 #### Search
 
-- **Improved: Forgiving search.** Apps are found if you leave out accents, so "musica" finds Música. Chinese and Japanese names are found by how they sound.
-- **Improved: Open web addresses.** Type a web address, and it can open in the app that belongs to it, such as YouTube.
-- **Fixed:** Results jumped or were out of date while you typed.
+- You can now find apps without typing accents
+- You can now find Chinese and Japanese app names by how they sound
+- You can now open web addresses from search
+- Fixed: Results jumped or were out of date while you typed
 
 #### Look and animations
 
-- **New: My themes.** Save your look under a name, switch between looks, and share one as a file.
-- **New: Copy a look.** "Same look as" gives the dock, folders or another part the look of a different one.
-- **Improved: Seven ready-made looks.** Each preset is shown as a small home screen. The Material presets take their colors from your wallpaper.
-- **Fixed:** Text, switches and icons were hard to read in some looks and on pale wallpapers.
+- You can now save your look as a theme and share it as a file
+- You can now give one part the look of another with Same look as
+- Changed the seven presets to be shown as small home screens
+- Changed the Material presets to take their colors from your wallpaper
+- Fixed: Text, switches and icons were hard to read in some looks
 
 #### Settings and backups
 
-- **New: Changed settings.** One list shows every setting that is different from a new install.
-- **New: More Undo.** You can undo after choosing a preset or theme, and after a reset.
-- **Improved: A backup before every big change.** Nebula saves it by itself, and notes why.
-- **Improved: Continue where you left off.** Settings opens on the page you used last.
-- **Fixed:** Nebula crashed on Android 9. The first setup started over if it was interrupted. Backups from a newer version of Nebula could not be restored.
+- You can now undo a preset, a theme or a reset
+- Added Changed settings: a list of every setting that is different from a new install
+- Improved automatic backups: one is made before every big change, with the reason noted
+- Changed Settings to open on the page you used last
+- Fixed: Nebula could crash on Android 9
+- Fixed: The first setup started over if it was interrupted
+- Fixed: Backups from a newer version of Nebula can now be restored
 
 #### Privacy
 
-- **Fixed:** Private apps could be opened without unlocking, from search, widgets or links. They now always ask.
+- Fixed: Private apps could be opened without unlocking from search, widgets or links
 
 #### Languages and accessibility
 
-- **New: Norwegian.** Nebula can now be used in Norwegian (Bokmål).
-- **Fixed:** Many faults when the phone reads the screen aloud, or in a language written from right to left.
+- Added new language: Norwegian (Bokmål)
+- Fixed: Many faults with screen readers and right-to-left languages
 
 </details>
 
@@ -459,55 +510,59 @@ This release has the same features and fixes as 0.3.5.3, below.
 
 #### Home screen
 
-- **New: Lock home.** This button at the top of Settings keeps everything on the home screen in place.
+- Added Lock home: keeps everything on the home screen in place
 
 #### Dock
 
-- **Improved: The dock's background.** It can have a different size than the icons need, and be rounded all the way to a pill.
+- You can now set the size of the dock's background and round it to a pill
 
 #### App drawer
 
-- **New: Drawer dock.** A dock inside the app drawer, for the apps, folders, shortcuts and widgets you use most.
-- **New: Your own order.** Drag apps to where you want them. There is an Undo.
-- **New: Lock drawer.** This button at the top of Settings keeps the apps in the drawer in place.
-- **Improved: Smoother scrolling.** The list moves more evenly.
+- You can now drag apps into your own order
+- Added Drawer dock: a dock inside the app drawer
+- Added Undo for apps dragged in the app drawer
+- Added Lock drawer: keeps the apps in the app drawer in place
+- Improved scrolling in the app drawer
 
 #### Folders
 
-- **New: Folders that look different from each other.** One folder can have other colors, columns and rows than the rest, and open in another way. You see the result while you edit.
+- You can now give each folder its own colors, columns and rows
 
 #### Widgets
 
-- **New: Widget scale.** Make what is inside a widget larger or smaller, without changing the space it takes.
-- **New: Move and resize in finer steps.** A widget no longer has to fill whole cells of the grid.
-- **New: Style the clock.** Choose how the date is written and the font, size, gradient and shadow.
-- **Improved: Widget stacks.** A stack is several widgets in one spot. You can add one from the widget list, and it can turn by itself.
-- **Fixed:** Events in the Calendar widget did not open on Android 14 and newer. Tapping the date could open an earlier day.
+- You can now make what is inside a widget larger or smaller
+- You can now move and resize widgets in finer steps
+- You can now style the clock's date, font, size, gradient and shadow
+- You can now add a widget stack from the widget list, and let it turn by itself
+- Fixed: Events in the Calendar widget did not open on Android 14 and newer
+- Fixed: Tapping the date in the Calendar widget could open an earlier day
 
 #### Search
 
-- **New: Web search for one bar.** Turn web search on or off for each search bar.
+- You can now turn web search on or off for each search bar
 
 #### Gestures and menus
 
-- **New: Swipe or double tap an icon.** Each icon can do something extra on Swipe left, Swipe right and Double tap.
-- **Fixed:** If the flashlight could not turn on, the next try did nothing.
+- You can now give each icon an action for Swipe left, Swipe right and Double tap
+- Fixed: If the flashlight could not turn on, the next try did nothing
 
 #### Look and animations
 
-- **New: Wallpaper gradients.** The dock, app drawer, folders, menus and search window can fade between two colors from your wallpaper.
-- **New: Your own font everywhere.** A font file can be used wherever a font can be picked.
-- **Improved: More lifelike blur.** What you see through a blurred menu or folder is now what is really behind it, icons included.
-- **Fixed:** Gradients picked for only dark or light mode did not show in that mode.
+- You can now use your own font file wherever a font can be picked
+- Added gradients from your wallpaper for the dock, app drawer, folders, menus and search
+- Improved blur: it shows what is really behind it, icons included
+- Fixed: Gradients picked for only dark or light mode did not show in that mode
 
 #### Settings and backups
 
-- **Improved: Easier to find.** Settings that belong together stand together, and the search finds more of them. A preview can be folded away.
-- **Fixed:** Backups did not include the style of your widgets and clock. A crash that kept repeating could fill the phone's storage.
+- You can now fold away a settings preview
+- Improved the order of settings and the settings search
+- Fixed: Backups did not include the style of your widgets and clock
+- Fixed: A crash that kept repeating could fill the phone's storage
 
 #### Privacy
 
-- **Fixed:** Private apps showed their shortcuts and notifications without being unlocked.
+- Fixed: Private apps showed their shortcuts and notifications without being unlocked
 
 </details>
 
@@ -520,45 +575,45 @@ The first public release.
 
 #### Home screen
 
-- **New: Launcher styles (beta).** Use a list from A to Z, or a grid of letters, as your home screen. Turn it on in Settings, under Labs, the page for features still being tried out.
+- Added Launcher styles (beta): a list from A to Z or a grid of letters as the home screen
 
 #### Dock
 
-- **New: Up to three rows.** The dock can hold more apps.
+- You can now have up to three rows in the dock
 
 #### App drawer
 
-- **New: Search by index.** Tap a letter to see only the apps that start with it. It can also show hidden and private apps.
-- **New: Slide along the alphabet.** Run your finger along the letters to scroll through your apps.
+- You can now slide along the alphabet to scroll through your apps
+- Added Search by index: tap a letter to see the apps that start with it
 
 #### Widgets
 
-- **New: Clock and Calendar.** Two widgets made for Nebula.
-- **New: Widget stacks.** Put several widgets in one spot, and swipe between them.
+- Added new widgets: Clock and Calendar
+- Added widget stacks: several widgets in one spot that you swipe between
 
 #### Search
 
-- **New: More than apps.** Search finds your phone's settings, and sets timers and alarms.
+- You can now find phone settings and set timers and alarms from search
 
 #### Gestures and menus
 
-- **New: More gesture actions.** A gesture can control the flashlight, camera and music, or take a screenshot.
+- Added new gesture actions: flashlight, camera, music and screenshot
 
 #### Look and animations
 
-- **New: Material You.** The whole launcher can take your phone's own colors.
-- **New: Presets.** Ready-made looks to start from.
-- **New: Blur and glass.** Blur what is behind the dock, folders, app drawer, menus and search bar, or make them look like glass.
-- **New: Any color you like.** Pick an accent color for switches and small details, and use your own font for app names.
+- You can now pick an accent color and use your own font for app names
+- Added Material You: your phone's own colors in the whole launcher
+- Added presets: looks to start from
+- Added blur and glass for the dock, folders, app drawer, menus and search bar
 
 #### Settings and backups
 
-- **New: Settings that show what they do.** A preview follows every change, and you can undo or reset it.
-- **New: Bring your setup.** Import a backup from Supernova or another launcher.
-- **Improved: A better first setup.** It shows each look before you pick it.
+- You can now import a backup from Supernova or another launcher
+- Added previews to Settings, with undo and reset
+- Improved the first setup: it shows each look before you pick it
 
 #### Privacy
 
-- **New: Private apps.** Lock apps behind your fingerprint, face or PIN.
+- Added private apps: lock apps behind your fingerprint, face or PIN
 
 </details>

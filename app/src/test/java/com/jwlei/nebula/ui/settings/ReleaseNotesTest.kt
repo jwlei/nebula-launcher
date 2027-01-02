@@ -117,26 +117,6 @@ class ReleaseNotesTest {
         assertNull(ReleaseNotes.latest(emptyMap(), 33L))
     }
 
-    // The form of the releases up to 0.5.0.1, whose files are still there.
-    @Test
-    fun anOlderReleaseIsItsFeaturesAndAParagraphOfFixes() {
-        val page = ReleaseNotes.page(
-            "New and improved:\n- Arrangement: put your screen in order\n  Drag the dock.\n" +
-                "- Fixed: a word in a line\n\n" +
-                "Fixed:\nThe clock no longer stops.\n\nHappy holidays!\n"
-        )
-        assertEquals(listOf("New and improved", "Fixed"), page.parts.map { it.name })
-        assertEquals(
-            listOf(
-                ReleaseNotes.Line("Drag the dock.", title = "Arrangement: put your screen in order"),
-                ReleaseNotes.Line("Fixed: a word in a line")
-            ),
-            page.parts[0].lines
-        )
-        assertEquals(listOf(ReleaseNotes.Line("The clock no longer stops.", listed = false)), page.parts[1].lines)
-        assertEquals("Happy holidays!", page.closing)
-    }
-
     // The card on top of Settings: after an update until it is read or
     // dismissed, and never on a first install.
     @Test
@@ -156,7 +136,7 @@ class ReleaseNotesTest {
         files.forEach { file ->
             val parts = ReleaseNotes.page(file.readText()).parts
             assertTrue(file.name, parts.isNotEmpty() && parts.all { it.name.isNotEmpty() && it.lines.isNotEmpty() })
-            val changes = parts.filter { it.name != "To do after updating" && it.name != "Fixed" }.flatMap { it.lines }
+            val changes = parts.filter { it.name != "To do after updating" }.flatMap { it.lines }
             assertTrue("${file.name} has ${changes.size} changes", changes.size in CHANGES)
             assertTrue(file.name, changes.all { it.listed })
         }
