@@ -977,6 +977,8 @@ Words that stopped readers on 2026-12-30, and what they became:
 | Reset puts back the icon's first name and look | Reset puts back the name and look the icon had before you changed anything | First of what? Three of four readers stopped here, on 2027-01-01 |
 | The apps you installed this week | The apps you installed in the last seven days | A calendar week, or seven days? Three of four readers stopped here, on 2027-01-01 |
 | A padlock opens; Nebula then does it | You see a padlock. If you had tapped Remove, Nebula then removes the app: you don't have to tap again | A padlock that opens is also one that unlocks, and "does it" left open whether to tap once more. All four readers stopped here, on 2027-01-01 |
+| Going back returns you there; the arrow goes to the page above it instead | Your phone's Back button or back gesture returns you there. The arrow at the top left always goes one level up in Settings, for example from Badges to Icons and labels | Which back, and above what? All four readers stopped here, on 2027-01-02 |
+| Each folder in the list also says where the folder itself is | Under the name of each folder you see which tabs that folder is in, such as "In All and Media" | "Where" could be a tab, a page or a spot. Three of four readers stopped here, on 2027-01-02 |
 
 What's new (`<versionCode>.txt`), in this order:
 
